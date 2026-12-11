@@ -56,73 +56,130 @@ def emit_mat(name, color, strength):
     nt.links.new(e.outputs["Emission"], o.inputs["Surface"])
     return m
 
-def wood_mat(name, dark, mid, light, scale=(0.6, 16, 16), rough=0.45, seed=0.0,
-             bump=0.25, coat=0.0, noise_scale=2.2):
+# ---- Poly Haven (CC0) PBR textures, fetched by tools/blender/fetch_assets.py
+try:
+    _HERE = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    _HERE = os.path.join(os.getcwd(), "tools", "blender")
+PH_DIR = os.environ.get("CAFE_ASSETS") or os.path.join(_HERE, "assets", "polyhaven")
+
+def ph_find(aid, suffix, exts=("jpg", "png")):
+    for res in ("2k", "1k", "4k"):
+        for ext in exts:
+            p = os.path.join(PH_DIR, aid, "%s_%s_%s.%s" % (aid, suffix, res, ext))
+            if os.path.exists(p):
+                return p
+    return None
+
+def mix_rgba(nt, blend, fac, a, b):
+    """Mix node in RGBA mode. a / b are output sockets or (r, g, b) tuples. Returns the colour output."""
+    n = nt.nodes.new("ShaderNodeMix")
+    n.data_type = "RGBA"
+    n.blend_type = blend
+    n.inputs[0].default_value = fac
+    for idx, v in ((6, a), (7, b)):          # RGBA A / B sockets
+        if isinstance(v, bpy.types.NodeSocket):
+            nt.links.new(v, n.inputs[idx])
+        else:
+            n.inputs[idx].default_value = (*v, 1.0)
+    return n.outputs[2]
+
+def ph_mat(name, aid, size=1.0, coord="OBJECT", uv_scale=(1.0, 1.0), rot_z=0.0, offset=(0, 0, 0),
+           tint=None, recolor=None, ref_lum=0.11, rough=None, rough_gain=1.0, normal=0.6, ao=0.6,
+           coat=0.0, coat_rough=0.1, sheen=0.0, sheen_tint=None, emit=None, emit_strength=0.0):
+    """Principled material from a Poly Haven texture set (diff / arm / nor_gl).
+
+    coord OBJECT: box projection in object space, `size` = metres per texture tile (no UVs needed).
+    coord UV:     flat mapping, uv_scale = tiles across the UV square.
+    tint:         multiplied over the albedo.   recolor: keep only the albedo luminance, repaint it.
+    emit:         glow colour, brightest where the albedo is dark (light leaking through a weave).
+    """
     m, nt, b, o = base_mat(name)
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = scale
-    mp.inputs["Location"].default_value = (seed, seed * 0.7, seed * 1.3)
-    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
-    nz = nt.nodes.new("ShaderNodeTexNoise")
-    setin(nz, "Scale", noise_scale)
-    setin(nz, "Detail", 9.0)
-    setin(nz, "Roughness", 0.6)
-    setin(nz, "Distortion", 0.6)
-    nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
-    # long wavy figure
-    wv = nt.nodes.new("ShaderNodeTexWave")
-    wv.wave_type = "BANDS"
-    wv.bands_direction = "Y"
-    setin(wv, "Scale", 1.3)
-    setin(wv, "Distortion", 6.0)
-    setin(wv, "Detail", 3.0)
-    nt.links.new(mp.outputs["Vector"], wv.inputs["Vector"])
-    w2 = nt.nodes.new("ShaderNodeMath")
-    w2.operation = "MULTIPLY"
-    w2.inputs[1].default_value = 0.18
-    nt.links.new(wv.outputs["Fac"], w2.inputs[0])
-    mix = nt.nodes.new("ShaderNodeMath")
-    mix.operation = "MULTIPLY_ADD"
-    nt.links.new(nz.outputs["Fac"], mix.inputs[0])
-    mix.inputs[1].default_value = 0.95
-    nt.links.new(w2.outputs["Value"], mix.inputs[2])
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.25
-    ramp.color_ramp.elements[0].color = (*dark, 1)
-    ramp.color_ramp.elements[1].position = 0.85
-    ramp.color_ramp.elements[1].color = (*light, 1)
-    e = ramp.color_ramp.elements.new(0.55)
-    e.color = (*mid, 1)
-    nt.links.new(mix.outputs["Value"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
-    bp = nt.nodes.new("ShaderNodeBump")
-    setin(bp, "Strength", bump)
-    setin(bp, "Distance", 0.004)
-    nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
-    nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
-    setin(b, "Roughness", rough)
-    setin(b, "Coat Weight", coat)
-    setin(b, "Coat Roughness", 0.1)
-    return m
+    if coord == "UV":
+        mp.inputs["Scale"].default_value = (uv_scale[0], uv_scale[1], 1.0)
+        nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+    else:
+        mp.inputs["Scale"].default_value = (1.0 / size,) * 3
+        nt.links.new(tc.outputs["Object"], mp.inputs["Vector"])
+    mp.inputs["Rotation"].default_value = (0.0, 0.0, rot_z)
+    mp.inputs["Location"].default_value = offset
 
-def fabric_mat(name, color, sheen=1.0, rough=0.8, bump=0.15, bump_scale=900, sheen_tint=None):
-    m, nt, b, o = base_mat(name)
-    setin(b, "Base Color", (*color, 1))
-    setin(b, "Roughness", rough)
-    setin(b, "Sheen Weight", sheen)
-    setin(b, "Sheen Roughness", 0.35)
-    setin(b, "Sheen Tint", (*(sheen_tint or color), 1))
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    nz = nt.nodes.new("ShaderNodeTexNoise")
-    setin(nz, "Scale", bump_scale)
-    setin(nz, "Detail", 2.0)
-    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
-    bp = nt.nodes.new("ShaderNodeBump")
-    setin(bp, "Strength", bump)
-    setin(bp, "Distance", 0.002)
-    nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
-    nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+    def img(suffix, srgb):
+        p = ph_find(aid, suffix)
+        if p is None:
+            print("WARNING missing texture", aid, suffix)
+            return None
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(p, check_existing=True)
+        n.image.colorspace_settings.name = "sRGB" if srgb else "Non-Color"
+        if coord != "UV":
+            n.projection = "BOX"
+            n.projection_blend = 0.2
+        nt.links.new(mp.outputs["Vector"], n.inputs["Vector"])
+        return n
+
+    dif, arm, nor = img("diff", True), img("arm", False), img("nor_gl", False)
+    col = dif.outputs["Color"]
+    lum = None
+    if recolor or emit:
+        bw = nt.nodes.new("ShaderNodeRGBToBW")
+        nt.links.new(col, bw.inputs["Color"])
+        lum = bw.outputs["Val"]
+    if recolor:
+        k = nt.nodes.new("ShaderNodeMath")
+        k.operation = "MULTIPLY"
+        k.inputs[1].default_value = 1.0 / ref_lum
+        nt.links.new(lum, k.inputs[0])
+        vm = nt.nodes.new("ShaderNodeVectorMath")
+        vm.operation = "SCALE"
+        vm.inputs[0].default_value = recolor
+        nt.links.new(k.outputs[0], vm.inputs["Scale"])
+        col = vm.outputs["Vector"]
+    if tint:
+        col = mix_rgba(nt, "MULTIPLY", 1.0, col, tint)
+    sep = None
+    if arm:
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(arm.outputs["Color"], sep.inputs["Color"])
+        if ao > 0:
+            col = mix_rgba(nt, "MULTIPLY", ao, col, sep.outputs["Red"])
+    nt.links.new(col, b.inputs["Base Color"])
+    if rough is not None or sep is None:
+        setin(b, "Roughness", 0.5 if rough is None else rough)
+    else:
+        g = nt.nodes.new("ShaderNodeMath")
+        g.operation = "MULTIPLY"
+        g.use_clamp = True
+        g.inputs[1].default_value = rough_gain
+        nt.links.new(sep.outputs["Green"], g.inputs[0])
+        nt.links.new(g.outputs[0], b.inputs["Roughness"])
+    if nor and normal > 0:
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nm.inputs["Strength"].default_value = normal
+        nt.links.new(nor.outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    setin(b, "Coat Weight", coat)
+    setin(b, "Coat Roughness", coat_rough)
+    if sheen:
+        setin(b, "Sheen Weight", sheen)
+        setin(b, "Sheen Roughness", 0.35)
+        setin(b, "Sheen Tint", (*(sheen_tint or (1, 1, 1)), 1))
+    if emit:
+        setin(b, "Emission Color", (*emit, 1))
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.clamp = True
+        mr.inputs["From Min"].default_value = 0.05
+        mr.inputs["From Max"].default_value = 0.55
+        mr.inputs["To Min"].default_value = 1.0
+        mr.inputs["To Max"].default_value = 0.1
+        nt.links.new(lum, mr.inputs["Value"])
+        st = nt.nodes.new("ShaderNodeMath")
+        st.operation = "MULTIPLY"
+        st.inputs[1].default_value = emit_strength
+        nt.links.new(mr.outputs["Result"], st.inputs[0])
+        nt.links.new(st.outputs[0], b.inputs["Emission Strength"])
     return m
 
 def smooth(ob):
@@ -171,6 +228,32 @@ def sphere(name, loc, r, mat, scale=(1, 1, 1)):
     o.data.materials.append(mat)
     return o
 
+def lathe(name, prof, loc, mat, n=56, rot=(0, 0, 0)):
+    """Solid of revolution. prof = closed outline [(radius, z), ...] that starts and ends on the axis:
+    outside going up, then the inside going down, so every normal points away from the material."""
+    bm = bmesh.new()
+    rings = [[bm.verts.new((r * cos(2 * pi * k / n), r * sin(2 * pi * k / n), z)) for k in range(n)]
+             for (r, z) in prof]
+    for i in range(len(prof) - 1):
+        for k in range(n):
+            k2 = (k + 1) % n
+            try:
+                bm.faces.new((rings[i][k], rings[i][k2], rings[i + 1][k2], rings[i + 1][k]))
+            except ValueError:
+                pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    link(ob)
+    ob.location = MX(loc)
+    ob.rotation_euler = rot
+    smooth(ob)
+    ob.data.materials.append(mat)
+    return ob
+
 def point_at(ob, target):
     d = Vector(target) - Vector(ob.location)
     ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
@@ -208,74 +291,106 @@ TZ = 0.77                # table top height
 TABLE_C = (0.00, 0.52)  # table centre (x, y)
 
 # ------------------------------------------------------------------ materials
-M_wall = simple_mat("Pared_blanca", (0.80, 0.81, 0.85), 0.9)
-M_ceil = simple_mat("Techo", (0.85, 0.85, 0.87), 0.9)
-M_floor = simple_mat("Piso", (0.07, 0.055, 0.05), 0.35)
-M_black = simple_mat("Negro_mate", (0.012, 0.012, 0.014), 0.38, 0.0)
-M_pillarL = simple_mat("Pilar_marco", (0.02, 0.025, 0.02), 0.3, Coat_Weight=0.3)
-M_pillarR = simple_mat("Pilar_verde", (0.01, 0.05, 0.02), 0.3, Coat_Weight=0.3)
-M_ledY = emit_mat("LED_calido", (1.0, 0.62, 0.12), 30)
-M_ledG = emit_mat("LED_verde", (0.35, 1.0, 0.25), 10)
-M_velvet = fabric_mat("Terciopelo_verde", (0.045, 0.16, 0.035), 1.0, 0.8, 0.1, 700, (0.30, 0.65, 0.18))
-M_cream = fabric_mat("Cojin_crema", (0.52, 0.46, 0.33), 0.5, 0.85, 0.12, 500)
-M_darkfab = fabric_mat("Base_verde_oscura", (0.02, 0.07, 0.02), 0.6, 0.85, 0.1, 600)
-M_tableWood = wood_mat("Madera_mesa", (0.17, 0.055, 0.015), (0.36, 0.125, 0.03), (0.5, 0.2, 0.06),
-                       scale=(11, 0.45, 11), rough=0.32, bump=0.2, coat=0.25)
-M_text = simple_mat("Texto_cafe", (0.05, 0.022, 0.012), 0.45, 0.0)
-M_leaf = simple_mat("Hoja", (0.05, 0.2, 0.03), 0.45, 0.0)
-M_soil = simple_mat("Tierra", (0.015, 0.01, 0.008), 0.95)
-M_glass = simple_mat("Vidrio", (1, 1, 1), 0.03, 0.0, Transmission_Weight=1.0, IOR=1.45)
-M_salt = simple_mat("Sal", (0.9, 0.9, 0.88), 0.9)
-M_chrome = simple_mat("Cromo", (0.8, 0.8, 0.82), 0.18, 1.0)
-M_paper = simple_mat("Papel", (0.88, 0.82, 0.66), 0.92)
-M_cover = simple_mat("Tapa_libro", (0.10, 0.045, 0.03), 0.55, 0.0, Coat_Weight=0.2)
-M_ink = simple_mat("Tinta", (0.02, 0.02, 0.025), 0.6)
-M_bulb = emit_mat("Foco", (1.0, 0.72, 0.38), 120)
-M_wire = simple_mat("Cable", (0.01, 0.01, 0.01), 0.5)
+# Poly Haven ids used (all CC0): white_stucco, dark_wooden_planks, velour_velvet, leather_white,
+# smoked_walnut_veneer, natural_walnut_veneer, hessian_230 + HDRI comfy_cafe.
+TILE = 1.2   # metres per stucco tile
+STUCCO_TINT = (1.12, 1.15, 1.22)   # cool white, as in the photo
+M_wall = ph_mat("MAT_Pared", "white_stucco", coord="UV", uv_scale=(7 / TILE, WALL_H / TILE),
+                tint=STUCCO_TINT, normal=0.45, ao=0.0)
+M_wall_side = ph_mat("MAT_ParedLateral", "white_stucco", coord="UV", uv_scale=(4.2 / TILE, WALL_H / TILE),
+                     tint=STUCCO_TINT, normal=0.45, ao=0.0)
+M_ceil = ph_mat("MAT_Techo", "white_stucco", coord="UV", uv_scale=(7 / TILE, 4.2 / TILE),
+                tint=(1.1, 1.1, 1.15), normal=0.3, ao=0.0)
+M_floor = ph_mat("MAT_Piso", "dark_wooden_planks", coord="UV", uv_scale=(7 / 1.4, 4.2 / 1.4),
+                 tint=(2.3, 1.7, 1.15), rough_gain=0.55, normal=0.8, coat=0.3, coat_rough=0.08)
+M_black = simple_mat("MAT_NegroMate", (0.025, 0.025, 0.028), 0.38, 0.0)
+M_pillarL = simple_mat("MAT_PilarMarco", (0.03, 0.03, 0.032), 0.3, Coat_Weight=0.3)
+M_pillarR = simple_mat("MAT_PilarVerde", (0.012, 0.05, 0.025), 0.3, Coat_Weight=0.3)
+M_ledY = emit_mat("MAT_LEDcalido", (1.0, 0.62, 0.12), 30)
+M_ledG = emit_mat("MAT_LEDverde", (0.35, 1.0, 0.25), 10)
+# green channel-tufted velvet: Poly Haven velour pile, repainted green keeping its luminance
+M_velvet = ph_mat("MAT_Terciopelo", "velour_velvet", size=0.45, recolor=(0.075, 0.21, 0.04),
+                  normal=0.7, ao=0.5, sheen=1.0, sheen_tint=(0.35, 0.65, 0.2))
+M_darkfab = ph_mat("MAT_BaseVerde", "velour_velvet", size=0.45, recolor=(0.02, 0.07, 0.02),
+                   normal=0.7, ao=0.5, sheen=0.6, sheen_tint=(0.2, 0.4, 0.15))
+M_cream = ph_mat("MAT_CojinCrema", "leather_white", size=0.5, tint=(1.25, 1.2, 0.95),
+                 rough_gain=0.9, normal=0.8, ao=0.5, coat=0.08)
+M_tableWood = ph_mat("MAT_MesaMadera", "smoked_walnut_veneer", size=1.0, rot_z=pi / 2,   # grain along the table
+                     tint=(0.85, 0.55, 0.32), rough_gain=0.75, normal=0.5, ao=0.4, coat=0.5, coat_rough=0.07)
+M_shelf = ph_mat("MAT_Repisa", "smoked_walnut_veneer", size=0.8, tint=(0.5, 0.32, 0.19),
+                 rough_gain=0.8, normal=0.5, ao=0.4, coat=0.3, coat_rough=0.1)
+M_rail = ph_mat("MAT_Riel", "natural_walnut_veneer", size=0.7, tint=(0.42, 0.26, 0.17),
+                rough_gain=0.8, normal=0.6, ao=0.4, coat=0.3)
+# glossy black calligraphy (reads black, not brown, in the photo)
+M_text = simple_mat("MAT_TextoNegro", (0.03, 0.03, 0.032), 0.3, 0.0, Coat_Weight=0.4)
+M_soil = simple_mat("MAT_Tierra", (0.02, 0.014, 0.01), 0.95)
+M_stem = simple_mat("MAT_Tallo", (0.13, 0.17, 0.05), 0.5)
+M_pot = simple_mat("MAT_MacetaNegra", (0.03, 0.03, 0.033), 0.32, 0.0, Coat_Weight=0.4)
+M_glass = simple_mat("MAT_Vidrio", (0.93, 0.98, 0.95), 0.03, 0.0, Transmission_Weight=1.0, IOR=1.5)
+M_chrome = simple_mat("MAT_Cromo", (0.85, 0.85, 0.87), 0.12, 1.0)
+M_porcelain = simple_mat("MAT_Porcelana", (0.80, 0.79, 0.76), 0.12, 0.0, Coat_Weight=0.5, Coat_Roughness=0.03)
+M_coffee = simple_mat("MAT_Cafe", (0.12, 0.06, 0.03), 0.25)
+M_card = simple_mat("MAT_Carta", (0.82, 0.8, 0.74), 0.8)
+M_paper = simple_mat("MAT_Papel", (0.88, 0.82, 0.66), 0.92)
+M_cover = simple_mat("MAT_TapaLibro", (0.10, 0.045, 0.03), 0.55, 0.0, Coat_Weight=0.2)
+M_ink = simple_mat("MAT_Tinta", (0.02, 0.02, 0.025), 0.6)
+M_bulb = emit_mat("MAT_Foco", (1.0, 0.72, 0.38), 120)
+M_wire = simple_mat("MAT_Cable", (0.015, 0.015, 0.015), 0.5)
 
-# napkin stripes
-def napkin_mat():
-    m, nt, b, o = base_mat("Servilletas")
-    setin(b, "Base Color", (0.9, 0.9, 0.88, 1))
-    setin(b, "Roughness", 0.95)
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    wv = nt.nodes.new("ShaderNodeTexWave")
-    wv.wave_type = "BANDS"
-    wv.bands_direction = "Z"
-    wv.wave_profile = "SAW"
-    setin(wv, "Scale", 220)
-    setin(wv, "Distortion", 0.4)
-    nt.links.new(tc.outputs["Object"], wv.inputs["Vector"])
-    bp = nt.nodes.new("ShaderNodeBump")
-    setin(bp, "Strength", 0.4)
-    setin(bp, "Distance", 0.001)
-    nt.links.new(wv.outputs["Fac"], bp.inputs["Height"])
-    nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (0.62, 0.6, 0.57, 1)
-    ramp.color_ramp.elements[1].color = (0.95, 0.95, 0.93, 1)
-    nt.links.new(wv.outputs["Fac"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
-    return m
-M_napkin = napkin_mat()
-
-# wall with subtle plaster bump
-def wall_mat():
-    m, nt, b, o = base_mat("Pared_yeso")
-    setin(b, "Base Color", (0.80, 0.81, 0.85, 1))
-    setin(b, "Roughness", 0.9)
+def noise_bump(m, scale, strength, distance=0.001, detail=4.0):
+    """Adds a fine procedural bump to an existing simple material (grain, soil, paper fibres)."""
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     tc = nt.nodes.new("ShaderNodeTexCoord")
     nz = nt.nodes.new("ShaderNodeTexNoise")
-    setin(nz, "Scale", 60)
-    setin(nz, "Detail", 6)
+    setin(nz, "Scale", scale)
+    setin(nz, "Detail", detail)
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     bp = nt.nodes.new("ShaderNodeBump")
-    setin(bp, "Strength", 0.08)
-    setin(bp, "Distance", 0.002)
+    setin(bp, "Strength", strength)
+    setin(bp, "Distance", distance)
     nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
     nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+
+M_salt = simple_mat("MAT_Sal", (0.86, 0.86, 0.84), 0.85)
+noise_bump(M_salt, 1400, 1.0, 0.0006, 3.0)          # grainy crystals
+noise_bump(M_soil, 700, 1.0, 0.002, 6.0)
+M_napkin = simple_mat("MAT_Servilleta", (0.84, 0.82, 0.78), 0.92, 0.0, Subsurface_Weight=0.08)
+noise_bump(M_napkin, 260, 0.35, 0.0008, 5.0)        # paper fibres
+
+def leaf_mat():
+    """Slender leaf: darker base to lighter tip along the leaf (UV v), slight translucency."""
+    m, nt, b, o = base_mat("MAT_Hoja")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sp = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["UV"], sp.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = (0.035, 0.14, 0.02, 1)
+    ramp.color_ramp.elements[1].position = 1.0
+    ramp.color_ramp.elements[1].color = (0.10, 0.31, 0.045, 1)
+    nt.links.new(sp.outputs["Y"], ramp.inputs["Fac"])
+    oc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    setin(nz, "Scale", 28)
+    nt.links.new(oc.outputs["Object"], nz.inputs["Vector"])
+    var = nt.nodes.new("ShaderNodeMath")
+    var.operation = "MULTIPLY_ADD"
+    var.inputs[1].default_value = 0.45
+    var.inputs[2].default_value = 0.8
+    nt.links.new(nz.outputs["Fac"], var.inputs[0])
+    mx = nt.nodes.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    mx.blend_type = "MULTIPLY"
+    mx.inputs[0].default_value = 1.0
+    nt.links.new(ramp.outputs["Color"], mx.inputs[6])
+    nt.links.new(var.outputs[0], mx.inputs[7])
+    nt.links.new(mx.outputs[2], b.inputs["Base Color"])
+    setin(b, "Roughness", 0.42)
+    setin(b, "Subsurface Weight", 0.2)
+    setin(b, "Subsurface Scale", 0.004)
     return m
-M_wall = wall_mat()
+M_leaf = leaf_mat()
 
 # ------------------------------------------------------------------ room shell
 # wall (y = 0, facing +Y)
@@ -304,7 +419,7 @@ ce.rotation_euler = (pi, 0, 0)
 ce.data.materials.append(M_ceil)
 
 # ceiling beam (white)
-rbox("Viga", (0.3, 0.38, WALL_H - 0.17), (4.5, 0.75, 0.34), M_ceil, 0.01)
+rbox("Viga", (0.3, 0.38, WALL_H - 0.17), (4.5, 0.75, 0.34), simple_mat("MAT_Viga", (0.8, 0.8, 0.83), 0.9), 0.01)
 
 # side walls (give bounce light / enclose)
 bpy.ops.mesh.primitive_plane_add(size=1, location=(2.6, 1.8, WALL_H / 2))
@@ -312,21 +427,25 @@ sw = bpy.context.object
 sw.name = "Pared_izq"
 sw.scale = (4.2, WALL_H, 1)
 sw.rotation_euler = (pi / 2, 0, pi / 2)
-sw.data.materials.append(M_wall)
+sw.data.materials.append(M_wall_side)
 sw.rotation_euler = (pi / 2, 0, -pi / 2)
 
 # ------------------------------------------------------------------ pillars with LED
-def pillar(name, x0, x1, mat_frame, mat_led, led_x, led_w=0.014, depth=0.11):
+def pillar(name, x0, x1, mat_frame, mat_led, led_x, led_w=0.014, depth=0.11, ribs=(0.06, 0.22, 0.38, 0.62, 0.96)):
     cx = (x0 + x1) / 2
     w = x1 - x0
     rbox(name + "_marco", (cx, depth / 2, WALL_H / 2), (w, depth, WALL_H), mat_frame, 0.004, 2)
     # recessed inner plate
     rbox(name + "_placa", (cx, depth + 0.002, WALL_H / 2), (w * 0.62, 0.006, WALL_H - 0.06), M_black, 0.001, 1)
     ledo = rbox(name + "_LED", (led_x, depth + 0.008, WALL_H / 2), (led_w, 0.004, WALL_H - 0.12), mat_led, 0.0005, 1)
+    # slatted frame: thin vertical ribs standing proud of the plate, stepped tops (notches) like the photo
+    for j, fx in enumerate(ribs):
+        h = WALL_H - (0.05, 0.085, 0.05, 0.075, 0.05)[j % 5]
+        rbox("%s_costilla_%d" % (name, j), (x0 + fx * w, depth + 0.02, h / 2), (0.011, 0.04, h), mat_frame, 0.002, 2)
     return ledo
 
 pillar("PilarIzq", -0.95, -0.62, M_pillarL, M_ledY, -0.685)
-pillar("PilarDer", 1.21, 1.35, M_pillarR, M_ledG, 1.28, 0.01, 0.09)
+pillar("PilarDer", 1.21, 1.35, M_pillarR, M_ledG, 1.28, 0.01, 0.09, ribs=(0.08, 0.92))
 
 # ------------------------------------------------------------------ world map
 def miller(lon, lat, R):
@@ -377,6 +496,14 @@ link(map_root)
 map_root.location = MX(MAP_CENTER)
 map_root.rotation_euler = (pi / 2, 0, pi)
 off_x = radians(5) * R   # centre longitude 5E
+# dark walnut (Poly Haven natural_walnut_veneer, darkened + warmed): a few grain offsets so
+# neighbouring continents do not share the same cut of wood
+MAP_WOODS = [
+    ph_mat("MAT_MapaNogal_%d" % j, "natural_walnut_veneer", size=0.6, rot_z=j * 0.7,
+           offset=(0.13 * j, 0.31 * j, 0.0), tint=(0.42 + 0.03 * (j % 3), 0.26, 0.17),
+           rough_gain=0.8, normal=0.8, ao=0.5, coat=0.25, coat_rough=0.15)
+    for j in range(5)
+]
 
 for i, (nm, pts) in enumerate(LAND.items()):
     cu = bpy.data.curves.new(nm, "CURVE")
@@ -396,13 +523,7 @@ for i, (nm, pts) in enumerate(LAND.items()):
     link(ob)
     parent_to(ob, map_root)
     ob.location = (0, 0, random.uniform(0.001, 0.007))   # local -Z == toward camera? (see below)
-    tone = random.uniform(0.0, 1.0)
-    mm = wood_mat("MapaMadera_" + nm,
-                  (0.06 + 0.02 * tone, 0.03 + 0.012 * tone, 0.017 + 0.006 * tone),
-                  (0.13 + 0.05 * tone, 0.07 + 0.03 * tone, 0.04 + 0.015 * tone),
-                  (0.21 + 0.06 * tone, 0.12 + 0.04 * tone, 0.07 + 0.02 * tone),
-                  scale=(0.5, 22, 22), rough=0.5, seed=random.uniform(0, 50), bump=0.3, noise_scale=3.0)
-    cu.materials.append(mm)
+    cu.materials.append(MAP_WOODS[i % len(MAP_WOODS)])
 
 # ------------------------------------------------------------------ calligraphy text
 font_path = "C:/Windows/Fonts/ITCEDSCR.TTF"
@@ -440,9 +561,13 @@ for (r, z) in prof:
         a = 2 * pi * k / N
         ring.append(bm.verts.new((r * cos(a), r * sin(a), z)))
     rings.append(ring)
+uvl = bm.loops.layers.uv.new("UVMap")
 for i in range(len(prof) - 1):
     for k in range(N):
-        bm.faces.new((rings[i][k], rings[i][(k + 1) % N], rings[i + 1][(k + 1) % N], rings[i + 1][k]))
+        f = bm.faces.new((rings[i][k], rings[i][(k + 1) % N], rings[i + 1][(k + 1) % N], rings[i + 1][k]))
+        v0, v1 = i / (len(prof) - 1), (i + 1) / (len(prof) - 1)
+        for lp, uv in zip(f.loops, ((k / N, v0), ((k + 1) / N, v0), ((k + 1) / N, v1), (k / N, v1))):
+            lp[uvl].uv = uv
 me = bpy.data.meshes.new("LamparaMesh")
 bm.to_mesh(me)
 bm.free()
@@ -453,49 +578,11 @@ smooth(lamp)
 md = lamp.modifiers.new("Solid", "SOLIDIFY")
 md.thickness = 0.006
 md.offset = 0
-# wicker material
-def wicker_mat():
-    m, nt, b, o = base_mat("Mimbre")
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(tc.outputs["Object"], sep.inputs["Vector"])
-    at = nt.nodes.new("ShaderNodeMath")
-    at.operation = "ARCTAN2"
-    nt.links.new(sep.outputs["Y"], at.inputs[0])
-    nt.links.new(sep.outputs["X"], at.inputs[1])
-    mu = nt.nodes.new("ShaderNodeMath")
-    mu.operation = "MULTIPLY"
-    mu.inputs[1].default_value = 11.0
-    nt.links.new(at.outputs["Value"], mu.inputs[0])
-    mz = nt.nodes.new("ShaderNodeMath")
-    mz.operation = "MULTIPLY"
-    mz.inputs[1].default_value = 85.0
-    nt.links.new(sep.outputs["Z"], mz.inputs[0])
-    cb = nt.nodes.new("ShaderNodeCombineXYZ")
-    nt.links.new(mu.outputs["Value"], cb.inputs["X"])
-    nt.links.new(mz.outputs["Value"], cb.inputs["Y"])
-    br = nt.nodes.new("ShaderNodeTexBrick")
-    setin(br, "Scale", 1.0)
-    setin(br, "Mortar Size", 0.05)
-    setin(br, "Mortar Smooth", 0.3)
-    setin(br, "Bias", 0.0)
-    setin(br, "Brick Width", 1.0)
-    setin(br, "Row Height", 1.0)
-    setin(br, "Color1", (0.40, 0.19, 0.06, 1))
-    setin(br, "Color2", (0.28, 0.13, 0.04, 1))
-    setin(br, "Mortar", (0.12, 0.06, 0.02, 1))
-    nt.links.new(cb.outputs["Vector"], br.inputs["Vector"])
-    nt.links.new(br.outputs["Color"], b.inputs["Base Color"])
-    setin(b, "Roughness", 0.6)
-    setin(b, "Emission Color", (1.0, 0.36, 0.06, 1))
-    setin(b, "Emission Strength", 0.9)
-    bp = nt.nodes.new("ShaderNodeBump")
-    setin(bp, "Strength", 0.8)
-    setin(bp, "Distance", 0.003)
-    nt.links.new(br.outputs["Fac"], bp.inputs["Height"])
-    nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
-    return m
-lamp.data.materials.append(wicker_mat())
+# woven jute/straw: Poly Haven hessian_230, tinted straw-orange; the bulb's light glows through the gaps
+# (UV u wraps around: ~1.36 m of circumference / 0.25 m tile, v = 0.33 m of height)
+M_lamp = ph_mat("MAT_Lampara", "hessian_230", coord="UV", uv_scale=(5.5, 1.35), tint=(1.1, 0.8, 0.5),
+                rough_gain=1.0, normal=1.0, ao=0.5, emit=(1.0, 0.42, 0.08), emit_strength=1.6)
+lamp.data.materials.append(M_lamp)
 # wire + bulb
 cyl("Cable_lampara", (LAMP[0], LAMP[1], (LAMP[2] + 0.32 + WALL_H) / 2), 0.0018, WALL_H - LAMP[2] - 0.32, M_wire, 8)
 sphere("Foco", (LAMP[0], LAMP[1], LAMP[2] + 0.08), 0.032, M_bulb)
@@ -504,17 +591,18 @@ add_light("Luz_lampara_abajo", "SPOT", (LAMP[0], LAMP[1], LAMP[2] + 0.03), 22, (
           target=(LAMP[0], LAMP[1], 0.0), spot=110)
 
 # ------------------------------------------------------------------ layout (design coords)
-# +x = image right, wall with the map at y = 0, floor z = 0.
-# The banquette backs onto the SIDE WALL (x = SIDE_X) and FACES the table.
-# The table is long and parallel to the banquette (long axis = y).
-# Items follow the sketch: a row of salt shaker / plant / napkin holder along the
-# banquette side, the open book on the aisle side in the middle.
-SIDE_X = 1.35
+# +x = image right, wall with the map at y = 0, floor z = 0.  Positions follow the reference photo:
+#  - the long table stands by the left LED pillar and runs from the wall toward the camera;
+#  - the green banquette is right of it, its channelled back toward the right/camera side and its
+#    cream seat facing the table (so it faces left);
+#  - a small wall shelf with a cup sits at the right, beside the green pillar.
+# Items on the table keep the positions agreed before (salt / plant / napkins row + open book).
+SIDE_X = 0.40                          # outer face of the banquette back
 BANQ_Y0, BANQ_Y1 = 0.20, 1.80
-SEAT_X0, SEAT_X1 = 0.69, 1.19          # seat front .. seat back (back rolls: SEAT_X1 .. SIDE_X)
+SEAT_X0, SEAT_X1 = -0.26, 0.24         # seat front .. seat back (back rolls: SEAT_X1 .. SIDE_X)
 TBL_L, TBL_W = 1.30, 0.64
 TBL_Y0 = 0.35
-TBL_X1 = 0.62                          # table edge facing the banquette
+TBL_X1 = -0.33                         # table edge facing the banquette
 TBL_X0 = TBL_X1 - TBL_W
 cx, cy = (TBL_X0 + TBL_X1) / 2, TBL_Y0 + TBL_L / 2
 
@@ -523,14 +611,6 @@ def ty(t):   # t: 0 = end next to the map wall, 1 = far end
 
 def tx(f):   # f: 0 = banquette edge, 1 = aisle edge
     return TBL_X1 - f * TBL_W
-
-# side wall (gives the banquette something to lean on)
-bpy.ops.mesh.primitive_plane_add(size=1, location=(-SIDE_X, 1.8, WALL_H / 2))
-sw2 = bpy.context.object
-sw2.name = "Pared_lateral"
-sw2.scale = (4.2, WALL_H, 1)
-sw2.rotation_euler = (pi / 2, 0, pi / 2)
-sw2.data.materials.append(M_wall)
 
 # ------------------------------------------------------------------ banquette (green velvet) + cream seat
 by = (BANQ_Y0 + BANQ_Y1) / 2
@@ -552,10 +632,36 @@ for k, t in enumerate((0.22, 0.78)):
     cyl("Mesa_base_%d" % k, (cx, ty(t), 0.01), 0.22, 0.02, M_black, 48, bevel=0.004)
 
 # wood rail with warm LED underneath (as in the reference photo)
-M_rail = wood_mat("Madera_riel", (0.05, 0.022, 0.01), (0.12, 0.055, 0.025), (0.2, 0.1, 0.045), scale=(0.4, 14, 14), rough=0.4)
+# (rail material M_rail is defined with the other materials)
 rbox("Riel_madera", (-0.09, 0.03, 0.96), (1.06, 0.06, 0.06), M_rail, 0.004, 2)
 rbox("Riel_LED", (-0.09, 0.058, 0.922), (1.02, 0.008, 0.012), M_ledY, 0.001, 1)
 add_light("Riel_luz", "AREA", (-0.09, 0.1, 0.9), 14, (1.0, 0.6, 0.18), 0.03, size_y=1.0, target=(-0.09, 0.5, 0.78))
+
+# ---------- small wall shelf at the right (reference photo): coffee cup on a saucer + a menu card
+SH_TOP = 0.78
+rbox("Repisa", (0.955, 0.13, SH_TOP - 0.015), (0.47, 0.26, 0.03), M_shelf, 0.004, 2)
+for k, bx in enumerate((0.80, 1.12)):
+    rbox("Repisa_soporte_%d" % k, (bx, 0.12, SH_TOP - 0.065), (0.02, 0.2, 0.07), M_black, 0.002, 2)
+CUP = (1.06, 0.15)
+lathe("Plato", [(0, 0), (0.044, 0), (0.046, 0.003), (0.072, 0.011), (0.0745, 0.0155), (0.0725, 0.0155),
+                (0.0705, 0.0115), (0.044, 0.0045), (0, 0.0045)], (CUP[0], CUP[1], SH_TOP), M_porcelain)
+lathe("Taza", [(0, 0), (0.025, 0), (0.0275, 0.004), (0.030, 0.012), (0.036, 0.034), (0.042, 0.056),
+               (0.0435, 0.066), (0.0428, 0.0685), (0.0408, 0.0685), (0.0398, 0.064), (0.0335, 0.034),
+               (0.0275, 0.014), (0, 0.01)], (CUP[0], CUP[1], SH_TOP + 0.0045), M_porcelain)
+cyl("Cafe_taza", (CUP[0], CUP[1], SH_TOP + 0.0045 + 0.058), 0.0392, 0.002, M_coffee, 40)
+bpy.ops.mesh.primitive_torus_add(major_radius=0.0155, minor_radius=0.0038, major_segments=32, minor_segments=12,
+                                 location=MX((CUP[0] + 0.047, CUP[1], SH_TOP + 0.0045 + 0.038)),
+                                 rotation=(pi / 2, 0, 0))
+handle = bpy.context.object
+handle.name = "Taza_asa"
+handle.scale = (1.0, 1.0, 1.25)
+smooth(handle)
+handle.data.materials.append(M_porcelain)
+# menu card standing against the wall (front face toward +y)
+rbox("Carta_marco", (0.84, 0.065, SH_TOP + 0.085), (0.125, 0.006, 0.17), M_card, 0.002, 2)
+for k, ln in enumerate((0.085, 0.07, 0.085, 0.05, 0.08)):
+    rbox("Carta_linea_%d" % k, (0.795 + ln / 2, 0.0684, SH_TOP + 0.13 - k * 0.022),
+         (ln, 0.0008, 0.0035), M_ink, 0, 1)
 
 # ---------- book (open notebook placeholder): spine across the table, diamond page toward the wall
 K = 1.4
@@ -588,59 +694,119 @@ for k, ln in enumerate([0.108, 0.1, 0.108, 0.06]):
     yy = (0.07 - k * 0.04) * K
     child(rbox("Libro_linea_%d" % k, ((0.077 - (0.108 - ln) / 2) * K, yy, 0.0242), (ln * K, 0.0018, 0.0008), M_ink, 0, 1))
 
-# ---------- salt shaker (nearest the map wall)
+# ---------- salt shaker (nearest the map wall): glass body full of salt + perforated chrome cap
 sx, sy = tx(0.31), ty(0.22)
-cyl("Salero_vidrio", (sx, sy, TZ + 0.035), 0.025, 0.07, M_glass, 48, bevel=0.002)
-cyl("Salero_sal", (sx, sy, TZ + 0.03), 0.022, 0.058, M_salt, 32)
-cyl("Salero_tapa", (sx, sy, TZ + 0.078), 0.0265, 0.018, M_chrome, 48, bevel=0.0025)
-for k in range(7):
+lathe("Salero_vidrio", [(0, 0), (0.0205, 0), (0.0235, 0.004), (0.0248, 0.012), (0.0248, 0.056), (0.0232, 0.0625),
+                        (0.0215, 0.066), (0.0188, 0.066), (0.0195, 0.0615), (0.0215, 0.0565), (0.0215, 0.0125),
+                        (0.0185, 0.0065), (0, 0.0065)], (sx, sy, TZ), M_glass)
+lathe("Salero_sal", [(0, 0.0065), (0.0187, 0.0065), (0.0204, 0.0125), (0.0204, 0.0485), (0.0135, 0.0525),
+                     (0.006, 0.0518), (0, 0.0538)], (sx, sy, TZ), M_salt)
+lathe("Salero_tapa", [(0, 0.0762), (0.0185, 0.0762), (0.0232, 0.0748), (0.0254, 0.0715), (0.0258, 0.059),
+                      (0.0252, 0.0575), (0.0232, 0.0575), (0.0232, 0.0602), (0.0222, 0.0655), (0.0215, 0.0662),
+                      (0, 0.0662)], (sx, sy, TZ), M_chrome)
+for k in range(7):   # shaker holes
     a = 2 * pi * k / 6
-    rr = 0.013 if k < 6 else 0.0
-    cyl("Salero_hoyo_%d" % k, (sx + rr * cos(a), sy + rr * sin(a), TZ + 0.0875), 0.002, 0.002, M_black, 12)
+    rr = 0.0105 if k < 6 else 0.0
+    cyl("Salero_hoyo_%d" % k, (sx + rr * cos(a), sy + rr * sin(a), TZ + 0.0763), 0.0021, 0.0008, M_black, 12)
 
-# ---------- plant (small pot with long arching leaves), middle of the row
+# ---------- plant (bamboo-palm look): black pot, slender canes that arch outward, narrow drooping leaflets
 px_, py_ = tx(0.31), ty(0.45)
-rbox("Maceta", (px_, py_, TZ + 0.045), (0.095, 0.095, 0.09), M_black, 0.008, 3)
-cyl("Tierra", (px_, py_, TZ + 0.088), 0.04, 0.006, M_soil, 24)
-bm = bmesh.new()
-for i in range(46):
-    L = random.uniform(0.11, 0.24)
-    W = random.uniform(0.010, 0.016)
-    bend = random.uniform(0.25, 0.65)
-    segs = 8
-    tilt = random.uniform(radians(8), radians(58))
-    th = random.uniform(0, 2 * pi)
-    tw_ = random.uniform(-0.4, 0.4)
-    rx = random.uniform(0, 0.025)
-    M4 = (Matrix.Translation((-(px_ + rx * cos(th + 1)), py_ + rx * sin(th + 1), TZ + 0.09))
-          @ Matrix.Rotation(th, 4, "Z") @ Matrix.Rotation(tilt, 4, "Y") @ Matrix.Rotation(tw_, 4, "Z"))
-    left, right = [], []
-    for s in range(segs + 1):
-        t = s / segs
-        z = L * t
-        x = bend * L * t * t
-        w = W * (sin(pi * min(0.04 + t * 0.96, 1.0)) ** 0.55)
-        left.append(bm.verts.new(M4 @ Vector((x, -w, z))))
-        right.append(bm.verts.new(M4 @ Vector((x, w, z))))
-    for s in range(segs):
-        bm.faces.new((left[s], right[s], right[s + 1], left[s + 1]))
-me = bpy.data.meshes.new("HojasMesh")
-bm.to_mesh(me)
-bm.free()
-leaves = bpy.data.objects.new("Planta_hojas", me)
+lathe("Maceta", [(0, 0), (0.037, 0), (0.0395, 0.004), (0.0495, 0.085), (0.0515, 0.0895), (0.0515, 0.09),
+                 (0.0495, 0.09), (0.0478, 0.0885), (0.0465, 0.084), (0.036, 0.008), (0, 0.006)], (px_, py_, TZ), M_pot)
+cyl("Tierra", (px_, py_, TZ + 0.074), 0.0455, 0.008, M_soil, 32)
+Z_UP = Vector((0, 0, 1))
+z0 = TZ + 0.077
+pbm = bmesh.new()
+puv = pbm.loops.layers.uv.new("UVMap")
+
+def leaflet(P, d, L, W, droop, fold=0.0012, segs=5):
+    """Narrow lanceolate strip (3 verts across: edge, folded midrib, edge) from P along d, drooping."""
+    w = d.cross(Z_UP)
+    if w.length < 1e-4:
+        w = Vector((1, 0, 0))
+    w.normalize()
+    nrm = w.cross(d).normalized()
+    rows = []
+    for s_ in range(segs + 1):
+        t = s_ / segs
+        c = P + d * (L * t) + Vector((0, 0, -1)) * (droop * L * t * t)
+        ww = W * (sin(pi * min(0.06 + t * 0.94, 1.0)) ** 0.6)
+        rows.append((pbm.verts.new(MX(c - w * ww)), pbm.verts.new(MX(c + nrm * fold * (ww / W))),
+                     pbm.verts.new(MX(c + w * ww))))
+    for s_ in range(segs):
+        for (i0, i1) in ((0, 1), (1, 2)):
+            f = pbm.faces.new((rows[s_][i0], rows[s_][i1], rows[s_ + 1][i1], rows[s_ + 1][i0]))
+            for lp, uv in zip(f.loops, ((i0 / 2, s_ / segs), (i1 / 2, s_ / segs),
+                                         (i1 / 2, (s_ + 1) / segs), (i0 / 2, (s_ + 1) / segs))):
+                lp[puv].uv = uv
+
+stem_cu = bpy.data.curves.new("Tallos", "CURVE")
+stem_cu.dimensions = "3D"
+stem_cu.bevel_depth = 0.0016
+stem_cu.bevel_resolution = 1
+random.seed(5)
+NCANE = 11
+for i in range(NCANE):
+    th = 2 * pi * i / NCANE + random.uniform(-0.3, 0.3)
+    hdir = Vector((cos(th), sin(th), 0))
+    lc = random.uniform(0.20, 0.30)
+    lean, arch = random.uniform(0.05, 0.30), random.uniform(0.03, 0.20)
+    r0 = random.uniform(0.0, 0.014)
+    base = Vector((px_ + r0 * cos(th), py_ + r0 * sin(th), z0))
+
+    def cane(t, base=base, hdir=hdir, lc=lc, lean=lean, arch=arch):
+        return base + hdir * (lc * (lean * t + arch * t * t)) + Z_UP * (lc * t * (1 - 0.18 * t))
+
+    pts = [cane(k / 8) for k in range(9)]
+    spl = stem_cu.splines.new("POLY")
+    spl.points.add(len(pts) - 1)
+    for k, pt in enumerate(pts):
+        spl.points[k].co = (*MX(pt), 1)
+    nl = random.randint(6, 9)
+    for k in range(nl):
+        t = min(0.28 + 0.72 * (k + random.uniform(0, 0.4)) / nl, 0.97)
+        dvec = (cane(min(t + 0.02, 1.0)) - cane(max(t - 0.02, 0.0))).normalized()
+        side = dvec.cross(Z_UP).normalized() * (1 if k % 2 == 0 else -1)
+        ang = radians(random.uniform(32, 55))
+        dl = (dvec * cos(ang) + side * sin(ang)).normalized()
+        leaflet(cane(t), dl, random.uniform(0.06, 0.095) * (1 - 0.3 * t), random.uniform(0.005, 0.008),
+                random.uniform(0.25, 0.5))
+    leaflet(cane(1.0), (cane(1.0) - cane(0.96)).normalized(), 0.07, 0.006, 0.3)
+stems = bpy.data.objects.new("Planta_tallos", stem_cu)
+link(stems)
+stem_cu.materials.append(M_stem)
+pme = bpy.data.meshes.new("HojasMesh")
+pbm.to_mesh(pme)
+pbm.free()
+leaves = bpy.data.objects.new("Planta_hojas", pme)
 link(leaves)
-me.materials.append(M_leaf)
+pme.materials.append(M_leaf)
 smooth(leaves)
 
-# ---------- napkin holder (farthest from the wall), long side along the table
+# ---------- napkin holder (farthest from the wall): black metal tray with a standing stack of paper napkins
 nx, ny = tx(0.31), ty(0.73)
-rbox("Serv_base", (nx, ny, TZ + 0.003), (0.09, 0.17, 0.006), M_black, 0.002, 2)
-rbox("Serv_lado1", (nx, ny - 0.083, TZ + 0.035), (0.09, 0.004, 0.07), M_black, 0.001, 1)
-rbox("Serv_lado2", (nx, ny + 0.083, TZ + 0.035), (0.09, 0.004, 0.07), M_black, 0.001, 1)
-rbox("Serv_frente", (nx - 0.043, ny, TZ + 0.02), (0.004, 0.17, 0.04), M_black, 0.001, 1)
-nap = rbox("Serv_servilletas", (nx, ny, TZ + 0.042), (0.078, 0.158, 0.07), M_napkin, 0.002, 2)
+HW, HL = 0.092, 0.172
+random.seed(9)
+rbox("Serv_base", (nx, ny, TZ + 0.0025), (HW, HL, 0.005), M_black, 0.0015, 2)
+for sgn, nm in ((-1, "Serv_lado1"), (1, "Serv_lado2")):
+    rbox(nm, (nx, ny + sgn * (HL / 2 - 0.0015), TZ + 0.0275), (HW, 0.003, 0.05), M_black, 0.0012, 2)
+rbox("Serv_labio", (nx - HW / 2 + 0.0015, ny, TZ + 0.012), (0.003, HL, 0.02), M_black, 0.001, 2)
+NSH = 15
+span = HL - 0.012
+pitch = span / NSH
+for i in range(NSH):
+    yy = ny - span / 2 + pitch * (i + 0.5)
+    hgt = 0.058 + random.uniform(-0.006, 0.014)
+    lean = radians(random.uniform(-3.5, 3.5))
+    if i in (NSH - 5, 4):                           # a couple of napkins pulled forward
+        hgt += 0.012
+        lean = radians(random.choice((-1, 1)) * 12)
+    rbox("Serv_hoja_%d" % i, (nx + random.uniform(-0.003, 0.003), yy, TZ + 0.005 + hgt / 2),
+         (HW - 0.014, pitch - 0.0012, hgt), M_napkin, 0.0012, 2, rot=(lean, 0, 0))
 
 # ------------------------------------------------------------------ lights
+# World: Poly Haven HDRI "comfy_cafe" at low strength = believable warm interior ambient + reflections
+# (glass, chrome, varnish). Direction comes from the lights below: one dominant key, a cool fill, a warm rim.
 world = bpy.data.worlds.new("Mundo")
 scene.world = world
 try:
@@ -648,21 +814,42 @@ try:
 except Exception:
     pass
 wn = world.node_tree
-bgn = wn.nodes.get("Background") or wn.nodes.new("ShaderNodeBackground")
-bgn.inputs["Color"].default_value = (0.75, 0.8, 0.95, 1)
-bgn.inputs["Strength"].default_value = 0.15
-if not wn.nodes.get("World Output"):
-    wo = wn.nodes.new("ShaderNodeOutputWorld")
-    wn.links.new(bgn.outputs["Background"], wo.inputs["Surface"])
+wn.nodes.clear()
+hdri = None
+for res in ("2k", "1k", "4k"):
+    cand = os.path.join(PH_DIR, "comfy_cafe", "comfy_cafe_%s.hdr" % res)
+    if os.path.exists(cand):
+        hdri = cand
+        break
+w_out = wn.nodes.new("ShaderNodeOutputWorld")
+w_bg = wn.nodes.new("ShaderNodeBackground")
+wn.links.new(w_bg.outputs["Background"], w_out.inputs["Surface"])
+if hdri:
+    w_tc = wn.nodes.new("ShaderNodeTexCoord")
+    w_mp = wn.nodes.new("ShaderNodeMapping")
+    w_mp.inputs["Rotation"].default_value[2] = float(os.environ.get("HDRI_ROT", "0"))
+    w_env = wn.nodes.new("ShaderNodeTexEnvironment")
+    w_env.image = bpy.data.images.load(hdri, check_existing=True)
+    wn.links.new(w_tc.outputs["Generated"], w_mp.inputs["Vector"])
+    wn.links.new(w_mp.outputs["Vector"], w_env.inputs["Vector"])
+    wn.links.new(w_env.outputs["Color"], w_bg.inputs["Color"])
+    w_bg.inputs["Strength"].default_value = float(os.environ.get("HDRI_STRENGTH", "0.3"))
+else:
+    print("WARNING comfy_cafe HDRI missing, flat world colour used")
+    w_bg.inputs["Color"].default_value = (0.75, 0.8, 0.95, 1)
+    w_bg.inputs["Strength"].default_value = 0.15
 
-add_light("Luz_principal", "AREA", (0.8, 3.0, 3.0), 110, (1.0, 0.96, 0.9), 2.2, target=(0.3, 0.8, 1.2))
-add_light("Luz_relleno", "AREA", (-1.6, 2.4, 1.6), 50, (0.85, 0.9, 1.0), 2.0, target=(0.0, 0.4, 1.0))
-add_light("Luz_mesa", "AREA", (0.1, 1.0, 2.6), 60, (1.0, 0.85, 0.65), 1.0, target=(cx, cy, TZ))
-# LED wall wash (warm), left pillar
+# key (dominant, soft, from the right like the daylight in the photo), fill (cool, weak), rim (warm, from the wall side)
+add_light("DIR_Key", "AREA", (1.4, 3.0, 3.0), 110, (1.0, 0.96, 0.9), 2.2, target=(-0.1, 0.8, 1.0))
+add_light("DIR_Fill", "AREA", (-1.8, 2.4, 1.6), 45, (0.85, 0.9, 1.0), 2.0, target=(-0.1, 0.5, 1.0))
+add_light("DIR_Rim", "AREA", (-1.3, 0.9, 2.4), 45, (1.0, 0.82, 0.62), 0.6, target=(0.1, 1.3, 0.9))
+add_light("DIR_Mesa", "AREA", (cx + 0.3, 1.0, 2.6), 50, (1.0, 0.85, 0.65), 1.0, target=(cx, cy, TZ))
+# practicals: LED pillars (warm / green wash) and a warm strip under the Antarctica band of the map
 add_light("LED_izq_luz", "AREA", (-0.685, 0.14, WALL_H / 2), 25, (1.0, 0.6, 0.15), 0.05, size_y=3.0,
           target=(0.1, 1.0, WALL_H / 2))
 add_light("LED_der_luz", "AREA", (1.28, 0.12, WALL_H / 2), 15, (0.4, 1.0, 0.3), 0.04, size_y=3.0,
           target=(0.6, 1.0, WALL_H / 2))
+add_light("Mapa_luz", "AREA", (0.35, 0.06, 1.22), 5, (1.0, 0.6, 0.2), 0.8, size_y=0.03, target=(0.35, 0.0, 1.22))
 
 # ------------------------------------------------------------------ camera
 cam_d = bpy.data.cameras.new("Camara")
@@ -681,8 +868,8 @@ if VIEW == "top":
     for ob in (ce, bpy.data.objects["Viga"]):
         ob.hide_render = True
 else:
-    cam.location = MX((0.2, 3.3, 2.3))
-    point_at(cam, MX((0.3, 0.8, 1.3)))
+    cam.location = MX((-0.3, 3.3, 2.3))
+    point_at(cam, MX((-0.2, 0.8, 1.3)))
     cam_d.shift_y = 0.0
 scene.camera = cam
 
@@ -709,10 +896,10 @@ scene.cycles.glossy_bounces = 3
 scene.cycles.transmission_bounces = 6
 scene.cycles.sample_clamp_indirect = 4.0
 try:
-    scene.view_settings.view_transform = "Standard"
-except Exception:
-    pass
-scene.view_settings.exposure = float(os.environ.get("EXPOSURE", "-0.7"))
+    scene.view_settings.view_transform = "AgX"
+except TypeError:
+    scene.view_settings.view_transform = "Filmic"
+scene.view_settings.exposure = float(os.environ.get("EXPOSURE", "-0.4"))
 
 # GPU if possible
 use_gpu = os.environ.get("GPU", "0") == "1"
@@ -741,5 +928,8 @@ if VIEW == "cam":
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "cafeteria.blend"))
 r.filepath = os.path.join(OUT_DIR, name + ".png")
 r.image_settings.file_format = "PNG"
-bpy.ops.render.render(write_still=True)
-print("DONE", r.filepath)
+if os.environ.get("NORENDER") == "1":
+    print("BUILT (no render)")
+else:
+    bpy.ops.render.render(write_still=True)
+    print("DONE", r.filepath)

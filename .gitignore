@@ -11,3 +11,6 @@ dev-dist
 *.blend1
 /cafeteria_*.png
 /draft_*.png
+
+# Downloaded Poly Haven assets (python tools/blender/fetch_assets.py)
+tools/blender/assets/
