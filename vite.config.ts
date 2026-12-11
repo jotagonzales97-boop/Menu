@@ -18,7 +18,15 @@ const inlineTheme = (): Plugin => ({
 
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { target: 'es2022', cssCodeSplit: true },
+  build: {
+    target: 'es2022',
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 600, // the three.js chunk is big on purpose; scripts/check-budget.mjs polices it
+    rollupOptions: {
+      // three.js is big: its own chunk, loaded only by the 3D stage after the first paint.
+      output: { manualChunks: (id) => (id.includes('node_modules/three/') ? 'three' : undefined) },
+    },
+  },
   plugins: [
     preact(),
     inlineTheme(),

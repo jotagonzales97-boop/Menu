@@ -44,4 +44,5 @@ src/content/  business data (menu.json). Spanish allowed here.
 - Commit style: short imperative subject (`menu: add notebook zoom`).
 - Hooks (`.claude/settings.json`): after each edit the rules run on that file; before stopping, typecheck + tests run.
 - Skills: `new-module` (add a feature module), `restyle` (change look and feel).
-- Business content is placeholder until the owner provides it (`src/content/menu.json`). The scene image is a placeholder until the Blender render is delivered.
+- Business content is placeholder until the owner provides it (`src/content/menu.json`).
+- Menu entry = a real-time 3D stage (`src/modules/menu/stage/`, three.js): the cafe table from the Blender layout (`config/stage.ts`, same design coordinates as `tools/blender/build_cafe.py`) with the "New baby" pop-up card, a look-around camera and a different angle when the card opens. Every layer of the card is painted with canvas code (`paper.ts`), no image files. It loads lazily after the first paint; the Blender render (`config/scene.ts` hotspot) stays as poster and as fallback when WebGL fails. three.js has its own chunk and budget (`engine` in `scripts/check-budget.mjs`).

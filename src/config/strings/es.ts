@@ -19,6 +19,19 @@ export const es = {
     unavailable: 'Agotado',
     emptyMenu: 'El menú aún no tiene productos',
   },
+  stage: {
+    canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería. Arrastra para mirar alrededor.',
+    openCard: 'Abrir la tarjeta',
+    seeMenu: 'Ver el menú',
+    closeCard: 'Cerrar',
+    hint: 'Arrastra para mirar alrededor',
+    wallText: ['Aquí los Idiomas se mezclan', 'las Culturas se abrazan,', 'y el Café nos conecta.'],
+    card: {
+      cover: 'HOLA, PEQUEÑO',
+      tagTop: 'ENTREGA ESPECIAL',
+      tagBottom: 'TRATAR CON ASOMBRO',
+    },
+  },
 } as const;
 
 export type Strings = typeof es;

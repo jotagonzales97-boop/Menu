@@ -35,6 +35,13 @@ export const theme = {
     placeholder: '#E4D8C2',
     /** Floor colour at the bottom edge of the scene render: fills the screen below it on tall phones. */
     sceneFloor: '#A6835F',
+    /** Main call-to-action pill on the 3D stage (soft top, stronger bottom of the gradient). */
+    cta: '#F8B7C2',
+    ctaStrong: '#EE92A6',
+    onCta: '#3A1C24',
+    /** Quiet pill over the 3D stage. */
+    stagePill: 'rgba(47, 90, 68, 0.9)',
+    onStagePill: '#F6EAD0',
   },
   font: {
     body: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",

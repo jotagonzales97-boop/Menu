@@ -1,0 +1,287 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { stage } from '@/config/stage';
+import { clamp, easeInOut, fitDistance, lerp, orbitPosition, toRad } from '@/core/orbit';
+import { createCard } from './card';
+import { paperSettings } from './paper';
+import { buildProps } from './props';
+import { buildRoom, d, loadTextures, onTable } from './room';
+
+export type StageState = 'closed' | 'opening' | 'open' | 'closing';
+
+export interface WorldEvents {
+  /** The visitor tapped the card (not a drag). */
+  onTapCard(): void;
+  onState(state: StageState): void;
+}
+
+export interface World {
+  setOpen(open: boolean): void;
+  dispose(): void;
+}
+
+const CAM = stage.camera;
+
+/** Builds the 3D stage on `canvas`. Rejects if WebGL is not available. */
+export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents): Promise<World> {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = stage.light.exposure;
+
+  const anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  paperSettings.anisotropy = anisotropy;
+  // The title font may still be loading; wait a moment for it, never forever.
+  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 800))]);
+  const textures = await loadTextures(anisotropy);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(stage.color.background);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = stage.light.environment;
+
+  const root = new THREE.Group();
+  scene.add(root);
+  const lamp = buildRoom(root, textures);
+  buildProps(root);
+
+  // ------------------------------------------------------------------ the card on the table
+  const card = createCard();
+  const spot = onTable(stage.card.f, stage.card.t);
+  const unit = stage.card.unit;
+  card.root.scale.setScalar(unit);
+  card.root.position.copy(d(spot.x, spot.y, stage.room.tableTop)).add(new THREE.Vector3(0, 0.37 * unit, 0));
+  // card x -> viewer's right (-z), card y -> toward the banquette (-x), card z -> up
+  card.root.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)));
+  root.add(card.root);
+  const cardCentre = card.root.position.clone().add(new THREE.Vector3(0, 0.03, 0));
+
+  // ------------------------------------------------------------------ lights
+  const L = stage.light;
+  scene.add(new THREE.HemisphereLight(stage.color.ambientSky, stage.color.ambientGround, L.ambient));
+  const key = new THREE.DirectionalLight(stage.color.keyLight, L.key.intensity);
+  key.position.copy(d(...L.key.pos));
+  key.target.position.copy(cardCentre);
+  key.castShadow = true;
+  key.shadow.mapSize.set(L.shadowMap, L.shadowMap);
+  const sc = key.shadow.camera;
+  sc.left = sc.bottom = -0.9;
+  sc.right = sc.top = 0.9;
+  sc.near = 0.5;
+  sc.far = 9;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.0015;
+  const fill = new THREE.DirectionalLight(stage.color.fillLight, L.fill.intensity);
+  fill.position.copy(d(...L.fill.pos));
+  const rim = new THREE.DirectionalLight(stage.color.rimLight, L.rim.intensity);
+  rim.position.copy(d(...L.rim.pos));
+  scene.add(key, key.target, fill, rim);
+  lamp.light.castShadow = false;
+
+  // ------------------------------------------------------------------ camera
+  const camera = new THREE.PerspectiveCamera(CAM.fov, 1, CAM.near, CAM.far);
+  const view = { w: 1, h: 1 };
+  // progress 0 = closed, 1 = open; the visitor's look-around offsets sit on top of the pose
+  const s = { p: 0, target: 0, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
+  let state: StageState = 'closed';
+
+  const poseOf = (c: typeof CAM.closed | typeof CAM.open) => ({
+    az: toRad(c.azimuthDeg),
+    el: toRad(c.elevationDeg),
+    dist: fitDistance(c.frame[0], c.frame[1], CAM.fov, view.w / view.h),
+    lift: c.lift,
+  });
+
+  const placeCamera = (): void => {
+    const a = poseOf(CAM.closed);
+    const b = poseOf(CAM.open);
+    const e = easeInOut(Math.min(1, s.p / 0.75));
+    const az = lerp(a.az, b.az, e) + s.az;
+    const el = clamp(lerp(a.el, b.el, e) + s.el, toRad(CAM.minElevationDeg), toRad(CAM.maxElevationDeg));
+    const dist = lerp(a.dist, b.dist, e) * s.zoom;
+    const tgt = cardCentre.clone().add(new THREE.Vector3(0, lerp(a.lift, b.lift, e), 0));
+    const pos = orbitPosition([tgt.x, tgt.y, tgt.z], az, el, dist);
+    camera.position.set(pos[0], pos[1], pos[2]);
+    camera.lookAt(tgt);
+  };
+
+  const resize = (): void => {
+    const rect = canvas.getBoundingClientRect();
+    view.w = Math.max(2, Math.round(rect.width));
+    view.h = Math.max(2, Math.round(rect.height));
+    renderer.setSize(view.w, view.h, false);
+    camera.aspect = view.w / view.h;
+    camera.updateProjectionMatrix();
+    wake();
+  };
+
+  // ------------------------------------------------------------------ frame loop (only while something moves)
+  let raf = 0;
+  let last = 0;
+
+  const setState = (next: StageState): void => {
+    if (next !== state) {
+      state = next;
+      events.onState(next);
+    }
+  };
+
+  const tick = (now: number): void => {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    const moving = s.p !== s.target;
+    if (moving) {
+      const secs = reduceMotion ? 0.3 : s.target > s.p ? stage.card.openSeconds : stage.card.closeSeconds;
+      const step = dt / secs;
+      s.p = s.target > s.p ? Math.min(s.target, s.p + step) : Math.max(s.target, s.p - step);
+      // the look-around offsets settle back while the camera changes angle
+      const k = 1 - Math.exp(-1.6 * dt);
+      s.az = lerp(s.az, 0, k);
+      s.el = lerp(s.el, 0, k);
+      setState(s.target > 0 ? (s.p >= 1 ? 'open' : 'opening') : s.p <= 0 ? 'closed' : 'closing');
+    }
+    if (!s.dragging && (Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4)) {
+      const maxAz = toRad(CAM.maxAzimuthDeg);
+      s.az = clamp(s.az + s.vaz * dt, -maxAz, maxAz);
+      s.el += s.vel * dt;
+      const f = Math.exp(-CAM.inertia * dt);
+      s.vaz *= f;
+      s.vel *= f;
+    }
+
+    card.setOpen(s.p);
+    placeCamera();
+    renderer.render(scene, camera);
+
+    if (s.p !== s.target || s.dragging || Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4) wake();
+  };
+
+  function wake(): void {
+    if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+  }
+
+  // ------------------------------------------------------------------ pointer: look around, pinch, tap
+  const pointers = new Map<number, { x: number; y: number }>();
+  let moved = 0;
+  let downAt = 0;
+  let pinch = 0;
+  const raycaster = new THREE.Raycaster();
+
+  const onDown = (e: PointerEvent): void => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      moved = 0;
+      downAt = performance.now();
+      s.vaz = s.vel = 0;
+    }
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      pinch = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+    s.dragging = true;
+    wake();
+  };
+
+  const onMove = (e: PointerEvent): void => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    const dx = e.clientX - p.x;
+    const dy = e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      const now = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch > 0) s.zoom = clamp(s.zoom * (pinch / now), CAM.zoom[0], CAM.zoom[1]);
+      pinch = now;
+      moved += 20;
+    } else {
+      moved += Math.abs(dx) + Math.abs(dy);
+      const maxAz = toRad(CAM.maxAzimuthDeg);
+      s.az = clamp(s.az + dx * CAM.dragSpeed, -maxAz, maxAz);
+      s.el += dy * CAM.dragSpeed;
+      s.vaz = dx * CAM.dragSpeed * 60;
+      s.vel = dy * CAM.dragSpeed * 60;
+    }
+    wake();
+  };
+
+  const onUp = (e: PointerEvent): void => {
+    if (!pointers.has(e.pointerId)) return;
+    const wasSingle = pointers.size === 1;
+    pointers.delete(e.pointerId);
+    pinch = 0;
+    if (pointers.size === 0) s.dragging = false;
+    if (reduceMotion) s.vaz = s.vel = 0;
+    if (wasSingle && moved < 10 && performance.now() - downAt < 600) {
+      const r = canvas.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+      if (raycaster.intersectObject(card.hit, false).length > 0) events.onTapCard();
+    }
+    wake();
+  };
+
+  const onWheel = (e: WheelEvent): void => {
+    e.preventDefault();
+    s.zoom = clamp(s.zoom * Math.exp(e.deltaY * 0.001), CAM.zoom[0], CAM.zoom[1]);
+    wake();
+  };
+
+  const onLost = (e: Event): void => {
+    e.preventDefault();
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  const onRestored = (): void => wake();
+
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
+
+  return {
+    setOpen(open: boolean): void {
+      s.target = open ? 1 : 0;
+      setState(open ? 'opening' : s.p > 0 ? 'closing' : 'closed');
+      wake();
+    },
+    dispose(): void {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('wheel', onWheel);
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+        for (const mat of mats) {
+          for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose();
+          mat.dispose();
+        }
+      });
+      pmrem.dispose();
+      renderer.dispose();
+    },
+  };
+}

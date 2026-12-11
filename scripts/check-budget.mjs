@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const BUDGET_KB = { initial: 30, lazyChunk: 20, css: 8 };
+// `engine` is the three.js chunk: it loads only for the 3D stage, after the first paint, and is
+// precached by the PWA. Everything the first screen needs still fits in `initial`.
+const BUDGET_KB = { initial: 30, lazyChunk: 20, css: 8, engine: 160 };
 const dist = path.resolve('dist');
 const gz = (file) => zlib.gzipSync(fs.readFileSync(file)).length / 1024;
 
@@ -22,7 +24,7 @@ const report = (label, kb, limit) => {
 
 report('initial JS', [...initialJs].reduce((s, f) => s + gz(path.join(dist, f)), 0), BUDGET_KB.initial);
 for (const f of all.filter((f) => f.endsWith('.js') && !initialJs.has(`assets/${f}`))) {
-  report(`lazy ${f}`, gz(path.join(assetsDir, f)), BUDGET_KB.lazyChunk);
+  report(`lazy ${f}`, gz(path.join(assetsDir, f)), f.startsWith('three-') ? BUDGET_KB.engine : BUDGET_KB.lazyChunk);
 }
 for (const f of all.filter((f) => f.endsWith('.css'))) report(`css ${f}`, gz(path.join(assetsDir, f)), BUDGET_KB.css);
 

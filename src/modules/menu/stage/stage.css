@@ -1,0 +1,102 @@
+/* The 3D stage over the still image. Colors, spacing and motion come only from tokens. */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  margin: 0 auto;
+  max-width: var(--layout-max-width);
+  background: var(--color-scene-floor);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-zoom) var(--motion-ease);
+}
+
+.stage[data-ready] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.stage__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.stage__canvas:active {
+  cursor: grabbing;
+}
+
+/* Soft dark corners, like a lens. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 50% 45%, transparent 58%, var(--color-scrim) 135%);
+  opacity: 0.55;
+}
+
+.stage__hint {
+  position: absolute;
+  top: calc(var(--space-md) + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-stage-pill);
+  color: var(--color-on-stage-pill);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.stage__dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.stage__cta,
+.stage__pill {
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+.stage__cta {
+  padding: 14px 28px;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  color: var(--color-on-cta);
+  background: linear-gradient(var(--color-cta), var(--color-cta-strong));
+  box-shadow: 0 6px 22px var(--color-shadow);
+}
+
+.stage__cta:disabled {
+  opacity: 0.5;
+}
+
+.stage__pill {
+  padding: 10px 20px;
+  font-size: 14px;
+  color: var(--color-on-stage-pill);
+  background: var(--color-stage-pill);
+}
+
+.stage__cta:focus-visible,
+.stage__pill:focus-visible {
+  outline: 3px solid var(--color-on-stage-pill);
+  outline-offset: 3px;
+}

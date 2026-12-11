@@ -36,3 +36,7 @@ Env switches: `BOOK=1` (place the notebook; off by default), `CAM`/`AIM`/`LENS`/
 | Banquette seat cushion | `leather_white` |
 | Pendant lamp weave | `hessian_230` |
 | World light + reflections | HDRI `comfy_cafe` |
+
+## Textures for the web 3D stage
+
+`python tools/blender/export_stage_textures.py` shrinks the Poly Haven textures above (512 px WebP, velvet repainted green) into `src/assets/stage/`. The web stage (`src/modules/menu/stage/`) rebuilds this same layout in three.js from `src/config/stage.ts`; the continent outlines are shared through `src/config/worldMap.ts`.
