@@ -1,12 +1,16 @@
 import * as THREE from 'three';
+import { assets } from '@/config/assets';
 import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
 import { toRad, window01 } from '@/core/orbit';
-import { flower, ink, leafRing, rng, sheet } from './paper';
+import type { MenuData } from '@/core/menu/types';
+import { createMenuSheet } from './menuSheet';
+import { flower, ink, leafRing, paperSettings, rng, sheet } from './paper';
 
 const P = stage.paper;
 const W = stage.card.width;
 const H = stage.card.height;
+const DEPTH = stage.card.depth;
 
 /** The card, in its own units (10 x 7). Local axes: x right, y toward the hinge (far edge), z up out of the face. */
 export interface Card {
@@ -15,6 +19,12 @@ export interface Card {
   hit: THREE.Mesh;
   /** 0 = closed on the table, 1 = fully open. */
   setOpen(p: number): void;
+  /** Fills the menu sheet and the photo from the menu. */
+  setMenu(menu: MenuData): void;
+  /** Handles a tap: 'sheet' when a menu button was hit, 'card' when the card itself was. */
+  tap(ray: THREE.Raycaster): 'sheet' | 'card' | null;
+  /** Points (card units, local axes) the camera must keep on screen. */
+  framePoints(open: boolean): THREE.Vector3[];
 }
 
 const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number): T => {
@@ -221,17 +231,17 @@ function buildCoverOutside(): THREE.Group {
       }),
       1.75,
       1.75,
-      z0 + 0.05,
+      z0 + 0.05 * DEPTH,
     ),
   );
 
   const ring = (face: string, rx: number, ry: number, puff: number, n: number, seed: number, z: number, edge: string, spread?: number) =>
-    g.add(at(leafRing({ face, cx: WIN.cx, cy: WIN.cy, rx, ry, puff, n, seed, edge, spread }), 0, 0, z0 + z));
+    g.add(at(leafRing({ face, cx: WIN.cx, cy: WIN.cy, rx, ry, puff, n, seed, edge, spread }), 0, 0, z0 + z * DEPTH));
   ring(P.leafDark, WIN.rx - 4, WIN.ry - 4, 74, 15, 4, 0.13, P.rimDark, 0.12);
   ring(P.leaf, WIN.rx - 2, WIN.ry - 2, 58, 17, 9, 0.29, P.rimMid, 0.3);
 
   const nest = chickScene();
-  g.add(at(nest, -0.1, -1.78 + 0.0, z0 + 0.2));
+  g.add(at(nest, -0.1, -1.78 + 0.0, z0 + 0.2 * DEPTH));
 
   ring(P.leafLight, WIN.rx, WIN.ry, 42, 21, 6, 0.52, P.rimLight, 0.45);
 
@@ -252,7 +262,7 @@ function buildCoverOutside(): THREE.Group {
       }),
       0,
       0,
-      z0 + 0.66,
+      z0 + 0.66 * DEPTH,
     ),
   );
 
@@ -305,7 +315,7 @@ function buildCoverOutside(): THREE.Group {
       }),
       0,
       0,
-      z0 + 0.72,
+      z0 + 0.72 * DEPTH,
     ),
   );
 
@@ -326,7 +336,7 @@ function buildCoverOutside(): THREE.Group {
       }),
       0,
       -3.24,
-      z0 + 0.78,
+      z0 + 0.78 * DEPTH,
     ),
   );
 
@@ -337,7 +347,7 @@ function buildCoverOutside(): THREE.Group {
     [4.5, -0.1, 0.18, P.pink],
     [-4.3, -1, 0.2, P.butter],
   ];
-  for (const [x, y, s, col] of flowers) g.add(at(flower(s, col, P.butter), x, y, z0 + 0.8));
+  for (const [x, y, s, col] of flowers) g.add(at(flower(s, col, P.butter), x, y, z0 + 0.8 * DEPTH));
 
   const tag = sheet({
     w: 2.4,
@@ -369,7 +379,7 @@ function buildCoverOutside(): THREE.Group {
     },
   });
   tag.rotation.z = -0.1;
-  g.add(at(tag, 3.75, 2.72, z0 + 0.82));
+  g.add(at(tag, 3.75, 2.72, z0 + 0.82 * DEPTH));
   return g;
 }
 
@@ -471,6 +481,67 @@ function bush(w: number, h: number, face: string, seed: number, n: number, edge:
   });
 }
 
+
+/** A vertical product photo in a white paper frame; the picture is swapped without rebuilding. */
+function buildPhoto(): { group: THREE.Group; show(url: string): void } {
+  const fw = 2.7;
+  const fh = 3.5;
+  const k = 3.4;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(fw * 100 * k);
+  canvas.height = Math.round(fh * 100 * k);
+  const c = canvas.getContext('2d');
+  if (!c) throw new Error('2d canvas unavailable');
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = paperSettings.anisotropy;
+  let current = '';
+
+  const paint = (img: HTMLImageElement | null): void => {
+    c.setTransform(k, 0, 0, k, 0, 0);
+    c.fillStyle = P.white;
+    c.fillRect(0, 0, fw * 100, fh * 100);
+    const x = 18;
+    const y = 18;
+    const w = fw * 100 - 36;
+    const h = fh * 100 - 62;
+    c.save();
+    ink.rr(c, x, y, w, h, 10);
+    c.clip();
+    c.fillStyle = P.sky;
+    c.fillRect(x, y, w, h);
+    if (img && img.naturalWidth > 0) {
+      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const iw = img.naturalWidth * s;
+      const ih = img.naturalHeight * s;
+      c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+    }
+    c.restore();
+    tex.needsUpdate = true;
+  };
+  paint(null);
+
+  const geo = new THREE.PlaneGeometry(fw, fh);
+  const face = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  face.castShadow = true;
+  face.receiveShadow = true;
+  const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: P.edge, roughness: 0.9, side: THREE.BackSide }));
+  back.position.z = -0.03;
+  const group = new THREE.Group();
+  group.add(face, back);
+  return {
+    group,
+    show(url: string): void {
+      const src = url || assets.product.placeholder;
+      if (src === current) return;
+      current = src;
+      const img = new Image();
+      img.onload = () => src === current && paint(img);
+      img.src = src;
+    },
+  };
+}
+
 interface Popup {
   pivot: THREE.Group;
   from: number;
@@ -526,10 +597,13 @@ export function createCard(): Card {
   addPopup(backBush, 0, 0.9, 0.05, 0.32, 0.66);
   addPopup(midBush, -0.5, -0.3, 0.09, 0.4, 0.72);
   addPopup(frontBush, 1.4, -1.5, 0.13, 0.48, 0.78);
-  const family = chickScene();
-  family.scale.setScalar(0.9);
-  family.position.y = 1.0;
-  addPopup(family, -1.4, -0.6, 0.12, 0.56, 0.9);
+  const photo = buildPhoto();
+  photo.group.position.y = 1.75;
+  addPopup(photo.group, -0.5, 0.15, 0.1, 0.5, 0.86);
+  // layers sit close together, like the paper stack of the original card
+  backBush.parent?.position.set(0, 0.7, 0.05);
+  midBush.parent?.position.set(-0.4, 0.45, 0.075);
+  frontBush.parent?.position.set(1.5, -0.1, 0.125);
 
   // cover: hinged on the far edge, outside layers on top, the sky printed underneath
   const hinge = new THREE.Group();
@@ -544,6 +618,9 @@ export function createCard(): Card {
   hinge.add(leaf);
   root.add(hinge);
 
+  const menuSheet = createMenuSheet((p) => photo.show(p?.image ?? ''));
+  root.add(menuSheet.group);
+
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W, H, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.z = 0.4;
   root.add(hit);
@@ -555,6 +632,22 @@ export function createCard(): Card {
     setOpen(p: number): void {
       hinge.rotation.x = -openRad * window01(p, 0.0, 0.62);
       for (const u of popups) u.pivot.rotation.x = (Math.PI / 2) * window01(p, u.from, u.to);
+      menuSheet.setOpen(p);
+    },
+    setMenu: (menu) => menuSheet.setMenu(menu),
+    tap(ray): 'sheet' | 'card' | null {
+      if (menuSheet.tap(ray)) return 'sheet';
+      return ray.intersectObject(hit, false).length > 0 ? 'card' : null;
+    },
+    framePoints(open): THREE.Vector3[] {
+      const pts: THREE.Vector3[] = [];
+      for (const x of [-W / 2, W / 2]) {
+        for (const y of [-H / 2, H / 2]) pts.push(new THREE.Vector3(x, y, -0.4), new THREE.Vector3(x, y, 1));
+        if (open) {
+          pts.push(new THREE.Vector3(x, H / 2, 6.6), new THREE.Vector3(x, -H / 2 - stage.card.sheet.panelDepth * 2, -0.37));
+        }
+      }
+      return pts;
     },
   };
 }

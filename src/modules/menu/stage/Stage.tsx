@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { S } from '@/config/strings';
+import { menu } from '../state';
 import type { StageState, World } from './world';
 import './stage.css';
 
@@ -10,7 +11,7 @@ export type StageStatus = 'ready' | 'failed';
  * The 3D table with the pop-up card. The heavy part (three.js + the scene) is a separate chunk
  * that loads after the first paint; until it is ready the caller keeps showing the still image.
  */
-export function Stage({ onStatus, onMenu }: { onStatus: (s: StageStatus) => void; onMenu: (from: DOMRect) => void }) {
+export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
   const ready = useSignal(false);
@@ -25,7 +26,6 @@ export function Stage({ onStatus, onMenu }: { onStatus: (s: StageStatus) => void
         const el = canvas.current;
         if (dead || !el) return;
         w = await mod.createWorld(el, {
-          onTapCard: () => w?.setOpen(true),
           onState: (s) => (state.value = s),
         });
         if (dead) {
@@ -33,6 +33,7 @@ export function Stage({ onStatus, onMenu }: { onStatus: (s: StageStatus) => void
           return;
         }
         world.current = w;
+        w.setMenu(menu.value);
         ready.value = true;
         onStatus('ready');
       } catch {
@@ -45,6 +46,11 @@ export function Stage({ onStatus, onMenu }: { onStatus: (s: StageStatus) => void
     };
   }, []);
 
+  // a newer menu (the one background refresh) updates the sheet and the photo
+  useEffect(() => {
+    world.current?.setMenu(menu.value);
+  }, [menu.value]);
+
   const isOpen = state.value === 'open' || state.value === 'opening';
 
   return (
@@ -55,14 +61,9 @@ export function Stage({ onStatus, onMenu }: { onStatus: (s: StageStatus) => void
           <p class="stage__hint">{S.stage.hint}</p>
           <div class="stage__dock">
             {isOpen ? (
-              <>
-                <button type="button" class="stage__cta" onClick={(e) => onMenu(e.currentTarget.getBoundingClientRect())}>
-                  {S.stage.seeMenu}
-                </button>
-                <button type="button" class="stage__pill" onClick={() => world.current?.setOpen(false)}>
-                  {S.stage.closeCard}
-                </button>
-              </>
+              <button type="button" class="stage__pill" onClick={() => world.current?.setOpen(false)}>
+                {S.stage.closeCard}
+              </button>
             ) : (
               <button type="button" class="stage__cta" disabled={state.value === 'closing'} onClick={() => world.current?.setOpen(true)}>
                 {S.stage.openCard}

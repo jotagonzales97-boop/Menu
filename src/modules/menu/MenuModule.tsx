@@ -22,7 +22,7 @@ export function MenuModule() {
       <div class="poster" inert={stage.value === 'ready'}>
         <Scene onOpen={(rect) => (from.value = rect)} />
       </div>
-      {stage.value !== 'failed' && <Stage onStatus={(s) => (stage.value = s)} onMenu={(rect) => (from.value = rect)} />}
+      {stage.value !== 'failed' && <Stage onStatus={(s) => (stage.value = s)} />}
       {from.value && <Notebook menu={menu.value} from={from.value} onClose={() => (from.value = null)} />}
     </>
   );

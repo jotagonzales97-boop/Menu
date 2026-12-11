@@ -85,7 +85,7 @@ export const stage = {
   /** Where the things on the table stand: fractions across the width (0 = banquette edge) and along the length. */
   props: {
     salt: { f: 0.31, t: 0.22 },
-    plant: { f: 0.31, t: 0.45 },
+    plant: { f: 0.31, t: 0.93 },
     napkins: { f: 0.31, t: 0.73 },
   },
 
@@ -113,6 +113,10 @@ export const stage = {
     coverOpenDeg: 112,
     openSeconds: 2.4,
     closeSeconds: 1.8,
+    /** Paper layers sit this much closer together than their drawn spacing (1 = as drawn). */
+    depth: 0.5,
+    /** The menu sheet that unfolds toward the visitor: two panels of this size (card units). */
+    sheet: { width: 9.6, panelDepth: 3.2 },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */
@@ -120,10 +124,13 @@ export const stage = {
     fov: 30,
     near: 0.05,
     far: 30,
-    /** Card closed: high angle over the table (like the Signable card). */
-    closed: { elevationDeg: 46, azimuthDeg: -12, frame: [0.18, 0.36] as readonly [number, number], lift: 0.05 },
-    /** Card open: lower angle, looking at the standing scene. */
-    open: { elevationDeg: 24, azimuthDeg: 0, frame: [0.27, 0.34] as readonly [number, number], lift: 0.1 },
+    /**
+     * Poses. The distance is computed so the whole card (and, open, the standing page and the menu
+     * sheet) fits the screen at ANY aspect ratio; `margin` is the fraction of the half-screen used,
+     * `shiftY` lifts the content above the centre to leave room for the buttons.
+     */
+    closed: { elevationDeg: 46, azimuthDeg: -12, margin: 0.9, shiftY: 0.06 },
+    open: { elevationDeg: 30, azimuthDeg: 0, margin: 0.93, shiftY: 0.02 },
     /** How far the visitor may look around (radians / degrees), and zoom limits. */
     maxAzimuthDeg: 55,
     minElevationDeg: 14,

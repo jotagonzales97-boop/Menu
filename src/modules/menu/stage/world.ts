@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { stage } from '@/config/stage';
-import { clamp, easeInOut, fitDistance, lerp, orbitPosition, toRad } from '@/core/orbit';
+import type { MenuData } from '@/core/menu/types';
+import { clamp, easeInOut, lerp, orbitPosition, toRad } from '@/core/orbit';
 import { createCard } from './card';
 import { paperSettings } from './paper';
 import { buildProps } from './props';
@@ -10,13 +11,12 @@ import { buildRoom, d, loadTextures, onTable } from './room';
 export type StageState = 'closed' | 'opening' | 'open' | 'closing';
 
 export interface WorldEvents {
-  /** The visitor tapped the card (not a drag). */
-  onTapCard(): void;
   onState(state: StageState): void;
 }
 
 export interface World {
   setOpen(open: boolean): void;
+  setMenu(menu: MenuData): void;
   dispose(): void;
 }
 
@@ -58,14 +58,13 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   // card x -> viewer's right (-z), card y -> toward the banquette (-x), card z -> up
   card.root.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)));
   root.add(card.root);
-  const cardCentre = card.root.position.clone().add(new THREE.Vector3(0, 0.03, 0));
 
   // ------------------------------------------------------------------ lights
   const L = stage.light;
   scene.add(new THREE.HemisphereLight(stage.color.ambientSky, stage.color.ambientGround, L.ambient));
   const key = new THREE.DirectionalLight(stage.color.keyLight, L.key.intensity);
   key.position.copy(d(...L.key.pos));
-  key.target.position.copy(cardCentre);
+  key.target.position.copy(card.root.position);
   key.castShadow = true;
   key.shadow.mapSize.set(L.shadowMap, L.shadowMap);
   const sc = key.shadow.camera;
@@ -89,21 +88,65 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const s = { p: 0, target: 0, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
   let state: StageState = 'closed';
 
-  const poseOf = (c: typeof CAM.closed | typeof CAM.open) => ({
-    az: toRad(c.azimuthDeg),
-    el: toRad(c.elevationDeg),
-    dist: fitDistance(c.frame[0], c.frame[1], CAM.fov, view.w / view.h),
-    lift: c.lift,
-  });
+  interface Pose {
+    az: number;
+    el: number;
+    dist: number;
+    tgt: THREE.Vector3;
+  }
+  let poses: { closed: Pose; open: Pose } | null = null;
+
+  /**
+   * Finds the camera distance and target so every frame point lands inside the screen with the
+   * wanted margin, for the current aspect ratio. This is what keeps the card from being cut off
+   * on phones, tall windows and desktop alike.
+   */
+  const fitPose = (cfg: typeof CAM.closed | typeof CAM.open, local: THREE.Vector3[]): Pose => {
+    const az = toRad(cfg.azimuthDeg);
+    const el = toRad(cfg.elevationDeg);
+    const pts = local.map((v) => card.root.localToWorld(v.clone()));
+    const tgt = pts.reduce((acc, v) => acc.add(v), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+    const probe = new THREE.PerspectiveCamera(CAM.fov, view.w / view.h, 0.01, 50);
+    const tanHalf = Math.tan(toRad(CAM.fov) / 2);
+    let dist = 1.5;
+    for (let i = 0; i < 10; i++) {
+      const pos = orbitPosition([tgt.x, tgt.y, tgt.z], az, el, dist);
+      probe.position.set(pos[0], pos[1], pos[2]);
+      probe.lookAt(tgt);
+      probe.updateMatrixWorld(true);
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const v of pts) {
+        const n = v.clone().project(probe);
+        minX = Math.min(minX, n.x);
+        maxX = Math.max(maxX, n.x);
+        minY = Math.min(minY, n.y);
+        maxY = Math.max(maxY, n.y);
+      }
+      dist = clamp(dist * Math.max((maxX - minX) / 2, (maxY - minY) / 2) / cfg.margin, 0.25, 8);
+      const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
+      tgt.addScaledVector(right, ((minX + maxX) / 2) * dist * tanHalf * probe.aspect);
+      tgt.addScaledVector(up, ((minY + maxY) / 2 - cfg.shiftY) * dist * tanHalf);
+    }
+    return { az, el, dist, tgt };
+  };
+
+  const refit = (): void => {
+    root.updateMatrixWorld(true);
+    poses = { closed: fitPose(CAM.closed, card.framePoints(false)), open: fitPose(CAM.open, card.framePoints(true)) };
+  };
 
   const placeCamera = (): void => {
-    const a = poseOf(CAM.closed);
-    const b = poseOf(CAM.open);
+    if (!poses) return;
+    const { closed: a, open: b } = poses;
     const e = easeInOut(Math.min(1, s.p / 0.75));
     const az = lerp(a.az, b.az, e) + s.az;
     const el = clamp(lerp(a.el, b.el, e) + s.el, toRad(CAM.minElevationDeg), toRad(CAM.maxElevationDeg));
     const dist = lerp(a.dist, b.dist, e) * s.zoom;
-    const tgt = cardCentre.clone().add(new THREE.Vector3(0, lerp(a.lift, b.lift, e), 0));
+    const tgt = a.tgt.clone().lerp(b.tgt, e);
     const pos = orbitPosition([tgt.x, tgt.y, tgt.z], az, el, dist);
     camera.position.set(pos[0], pos[1], pos[2]);
     camera.lookAt(tgt);
@@ -116,6 +159,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     renderer.setSize(view.w, view.h, false);
     camera.aspect = view.w / view.h;
     camera.updateProjectionMatrix();
+    refit();
     wake();
   };
 
@@ -226,7 +270,9 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     if (wasSingle && moved < 10 && performance.now() - downAt < 600) {
       const r = canvas.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      if (raycaster.intersectObject(card.hit, false).length > 0) events.onTapCard();
+      const hit = card.tap(raycaster);
+      if (hit === 'card' && s.target === 0) api.setOpen(true);
+      if (hit === 'sheet') wake();
     }
     wake();
   };
@@ -255,7 +301,11 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   observer.observe(canvas);
   resize();
 
-  return {
+  const api: World = {
+    setMenu: (menu) => {
+      card.setMenu(menu);
+      wake();
+    },
     setOpen(open: boolean): void {
       s.target = open ? 1 : 0;
       setState(open ? 'opening' : s.p > 0 ? 'closing' : 'closed');
@@ -284,4 +334,5 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       renderer.dispose();
     },
   };
+  return api;
 }

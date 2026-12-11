@@ -1,0 +1,28 @@
+import type { Cents, MenuData } from './types';
+
+/** What the visitor has picked so far: product id -> quantity. Immutable, cheap to copy. */
+export type Order = ReadonlyMap<string, number>;
+
+export const emptyOrder: Order = new Map();
+export const MAX_QTY = 20;
+
+/** New order with the quantity of one product changed by `delta` (never below 0 or above MAX_QTY). */
+export function changeQty(order: Order, productId: string, delta: number): Order {
+  const next = new Map(order);
+  const qty = Math.min(MAX_QTY, Math.max(0, (order.get(productId) ?? 0) + delta));
+  if (qty === 0) next.delete(productId);
+  else next.set(productId, qty);
+  return next;
+}
+
+export const orderCount = (order: Order): number => [...order.values()].reduce((sum, q) => sum + q, 0);
+
+/** Total in cents. Unknown or unavailable products are ignored, so a stale order never overcharges. */
+export function orderTotal(menu: MenuData, order: Order): Cents {
+  let total = 0;
+  for (const p of menu.products) {
+    const qty = order.get(p.id);
+    if (qty && p.available) total += p.price * qty;
+  }
+  return total;
+}

@@ -22,9 +22,16 @@ export const es = {
   stage: {
     canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería. Arrastra para mirar alrededor.',
     openCard: 'Abrir la tarjeta',
-    seeMenu: 'Ver el menú',
     closeCard: 'Cerrar',
     hint: 'Arrastra para mirar alrededor',
+    sheet: {
+      yourOrder: 'Tu pedido',
+      noItems: 'Aún no hay nada',
+      items: (n: number) => (n === 1 ? '1 producto' : `${n} productos`),
+      total: 'Total',
+      soldOut: 'Agotado',
+      emptyMenu: 'El menú aún no tiene productos',
+    },
     wallText: ['Aquí los Idiomas se mezclan', 'las Culturas se abrazan,', 'y el Café nos conecta.'],
     card: {
       cover: 'HOLA, PEQUEÑO',
