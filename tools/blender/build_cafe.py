@@ -86,7 +86,7 @@ def mix_rgba(nt, blend, fac, a, b):
 
 def ph_mat(name, aid, size=1.0, coord="OBJECT", uv_scale=(1.0, 1.0), rot_z=0.0, offset=(0, 0, 0),
            tint=None, recolor=None, ref_lum=0.11, rough=None, rough_gain=1.0, normal=0.6, ao=0.6,
-           coat=0.0, coat_rough=0.1, sheen=0.0, sheen_tint=None, emit=None, emit_strength=0.0):
+           coat=0.0, coat_rough=0.1, sheen=0.0, sheen_tint=None, emit=None, emit_strength=0.0, pile=None):
     """Principled material from a Poly Haven texture set (diff / arm / nor_gl).
 
     coord OBJECT: box projection in object space, `size` = metres per texture tile (no UVs needed).
@@ -160,6 +160,20 @@ def ph_mat(name, aid, size=1.0, coord="OBJECT", uv_scale=(1.0, 1.0), rot_z=0.0, 
         nm.inputs["Strength"].default_value = normal
         nt.links.new(nor.outputs["Color"], nm.inputs["Color"])
         nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    if pile:   # (noise scale, strength): fine fuzzy grain on top of the scanned normal
+        oc = nt.nodes.new("ShaderNodeTexCoord")
+        nz = nt.nodes.new("ShaderNodeTexNoise")
+        setin(nz, "Scale", pile[0])
+        setin(nz, "Detail", 8.0)
+        setin(nz, "Roughness", 0.7)
+        nt.links.new(oc.outputs["Object"], nz.inputs["Vector"])
+        bp = nt.nodes.new("ShaderNodeBump")
+        setin(bp, "Strength", pile[1])
+        setin(bp, "Distance", 0.002)
+        nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
+        if nor and normal > 0:
+            nt.links.new(nm.outputs["Normal"], bp.inputs["Normal"])
+        nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
     setin(b, "Coat Weight", coat)
     setin(b, "Coat Roughness", coat_rough)
     if sheen:
@@ -286,7 +300,7 @@ def parent_to(child, parent):
     child.parent = parent
 
 # ------------------------------------------------------------------ dimensions
-WALL_H = 3.3
+WALL_H = 3.6
 TZ = 0.77                # table top height
 TABLE_C = (0.00, 0.52)  # table centre (x, y)
 
@@ -302,27 +316,25 @@ M_wall_side = ph_mat("MAT_ParedLateral", "white_stucco", coord="UV", uv_scale=(4
 M_ceil = ph_mat("MAT_Techo", "white_stucco", coord="UV", uv_scale=(7 / TILE, 4.2 / TILE),
                 tint=(1.1, 1.1, 1.15), normal=0.3, ao=0.0)
 M_floor = ph_mat("MAT_Piso", "dark_wooden_planks", coord="UV", uv_scale=(7 / 1.4, 4.2 / 1.4),
-                 tint=(2.3, 1.7, 1.15), rough_gain=0.55, normal=0.8, coat=0.3, coat_rough=0.08)
+                 tint=(2.3, 1.7, 1.15), rough_gain=0.6, normal=0.8, coat=0.25, coat_rough=0.2)
 M_black = simple_mat("MAT_NegroMate", (0.025, 0.025, 0.028), 0.38, 0.0)
 M_pillarL = simple_mat("MAT_PilarMarco", (0.03, 0.03, 0.032), 0.3, Coat_Weight=0.3)
 M_pillarR = simple_mat("MAT_PilarVerde", (0.012, 0.05, 0.025), 0.3, Coat_Weight=0.3)
 M_ledY = emit_mat("MAT_LEDcalido", (1.0, 0.62, 0.12), 30)
 M_ledG = emit_mat("MAT_LEDverde", (0.35, 1.0, 0.25), 10)
 # green channel-tufted velvet: Poly Haven velour pile, repainted green keeping its luminance
-M_velvet = ph_mat("MAT_Terciopelo", "velour_velvet", size=0.45, recolor=(0.075, 0.21, 0.04),
-                  normal=0.7, ao=0.5, sheen=1.0, sheen_tint=(0.35, 0.65, 0.2))
-M_darkfab = ph_mat("MAT_BaseVerde", "velour_velvet", size=0.45, recolor=(0.02, 0.07, 0.02),
+M_velvet = ph_mat("MAT_Terciopelo", "velour_velvet", size=0.2, recolor=(0.075, 0.15, 0.04), rough=0.9,
+                  normal=1.6, ao=0.8, sheen=1.0, sheen_tint=(0.42, 0.62, 0.22), pile=(1200, 0.9))
+M_darkfab = ph_mat("MAT_BaseVerde", "velour_velvet", size=0.45, recolor=(0.03, 0.065, 0.02),
                    normal=0.7, ao=0.5, sheen=0.6, sheen_tint=(0.2, 0.4, 0.15))
 M_cream = ph_mat("MAT_CojinCrema", "leather_white", size=0.5, tint=(1.25, 1.2, 0.95),
                  rough_gain=0.9, normal=0.8, ao=0.5, coat=0.08)
 M_tableWood = ph_mat("MAT_MesaMadera", "smoked_walnut_veneer", size=1.0, rot_z=pi / 2,   # grain along the table
-                     tint=(0.85, 0.55, 0.32), rough_gain=0.75, normal=0.5, ao=0.4, coat=0.5, coat_rough=0.07)
+                     tint=(0.50, 0.28, 0.14), rough_gain=0.8, normal=0.5, ao=0.4, coat=0.45, coat_rough=0.16)
 M_shelf = ph_mat("MAT_Repisa", "smoked_walnut_veneer", size=0.8, tint=(0.5, 0.32, 0.19),
                  rough_gain=0.8, normal=0.5, ao=0.4, coat=0.3, coat_rough=0.1)
-M_rail = ph_mat("MAT_Riel", "natural_walnut_veneer", size=0.7, tint=(0.42, 0.26, 0.17),
-                rough_gain=0.8, normal=0.6, ao=0.4, coat=0.3)
 # glossy black calligraphy (reads black, not brown, in the photo)
-M_text = simple_mat("MAT_TextoNegro", (0.03, 0.03, 0.032), 0.3, 0.0, Coat_Weight=0.4)
+M_text = simple_mat("MAT_TextoNegro", (0.018, 0.018, 0.02), 0.42, 0.0, Coat_Weight=0.12)
 M_soil = simple_mat("MAT_Tierra", (0.02, 0.014, 0.01), 0.95)
 M_stem = simple_mat("MAT_Tallo", (0.13, 0.17, 0.05), 0.5)
 M_pot = simple_mat("MAT_MacetaNegra", (0.03, 0.03, 0.033), 0.32, 0.0, Coat_Weight=0.4)
@@ -422,13 +434,21 @@ ce.data.materials.append(M_ceil)
 rbox("Viga", (0.3, 0.38, WALL_H - 0.17), (4.5, 0.75, 0.34), simple_mat("MAT_Viga", (0.8, 0.8, 0.83), 0.9), 0.01)
 
 # side walls (give bounce light / enclose)
-bpy.ops.mesh.primitive_plane_add(size=1, location=(2.6, 1.8, WALL_H / 2))
+bpy.ops.mesh.primitive_plane_add(size=1, location=(3.5, 1.8, WALL_H / 2))
 sw = bpy.context.object
 sw.name = "Pared_izq"
 sw.scale = (4.2, WALL_H, 1)
 sw.rotation_euler = (pi / 2, 0, pi / 2)
 sw.data.materials.append(M_wall_side)
 sw.rotation_euler = (pi / 2, 0, -pi / 2)
+
+# far wall (design x = +3.0): closes the view when the camera looks across the table toward the banquette
+bpy.ops.mesh.primitive_plane_add(size=1, location=(-3.0, 1.8, WALL_H / 2))
+sw3 = bpy.context.object
+sw3.name = "Pared_der"
+sw3.scale = (4.2, WALL_H, 1)
+sw3.rotation_euler = (pi / 2, 0, -pi / 2)
+sw3.data.materials.append(M_wall_side)
 
 # ------------------------------------------------------------------ pillars with LED
 def pillar(name, x0, x1, mat_frame, mat_led, led_x, led_w=0.014, depth=0.11, ribs=(0.06, 0.22, 0.38, 0.62, 0.96)):
@@ -444,8 +464,8 @@ def pillar(name, x0, x1, mat_frame, mat_led, led_x, led_w=0.014, depth=0.11, rib
         rbox("%s_costilla_%d" % (name, j), (x0 + fx * w, depth + 0.02, h / 2), (0.011, 0.04, h), mat_frame, 0.002, 2)
     return ledo
 
-pillar("PilarIzq", -0.95, -0.62, M_pillarL, M_ledY, -0.685)
-pillar("PilarDer", 1.21, 1.35, M_pillarR, M_ledG, 1.28, 0.01, 0.09, ribs=(0.08, 0.92))
+pillar("PilarIzq", -1.32, -0.99, M_pillarL, M_ledY, -1.055)
+pillar("PilarDer", 1.68, 1.82, M_pillarR, M_ledG, 1.75, 0.01, 0.09, ribs=(0.08, 0.92))
 
 # ------------------------------------------------------------------ world map
 def miller(lon, lat, R):
@@ -488,9 +508,9 @@ LAND = {
  "Antartida": [(-178,-71),(-150,-72),(-120,-73),(-100,-71),(-80,-68),(-72,-64.5),(-62,-65),(-64,-70),(-60,-74),(-30,-77),(0,-72),(30,-70),(60,-68),(90,-67),(120,-67),(150,-69),(170,-71),(178,-74),(150,-78),(100,-79),(50,-80),(0,-80),(-50,-80),(-100,-79),(-150,-78),(-178,-76)],
 }
 
-MAP_W = 1.10                                  # metres, lon -170..180
+MAP_W = 1.85                                  # metres, lon -170..180
 R = MAP_W / radians(350)
-MAP_CENTER = (0.40, 0.0, 1.62)                # on the wall (x, y, z)
+MAP_CENTER = (0.62, 0.0, 1.78)                # on the wall (x, y, z)
 map_root = bpy.data.objects.new("Mapa_Mundi", None)
 link(map_root)
 map_root.location = MX(MAP_CENTER)
@@ -509,7 +529,7 @@ for i, (nm, pts) in enumerate(LAND.items()):
     cu = bpy.data.curves.new(nm, "CURVE")
     cu.dimensions = "2D"
     cu.fill_mode = "BOTH"
-    thick = 0.016 if nm in ("NorteAmerica", "SudAmerica", "Africa", "Eurasia", "Australia", "Groenlandia") else 0.012
+    thick = 0.022 if nm in ("NorteAmerica", "SudAmerica", "Africa", "Eurasia", "Australia", "Groenlandia") else 0.016
     cu.extrude = thick / 2
     cu.bevel_depth = 0.0012
     cu.bevel_resolution = 1
@@ -537,7 +557,7 @@ except Exception as ex:
 tcu.size = 0.2
 tcu.align_x = "RIGHT"
 tcu.space_line = 0.85
-tcu.extrude = 0.006
+tcu.extrude = 0.010
 tcu.bevel_depth = 0.0007
 tcu.materials.append(M_text)
 tob = bpy.data.objects.new("Texto_pared", tcu)
@@ -545,12 +565,12 @@ link(tob)
 tob.rotation_euler = (pi / 2, 0, pi)
 bpy.context.view_layer.update()
 dimx = tob.dimensions.x
-tcu.size = tcu.size * (1.20 / max(dimx, 1e-3))
+tcu.size = tcu.size * (2.30 / max(dimx, 1e-3))
 bpy.context.view_layer.update()
-tob.location = MX((0.88, 0.016, 2.50))
+tob.location = MX((1.55, 0.016, 3.12))
 
 # ------------------------------------------------------------------ pendant wicker lamp
-LAMP = (-0.20, 0.34, 1.55)   # rim centre
+LAMP = (-0.30, 0.30, 1.75)   # rim centre
 prof = [(0.215, 0.0), (0.217, 0.03), (0.207, 0.07), (0.185, 0.12), (0.152, 0.17), (0.115, 0.22), (0.078, 0.265), (0.042, 0.30), (0.015, 0.318), (0.0, 0.324)]
 bm = bmesh.new()
 N = 72
@@ -580,13 +600,13 @@ md.thickness = 0.006
 md.offset = 0
 # woven jute/straw: Poly Haven hessian_230, tinted straw-orange; the bulb's light glows through the gaps
 # (UV u wraps around: ~1.36 m of circumference / 0.25 m tile, v = 0.33 m of height)
-M_lamp = ph_mat("MAT_Lampara", "hessian_230", coord="UV", uv_scale=(5.5, 1.35), tint=(1.1, 0.8, 0.5),
-                rough_gain=1.0, normal=1.0, ao=0.5, emit=(1.0, 0.42, 0.08), emit_strength=1.6)
+M_lamp = ph_mat("MAT_Lampara", "hessian_230", coord="UV", uv_scale=(3.4, 0.9), tint=(0.78, 0.42, 0.07),
+                rough_gain=1.0, normal=1.6, ao=0.9, emit=(1.0, 0.45, 0.05), emit_strength=0.8)
 lamp.data.materials.append(M_lamp)
 # wire + bulb
 cyl("Cable_lampara", (LAMP[0], LAMP[1], (LAMP[2] + 0.32 + WALL_H) / 2), 0.0018, WALL_H - LAMP[2] - 0.32, M_wire, 8)
 sphere("Foco", (LAMP[0], LAMP[1], LAMP[2] + 0.08), 0.032, M_bulb)
-add_light("Luz_lampara", "POINT", (LAMP[0], LAMP[1], LAMP[2] + 0.05), 40, (1.0, 0.62, 0.28), 0.04)
+add_light("Luz_lampara", "POINT", (LAMP[0], LAMP[1], LAMP[2] + 0.05), 18, (1.0, 0.62, 0.28), 0.04)
 add_light("Luz_lampara_abajo", "SPOT", (LAMP[0], LAMP[1], LAMP[2] + 0.03), 22, (1.0, 0.6, 0.25), 0.05,
           target=(LAMP[0], LAMP[1], 0.0), spot=110)
 
@@ -598,10 +618,10 @@ add_light("Luz_lampara_abajo", "SPOT", (LAMP[0], LAMP[1], LAMP[2] + 0.03), 22, (
 #  - a small wall shelf with a cup sits at the right, beside the green pillar.
 # Items on the table keep the positions agreed before (salt / plant / napkins row + open book).
 SIDE_X = 0.40                          # outer face of the banquette back
-BANQ_Y0, BANQ_Y1 = 0.20, 1.80
+BANQ_Y0, BANQ_Y1 = 0.05, 1.65
 SEAT_X0, SEAT_X1 = -0.26, 0.24         # seat front .. seat back (back rolls: SEAT_X1 .. SIDE_X)
 TBL_L, TBL_W = 1.30, 0.64
-TBL_Y0 = 0.35
+TBL_Y0 = 0.12
 TBL_X1 = -0.33                         # table edge facing the banquette
 TBL_X0 = TBL_X1 - TBL_W
 cx, cy = (TBL_X0 + TBL_X1) / 2, TBL_Y0 + TBL_L / 2
@@ -617,13 +637,14 @@ by = (BANQ_Y0 + BANQ_Y1) / 2
 bl = BANQ_Y1 - BANQ_Y0
 rbox("Banqueta_base", ((SEAT_X0 + SIDE_X) / 2, by, 0.20), (SIDE_X - SEAT_X0, bl, 0.40), M_darkfab, 0.02)
 rbox("Banqueta_asiento", ((SEAT_X0 + SEAT_X1) / 2, by, 0.445), (SEAT_X1 - SEAT_X0, bl - 0.02, 0.095), M_cream, 0.035, 4)
-nrolls = 10
+# dark backing board so the seams between the channels read as shadow, then 9 tall padded channels
+rbox("Banqueta_fondo", ((SEAT_X1 + SIDE_X) / 2, by, 0.78), (SIDE_X - SEAT_X1 - 0.03, bl - 0.01, 0.76), M_darkfab, 0.01, 2)
+nrolls = 9
 rw = bl / nrolls
 back_cx = (SEAT_X1 + SIDE_X) / 2
 for i in range(nrolls):
     yy = BANQ_Y0 + rw * (i + 0.5)
-    rbox("Banqueta_rollo_%d" % i, (back_cx, yy, 0.78), (SIDE_X - SEAT_X1, rw - 0.006, 0.70), M_velvet, 0.045, 5)
-rbox("Banqueta_remate", (back_cx + 0.01, by, 1.15), (SIDE_X - SEAT_X1 + 0.02, bl, 0.12), M_velvet, 0.055, 5)
+    rbox("Banqueta_rollo_%d" % i, (back_cx, yy, 0.81), (SIDE_X - SEAT_X1, rw - 0.006, 0.82), M_velvet, 0.075, 10)
 
 # ------------------------------------------------------------------ table (long, parallel to the banquette)
 rbox("Mesa_tapa", (cx, cy, TZ - 0.02), (TBL_W, TBL_L, 0.04), M_tableWood, 0.006, 3)
@@ -631,18 +652,12 @@ for k, t in enumerate((0.22, 0.78)):
     cyl("Mesa_pie_%d" % k, (cx, ty(t), (TZ - 0.04) / 2), 0.035, TZ - 0.04, M_black, 32)
     cyl("Mesa_base_%d" % k, (cx, ty(t), 0.01), 0.22, 0.02, M_black, 48, bevel=0.004)
 
-# wood rail with warm LED underneath (as in the reference photo)
-# (rail material M_rail is defined with the other materials)
-rbox("Riel_madera", (-0.09, 0.03, 0.96), (1.06, 0.06, 0.06), M_rail, 0.004, 2)
-rbox("Riel_LED", (-0.09, 0.058, 0.922), (1.02, 0.008, 0.012), M_ledY, 0.001, 1)
-add_light("Riel_luz", "AREA", (-0.09, 0.1, 0.9), 14, (1.0, 0.6, 0.18), 0.03, size_y=1.0, target=(-0.09, 0.5, 0.78))
-
 # ---------- small wall shelf at the right (reference photo): coffee cup on a saucer + a menu card
 SH_TOP = 0.78
-rbox("Repisa", (0.955, 0.13, SH_TOP - 0.015), (0.47, 0.26, 0.03), M_shelf, 0.004, 2)
-for k, bx in enumerate((0.80, 1.12)):
+rbox("Repisa", (1.435, 0.13, SH_TOP - 0.015), (0.47, 0.26, 0.03), M_shelf, 0.004, 2)
+for k, bx in enumerate((1.28, 1.60)):
     rbox("Repisa_soporte_%d" % k, (bx, 0.12, SH_TOP - 0.065), (0.02, 0.2, 0.07), M_black, 0.002, 2)
-CUP = (1.06, 0.15)
+CUP = (1.54, 0.15)
 lathe("Plato", [(0, 0), (0.044, 0), (0.046, 0.003), (0.072, 0.011), (0.0745, 0.0155), (0.0725, 0.0155),
                 (0.0705, 0.0115), (0.044, 0.0045), (0, 0.0045)], (CUP[0], CUP[1], SH_TOP), M_porcelain)
 lathe("Taza", [(0, 0), (0.025, 0), (0.0275, 0.004), (0.030, 0.012), (0.036, 0.034), (0.042, 0.056),
@@ -658,9 +673,9 @@ handle.scale = (1.0, 1.0, 1.25)
 smooth(handle)
 handle.data.materials.append(M_porcelain)
 # menu card standing against the wall (front face toward +y)
-rbox("Carta_marco", (0.84, 0.065, SH_TOP + 0.085), (0.125, 0.006, 0.17), M_card, 0.002, 2)
+rbox("Carta_marco", (1.32, 0.065, SH_TOP + 0.085), (0.125, 0.006, 0.17), M_card, 0.002, 2)
 for k, ln in enumerate((0.085, 0.07, 0.085, 0.05, 0.08)):
-    rbox("Carta_linea_%d" % k, (0.795 + ln / 2, 0.0684, SH_TOP + 0.13 - k * 0.022),
+    rbox("Carta_linea_%d" % k, (1.275 + ln / 2, 0.0684, SH_TOP + 0.13 - k * 0.022),
          (ln, 0.0008, 0.0035), M_ink, 0, 1)
 
 # ---------- book (open notebook placeholder): spine across the table, diamond page toward the wall
@@ -693,6 +708,15 @@ child(do)
 for k, ln in enumerate([0.108, 0.1, 0.108, 0.06]):
     yy = (0.07 - k * 0.04) * K
     child(rbox("Libro_linea_%d" % k, ((0.077 - (0.108 - ln) / 2) * K, yy, 0.0242), (ln * K, 0.0018, 0.0008), M_ink, 0, 1))
+
+PLACE_BOOK = os.environ.get("BOOK", "0") == "1"
+focus = bpy.data.objects.new("Cuaderno_foco", None)
+link(focus)
+focus.location = MX((tx(0.67), ty(0.48), TZ + 0.015))
+focus.empty_display_size = 0.05
+if not PLACE_BOOK:
+    for ob in [o for o in bpy.data.objects if o.parent == book] + [book]:
+        bpy.data.objects.remove(ob, do_unlink=True)
 
 # ---------- salt shaker (nearest the map wall): glass body full of salt + perforated chrome cap
 sx, sy = tx(0.31), ty(0.22)
@@ -840,16 +864,16 @@ else:
     w_bg.inputs["Strength"].default_value = 0.15
 
 # key (dominant, soft, from the right like the daylight in the photo), fill (cool, weak), rim (warm, from the wall side)
-add_light("DIR_Key", "AREA", (1.4, 3.0, 3.0), 110, (1.0, 0.96, 0.9), 2.2, target=(-0.1, 0.8, 1.0))
-add_light("DIR_Fill", "AREA", (-1.8, 2.4, 1.6), 45, (0.85, 0.9, 1.0), 2.0, target=(-0.1, 0.5, 1.0))
-add_light("DIR_Rim", "AREA", (-1.3, 0.9, 2.4), 45, (1.0, 0.82, 0.62), 0.6, target=(0.1, 1.3, 0.9))
+add_light("DIR_Key", "AREA", (-1.7, 2.6, 3.0), 110, (1.0, 0.96, 0.9), 2.2, target=(-0.4, 0.8, 0.9))
+add_light("DIR_Fill", "AREA", (-2.3, 0.3, 2.2), 40, (0.85, 0.9, 1.0), 2.0, target=(-0.3, 0.8, 0.8))
+add_light("DIR_Rim", "AREA", (1.6, 1.6, 2.8), 60, (1.0, 0.82, 0.62), 0.8, target=(-0.2, 1.0, 1.0))
 add_light("DIR_Mesa", "AREA", (cx + 0.3, 1.0, 2.6), 50, (1.0, 0.85, 0.65), 1.0, target=(cx, cy, TZ))
 # practicals: LED pillars (warm / green wash) and a warm strip under the Antarctica band of the map
-add_light("LED_izq_luz", "AREA", (-0.685, 0.14, WALL_H / 2), 25, (1.0, 0.6, 0.15), 0.05, size_y=3.0,
-          target=(0.1, 1.0, WALL_H / 2))
-add_light("LED_der_luz", "AREA", (1.28, 0.12, WALL_H / 2), 15, (0.4, 1.0, 0.3), 0.04, size_y=3.0,
-          target=(0.6, 1.0, WALL_H / 2))
-add_light("Mapa_luz", "AREA", (0.35, 0.06, 1.22), 5, (1.0, 0.6, 0.2), 0.8, size_y=0.03, target=(0.35, 0.0, 1.22))
+add_light("LED_izq_luz", "AREA", (-1.055, 0.14, WALL_H / 2), 25, (1.0, 0.6, 0.15), 0.05, size_y=3.0,
+          target=(-0.4, 1.0, WALL_H / 2))
+add_light("LED_der_luz", "AREA", (1.75, 0.12, WALL_H / 2), 15, (0.4, 1.0, 0.3), 0.04, size_y=3.0,
+          target=(1.2, 1.0, WALL_H / 2))
+add_light("Mapa_luz", "AREA", (0.55, 0.06, 1.16), 9, (1.0, 0.6, 0.2), 1.4, size_y=0.03, target=(0.55, 0.0, 1.16))
 
 # ------------------------------------------------------------------ camera
 cam_d = bpy.data.cameras.new("Camara")
@@ -868,9 +892,17 @@ if VIEW == "top":
     for ob in (ce, bpy.data.objects["Viga"]):
         ob.hide_render = True
 else:
-    cam.location = MX((-0.3, 3.3, 2.3))
-    point_at(cam, MX((-0.2, 0.8, 1.3)))
-    cam_d.shift_y = 0.0
+    def env3(key, default):
+        return tuple(float(v) for v in os.environ.get(key, default).split(","))
+    cam.location = MX(env3("CAM", "-2.9,1.45,2.7"))
+    point_at(cam, MX(env3("AIM", "-0.3,0.55,1.0")))
+    cam_d.lens = float(os.environ.get("LENS", "26"))
+    cam_d.shift_x = float(os.environ.get("SHIFT_X", "0"))
+    cam_d.shift_y = float(os.environ.get("SHIFT_Y", "0.15"))
+    # focus on the notebook spot, background gently soft
+    cam_d.dof.use_dof = os.environ.get("DOF", "1") == "1"
+    cam_d.dof.focus_object = bpy.data.objects["Cuaderno_foco"]
+    cam_d.dof.aperture_fstop = float(os.environ.get("FSTOP", "5.6"))
 scene.camera = cam
 
 # ------------------------------------------------------------------ render

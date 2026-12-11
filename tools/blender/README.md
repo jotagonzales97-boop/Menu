@@ -15,7 +15,7 @@ Remove-Item Env:NORENDER; $env:GPU = "1"
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b -P tools/blender/build_cafe.py -- D:\Erick\MeGustaCafe draft
 ```
 
-Env switches: `NORENDER`, `GPU`, `SAMPLES`, `EXPOSURE` (default -0.4, AgX), `OUTNAME`, `VIEW=cam|top`, `HDRI_STRENGTH`, `HDRI_ROT`, `CAFE_ASSETS`.
+Env switches: `BOOK=1` (place the notebook; off by default), `CAM`/`AIM`/`LENS`/`SHIFT_X`/`SHIFT_Y`/`FSTOP`/`DOF` (camera), `NORENDER`, `GPU`, `SAMPLES`, `EXPOSURE` (default -0.4, AgX), `OUTNAME`, `VIEW=cam|top`, `HDRI_STRENGTH`, `HDRI_ROT`, `CAFE_ASSETS`.
 
 ## Conventions
 
