@@ -179,3 +179,10 @@
   color: var(--color-ink-soft);
   font-size: 0.85rem;
 }
+
+/* Shown while the 3D stage loads: the same colour the stage starts with. */
+.loading {
+  position: fixed;
+  inset: 0;
+  background: var(--color-scene-floor);
+}

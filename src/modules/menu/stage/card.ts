@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { assets } from '@/config/assets';
 import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
 import { toRad, window01 } from '@/core/orbit';
@@ -36,155 +37,41 @@ const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number): T 
 /** Cut-out window of the cover, in canvas pixels of a 1000 x 700 sheet. */
 const WIN = { cx: 500, cy: 268, rx: 322, ry: 222 };
 
-// ---------------------------------------------------------------------------- small characters
-
-function drawEggShell(c: CanvasRenderingContext2D, w: number, h: number, cap: boolean): void {
-  c.beginPath();
-  if (cap) {
-    c.moveTo(w * 0.1, h * 0.9);
-    for (let i = 0; i <= 8; i++) c.lineTo(w * (0.1 + i * 0.1), h * (i % 2 ? 0.98 : 0.78));
-    c.bezierCurveTo(w * 0.86, h * 0.1, w * 0.14, h * 0.1, w * 0.1, h * 0.9);
-  } else {
-    c.moveTo(w * 0.08, h * 0.45);
-    for (let i = 0; i <= 8; i++) c.lineTo(w * (0.08 + i * 0.105), h * (i % 2 ? 0.3 : 0.47));
-    c.bezierCurveTo(w * 0.98, h * 0.98, w * 0.02, h * 0.98, w * 0.08, h * 0.45);
-  }
-  c.closePath();
-  c.fillStyle = P.egg;
-  c.fill();
-  c.save();
-  c.clip();
-  c.fillStyle = P.eggDark;
-  const r = rng(cap ? 4 : 8);
-  for (let i = 0; i < 7; i++) {
-    ink.ell(c, r() * w, (cap ? 0.35 : 0.55) * h + r() * h * 0.4, 5 + r() * 7);
-    c.fill();
-  }
-  c.restore();
+/** Pictures painted onto the cover; loaded before the card is built (null = skipped if it fails). */
+export interface CoverArt {
+  logo: HTMLImageElement | null;
+  beans: HTMLImageElement | null;
 }
 
-function drawChick(c: CanvasRenderingContext2D): void {
-  // arms up
-  c.fillStyle = P.chick;
-  for (const s of [-1, 1]) {
-    c.save();
-    c.translate(80 + s * 56, 112);
-    c.rotate(s * 0.45);
-    ink.ell(c, 0, 0, 13, 32);
-    c.fill();
-    c.restore();
-  }
-  ink.ell(c, 80, 160, 50, 54);
-  c.fill();
-  c.fillStyle = P.chickBelly;
-  ink.ell(c, 80, 172, 30, 34);
-  c.fill();
-  c.fillStyle = P.chick;
-  ink.ell(c, 80, 98, 47, 43);
-  c.fill();
-  for (const [x, y, rot] of [[72, 54, -0.5], [80, 51, 0], [88, 54, 0.5]] as const) {
-    c.save();
-    c.translate(x, y);
-    c.rotate(rot);
-    ink.ell(c, 0, 0, 4, 10);
-    c.fill();
-    c.restore();
-  }
-  c.strokeStyle = P.eye;
-  c.lineWidth = 3.6;
-  c.lineCap = 'round';
-  for (const x of [62, 98]) {
-    c.beginPath();
-    c.arc(x, 96, 7, Math.PI * 1.12, Math.PI * 1.88);
-    c.stroke();
-  }
-  c.fillStyle = P.cheek;
-  c.globalAlpha = 0.75;
-  for (const x of [48, 112]) {
-    ink.ell(c, x, 108, 10, 7);
-    c.fill();
-  }
-  c.globalAlpha = 1;
-  c.fillStyle = P.beak;
-  c.beginPath();
-  c.moveTo(72, 104);
-  c.lineTo(88, 104);
-  c.lineTo(80, 114);
-  c.closePath();
-  c.fill();
+const loadImage = (src: string): Promise<HTMLImageElement | null> =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+
+export async function loadCoverArt(): Promise<CoverArt> {
+  const [logo, beans] = await Promise.all([loadImage(assets.brand.logo), loadImage(assets.brand.beans)]);
+  return { logo, beans };
 }
 
-/** Nest with a chick hatching from an egg. Origin: centre of the nest. */
-function chickScene(): THREE.Group {
-  const g = new THREE.Group();
-  const nw = 320;
-  const nh = 160;
-  const back = sheet({
-    w: 3.2,
-    h: 1.6,
-    res: 2.2,
-    edge: P.nestEdge,
-    draw(c) {
-      c.fillStyle = P.nestInside;
-      ink.ell(c, nw / 2, nh * 0.34, nw * 0.47, nh * 0.24);
-      c.fill();
+/** A picture as a paper sheet of the given size (card units). */
+function pictureSheet(img: HTMLImageElement | null, w: number, h: number, edge: string, res = 2.4): THREE.Group {
+  return sheet({
+    w,
+    h,
+    res,
+    edge,
+    draw(c, dw, dh) {
+      if (img) c.drawImage(img, 0, 0, dw, dh);
     },
   });
-  const front = sheet({
-    w: 3.2,
-    h: 1.6,
-    res: 2.2,
-    edge: P.nestEdge,
-    draw(c) {
-      c.beginPath();
-      c.moveTo(nw * 0.03, nh * 0.36);
-      c.quadraticCurveTo(nw * 0.5, nh * 0.58, nw * 0.97, nh * 0.36);
-      c.bezierCurveTo(nw * 0.97, nh * 0.8, nw * 0.7, nh * 0.98, nw * 0.5, nh * 0.98);
-      c.bezierCurveTo(nw * 0.3, nh * 0.98, nw * 0.03, nh * 0.8, nw * 0.03, nh * 0.36);
-      c.fillStyle = P.nestBowl;
-      c.fill();
-      c.save();
-      c.clip();
-      c.lineCap = 'round';
-      const r = rng(11);
-      const cols = [P.strawLight, P.brown, P.strawMid];
-      for (let i = 0; i < 26; i++) {
-        c.strokeStyle = cols[i % 3] ?? P.brown;
-        c.lineWidth = 5 + r() * 3;
-        const x = nw * (0.05 + r() * 0.9);
-        const y = nh * (0.42 + r() * 0.5);
-        const a = (r() - 0.5) * 1.1;
-        c.beginPath();
-        c.moveTo(x - Math.cos(a) * 16, y - Math.sin(a) * 16);
-        c.lineTo(x + Math.cos(a) * 16, y + Math.sin(a) * 16);
-        c.stroke();
-      }
-      c.restore();
-      c.fillStyle = P.leafLight;
-      for (const [fx, fy, rot] of [[0.12, 0.5, -0.5], [0.9, 0.52, 0.6], [0.3, 0.62, 0.2]] as const) {
-        c.save();
-        c.translate(nw * fx, nh * fy);
-        c.rotate(rot);
-        ink.ell(c, 0, 0, nw * 0.05, nw * 0.022);
-        c.fill();
-        c.restore();
-      }
-    },
-  });
-  const chick = sheet({ w: 1.6, h: 2.4, res: 2.8, edge: P.chickEdge, draw: drawChick });
-  const eggFront = sheet({ w: 1.5, h: 1.2, res: 3, edge: P.white, draw: (c, w, h) => drawEggShell(c, w, h, false) });
-  const cap = sheet({ w: 1, h: 0.8, res: 3.4, edge: P.white, draw: (c, w, h) => drawEggShell(c, w, h, true) });
-
-  g.add(at(back, 0, 0, 0), at(front, 0, 0, 0.12), at(chick, 0, 1.45, 0.06), at(eggFront, 0, 0.4, 0.2), at(cap, 0.75, 2.95, 0.16));
-  cap.rotation.z = -0.5;
-  eggFront.scale.setScalar(1.2);
-  chick.scale.setScalar(1.12);
-  return g;
 }
 
 // ---------------------------------------------------------------------------- the cover (outside)
 
-function buildCoverOutside(): THREE.Group {
+function buildCoverOutside(art: CoverArt): THREE.Group {
   const g = new THREE.Group();
   const z0 = 0.04;
 
@@ -241,10 +128,10 @@ function buildCoverOutside(): THREE.Group {
   ring(P.leafDark, WIN.rx - 4, WIN.ry - 4, 74, 15, 4, 0.13, P.rimDark, 0.12);
   ring(P.leaf, WIN.rx - 2, WIN.ry - 2, 58, 17, 9, 0.29, P.rimMid, 0.3);
 
-  const nest = chickScene();
-  g.add(at(nest, -0.1, -1.78 + 0.0, z0 + 0.2 * DEPTH));
-
   ring(P.leafLight, WIN.rx, WIN.ry, 42, 21, 6, 0.52, P.rimLight, 0.45);
+
+  // the logo sits in the window, in front of the leaves
+  g.add(at(pictureSheet(art.logo, 3.6, 3.6, P.white), -0.45, (350 - WIN.cy) / 100, z0 + 0.58 * DEPTH));
 
   // pink-gold ring around the window
   g.add(
@@ -341,46 +228,59 @@ function buildCoverOutside(): THREE.Group {
     ),
   );
 
-  const flowers: [number, number, number, string][] = [
-    [-4.1, 2.75, 0.3, P.pink],
-    [-4.5, 2.2, 0.2, P.white],
-    [4.2, -0.7, 0.26, P.white],
-    [4.5, -0.1, 0.18, P.pink],
-    [-4.3, -1, 0.2, P.butter],
-  ];
-  for (const [x, y, s, col] of flowers) g.add(at(flower(s, col, P.butter), x, y, z0 + 0.8 * DEPTH));
+  // coffee beans where the roses were
+  for (const [x, y, size, rot] of [[-3.95, 2.6, 1.25, 0.18], [-4.05, -0.95, 0.95, -0.2], [4.1, -0.7, 1.05, 0.14]] as const) {
+    const beans = pictureSheet(art.beans, size, size, P.tagEdge, 1.6);
+    beans.rotation.z = rot;
+    g.add(at(beans, x, y, z0 + 0.8 * DEPTH));
+  }
 
+  // the "who we are" tag: a big title, the quote in medium letters, the verse small
   const tag = sheet({
-    w: 2.4,
-    h: 1,
+    w: 3.2,
+    h: 1.75,
     res: 3,
     edge: P.tagEdge,
     draw(c) {
       c.fillStyle = P.blush;
-      ink.rr(c, 2, 2, 236, 96, 10);
+      ink.rr(c, 2, 2, 316, 171, 12);
       c.fill();
       c.globalCompositeOperation = 'destination-out';
-      ink.ell(c, 18, 50, 6);
+      ink.ell(c, 20, 87, 7);
       c.fill();
       c.globalCompositeOperation = 'source-over';
       c.strokeStyle = P.tagDash;
       c.lineWidth = 1.6;
       c.setLineDash([5, 4]);
-      ink.rr(c, 34, 10, 196, 80, 6);
+      ink.rr(c, 38, 10, 270, 155, 8);
       c.stroke();
       c.setLineDash([]);
-      c.textAlign = 'left';
+      c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillStyle = P.deep;
-      c.font = `600 14px ${P.fontSans}`;
-      ink.spaced(c, S.stage.card.tagTop, 46, 38, 1.4, 172);
+      c.font = `800 21px ${P.font}`;
+      ink.spaced(c, S.stage.card.tagTitle, 173, 32, 1.4, 250);
+      c.fillStyle = P.deep;
+      c.font = `italic 600 15.5px ${P.fontSans}`;
+      const words = S.stage.card.tagQuote.split(' ');
+      const lines: string[] = [];
+      let line = '';
+      for (const w of words) {
+        const next = line ? `${line} ${w}` : w;
+        if (c.measureText(next).width > 244 && line) {
+          lines.push(line);
+          line = w;
+        } else line = next;
+      }
+      lines.push(line);
+      lines.forEach((l, i) => c.fillText(l, 173, 66 + i * 20));
       c.fillStyle = P.tagInk;
-      c.font = `600 12px ${P.fontSans}`;
-      ink.spaced(c, S.stage.card.tagBottom, 46, 64, 1.2, 172);
+      c.font = `600 10.5px ${P.fontSans}`;
+      c.fillText(S.stage.card.tagVerse, 173, 148, 250);
     },
   });
-  tag.rotation.z = -0.1;
-  g.add(at(tag, 3.75, 2.72, z0 + 0.82 * DEPTH));
+  tag.rotation.z = -0.08;
+  g.add(at(tag, 3.3, 2.55, z0 + 0.82 * DEPTH));
   return g;
 }
 
@@ -548,7 +448,7 @@ interface Popup {
 
 // ---------------------------------------------------------------------------- the whole card
 
-export function createCard(): Card {
+export function createCard(art: CoverArt): Card {
   const root = new THREE.Group();
   const hingeY = H / 2;
   const lidZ = 0.34;
@@ -605,7 +505,7 @@ export function createCard(): Card {
   hinge.position.set(0, hingeY, lidZ);
   const leaf = new THREE.Group();
   leaf.position.y = -hingeY;
-  const outside = buildCoverOutside();
+  const outside = buildCoverOutside(art);
   const inside = buildCoverInside();
   inside.rotation.x = Math.PI; // faces down; its top ends up upward once the cover stands
   inside.position.z = -0.02;

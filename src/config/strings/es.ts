@@ -42,9 +42,10 @@ export const es = {
     },
     wallText: ['Aquí los Idiomas se mezclan', 'las Culturas se abrazan,', 'y el Café nos conecta.'],
     card: {
-      cover: 'HOLA, PEQUEÑO',
-      tagTop: 'ENTREGA ESPECIAL',
-      tagBottom: 'TRATAR CON ASOMBRO',
+      cover: 'MENÚ',
+      tagTitle: 'QUIÉNES SOMOS',
+      tagQuote: 'Los idiomas se mezclan, las culturas se abrazan, y el café nos conecta.',
+      tagVerse: 'Romanos 14:11 / Filipenses 2:10-11',
     },
   },
 } as const;

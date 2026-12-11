@@ -3,7 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { stage } from '@/config/stage';
 import type { MenuData } from '@/core/menu/types';
 import { clamp, easeInOut, lerp, orbitPosition, toRad } from '@/core/orbit';
-import { createCard } from './card';
+import { createCard, loadCoverArt } from './card';
 import type { PanelId } from './menuSheet';
 import { paperSettings } from './paper';
 import { buildProps } from './props';
@@ -37,7 +37,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   paperSettings.anisotropy = anisotropy;
   // The title font may still be loading; wait a moment for it, never forever.
   await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 800))]);
-  const textures = await loadTextures(anisotropy);
+  const [textures, coverArt] = await Promise.all([loadTextures(anisotropy), loadCoverArt()]);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(stage.color.background);
@@ -51,7 +51,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   buildProps(root);
 
   // ------------------------------------------------------------------ the card on the table
-  const card = createCard();
+  const card = createCard(coverArt);
   const spot = onTable(stage.card.f, stage.card.t);
   const unit = stage.card.unit;
   card.root.scale.setScalar(unit);

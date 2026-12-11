@@ -7,9 +7,9 @@ import { menu, refreshMenuOnce } from './state';
 import './menu.css';
 
 /**
- * Digital menu. The still render of the table shows at once; the 3D stage (a pop-up card on the
- * table you can look around) loads behind it and takes over when ready. If 3D is not available
- * the still image stays, with the notebook as before.
+ * Digital menu. A plain floor-coloured screen shows while the 3D stage (a pop-up card on the
+ * table you can look around) loads, so no other picture flashes first. If 3D is not available
+ * the still image of the table is shown instead, with the notebook as before.
  */
 export function MenuModule() {
   const from = useSignal<DOMRect | null>(null);
@@ -19,9 +19,13 @@ export function MenuModule() {
 
   return (
     <>
-      <div class="poster" inert={stage.value === 'ready'}>
-        <Scene onOpen={(rect) => (from.value = rect)} />
-      </div>
+      {stage.value === 'failed' ? (
+        <div class="poster">
+          <Scene onOpen={(rect) => (from.value = rect)} />
+        </div>
+      ) : (
+        <div class="loading" />
+      )}
       {stage.value !== 'failed' && <Stage onStatus={(s) => (stage.value = s)} />}
       {from.value && <Notebook menu={menu.value} from={from.value} onClose={() => (from.value = null)} />}
     </>
