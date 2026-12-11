@@ -1,0 +1,16 @@
+{
+  "_note": "PLACEHOLDER CONTENT: replace with the real menu. Prices are integers in cents. Raise 'version' on every change.",
+  "version": 1,
+  "currency": "BOB",
+  "categories": [
+    { "id": "cafe", "name": "Café", "order": 1 },
+    { "id": "frio", "name": "Fríos", "order": 2 },
+    { "id": "dulce", "name": "Postres", "order": 3 }
+  ],
+  "products": [
+    { "id": "cafe-1", "categoryId": "cafe", "name": "Café de ejemplo 1", "description": "Descripción de ejemplo del producto.", "price": 1500, "image": "", "tags": ["caliente"], "available": true },
+    { "id": "cafe-2", "categoryId": "cafe", "name": "Café de ejemplo 2", "description": "Descripción de ejemplo del producto.", "price": 1800, "image": "", "tags": ["caliente"], "available": true },
+    { "id": "frio-1", "categoryId": "frio", "name": "Bebida fría de ejemplo", "description": "Descripción de ejemplo del producto.", "price": 2000, "image": "", "tags": ["frío"], "available": true },
+    { "id": "dulce-1", "categoryId": "dulce", "name": "Postre de ejemplo", "description": "Descripción de ejemplo del producto.", "price": 2200, "image": "", "tags": [], "available": false }
+  ]
+}

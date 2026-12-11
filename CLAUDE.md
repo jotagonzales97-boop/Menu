@@ -1,0 +1,47 @@
+# MeGustaCafe
+
+Mobile-first web platform for a cafe. Today: the digital menu (table scene -> tap the notebook -> full-screen swipeable pages). Planned: cafe system, Spanish school, a hub site. Preact + TypeScript + Vite, static PWA, fast and offline-first.
+
+## Commands
+
+```bash
+npm run dev          # vite dev server (phone-sized column on desktop)
+npm run typecheck
+npm test             # core + architecture tests
+npm run test:arch    # layer and design rules only
+npm run build && npm run budget   # production build + gzip size budget
+npm run check        # everything above
+```
+
+## Architecture (enforced by tests/architecture and the edit hook, both use tools/rules.mjs)
+
+```
+src/config/   design tokens, strings (es), assets, scene geometry, app switches. The ONLY place for values.
+src/core/     pure TypeScript: types, parsing, selectors, money. No DOM, no framework, no browser APIs.
+src/data/     implementations of core contracts (e.g. static menu source with cache). Only core + config.
+src/shared/   UI primitives, styles, animation helpers used by several modules.
+src/modules/  one folder per feature (menu, later cafe, school, hub). Lazy chunk each. Never import each other.
+src/app/      shell: router, module registry, composition root (services.ts), App.
+src/content/  business data (menu.json). Spanish allowed here.
+```
+
+- Modules may use only core, config, shared and `app/services`. Never `data/` directly, never another module. Shared code goes to `src/shared`.
+- `app/services.ts` is the single place where contracts meet implementations.
+- Register a module in `src/app/modules.ts`; a test fails if a folder is not registered.
+
+## Conventions
+
+- Code and comments are in English. Spanish lives only in `src/config/strings/es.ts` and `src/content/`.
+- Never hardcode colors, text, asset paths or URLs outside `src/config`. Use `var(--color-...)` tokens in CSS, `S` for text, `assets` for images. Colors are named by role (`onAccent`, `inkSoft`), not hue. The rules reject violations.
+- Style changes = edit `src/config/theme/tokens.ts` (or `config/scene.ts` for the scene). Components must not need edits for a restyle.
+- Performance: compute on the device (filter, sort, totals, formatting), render from bundled/cached data first, at most one background request per visit, animate only `transform`/`opacity`. `npm run budget` must pass (initial JS <= 30 KB gz).
+- Money is integer cents. Parse untrusted JSON with `parseMenu`-style functions: safe defaults, never throw.
+- Tests mirror the structure under `tests/`. Tests assert correct behavior; a known bug is a test marked `it.skip('BUG: ...')`, reported to the user.
+
+## Workflow
+
+- Unlike the Flutter reference repo (app-events), in THIS repo Claude may commit when the work is done and verified. Do not push unless asked.
+- Commit style: short imperative subject (`menu: add notebook zoom`).
+- Hooks (`.claude/settings.json`): after each edit the rules run on that file; before stopping, typecheck + tests run.
+- Skills: `new-module` (add a feature module), `restyle` (change look and feel).
+- Business content is placeholder until the owner provides it (`src/content/menu.json`). The scene image is a placeholder until the Blender render is delivered.

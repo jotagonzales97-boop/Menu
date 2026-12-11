@@ -1,0 +1,57 @@
+/**
+ * Design tokens: the ONLY place with colors, fonts, spacing and motion.
+ *
+ * Colors are named by ROLE (what they are for), never by hue, so a rebrand is a
+ * value change here and nothing else. Every key becomes a CSS variable:
+ *   color.onAccent -> --color-on-accent   (see app/theme.ts)
+ * Components and CSS read `var(--color-...)`; the architecture test rejects any
+ * hex/rgb literal outside src/config.
+ */
+export const theme = {
+  color: {
+    /** Page behind everything (also the letterbox around the scene). */
+    background: '#EFE6D6',
+    /** Cards, sheets. */
+    surface: '#FFFFFF',
+    /** Notebook pages. */
+    paper: '#FBF6E9',
+    /** Main text. */
+    ink: '#2A1B12',
+    /** Secondary text. */
+    inkSoft: '#6E5848',
+    /** Brand highlight (buttons, active tab). */
+    accent: '#3E7B3A',
+    /** Text/icons drawn on top of `accent`. */
+    onAccent: '#FFFFFF',
+    /** Warm secondary highlight (wood, prices). */
+    warm: '#B5651D',
+    /** Thin separators and notebook rules. */
+    line: '#E2D6BF',
+    /** Dim layer behind full-screen surfaces. */
+    scrim: 'rgba(20, 12, 6, 0.55)',
+    /** Soft drop shadow. */
+    shadow: 'rgba(40, 24, 10, 0.28)',
+    /** Image placeholder fill while loading. */
+    placeholder: '#E4D8C2',
+  },
+  font: {
+    body: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    /** Handwritten feel for titles; swap for a self-hosted woff2 later. */
+    display: "'Segoe Script', 'Snell Roundhand', 'Brush Script MT', cursive",
+  },
+  radius: { sm: '8px', md: '14px', lg: '22px', pill: '999px' },
+  space: { xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '40px' },
+  motion: {
+    /** Notebook zoom in/out. */
+    zoom: '520ms',
+    /** Page and tab changes. */
+    quick: '180ms',
+    ease: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  },
+  layout: {
+    /** Phone first: wider screens get a centered phone-sized column. */
+    maxWidth: '480px',
+  },
+} as const;
+
+export type Theme = typeof theme;
