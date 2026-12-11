@@ -18,6 +18,15 @@ export interface Product {
   image: string;
   tags: string[];
   available: boolean;
+  /** What it is made of, shown on the product sheet. */
+  ingredients: string[];
+  /** Optional additions with their price (information only for now). */
+  extras: Extra[];
+}
+
+export interface Extra {
+  name: string;
+  price: Cents;
 }
 
 export interface MenuData {

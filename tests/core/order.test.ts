@@ -7,8 +7,8 @@ const menu: MenuData = {
   currency: 'BOB',
   categories: [{ id: 'c', name: 'C', order: 1 }],
   products: [
-    { id: 'a', categoryId: 'c', name: 'A', description: '', price: 1500, image: '', tags: [], available: true },
-    { id: 'b', categoryId: 'c', name: 'B', description: '', price: 800, image: '', tags: [], available: false },
+    { id: 'a', categoryId: 'c', name: 'A', description: '', price: 1500, image: '', tags: [], available: true, ingredients: [], extras: [] },
+    { id: 'b', categoryId: 'c', name: 'B', description: '', price: 800, image: '', tags: [], available: false, ingredients: [], extras: [] },
   ],
 };
 

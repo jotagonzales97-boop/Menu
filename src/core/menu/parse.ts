@@ -1,4 +1,4 @@
-import type { Category, MenuData, Product } from './types';
+import type { Category, Extra, MenuData, Product } from './types';
 
 /** Empty menu: safe fallback when nothing valid is available. */
 export const emptyMenu: MenuData = {
@@ -43,6 +43,13 @@ export function parseMenu(raw: unknown): MenuData {
         image: str(o.image),
         tags: list(o.tags).filter((t): t is string => typeof t === 'string'),
         available: o.available !== false,
+        ingredients: list(o.ingredients).filter((t): t is string => typeof t === 'string'),
+        extras: list(o.extras)
+          .map((x): Extra => {
+            const e = rec(x);
+            return { name: str(e.name), price: Math.max(0, Math.round(num(e.price))) };
+          })
+          .filter((x) => x.name !== ''),
       };
     })
     .filter((p) => p.id !== '' && known.has(p.categoryId));

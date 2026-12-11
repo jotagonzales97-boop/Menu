@@ -4,8 +4,6 @@
   position: fixed;
   inset: 0;
   z-index: 5;
-  margin: 0 auto;
-  max-width: var(--layout-max-width);
   background: var(--color-scene-floor);
   opacity: 0;
   pointer-events: none;

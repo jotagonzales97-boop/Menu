@@ -1,15 +1,17 @@
 import * as THREE from 'three';
+import { productImage } from '@/config/assets';
 import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
 import { formatMoney } from '@/core/money';
-import { changeQty, emptyOrder, orderCount, orderTotal, type Order } from '@/core/menu/order';
+import { changeQty, emptyOrder, MAX_QTY, orderCount, orderTotal, type Order } from '@/core/menu/order';
 import type { MenuData, Product } from '@/core/menu/types';
 import { ink, paperSettings } from './paper';
 
 const P = stage.paper;
-const CW = 1536; // canvas width; two panels stacked: 1536 x 512 each
-const PH = 512;
-const ROWS = 2;
+const PN = stage.card.panels;
+const K = PN.pxPerUnit;
+const W = stage.card.width;
+const H = stage.card.height;
 
 interface Region {
   x: number;
@@ -19,250 +21,352 @@ interface Region {
   run: () => void;
 }
 
+type Ctx = CanvasRenderingContext2D;
+
+interface Panel {
+  id: PanelId;
+  w: number; // units
+  d: number;
+  canvas: HTMLCanvasElement;
+  ctx: Ctx;
+  tex: THREE.CanvasTexture;
+  face: THREE.Mesh;
+  pivot: THREE.Group;
+  regions: Region[];
+  paint: (p: Panel) => void;
+}
+
+export type PanelId = 'index' | 'centre' | 'order';
+export type SheetHit = 'button' | { paper: PanelId } | null;
+
 export interface MenuSheet {
-  /** Origin at the card's near edge, on the table. Panels unfold toward -y. */
   group: THREE.Group;
   setOpen(p: number): void;
   setMenu(menu: MenuData): void;
-  /** Handles a tap on the unfolded sheet; true when it hit a button. */
-  tap(ray: THREE.Raycaster): boolean;
+  tap(ray: THREE.Raycaster): SheetHit;
+  /** Card-local corners of one panel, or of all of them, once unfolded. */
+  corners(panel?: PanelId): THREE.Vector3[];
 }
 
 /**
- * The sheet that unfolds from the card: menu options on the first panel, the order on the second.
- * It is one canvas painted with code; taps are matched against the buttons drawn on it.
+ * The paper panels of the card. The centre one lies in the front half of the card and shows the
+ * chosen product; the index folds out to its left and the order to its right. Each is painted on a
+ * canvas with code; taps are matched against the buttons drawn on it.
  */
 export function createMenuSheet(onSelect: (p: Product | null) => void): MenuSheet {
-  const main = document.createElement('canvas');
-  main.width = CW;
-  main.height = PH * 2;
-  const c = main.getContext('2d');
-  if (!c) throw new Error('2d canvas unavailable');
+  const st = { menu: null as MenuData | null, productId: '', indexStart: 0, order: emptyOrder as Order };
 
-  const st = { menu: null as MenuData | null, categoryId: '', productId: '', rowStart: 0, order: emptyOrder as Order };
-  let regions: Region[] = [];
+  const product = (): Product | undefined => st.menu?.products.find((p) => p.id === st.productId);
+  const money = (cents: number): string => formatMoney(cents, st.menu?.currency ?? 'USD');
 
-  const items = (): Product[] => (st.menu ? st.menu.products.filter((p) => p.categoryId === st.categoryId) : []);
-  const selected = (): Product | undefined => st.menu?.products.find((p) => p.id === st.productId);
-
-  // ---- the two panels (front face with the picture, plain back)
-  const W = stage.card.sheet.width;
-  const D = stage.card.sheet.panelDepth;
-  const makePanel = (half: 0 | 1) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = CW;
-    canvas.height = PH;
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = paperSettings.anisotropy;
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88 }));
-    front.position.set(0, -D / 2, 0.012);
-    front.receiveShadow = true;
-    front.castShadow = true;
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: P.cream, roughness: 0.9, side: THREE.BackSide }));
-    back.position.set(0, -D / 2, 0);
-    const pivot = new THREE.Group();
-    pivot.add(front, back);
-    return { pivot, front, canvas, tex, half };
+  const font = (c: Ctx, weight: number, px: number, sans = false): void => {
+    c.font = `${weight} ${px}px ${sans ? P.fontSans : P.font}`;
   };
-  const a = makePanel(0);
-  const b = makePanel(1);
-  b.pivot.position.y = -D;
-  a.pivot.add(b.pivot);
-  const group = new THREE.Group();
-  group.add(a.pivot);
-  group.position.set(0, -stage.card.height / 2, -0.3);
-  group.visible = false;
-
-  let interactive = false;
-
-  // ---- painting
-  const btn = (x: number, y: number, w: number, h: number, fill: string, run: () => void) => {
+  const text = (c: Ctx, s: string, x: number, y: number, color: string, align: CanvasTextAlign = 'left', maxW?: number): void => {
+    c.fillStyle = color;
+    c.textAlign = align;
+    c.textBaseline = 'middle';
+    if (maxW) c.fillText(s, x, y, maxW);
+    else c.fillText(s, x, y);
+  };
+  const btn = (pn: Panel, x: number, y: number, w: number, h: number, fill: string, run: () => void, alpha = 1): void => {
+    const c = pn.ctx;
+    c.globalAlpha = alpha;
     c.fillStyle = fill;
-    ink.rr(c, x, y, w, h, h / 2);
+    ink.rr(c, x, y, w, h, Math.min(h / 2, 40));
     c.fill();
-    regions.push({ x, y, w, h, run });
+    c.globalAlpha = 1;
+    if (alpha === 1) pn.regions.push({ x, y, w, h, run });
   };
-
-  function wrap(text: string, maxW: number, max: number): string[] {
+  const frame = (pn: Panel): void => {
+    const c = pn.ctx;
+    c.clearRect(0, 0, pn.canvas.width, pn.canvas.height);
+    c.fillStyle = P.cream;
+    c.fillRect(0, 0, pn.canvas.width, pn.canvas.height);
+    c.strokeStyle = P.foil;
+    c.lineWidth = 5;
+    ink.rr(c, 14, 14, pn.canvas.width - 28, pn.canvas.height - 28, 28);
+    c.stroke();
+    pn.regions = [];
+  };
+  const wrap = (c: Ctx, s: string, maxW: number, max: number): string[] => {
     const lines: string[] = [];
     let line = '';
-    for (const word of text.split(/\s+/)) {
+    for (const word of s.split(/\s+/)) {
       const next = line ? `${line} ${word}` : word;
-      if (c!.measureText(next).width > maxW && line) {
+      if (c.measureText(next).width > maxW && line) {
         lines.push(line);
         line = word;
       } else line = next;
     }
     if (line) lines.push(line);
     return lines.slice(0, max);
-  }
+  };
+  const stepper = (pn: Panel, cx: number, cy: number, size: number, id: string, qty: number, canAdd: boolean): void => {
+    const c = pn.ctx;
+    btn(pn, cx - size * 1.9, cy - size / 2, size, size, P.blush, () => (st.order = changeQty(st.order, id, -1)));
+    btn(pn, cx + size * 0.9, cy - size / 2, size, size, P.pink, () => (st.order = changeQty(st.order, id, 1)), canAdd && qty < MAX_QTY ? 1 : 0.35);
+    font(c, 800, size * 0.8);
+    text(c, '−', cx - size * 1.4, cy + 3, P.deep, 'center');
+    text(c, '+', cx + size * 1.4, cy + 3, P.deep, 'center');
+    text(c, String(qty), cx, cy + 3, P.deep, 'center');
+  };
 
-  function paint(): void {
-    regions = [];
-    c!.clearRect(0, 0, CW, PH * 2);
-    c!.fillStyle = P.cream;
-    c!.fillRect(0, 0, CW, PH * 2);
-    c!.strokeStyle = P.foil;
-    c!.lineWidth = 5;
-    ink.rr(c!, 14, 14, CW - 28, PH * 2 - 28, 30);
-    c!.stroke();
-    c!.setLineDash([14, 12]);
-    c!.beginPath();
-    c!.moveTo(40, PH);
-    c!.lineTo(CW - 40, PH);
-    c!.stroke();
-    c!.setLineDash([]);
-    c!.textBaseline = 'middle';
-
+  // ------------------------------------------------------------------ the three panels
+  function paintIndex(pn: Panel): void {
+    frame(pn);
+    const c = pn.ctx;
     const menu = st.menu;
+    font(c, 800, 76);
+    text(c, S.stage.sheet.index, pn.canvas.width / 2, 84, P.deep, 'center');
     if (!menu || menu.products.length === 0) {
-      c!.fillStyle = P.deep;
-      c!.font = `700 52px ${P.font}`;
-      c!.textAlign = 'center';
-      c!.fillText(S.stage.sheet.emptyMenu, CW / 2, PH);
+      font(c, 600, 38, true);
+      text(c, S.stage.sheet.emptyMenu, pn.canvas.width / 2, pn.canvas.height / 2, P.tagInk, 'center', pn.canvas.width - 80);
       return;
     }
-
-    // panel 1: category tabs + product rows
-    c!.font = `800 54px ${P.font}`;
-    let x = 44;
+    type Entry = { h: number; draw: (y: number) => void };
+    const entries: Entry[] = [];
     for (const cat of menu.categories) {
-      const w = c!.measureText(cat.name).width + 72;
-      const on = cat.id === st.categoryId;
-      btn(x, 30, w, 100, on ? P.deep : P.blush, () => {
-        st.categoryId = cat.id;
-        st.rowStart = 0;
-        st.productId = items()[0]?.id ?? '';
+      const items = menu.products.filter((p) => p.categoryId === cat.id);
+      if (items.length === 0) continue;
+      entries.push({
+        h: 78,
+        draw: (y) => {
+          btn(pn, 36, y + 8, pn.canvas.width - 72, 56, P.deep, () => undefined, 0.92);
+          font(c, 800, 36);
+          text(c, cat.name.toUpperCase(), 62, y + 37, P.cream);
+        },
       });
-      c!.fillStyle = on ? P.cream : P.deep;
-      c!.textAlign = 'center';
-      c!.fillText(cat.name, x + w / 2, 82);
-      x += w + 18;
-    }
-    const list = items();
-    const shown = list.slice(st.rowStart, st.rowStart + ROWS);
-    shown.forEach((p, i) => {
-      const y = 154 + i * 172;
-      const on = p.id === st.productId;
-      btn(44, y, CW - 190, 150, on ? P.blush : P.white, () => (st.productId = p.id));
-      c!.textAlign = 'left';
-      c!.fillStyle = P.deep;
-      c!.font = `800 68px ${P.font}`;
-      c!.fillText(p.name, 84, y + 76, CW - 640);
-      c!.textAlign = 'right';
-      c!.fillStyle = P.tagInk;
-      c!.fillText(p.available ? formatMoney(p.price, menu.currency) : S.stage.sheet.soldOut, CW - 250, y + 76);
-    });
-    if (list.length > ROWS) {
-      const up = st.rowStart > 0;
-      const down = st.rowStart + ROWS < list.length;
-      for (const [dir, y, on] of [[-1, 154, up], [1, 154 + 172, down]] as const) {
-        c!.globalAlpha = on ? 1 : 0.3;
-        btn(CW - 120, y, 76, 150, P.blush, () => on && (st.rowStart += dir));
-        c!.fillStyle = P.deep;
-        c!.beginPath();
-        const cy = y + 75;
-        c!.moveTo(CW - 82 - 20, cy + dir * -10 + (dir > 0 ? -6 : 6));
-        c!.lineTo(CW - 82 + 20, cy + dir * -10 + (dir > 0 ? -6 : 6));
-        c!.lineTo(CW - 82, cy + dir * 14);
-        c!.closePath();
-        c!.fill();
-        c!.globalAlpha = 1;
+      for (const p of items) {
+        entries.push({
+          h: 84,
+          draw: (y) => {
+            const on = p.id === st.productId;
+            btn(pn, 36, y + 4, pn.canvas.width - 72, 74, on ? P.blush : P.white, () => (st.productId = p.id));
+            font(c, 700, 40);
+            text(c, p.name, 58, y + 42, P.deep, 'left', pn.canvas.width - 300);
+            font(c, 600, 32, true);
+            text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, pn.canvas.width - 58, y + 42, P.tagInk, 'right');
+          },
+        });
       }
     }
-
-    // panel 2: the chosen product and the order
-    const p = selected();
-    const top = PH + 30;
-    if (p) {
-      c!.textAlign = 'left';
-      c!.fillStyle = P.deep;
-      c!.font = `800 76px ${P.font}`;
-      c!.fillText(p.name, 60, top + 46, CW - 560);
-      c!.font = `600 42px ${P.fontSans}`;
-      c!.fillStyle = P.tagInk;
-      wrap(p.description, CW - 160, 2).forEach((l, i) => c!.fillText(l, 60, top + 120 + i * 54));
-      c!.textAlign = 'right';
-      c!.fillStyle = P.deep;
-      c!.font = `800 76px ${P.font}`;
-      c!.fillText(formatMoney(p.price, menu.currency), CW - 60, top + 46);
-
-      const qty = st.order.get(p.id) ?? 0;
-      const cy = top + 300;
-      btn(60, cy - 66, 132, 132, P.blush, () => (st.order = changeQty(st.order, p.id, -1)));
-      c!.fillStyle = P.deep;
-      c!.font = `800 84px ${P.font}`;
-      c!.textAlign = 'center';
-      c!.fillText('−', 126, cy + 4);
-      c!.fillText(String(qty), 286, cy + 4);
-      c!.globalAlpha = p.available ? 1 : 0.35;
-      btn(380, cy - 66, 132, 132, P.pink, () => p.available && (st.order = changeQty(st.order, p.id, 1)));
-      c!.globalAlpha = 1;
-      c!.fillStyle = P.deep;
-      c!.fillText('+', 446, cy + 4);
+    // a window of entries that fits; arrows page through when the menu is longer
+    const top = 128;
+    const room = pn.canvas.height - top - 84;
+    const start = Math.min(st.indexStart, Math.max(0, entries.length - 1));
+    let used = 0;
+    let end = start;
+    while (end < entries.length && used + entries[end]!.h <= room) used += entries[end++]!.h;
+    if (end === start) end = start + 1;
+    let y = top;
+    for (let i = start; i < end; i++) {
+      entries[i]!.draw(y);
+      y += entries[i]!.h;
     }
-    const count = orderCount(st.order);
-    c!.textAlign = 'right';
-    c!.fillStyle = P.deep;
-    c!.font = `700 46px ${P.font}`;
-    c!.fillText(`${S.stage.sheet.yourOrder}: ${count ? S.stage.sheet.items(count) : S.stage.sheet.noItems}`, CW - 60, top + 262);
-    c!.font = `800 72px ${P.font}`;
-    c!.fillText(`${S.stage.sheet.total} ${formatMoney(orderTotal(menu, st.order), menu.currency)}`, CW - 60, top + 340);
+    if (start > 0 || end < entries.length) {
+      const cy = pn.canvas.height - 62;
+      const draw = (cx: number, dir: -1 | 1, on: boolean): void => {
+        btn(pn, cx - 60, cy - 34, 120, 68, P.blush, () => (st.indexStart = dir < 0 ? Math.max(0, start - 3) : Math.min(entries.length - 1, start + 3)), on ? 1 : 0.3);
+        c.fillStyle = P.deep;
+        c.beginPath();
+        c.moveTo(cx - 20, cy + dir * 10);
+        c.lineTo(cx + 20, cy + dir * 10);
+        c.lineTo(cx, cy - dir * 12);
+        c.closePath();
+        c.fill();
+      };
+      draw(pn.canvas.width / 2 - 90, -1, start > 0);
+      draw(pn.canvas.width / 2 + 90, 1, end < entries.length);
+    }
   }
 
-  function refresh(): void {
-    paint();
-    for (const panel of [a, b]) {
-      const pc = panel.canvas.getContext('2d');
-      pc?.clearRect(0, 0, CW, PH);
-      pc?.drawImage(main, 0, panel.half * PH, CW, PH, 0, 0, CW, PH);
-      panel.tex.needsUpdate = true;
+  function paintCentre(pn: Panel): void {
+    frame(pn);
+    const c = pn.ctx;
+    const w = pn.canvas.width;
+    const p = product();
+    if (!p) {
+      font(c, 700, 70);
+      text(c, S.stage.sheet.pickOne, w / 2, pn.canvas.height / 2, P.tagInk, 'center', w - 160);
+      return;
     }
-    onSelect(selected() ?? null);
+    font(c, 800, 120);
+    text(c, p.name, 90, 130, P.deep, 'left', w - 560);
+    text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, w - 90, 130, P.deep, 'right');
+    font(c, 600, 46, true);
+    wrap(c, p.description, w - 180, 2).forEach((l, i) => text(c, l, 90, 232 + i * 56, P.tagInk));
+
+    // two columns: what it is made of, and the extras
+    const colTop = 380;
+    const colW = (w - 270) / 2;
+    const col = (x: number, title: string, rows: { a: string; b?: string }[]): void => {
+      btn(pn, x, colTop - 30, colW, 56, P.blush, () => undefined, 0.9);
+      font(c, 800, 36);
+      text(c, title.toUpperCase(), x + 26, colTop - 2, P.deep);
+      rows.slice(0, 4).forEach((r, i) => {
+        font(c, 600, 42, true);
+        text(c, `•  ${r.a}`, x + 14, colTop + 66 + i * 62, P.deep, 'left', colW - (r.b ? 230 : 30));
+        if (r.b) text(c, r.b, x + colW - 10, colTop + 66 + i * 62, P.tagInk, 'right');
+      });
+    };
+    col(90, S.stage.sheet.ingredients, p.ingredients.map((a) => ({ a })));
+    col(90 + colW + 90, S.stage.sheet.extras, p.extras.length ? p.extras.map((e) => ({ a: e.name, b: `+${money(e.price)}` })) : [{ a: S.stage.sheet.noExtras }]);
+
+    // add to the order
+    const qty = st.order.get(p.id) ?? 0;
+    font(c, 700, 44);
+    text(c, S.stage.sheet.addToOrder, 90, pn.canvas.height - 88, P.deep, 'left');
+    stepper(pn, w - 330, pn.canvas.height - 88, 112, p.id, qty, p.available);
+  }
+
+  function paintOrder(pn: Panel): void {
+    frame(pn);
+    const c = pn.ctx;
+    const w = pn.canvas.width;
+    const menu = st.menu;
+    font(c, 800, 72);
+    text(c, S.stage.sheet.yourOrder, w / 2, 84, P.deep, 'center');
+    const lines = menu ? menu.products.filter((p) => (st.order.get(p.id) ?? 0) > 0) : [];
+    if (lines.length === 0) {
+      font(c, 600, 40, true);
+      text(c, S.stage.sheet.noItems, w / 2, 330, P.tagInk, 'center', w - 80);
+    }
+    const rowH = 150;
+    lines.slice(0, 4).forEach((p, i) => {
+      const y = 150 + i * rowH;
+      const qty = st.order.get(p.id) ?? 0;
+      btn(pn, 30, y, w - 60, rowH - 12, P.white, () => undefined, 0.9);
+      font(c, 700, 38);
+      text(c, p.name, 52, y + 36, P.deep, 'left', w - 240);
+      font(c, 600, 32, true);
+      text(c, money(p.price * qty), w - 52, y + 36, P.tagInk, 'right');
+      stepper(pn, w / 2 + 6, y + 96, 64, p.id, qty, p.available);
+    });
+    if (lines.length > 4) {
+      font(c, 600, 34, true);
+      text(c, S.stage.sheet.moreItems(lines.length - 4), w / 2, 150 + 4 * rowH + 4, P.tagInk, 'center');
+    }
+    const count = orderCount(st.order);
+    font(c, 600, 36, true);
+    text(c, count ? S.stage.sheet.items(count) : '', 50, pn.canvas.height - 130, P.tagInk, 'left');
+    c.strokeStyle = P.foil;
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(40, pn.canvas.height - 100);
+    c.lineTo(w - 40, pn.canvas.height - 100);
+    c.stroke();
+    font(c, 800, 48);
+    text(c, S.stage.sheet.total, 50, pn.canvas.height - 56, P.deep, 'left');
+    font(c, 800, 56);
+    text(c, menu ? money(orderTotal(menu, st.order)) : '', w - 50, pn.canvas.height - 56, P.deep, 'right');
+  }
+
+  // ------------------------------------------------------------------ meshes
+  const group = new THREE.Group();
+  const mk = (id: PanelId, w: number, d: number, paint: (p: Panel) => void, flatOffset: number): Panel => {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * K);
+    canvas.height = Math.round(d * K);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('2d canvas unavailable');
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = paperSettings.anisotropy;
+    const geo = new THREE.PlaneGeometry(w, d);
+    const face = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88 }));
+    face.position.set(flatOffset, 0, 0.012);
+    face.receiveShadow = true;
+    face.castShadow = true;
+    const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: P.cream, roughness: 0.9, side: THREE.BackSide }));
+    back.position.set(flatOffset, 0, 0);
+    back.receiveShadow = true;
+    const pivot = new THREE.Group();
+    pivot.add(face, back);
+    return { id, w, d, canvas, ctx, tex, face, pivot, regions: [], paint };
+  };
+
+  const cy = -H / 2 + PN.centreDepth / 2; // the centre panel lies in the front part of the card
+  const centre = mk('centre', W, PN.centreDepth, paintCentre, 0);
+  centre.pivot.position.set(0, cy, 0.02);
+  const index = mk('index', PN.indexWidth, PN.centreDepth, paintIndex, -PN.indexWidth / 2);
+  index.pivot.position.set(-W / 2, 0, 0.03);
+  const order = mk('order', PN.orderWidth, PN.centreDepth, paintOrder, PN.orderWidth / 2);
+  order.pivot.position.set(W / 2, 0, 0.03);
+  centre.pivot.add(index.pivot, order.pivot);
+  group.add(centre.pivot);
+  const panels = [centre, index, order];
+
+  let interactive = false;
+
+  function refresh(): void {
+    for (const pn of panels) {
+      pn.paint(pn);
+      pn.tex.needsUpdate = true;
+    }
+    const p = product();
+    onSelect(p ?? null);
   }
 
   function setMenu(menu: MenuData): void {
     st.menu = menu;
-    const cat = menu.categories.find((x) => x.id === st.categoryId) ?? menu.categories.find((x) => menu.products.some((p) => p.categoryId === x.id));
-    st.categoryId = cat?.id ?? '';
-    if (!menu.products.some((p) => p.id === st.productId && p.categoryId === st.categoryId)) st.productId = items()[0]?.id ?? '';
-    st.rowStart = 0;
+    if (!menu.products.some((p) => p.id === st.productId)) st.productId = menu.products[0]?.id ?? '';
+    st.indexStart = 0;
     refresh();
   }
 
-  function tap(ray: THREE.Raycaster): boolean {
-    if (!interactive) return false;
-    for (const panel of [a, b]) {
-      const hit = ray.intersectObject(panel.front, false)[0];
+  function tap(ray: THREE.Raycaster): SheetHit {
+    if (!interactive) return null;
+    for (const pn of panels) {
+      const hit = ray.intersectObject(pn.face, false)[0];
       if (!hit?.uv) continue;
-      const x = hit.uv.x * CW;
-      const y = panel.half * PH + (1 - hit.uv.y) * PH;
-      const r = regions.find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
-      if (!r) return false;
+      const x = hit.uv.x * pn.canvas.width;
+      const y = (1 - hit.uv.y) * pn.canvas.height;
+      const r = pn.regions.find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+      if (!r) return { paper: pn.id };
       r.run();
       refresh();
-      return true;
+      return 'button';
     }
-    return false;
+    return null;
   }
+
+  const smooth = (p: number, from: number, to: number): number => {
+    const x = Math.min(1, Math.max(0, (p - from) / (to - from)));
+    return x * x * (3 - 2 * x);
+  };
 
   return {
     group,
     setMenu,
     tap,
     setOpen(p: number): void {
-      const u = easeUnfold(p, 0.55, 0.8);
-      const v = easeUnfold(p, 0.74, 0.97);
-      a.pivot.rotation.x = -Math.PI * (1 - u);
-      b.pivot.rotation.x = -Math.PI * (1 - v);
-      group.visible = p > 0.5;
+      // the centre panel is part of the card; the side panels turn over after the cover is up
+      const u = smooth(p, 0.7, 0.92);
+      index.pivot.rotation.y = Math.PI * (1 - u);
+      order.pivot.rotation.y = -Math.PI * (1 - u);
       interactive = p >= 0.99;
+    },
+    corners(panel?: PanelId): THREE.Vector3[] {
+      const z = 0.05;
+      const y0 = -H / 2;
+      const y1 = y0 + PN.centreDepth;
+      let x0 = -W / 2 - PN.indexWidth;
+      let x1 = W / 2 + PN.orderWidth;
+      if (panel === 'centre') [x0, x1] = [-W / 2, W / 2];
+      if (panel === 'index') [x0, x1] = [-W / 2 - PN.indexWidth, -W / 2];
+      if (panel === 'order') [x0, x1] = [W / 2, W / 2 + PN.orderWidth];
+      return [new THREE.Vector3(x0, y0, z), new THREE.Vector3(x1, y0, z), new THREE.Vector3(x0, y1, z), new THREE.Vector3(x1, y1, z)];
     },
   };
 }
 
-const easeUnfold = (p: number, from: number, to: number): number => {
-  const x = Math.min(1, Math.max(0, (p - from) / (to - from)));
-  return x * x * (3 - 2 * x);
-};
+/** Loads a product picture; resolves null when it fails so the card keeps the previous one. */
+export function loadProductImage(key: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = productImage(key);
+  });
+}

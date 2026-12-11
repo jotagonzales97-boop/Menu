@@ -58,7 +58,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
       <canvas ref={canvas} class="stage__canvas" role="img" aria-label={S.stage.canvasLabel} />
       {ready.value && (
         <>
-          <p class="stage__hint">{S.stage.hint}</p>
+          <p class="stage__hint">{state.value === 'open' ? S.stage.hintOpen : S.stage.hint}</p>
           <div class="stage__dock">
             {isOpen ? (
               <button type="button" class="stage__pill" onClick={() => world.current?.setOpen(false)}>

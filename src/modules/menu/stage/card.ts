@@ -1,16 +1,17 @@
 import * as THREE from 'three';
-import { assets } from '@/config/assets';
 import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
 import { toRad, window01 } from '@/core/orbit';
 import type { MenuData } from '@/core/menu/types';
-import { createMenuSheet } from './menuSheet';
+import { createMenuSheet, loadProductImage, type PanelId, type SheetHit } from './menuSheet';
 import { flower, ink, leafRing, paperSettings, rng, sheet } from './paper';
 
 const P = stage.paper;
 const W = stage.card.width;
 const H = stage.card.height;
 const DEPTH = stage.card.depth;
+/** Depth of the meadow strip; the rest of the base is the menu panel. */
+const MEADOW = H - stage.card.panels.centreDepth;
 
 /** The card, in its own units (10 x 7). Local axes: x right, y toward the hinge (far edge), z up out of the face. */
 export interface Card {
@@ -21,10 +22,10 @@ export interface Card {
   setOpen(p: number): void;
   /** Fills the menu sheet and the photo from the menu. */
   setMenu(menu: MenuData): void;
-  /** Handles a tap: 'sheet' when a menu button was hit, 'card' when the card itself was. */
-  tap(ray: THREE.Raycaster): 'sheet' | 'card' | null;
+  /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
+  tap(ray: THREE.Raycaster): SheetHit | 'card';
   /** Points (card units, local axes) the camera must keep on screen. */
-  framePoints(open: boolean): THREE.Vector3[];
+  framePoints(mode: 'closed' | 'open' | 'read', panel?: PanelId): THREE.Vector3[];
 }
 
 const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number): T => {
@@ -429,11 +430,11 @@ function buildCoverInside(): THREE.Group {
   });
 }
 
-/** The meadow the card lies on. */
+/** The meadow strip at the back of the card (the front half holds the menu panel). */
 function buildPage(): THREE.Group {
   return sheet({
     w: W,
-    h: H,
+    h: MEADOW,
     edge: P.edge,
     draw(c, w, h) {
       c.fillStyle = P.meadow;
@@ -482,62 +483,59 @@ function bush(w: number, h: number, face: string, seed: number, n: number, edge:
 }
 
 
-/** A vertical product photo in a white paper frame; the picture is swapped without rebuilding. */
-function buildPhoto(): { group: THREE.Group; show(url: string): void } {
-  const fw = 2.7;
-  const fh = 3.5;
-  const k = 3.4;
+/** The product picture as a paper cut-out sticker (white border) that is swapped without rebuilding. */
+const PHOTO = 3.6;
+function buildPhoto(): { group: THREE.Group; show(key: string): void } {
+  const px = 520;
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(fw * 100 * k);
-  canvas.height = Math.round(fh * 100 * k);
+  canvas.width = canvas.height = px;
   const c = canvas.getContext('2d');
-  if (!c) throw new Error('2d canvas unavailable');
+  const tmp = document.createElement('canvas');
+  tmp.width = tmp.height = px;
+  const t = tmp.getContext('2d');
+  if (!c || !t) throw new Error('2d canvas unavailable');
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = paperSettings.anisotropy;
   let current = '';
 
-  const paint = (img: HTMLImageElement | null): void => {
-    c.setTransform(k, 0, 0, k, 0, 0);
-    c.fillStyle = P.white;
-    c.fillRect(0, 0, fw * 100, fh * 100);
-    const x = 18;
-    const y = 18;
-    const w = fw * 100 - 36;
-    const h = fh * 100 - 62;
-    c.save();
-    ink.rr(c, x, y, w, h, 10);
-    c.clip();
-    c.fillStyle = P.sky;
-    c.fillRect(x, y, w, h);
-    if (img && img.naturalWidth > 0) {
-      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-      const iw = img.naturalWidth * s;
-      const ih = img.naturalHeight * s;
-      c.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+  const paint = (img: HTMLImageElement): void => {
+    const room = px - 44;
+    const k = Math.min(room / img.naturalWidth, room / img.naturalHeight);
+    const iw = img.naturalWidth * k;
+    const ih = img.naturalHeight * k;
+    const x = (px - iw) / 2;
+    const y = (px - ih) / 2;
+    t.clearRect(0, 0, px, px);
+    t.globalCompositeOperation = 'source-over';
+    t.drawImage(img, x, y, iw, ih);
+    t.globalCompositeOperation = 'source-in';
+    t.fillStyle = P.white;
+    t.fillRect(0, 0, px, px);
+    c.clearRect(0, 0, px, px);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      c.drawImage(tmp, Math.cos(a) * 11, Math.sin(a) * 11);
     }
-    c.restore();
+    c.drawImage(img, x, y, iw, ih);
     tex.needsUpdate = true;
   };
-  paint(null);
 
-  const geo = new THREE.PlaneGeometry(fw, fh);
-  const face = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(PHOTO, PHOTO),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide }),
+  );
+  face.position.y = PHOTO / 2;
   face.castShadow = true;
   face.receiveShadow = true;
-  const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: P.edge, roughness: 0.9, side: THREE.BackSide }));
-  back.position.z = -0.03;
   const group = new THREE.Group();
-  group.add(face, back);
+  group.add(face);
   return {
     group,
-    show(url: string): void {
-      const src = url || assets.product.placeholder;
-      if (src === current) return;
-      current = src;
-      const img = new Image();
-      img.onload = () => src === current && paint(img);
-      img.src = src;
+    show(key: string): void {
+      if (key === current) return;
+      current = key;
+      void loadProductImage(key).then((img) => img && key === current && paint(img));
     },
   };
 }
@@ -567,7 +565,7 @@ export function createCard(): Card {
     m.receiveShadow = true;
     slab.add(m);
   });
-  const page = at(buildPage(), 0, 0, 0.02);
+  const page = at(buildPage(), 0, H / 2 - MEADOW / 2, 0.02);
   root.add(slab, page);
 
   // pop-ups standing from the meadow
@@ -579,31 +577,28 @@ export function createCard(): Card {
     root.add(pivot);
     popups.push({ pivot, from, to });
   };
-  const backBush = bush(9, 2.5, P.leafDark, 5, 13, P.rimDark);
-  const midBush = bush(6.8, 1.9, P.leaf, 15, 11, P.rimMid);
-  const frontBush = bush(4, 1.3, P.leafLight, 25, 8, P.rimLight);
+  // the pop-up layers stand almost against each other, like the paper stack of the original card
+  const backBush = bush(9, 2.2, P.leafDark, 5, 13, P.rimDark);
+  const midBush = bush(6.4, 1.2, P.leaf, 15, 11, P.rimMid);
+  const frontBush = bush(3.4, 0.8, P.leafLight, 25, 8, P.rimLight);
   for (const [bushObj, h, fl] of [
-    [backBush, 2.5, [[-3.2, 1.3, 0.24, P.pink], [-1.6, 0.9, 0.2, P.white], [2.6, 1.4, 0.18, P.white], [3.4, 0.8, 0.2, P.pink]]],
-    [midBush, 1.9, [[0.4, 1.2, 0.22, P.pink], [-2.3, 0.7, 0.15, P.white]]],
-    [frontBush, 1.3, [[-0.9, 0.7, 0.15, P.butter]]],
+    [backBush, 2.2, [[-3.2, 1.1, 0.24, P.pink], [-1.6, 0.7, 0.2, P.white], [2.6, 1.2, 0.18, P.white], [3.4, 0.7, 0.2, P.pink]]],
+    [midBush, 1.2, [[0.4, 0.8, 0.2, P.pink], [-2.3, 0.45, 0.15, P.white]]],
+    [frontBush, 0.8, [[-0.7, 0.45, 0.13, P.butter]]],
   ] as const) {
     bushObj.position.y = h / 2;
-    for (const [x, y, s, col] of fl) {
-      const f = flower(s, col, P.butter);
+    for (const [x, y, sc, col] of fl) {
+      const f = flower(sc, col, P.butter);
       f.position.set(x, y - h / 2, 0.05);
       bushObj.add(f);
     }
   }
-  addPopup(backBush, 0, 0.9, 0.05, 0.32, 0.66);
-  addPopup(midBush, -0.5, -0.3, 0.09, 0.4, 0.72);
-  addPopup(frontBush, 1.4, -1.5, 0.13, 0.48, 0.78);
+  const edgeY = H / 2 - MEADOW; // front edge of the meadow strip
+  addPopup(backBush, 0, edgeY + 1.5, 0.03, 0.32, 0.66);
   const photo = buildPhoto();
-  photo.group.position.y = 1.75;
-  addPopup(photo.group, -0.5, 0.15, 0.1, 0.5, 0.86);
-  // layers sit close together, like the paper stack of the original card
-  backBush.parent?.position.set(0, 0.7, 0.05);
-  midBush.parent?.position.set(-0.4, 0.45, 0.075);
-  frontBush.parent?.position.set(1.5, -0.1, 0.125);
+  addPopup(photo.group, 0.2, edgeY + 1.2, 0.04, 0.46, 0.84);
+  addPopup(midBush, -1.1, edgeY + 0.9, 0.05, 0.4, 0.72);
+  addPopup(frontBush, 2.5, edgeY + 0.6, 0.06, 0.5, 0.8);
 
   // cover: hinged on the far edge, outside layers on top, the sky printed underneath
   const hinge = new THREE.Group();
@@ -631,21 +626,25 @@ export function createCard(): Card {
     hit,
     setOpen(p: number): void {
       hinge.rotation.x = -openRad * window01(p, 0.0, 0.62);
-      for (const u of popups) u.pivot.rotation.x = (Math.PI / 2) * window01(p, u.from, u.to);
+      // folded flat toward the front of the card (under the cover), they swing up to stand
+      for (const u of popups) u.pivot.rotation.x = Math.PI - (Math.PI / 2) * window01(p, u.from, u.to);
       menuSheet.setOpen(p);
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
-    tap(ray): 'sheet' | 'card' | null {
-      if (menuSheet.tap(ray)) return 'sheet';
+    tap(ray): SheetHit | 'card' {
+      const hitSheet = menuSheet.tap(ray);
+      if (hitSheet) return hitSheet;
       return ray.intersectObject(hit, false).length > 0 ? 'card' : null;
     },
-    framePoints(open): THREE.Vector3[] {
-      const pts: THREE.Vector3[] = [];
-      for (const x of [-W / 2, W / 2]) {
-        for (const y of [-H / 2, H / 2]) pts.push(new THREE.Vector3(x, y, -0.4), new THREE.Vector3(x, y, 1));
-        if (open) {
-          pts.push(new THREE.Vector3(x, H / 2, 6.6), new THREE.Vector3(x, -H / 2 - stage.card.sheet.panelDepth * 2, -0.37));
-        }
+    framePoints(mode, panel): THREE.Vector3[] {
+      if (mode === 'closed') {
+        const pts: THREE.Vector3[] = [];
+        for (const x of [-W / 2, W / 2]) for (const y of [-H / 2, H / 2]) pts.push(new THREE.Vector3(x, y, -0.4), new THREE.Vector3(x, y, 1));
+        return pts;
+      }
+      const pts = menuSheet.corners(mode === 'read' ? panel : undefined);
+      if (mode === 'open') {
+        for (const x of [-W / 2, W / 2]) pts.push(new THREE.Vector3(x, H / 2, H + 0.5), new THREE.Vector3(x, H / 2, 0));
       }
       return pts;
     },

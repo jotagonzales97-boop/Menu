@@ -17,10 +17,22 @@ import stageSeatDiff from '../assets/stage/seat-diff.webp';
 import stageVelvetDiff from '../assets/stage/velvet-diff.webp';
 import stageVelvetNor from '../assets/stage/velvet-nor.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
+import photoEspresso from '../assets/product/espresso.webp';
+import photoLatte from '../assets/product/latte.webp';
+import photoCapuchino from '../assets/product/capuchino.webp';
+import photoMocaccino from '../assets/product/mocaccino.webp';
+import photoHelado from '../assets/product/helado.webp';
 
 export const assets = {
   scene: { background: sceneBackground },
-  product: { placeholder: productPlaceholder },
+  product: {
+    placeholder: productPlaceholder,
+    /** Menu photos by the key used in `image` of src/content/menu.json (transparent cut-outs from the owner's menu). */
+    photos: { espresso: photoEspresso, latte: photoLatte, capuchino: photoCapuchino, mocaccino: photoMocaccino, helado: photoHelado } as Record<string, string>,
+  },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
   stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, seatDiff: stageSeatDiff, velvetDiff: stageVelvetDiff, velvetNor: stageVelvetNor },
 } as const;
+
+/** Picture for a menu product: a bundled photo key, a full URL, or the placeholder when empty. */
+export const productImage = (key: string): string => assets.product.photos[key] ?? (key || assets.product.placeholder);

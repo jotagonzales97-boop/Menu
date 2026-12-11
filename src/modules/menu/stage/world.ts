@@ -4,6 +4,7 @@ import { stage } from '@/config/stage';
 import type { MenuData } from '@/core/menu/types';
 import { clamp, easeInOut, lerp, orbitPosition, toRad } from '@/core/orbit';
 import { createCard } from './card';
+import type { PanelId } from './menuSheet';
 import { paperSettings } from './paper';
 import { buildProps } from './props';
 import { buildRoom, d, loadTextures, onTable } from './room';
@@ -85,7 +86,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const camera = new THREE.PerspectiveCamera(CAM.fov, 1, CAM.near, CAM.far);
   const view = { w: 1, h: 1 };
   // progress 0 = closed, 1 = open; the visitor's look-around offsets sit on top of the pose
-  const s = { p: 0, target: 0, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
+  const s = { p: 0, target: 0, r: 0, rt: 0, focus: null as PanelId | null, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
   let state: StageState = 'closed';
 
   interface Pose {
@@ -94,14 +95,16 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     dist: number;
     tgt: THREE.Vector3;
   }
-  let poses: { closed: Pose; open: Pose } | null = null;
+  let poses: { closed: Pose; open: Pose; read: Record<PanelId, Pose> } | null = null;
+  /** The close-up pose eases toward the focused panel, so moving between panels is smooth. */
+  let readPose: Pose | null = null;
 
   /**
    * Finds the camera distance and target so every frame point lands inside the screen with the
    * wanted margin, for the current aspect ratio. This is what keeps the card from being cut off
    * on phones, tall windows and desktop alike.
    */
-  const fitPose = (cfg: typeof CAM.closed | typeof CAM.open, local: THREE.Vector3[]): Pose => {
+  const fitPose = (cfg: typeof CAM.closed | typeof CAM.open | typeof CAM.read, local: THREE.Vector3[]): Pose => {
     const az = toRad(cfg.azimuthDeg);
     const el = toRad(cfg.elevationDeg);
     const pts = local.map((v) => card.root.localToWorld(v.clone()));
@@ -136,17 +139,19 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
 
   const refit = (): void => {
     root.updateMatrixWorld(true);
-    poses = { closed: fitPose(CAM.closed, card.framePoints(false)), open: fitPose(CAM.open, card.framePoints(true)) };
+    poses = { closed: fitPose(CAM.closed, card.framePoints('closed')), open: fitPose(CAM.open, card.framePoints('open')), read: { index: fitPose(CAM.read, card.framePoints('read', 'index')), centre: fitPose(CAM.read, card.framePoints('read', 'centre')), order: fitPose(CAM.read, card.framePoints('read', 'order')) } };
   };
 
   const placeCamera = (): void => {
     if (!poses) return;
     const { closed: a, open: b } = poses;
+    const c = readPose ?? b;
     const e = easeInOut(Math.min(1, s.p / 0.75));
-    const az = lerp(a.az, b.az, e) + s.az;
-    const el = clamp(lerp(a.el, b.el, e) + s.el, toRad(CAM.minElevationDeg), toRad(CAM.maxElevationDeg));
-    const dist = lerp(a.dist, b.dist, e) * s.zoom;
-    const tgt = a.tgt.clone().lerp(b.tgt, e);
+    const r = easeInOut(s.r) * (s.p >= 1 ? 1 : 0);
+    const az = lerp(lerp(a.az, b.az, e), c.az, r) + s.az;
+    const el = clamp(lerp(lerp(a.el, b.el, e), c.el, r) + s.el, toRad(CAM.minElevationDeg), toRad(CAM.maxElevationDeg));
+    const dist = lerp(lerp(a.dist, b.dist, e), c.dist, r) * s.zoom;
+    const tgt = a.tgt.clone().lerp(b.tgt, e).lerp(c.tgt, r);
     const pos = orbitPosition([tgt.x, tgt.y, tgt.z], az, el, dist);
     camera.position.set(pos[0], pos[1], pos[2]);
     camera.lookAt(tgt);
@@ -190,6 +195,19 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       s.el = lerp(s.el, 0, k);
       setState(s.target > 0 ? (s.p >= 1 ? 'open' : 'opening') : s.p <= 0 ? 'closed' : 'closing');
     }
+    if (poses && s.focus) {
+      const goal = poses.read[s.focus];
+      if (!readPose) readPose = { ...goal, tgt: goal.tgt.clone() };
+      const k = reduceMotion ? 1 : 1 - Math.exp(-6 * dt);
+      readPose.az = lerp(readPose.az, goal.az, k);
+      readPose.el = lerp(readPose.el, goal.el, k);
+      readPose.dist = lerp(readPose.dist, goal.dist, k);
+      readPose.tgt.lerp(goal.tgt, k);
+    }
+    if (s.r !== s.rt) {
+      const step = dt / (reduceMotion ? 0.2 : 0.9);
+      s.r = s.rt > s.r ? Math.min(s.rt, s.r + step) : Math.max(s.rt, s.r - step);
+    }
     if (!s.dragging && (Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4)) {
       const maxAz = toRad(CAM.maxAzimuthDeg);
       s.az = clamp(s.az + s.vaz * dt, -maxAz, maxAz);
@@ -203,7 +221,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     placeCamera();
     renderer.render(scene, camera);
 
-    if (s.p !== s.target || s.dragging || Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4) wake();
+    if (s.p !== s.target || s.r !== s.rt || s.dragging || (s.rt > 0 && readPose !== null && s.focus !== null && poses !== null && Math.abs(readPose.dist - poses.read[s.focus].dist) > 1e-3) || Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4) wake();
   };
 
   function wake(): void {
@@ -272,7 +290,16 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       const hit = card.tap(raycaster);
       if (hit === 'card' && s.target === 0) api.setOpen(true);
-      if (hit === 'sheet') wake();
+      // plain paper: look at that panel from above, tap it again to come back
+      if (typeof hit === 'object' && hit) {
+        if (s.rt > 0 && s.focus === hit.paper) s.rt = 0;
+        else {
+          if (s.rt === 0 && s.r === 0) readPose = null;
+          s.focus = hit.paper;
+          s.rt = 1;
+        }
+      }
+      wake();
     }
     wake();
   };
@@ -308,6 +335,10 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     },
     setOpen(open: boolean): void {
       s.target = open ? 1 : 0;
+      if (!open) {
+        s.rt = 0;
+        s.focus = null;
+      }
       setState(open ? 'opening' : s.p > 0 ? 'closing' : 'closed');
       wake();
     },

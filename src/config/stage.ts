@@ -105,7 +105,7 @@ export const stage = {
   card: {
     unit: 0.032,
     /** Fractions across/along the table where the card centre is. */
-    f: 0.67,
+    f: 0.5,
     t: 0.48,
     width: 10,
     height: 7,
@@ -114,9 +114,9 @@ export const stage = {
     openSeconds: 2.4,
     closeSeconds: 1.8,
     /** Paper layers sit this much closer together than their drawn spacing (1 = as drawn). */
-    depth: 0.5,
-    /** The menu sheet that unfolds toward the visitor: two panels of this size (card units). */
-    sheet: { width: 9.6, panelDepth: 3.2 },
+    depth: 0.22,
+    /** The menu panels in card units: the centre one lies in the card's front half, the index unfolds to its left and the order to its right. */
+    panels: { centreDepth: 4, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */
@@ -130,7 +130,9 @@ export const stage = {
      * `shiftY` lifts the content above the centre to leave room for the buttons.
      */
     closed: { elevationDeg: 46, azimuthDeg: -12, margin: 0.9, shiftY: 0.06 },
-    open: { elevationDeg: 30, azimuthDeg: 0, margin: 0.93, shiftY: 0.02 },
+    open: { elevationDeg: 32, azimuthDeg: 0, margin: 0.88, shiftY: 0.1 },
+    /** Looking down at the panels, like the signing view of the original card. */
+    read: { elevationDeg: 78, azimuthDeg: 0, margin: 0.9, shiftY: 0.1 },
     /** How far the visitor may look around (radians / degrees), and zoom limits. */
     maxAzimuthDeg: 55,
     minElevationDeg: 14,

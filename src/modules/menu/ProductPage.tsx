@@ -1,4 +1,4 @@
-import { assets } from '@/config/assets';
+import { productImage } from '@/config/assets';
 import { S } from '@/config/strings';
 import { formatMoney } from '@/core/money';
 import type { NotebookPage } from '@/core/menu/types';
@@ -10,7 +10,7 @@ export function ProductPage({ page, currency }: { page: NotebookPage; currency: 
     <article class="page">
       <img
         class="page__image"
-        src={product.image || assets.product.placeholder}
+        src={productImage(product.image)}
         alt={product.name}
         loading="lazy"
         decoding="async"
