@@ -5,7 +5,7 @@
  * `scene` is the Blender render shown as the menu entry; the notebook position on
  * top of it is configured in ./scene.ts.
  */
-import sceneBackground from '../assets/scene/scene-placeholder.svg';
+import sceneBackground from '../assets/scene/scene-cafe.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
 
 export const assets = {

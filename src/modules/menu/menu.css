@@ -1,5 +1,13 @@
 /* Menu module styles. Colors, fonts, spacing and motion come only from tokens. */
 
+/* Fills the screen below the render on phones taller than 9:16 with the render's floor colour. */
+.scene-stage {
+  min-height: 100dvh;
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  background: var(--color-scene-floor);
+}
+
 .scene {
   position: relative;
   margin: 0 auto;
@@ -7,6 +15,16 @@
   aspect-ratio: var(--scene-ratio);
   overflow: hidden;
   background: var(--color-placeholder);
+}
+
+/* Soft blend of the render's bottom edge into the floor colour. */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 6%;
+  background: linear-gradient(transparent, var(--color-scene-floor));
+  pointer-events: none;
 }
 
 .scene__img {

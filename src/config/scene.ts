@@ -6,6 +6,9 @@
 export const scene = {
   /** Width / height of the render (portrait phone format). */
   aspectRatio: 9 / 16,
-  /** Notebook position over the image, in % of the image box. */
-  notebook: { x: 31, y: 66, width: 36, height: 17, rotateDeg: -5 },
+  /**
+   * Notebook position over the image, in % of the image box. Projected from the Blender camera
+   * (tools/blender) onto the open-book footprint, padded ~2% so it is easy to tap.
+   */
+  notebook: { x: 39.6, y: 71.4, width: 23.8, height: 8.9, rotateDeg: 13.4 },
 } as const;

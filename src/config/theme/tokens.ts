@@ -33,6 +33,8 @@ export const theme = {
     shadow: 'rgba(40, 24, 10, 0.28)',
     /** Image placeholder fill while loading. */
     placeholder: '#E4D8C2',
+    /** Floor colour at the bottom edge of the scene render: fills the screen below it on tall phones. */
+    sceneFloor: '#A6835F',
   },
   font: {
     body: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
