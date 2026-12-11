@@ -5,3 +5,9 @@ coverage
 !.env.example
 *.log
 dev-dist
+
+# Blender outputs (regenerate with tools/blender/build_cafe.py)
+*.blend
+*.blend1
+/cafeteria_*.png
+/draft_*.png

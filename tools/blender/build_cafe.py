@@ -220,7 +220,7 @@ M_velvet = fabric_mat("Terciopelo_verde", (0.045, 0.16, 0.035), 1.0, 0.8, 0.1, 7
 M_cream = fabric_mat("Cojin_crema", (0.52, 0.46, 0.33), 0.5, 0.85, 0.12, 500)
 M_darkfab = fabric_mat("Base_verde_oscura", (0.02, 0.07, 0.02), 0.6, 0.85, 0.1, 600)
 M_tableWood = wood_mat("Madera_mesa", (0.17, 0.055, 0.015), (0.36, 0.125, 0.03), (0.5, 0.2, 0.06),
-                       scale=(0.45, 11, 11), rough=0.32, bump=0.2, coat=0.25)
+                       scale=(11, 0.45, 11), rough=0.32, bump=0.2, coat=0.25)
 M_text = simple_mat("Texto_cafe", (0.05, 0.022, 0.012), 0.45, 0.0)
 M_leaf = simple_mat("Hoja", (0.05, 0.2, 0.03), 0.45, 0.0)
 M_soil = simple_mat("Tierra", (0.015, 0.01, 0.008), 0.95)
@@ -326,7 +326,7 @@ def pillar(name, x0, x1, mat_frame, mat_led, led_x, led_w=0.014, depth=0.11):
     return ledo
 
 pillar("PilarIzq", -0.95, -0.62, M_pillarL, M_ledY, -0.685)
-pillar("PilarDer", 1.36, 1.50, M_pillarR, M_ledG, 1.43, 0.01, 0.09)
+pillar("PilarDer", 1.21, 1.35, M_pillarR, M_ledG, 1.28, 0.01, 0.09)
 
 # ------------------------------------------------------------------ world map
 def miller(lon, lat, R):
@@ -503,24 +503,53 @@ add_light("Luz_lampara", "POINT", (LAMP[0], LAMP[1], LAMP[2] + 0.05), 40, (1.0, 
 add_light("Luz_lampara_abajo", "SPOT", (LAMP[0], LAMP[1], LAMP[2] + 0.03), 22, (1.0, 0.6, 0.25), 0.05,
           target=(LAMP[0], LAMP[1], 0.0), spot=110)
 
-# ------------------------------------------------------------------ banquette (green velvet) + cream seat
-BX0, BX1 = 0.52, 1.30
-by_back = 0.11
-rbox("Banqueta_base", ((BX0 + BX1) / 2, 0.36, 0.20), (BX1 - BX0, 0.56, 0.40), M_darkfab, 0.02)
-rbox("Banqueta_asiento", ((BX0 + BX1) / 2, 0.40, 0.445), (BX1 - BX0 - 0.02, 0.50, 0.095), M_cream, 0.035, 4)
-nrolls = 8
-rw = (BX1 - BX0) / nrolls
-for i in range(nrolls):
-    cx = BX0 + rw * (i + 0.5)
-    rbox("Banqueta_rollo_%d" % i, (cx, by_back + 0.02, 0.78), (rw - 0.006, 0.15, 0.70), M_velvet, 0.045, 5)
-rbox("Banqueta_remate", ((BX0 + BX1) / 2, by_back + 0.02, 1.15), (BX1 - BX0, 0.17, 0.12), M_velvet, 0.055, 5)
+# ------------------------------------------------------------------ layout (design coords)
+# +x = image right, wall with the map at y = 0, floor z = 0.
+# The banquette backs onto the SIDE WALL (x = SIDE_X) and FACES the table.
+# The table is long and parallel to the banquette (long axis = y).
+# Items follow the sketch: a row of salt shaker / plant / napkin holder along the
+# banquette side, the open book on the aisle side in the middle.
+SIDE_X = 1.35
+BANQ_Y0, BANQ_Y1 = 0.20, 1.80
+SEAT_X0, SEAT_X1 = 0.69, 1.19          # seat front .. seat back (back rolls: SEAT_X1 .. SIDE_X)
+TBL_L, TBL_W = 1.30, 0.64
+TBL_Y0 = 0.35
+TBL_X1 = 0.62                          # table edge facing the banquette
+TBL_X0 = TBL_X1 - TBL_W
+cx, cy = (TBL_X0 + TBL_X1) / 2, TBL_Y0 + TBL_L / 2
 
-# ------------------------------------------------------------------ table
-cx, cy = TABLE_C
-tw, td = 0.88, 0.64
-rbox("Mesa_tapa", (cx, cy, TZ - 0.02), (tw, td, 0.04), M_tableWood, 0.006, 3)
-cyl("Mesa_pie", (cx, cy, (TZ - 0.04) / 2), 0.035, TZ - 0.04, M_black, 32)
-cyl("Mesa_base", (cx, cy, 0.01), 0.24, 0.02, M_black, 48, bevel=0.004)
+def ty(t):   # t: 0 = end next to the map wall, 1 = far end
+    return TBL_Y0 + t * TBL_L
+
+def tx(f):   # f: 0 = banquette edge, 1 = aisle edge
+    return TBL_X1 - f * TBL_W
+
+# side wall (gives the banquette something to lean on)
+bpy.ops.mesh.primitive_plane_add(size=1, location=(-SIDE_X, 1.8, WALL_H / 2))
+sw2 = bpy.context.object
+sw2.name = "Pared_lateral"
+sw2.scale = (4.2, WALL_H, 1)
+sw2.rotation_euler = (pi / 2, 0, pi / 2)
+sw2.data.materials.append(M_wall)
+
+# ------------------------------------------------------------------ banquette (green velvet) + cream seat
+by = (BANQ_Y0 + BANQ_Y1) / 2
+bl = BANQ_Y1 - BANQ_Y0
+rbox("Banqueta_base", ((SEAT_X0 + SIDE_X) / 2, by, 0.20), (SIDE_X - SEAT_X0, bl, 0.40), M_darkfab, 0.02)
+rbox("Banqueta_asiento", ((SEAT_X0 + SEAT_X1) / 2, by, 0.445), (SEAT_X1 - SEAT_X0, bl - 0.02, 0.095), M_cream, 0.035, 4)
+nrolls = 10
+rw = bl / nrolls
+back_cx = (SEAT_X1 + SIDE_X) / 2
+for i in range(nrolls):
+    yy = BANQ_Y0 + rw * (i + 0.5)
+    rbox("Banqueta_rollo_%d" % i, (back_cx, yy, 0.78), (SIDE_X - SEAT_X1, rw - 0.006, 0.70), M_velvet, 0.045, 5)
+rbox("Banqueta_remate", (back_cx + 0.01, by, 1.15), (SIDE_X - SEAT_X1 + 0.02, bl, 0.12), M_velvet, 0.055, 5)
+
+# ------------------------------------------------------------------ table (long, parallel to the banquette)
+rbox("Mesa_tapa", (cx, cy, TZ - 0.02), (TBL_W, TBL_L, 0.04), M_tableWood, 0.006, 3)
+for k, t in enumerate((0.22, 0.78)):
+    cyl("Mesa_pie_%d" % k, (cx, ty(t), (TZ - 0.04) / 2), 0.035, TZ - 0.04, M_black, 32)
+    cyl("Mesa_base_%d" % k, (cx, ty(t), 0.01), 0.22, 0.02, M_black, 48, bevel=0.004)
 
 # wood rail with warm LED underneath (as in the reference photo)
 M_rail = wood_mat("Madera_riel", (0.05, 0.022, 0.01), (0.12, 0.055, 0.025), (0.2, 0.1, 0.045), scale=(0.4, 14, 14), rough=0.4)
@@ -528,38 +557,39 @@ rbox("Riel_madera", (-0.09, 0.03, 0.96), (1.06, 0.06, 0.06), M_rail, 0.004, 2)
 rbox("Riel_LED", (-0.09, 0.058, 0.922), (1.02, 0.008, 0.012), M_ledY, 0.001, 1)
 add_light("Riel_luz", "AREA", (-0.09, 0.1, 0.9), 14, (1.0, 0.6, 0.18), 0.03, size_y=1.0, target=(-0.09, 0.5, 0.78))
 
-# ---------- book (open notebook placeholder)
+# ---------- book (open notebook placeholder): spine across the table, diamond page toward the wall
+K = 1.4
 book = bpy.data.objects.new("Libro_Cuaderno", None)
 link(book)
-book.location = MX((cx + 0.02, cy + 0.12, TZ))
-book.rotation_euler = (0, 0, radians(5))
+book.location = MX((tx(0.67), ty(0.48), TZ))
+book.rotation_euler = (0, 0, -radians(94))   # design +94 deg; world is mirrored in x, so the sign flips
 def child(o):
     parent_to(o, book)
     return o
-child(rbox("Libro_tapa", (0, 0, 0.004), (0.33, 0.235, 0.008), M_cover, 0.004, 2))
-pl = rbox("Libro_pagIzq", (-0.077, 0, 0.0155), (0.15, 0.215, 0.014), M_paper, 0.002, 2, rot=(0, radians(2.0), 0))
-pr = rbox("Libro_pagDer", (0.077, 0, 0.0155), (0.15, 0.215, 0.014), M_paper, 0.002, 2, rot=(0, radians(-2.0), 0))
+child(rbox("Libro_tapa", (0, 0, 0.004), (0.33 * K, 0.235 * K, 0.008), M_cover, 0.004, 2))
+pl = rbox("Libro_pagIzq", (-0.077 * K, 0, 0.0155), (0.15 * K, 0.215 * K, 0.014), M_paper, 0.002, 2, rot=(0, radians(2.0), 0))
+pr = rbox("Libro_pagDer", (0.077 * K, 0, 0.0155), (0.15 * K, 0.215 * K, 0.014), M_paper, 0.002, 2, rot=(0, radians(-2.0), 0))
 child(pl); child(pr)
-# diamond on left page
+# diamond on the page toward the wall (design local -x == world-local +x because of the mirror)
 dc = bpy.data.curves.new("Rombo", "CURVE")
 dc.dimensions = "3D"
-dc.bevel_depth = 0.0009
+dc.bevel_depth = 0.0010
 sp = dc.splines.new("POLY")
 sp.points.add(3)
-for k, (px, py) in enumerate([(0, 0.052), (0.034, 0), (0, -0.052), (-0.034, 0)]):
+for k, (px, py) in enumerate([(0, 0.052 * K), (0.034 * K, 0), (0, -0.052 * K), (-0.034 * K, 0)]):
     sp.points[k].co = (px, py, 0, 1)
 sp.use_cyclic_u = True
 do = bpy.data.objects.new("Libro_rombo", dc)
 link(do)
 dc.materials.append(M_ink)
-do.location = (0.077, 0, 0.0245)
+do.location = (0.077 * K, 0, 0.0245)
 child(do)
 for k, ln in enumerate([0.108, 0.1, 0.108, 0.06]):
-    yy = 0.07 - k * 0.04
-    child(rbox("Libro_linea_%d" % k, (0.077 - (0.108 - ln) / 2 + 0.0, yy, 0.0242), (ln, 0.0016, 0.0008), M_ink, 0, 1))
+    yy = (0.07 - k * 0.04) * K
+    child(rbox("Libro_linea_%d" % k, ((0.077 - (0.108 - ln) / 2) * K, yy, 0.0242), (ln * K, 0.0018, 0.0008), M_ink, 0, 1))
 
-# ---------- salt shaker (behind the book, left)
-sx, sy = cx - 0.27, cy - 0.17
+# ---------- salt shaker (nearest the map wall)
+sx, sy = tx(0.31), ty(0.22)
 cyl("Salero_vidrio", (sx, sy, TZ + 0.035), 0.025, 0.07, M_glass, 48, bevel=0.002)
 cyl("Salero_sal", (sx, sy, TZ + 0.03), 0.022, 0.058, M_salt, 32)
 cyl("Salero_tapa", (sx, sy, TZ + 0.078), 0.0265, 0.018, M_chrome, 48, bevel=0.0025)
@@ -568,8 +598,8 @@ for k in range(7):
     rr = 0.013 if k < 6 else 0.0
     cyl("Salero_hoyo_%d" % k, (sx + rr * cos(a), sy + rr * sin(a), TZ + 0.0875), 0.002, 0.002, M_black, 12)
 
-# ---------- plant (small pot with long arching leaves)
-px_, py_ = cx - 0.02, cy - 0.17
+# ---------- plant (small pot with long arching leaves), middle of the row
+px_, py_ = tx(0.31), ty(0.45)
 rbox("Maceta", (px_, py_, TZ + 0.045), (0.095, 0.095, 0.09), M_black, 0.008, 3)
 cyl("Tierra", (px_, py_, TZ + 0.088), 0.04, 0.006, M_soil, 24)
 bm = bmesh.new()
@@ -602,13 +632,13 @@ link(leaves)
 me.materials.append(M_leaf)
 smooth(leaves)
 
-# ---------- napkin holder (right of the plant)
-nx, ny = cx + 0.25, cy - 0.17
-rbox("Serv_base", (nx, ny, TZ + 0.003), (0.17, 0.09, 0.006), M_black, 0.002, 2)
-rbox("Serv_lado1", (nx - 0.083, ny, TZ + 0.035), (0.004, 0.09, 0.07), M_black, 0.001, 1)
-rbox("Serv_lado2", (nx + 0.083, ny, TZ + 0.035), (0.004, 0.09, 0.07), M_black, 0.001, 1)
-rbox("Serv_frente", (nx, ny + 0.043, TZ + 0.02), (0.17, 0.004, 0.04), M_black, 0.001, 1)
-nap = rbox("Serv_servilletas", (nx, ny, TZ + 0.042), (0.158, 0.078, 0.07), M_napkin, 0.002, 2)
+# ---------- napkin holder (farthest from the wall), long side along the table
+nx, ny = tx(0.31), ty(0.73)
+rbox("Serv_base", (nx, ny, TZ + 0.003), (0.09, 0.17, 0.006), M_black, 0.002, 2)
+rbox("Serv_lado1", (nx, ny - 0.083, TZ + 0.035), (0.09, 0.004, 0.07), M_black, 0.001, 1)
+rbox("Serv_lado2", (nx, ny + 0.083, TZ + 0.035), (0.09, 0.004, 0.07), M_black, 0.001, 1)
+rbox("Serv_frente", (nx - 0.043, ny, TZ + 0.02), (0.004, 0.17, 0.04), M_black, 0.001, 1)
+nap = rbox("Serv_servilletas", (nx, ny, TZ + 0.042), (0.078, 0.158, 0.07), M_napkin, 0.002, 2)
 
 # ------------------------------------------------------------------ lights
 world = bpy.data.worlds.new("Mundo")
@@ -625,13 +655,13 @@ if not wn.nodes.get("World Output"):
     wo = wn.nodes.new("ShaderNodeOutputWorld")
     wn.links.new(bgn.outputs["Background"], wo.inputs["Surface"])
 
-add_light("Luz_principal", "AREA", (1.2, 2.8, 2.9), 110, (1.0, 0.96, 0.9), 2.2, target=(0.2, 0.4, 1.6))
+add_light("Luz_principal", "AREA", (0.8, 3.0, 3.0), 110, (1.0, 0.96, 0.9), 2.2, target=(0.3, 0.8, 1.2))
 add_light("Luz_relleno", "AREA", (-1.6, 2.4, 1.6), 50, (0.85, 0.9, 1.0), 2.0, target=(0.0, 0.4, 1.0))
-add_light("Luz_mesa", "AREA", (0.0, 1.6, 2.4), 60, (1.0, 0.85, 0.65), 1.0, target=(cx, cy, TZ))
+add_light("Luz_mesa", "AREA", (0.1, 1.0, 2.6), 60, (1.0, 0.85, 0.65), 1.0, target=(cx, cy, TZ))
 # LED wall wash (warm), left pillar
 add_light("LED_izq_luz", "AREA", (-0.685, 0.14, WALL_H / 2), 25, (1.0, 0.6, 0.15), 0.05, size_y=3.0,
           target=(0.1, 1.0, WALL_H / 2))
-add_light("LED_der_luz", "AREA", (1.43, 0.12, WALL_H / 2), 15, (0.4, 1.0, 0.3), 0.04, size_y=3.0,
+add_light("LED_der_luz", "AREA", (1.28, 0.12, WALL_H / 2), 15, (0.4, 1.0, 0.3), 0.04, size_y=3.0,
           target=(0.6, 1.0, WALL_H / 2))
 
 # ------------------------------------------------------------------ camera
@@ -641,9 +671,19 @@ cam_d.sensor_fit = "VERTICAL"
 cam_d.sensor_height = 36
 cam = bpy.data.objects.new("Camara", cam_d)
 link(cam)
-cam.location = MX((0.17, 2.08, 1.82))
-point_at(cam, MX((0.17, 0.3, 1.32)))
-cam_d.shift_y = 0.05
+VIEW = os.environ.get("VIEW", "cam")
+if VIEW == "top":
+    # plan view: wall with the map at the top, banquette on the right
+    cam_d.type = "ORTHO"
+    cam_d.ortho_scale = 3.0
+    cam.location = MX((0.2, 1.0, 7.0))
+    cam.rotation_euler = (0, 0, pi)
+    for ob in (ce, bpy.data.objects["Viga"]):
+        ob.hide_render = True
+else:
+    cam.location = MX((0.2, 3.3, 2.3))
+    point_at(cam, MX((0.3, 0.8, 1.3)))
+    cam_d.shift_y = 0.0
 scene.camera = cam
 
 # ------------------------------------------------------------------ render
@@ -654,6 +694,8 @@ if MODE == "final":
 else:
     r.resolution_x, r.resolution_y = 540, 960
     scene.cycles.samples = int(os.environ.get("SAMPLES", "24"))
+if VIEW == "top":
+    r.resolution_x, r.resolution_y = 960, 700
 r.resolution_percentage = 100
 r.engine = "CYCLES"
 scene.cycles.use_denoising = True
@@ -695,7 +737,8 @@ if use_gpu:
 scene.cycles.tile_size = 256 if hasattr(scene.cycles, "tile_size") else 256
 
 name = os.environ.get("OUTNAME", "cafeteria_" + MODE)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "cafeteria.blend"))
+if VIEW == "cam":
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "cafeteria.blend"))
 r.filepath = os.path.join(OUT_DIR, name + ".png")
 r.image_settings.file_format = "PNG"
 bpy.ops.render.render(write_still=True)
