@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { productImage } from '@/config/assets';
 import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
-import { formatMoney } from '@/core/money';
 import { changeQty, emptyOrder, MAX_QTY, orderCount, orderTotal, type Order } from '@/core/menu/order';
 import type { MenuData, Product } from '@/core/menu/types';
+import { money as formatMoney } from '@/shared/money';
 import { ink, paperSettings } from './paper';
 
 const P = stage.paper;
@@ -80,6 +80,32 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
   const product = (): Product | undefined => st.menu?.products.find((p) => p.id === st.productId);
   const money = (cents: number): string => formatMoney(cents, st.menu?.currency ?? 'USD');
 
+  // small product pictures beside the names: loaded on first sight, the sheets repaint when one arrives
+  const thumbs = new Map<string, HTMLImageElement>();
+  const asked = new Set<string>();
+  const thumb = (c: Ctx, p: Product, x: number, y: number, size: number): void => {
+    const img = thumbs.get(p.image);
+    c.save();
+    ink.rr(c, x, y, size, size, size * 0.22);
+    c.clip();
+    if (img && img.naturalWidth > 0) {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      c.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, x, y, size, size);
+    } else {
+      c.fillStyle = P.panelBtn;
+      c.fillRect(x, y, size, size);
+      if (!asked.has(p.image)) {
+        asked.add(p.image);
+        void loadProductImage(p.image).then((loaded) => {
+          if (!loaded) return;
+          thumbs.set(p.image, loaded);
+          refresh();
+        });
+      }
+    }
+    c.restore();
+  };
+
   const font = (c: Ctx, weight: number, px: number, sans = false): void => {
     c.font = `${weight} ${px}px ${sans ? P.fontSans : P.font}`;
   };
@@ -138,8 +164,8 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     frame(pn);
     const c = pn.ctx;
     const menu = st.menu;
-    font(c, 800, 76);
-    text(c, S.stage.sheet.index, pn.canvas.width / 2, 84, P.panelInk, 'center');
+    font(c, 800, 88);
+    text(c, S.stage.sheet.index, pn.canvas.width / 2, 92, P.panelInk, 'center');
     if (!menu || menu.products.length === 0) {
       font(c, 600, 38, true);
       text(c, S.stage.sheet.emptyMenu, pn.canvas.width / 2, pn.canvas.height / 2, P.panelMuted, 'center', pn.canvas.width - 80);
@@ -151,29 +177,30 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
       const items = menu.products.filter((p) => p.categoryId === cat.id);
       if (items.length === 0) continue;
       entries.push({
-        h: 78,
+        h: 96,
         draw: (y) => {
-          btn(pn, 36, y + 8, pn.canvas.width - 72, 56, P.panelBand, () => undefined, 1, false);
-          font(c, 800, 36);
-          text(c, cat.name.toUpperCase(), 62, y + 37, P.panelBandText);
+          btn(pn, 36, y + 10, pn.canvas.width - 72, 66, P.panelBand, () => undefined, 1, false);
+          font(c, 800, 42);
+          text(c, cat.name.toUpperCase(), 66, y + 44, P.panelBandText);
         },
       });
       for (const p of items) {
         entries.push({
-          h: 84,
+          h: 116,
           draw: (y) => {
             const on = p.id === st.productId;
-            btn(pn, 36, y + 4, pn.canvas.width - 72, 74, on ? P.panelRowOn : P.panelRow, () => (st.productId = p.id));
-            font(c, 700, 40);
-            text(c, p.name, 58, y + 42, P.panelInk, 'left', pn.canvas.width - 300);
-            font(c, 600, 32, true);
-            text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, pn.canvas.width - 58, y + 42, P.panelMuted, 'right');
+            btn(pn, 36, y + 5, pn.canvas.width - 72, 104, on ? P.panelRowOn : P.panelRow, () => (st.productId = p.id));
+            thumb(c, p, 56, y + 15, 84);
+            font(c, 700, 50);
+            text(c, p.name, 164, y + 58, P.panelInk, 'left', pn.canvas.width - 164 - 300);
+            font(c, 700, 40, true);
+            text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, pn.canvas.width - 60, y + 58, P.panelMuted, 'right');
           },
         });
       }
     }
     // a window of entries that fits; arrows page through when the menu is longer
-    const top = 128;
+    const top = 150;
     const room = pn.canvas.height - top - 84;
     const start = Math.min(st.indexStart, Math.max(0, entries.length - 1));
     let used = 0;
@@ -213,29 +240,30 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
       text(c, S.stage.sheet.pickOne, w / 2, h / 2, P.panelMuted, 'center', w - 160);
       return;
     }
-    font(c, 800, 138);
-    text(c, p.name, 96, 150, P.panelInk, 'left', w - 620);
-    text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, w - 96, 150, P.panelBand, 'right');
+    thumb(c, p, 96, 70, 170);
+    font(c, 800, 124);
+    text(c, p.name, 306, 156, P.panelInk, 'left', w - 306 - 96 - 520);
+    text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, w - 96, 156, P.panelBand, 'right');
     c.strokeStyle = P.panelMargin;
     c.lineWidth = 4;
     c.beginPath();
-    c.moveTo(96, 236);
-    c.lineTo(w - 96, 236);
+    c.moveTo(96, 276);
+    c.lineTo(w - 96, 276);
     c.stroke();
-    font(c, 600, 58, true);
-    wrap(c, p.description, w - 192, 3).forEach((l, i) => text(c, l, 96, 304 + i * 72, P.panelMuted));
+    font(c, 600, 64, true);
+    wrap(c, p.description, w - 192, 3).forEach((l, i) => text(c, l, 96, 350 + i * 82, P.panelMuted));
 
     // two roomy columns: what it is made of, and the extras
-    const colTop = 560;
+    const colTop = 660;
     const colW = (w - 288) / 2;
     const col = (x: number, title: string, rows: { a: string; b?: string }[]): void => {
-      btn(pn, x, colTop - 40, colW, 78, P.panelBand, () => undefined, 1, false);
-      font(c, 800, 46);
-      text(c, title.toUpperCase(), x + 32, colTop - 1, P.panelBandText);
+      btn(pn, x, colTop - 46, colW, 92, P.panelBand, () => undefined, 1, false);
+      font(c, 800, 54);
+      text(c, title.toUpperCase(), x + 32, colTop, P.panelBandText);
       rows.slice(0, 6).forEach((r, i) => {
-        const y = colTop + 100 + i * 96;
-        font(c, 600, 58, true);
-        text(c, `•  ${r.a}`, x + 16, y, P.panelInk, 'left', colW - (r.b ? 300 : 30));
+        const y = colTop + 118 + i * 112;
+        font(c, 600, 66, true);
+        text(c, `•  ${r.a}`, x + 16, y, P.panelInk, 'left', colW - (r.b ? 330 : 30));
         if (r.b) text(c, r.b, x + colW - 12, y, P.panelMuted, 'right');
       });
     };
@@ -244,9 +272,9 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
 
     // add to the order
     const qty = st.order.get(p.id) ?? 0;
-    font(c, 700, 56);
-    text(c, S.stage.sheet.addToOrder, 96, h - 100, P.panelInk, 'left');
-    stepper(pn, w - 360, h - 100, 128, p.id, qty, p.available);
+    font(c, 700, 68);
+    text(c, S.stage.sheet.addToOrder, 96, h - 180, P.panelInk, 'left');
+    stepper(pn, w - 380, h - 180, 140, p.id, qty, p.available);
   }
 
   function paintOrder(pn: Panel): void {
@@ -255,48 +283,50 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     const w = pn.canvas.width;
     const h = pn.canvas.height;
     const menu = st.menu;
-    font(c, 800, 76);
-    text(c, S.stage.sheet.yourOrder, w / 2, 90, P.panelInk, 'center');
+    font(c, 800, 88);
+    text(c, S.stage.sheet.yourOrder, w / 2, 98, P.panelInk, 'center');
     const lines = menu ? menu.products.filter((p) => (st.order.get(p.id) ?? 0) > 0) : [];
     if (lines.length === 0) {
-      font(c, 600, 44, true);
-      text(c, S.stage.sheet.noItems, w / 2, 330, P.panelMuted, 'center', w - 80);
+      font(c, 600, 54, true);
+      text(c, S.stage.sheet.noItems, w / 2, 360, P.panelMuted, 'center', w - 80);
     }
-    const rowH = 138;
-    const maxRows = Math.max(1, Math.floor((h - 156 - 290) / rowH));
+    const rowH = 200;
+    const top = 172;
+    const maxRows = Math.max(1, Math.floor((h - top - 350) / rowH));
     lines.slice(0, maxRows).forEach((p, i) => {
-      const y = 156 + i * rowH;
+      const y = top + i * rowH;
       const qty = st.order.get(p.id) ?? 0;
-      btn(pn, 32, y, w - 64, rowH - 12, P.panelRow, () => undefined, 1, false);
-      font(c, 700, 40);
-      text(c, p.name, 54, y + 34, P.panelInk, 'left', w - 250);
-      font(c, 600, 34, true);
-      text(c, money(p.price * qty), w - 54, y + 34, P.panelMuted, 'right');
-      stepper(pn, w / 2 + 6, y + 90, 62, p.id, qty, p.available);
+      btn(pn, 32, y, w - 64, rowH - 14, P.panelRow, () => undefined, 1, false);
+      thumb(c, p, 56, y + 21, 144);
+      font(c, 700, 54);
+      text(c, p.name, 226, y + 56, P.panelInk, 'left', w - 226 - 56);
+      font(c, 700, 44, true);
+      text(c, money(p.price * qty), 226, y + 138, P.panelMuted, 'left');
+      stepper(pn, w - 208, y + 134, 80, p.id, qty, p.available);
     });
     if (lines.length > maxRows) {
       font(c, 600, 36, true);
-      text(c, S.stage.sheet.moreItems(lines.length - maxRows), w / 2, 156 + maxRows * rowH + 4, P.panelMuted, 'center');
+      text(c, S.stage.sheet.moreItems(lines.length - maxRows), w / 2, top + maxRows * rowH + 4, P.panelMuted, 'center');
     }
     const count = orderCount(st.order);
     const drop = stage.card.payEnabled ? 0 : 130; // no pay button yet: the total sits lower
-    font(c, 600, 38, true);
-    text(c, count ? S.stage.sheet.items(count) : '', 52, h - 262 + drop, P.panelMuted, 'left');
+    font(c, 600, 46, true);
+    text(c, count ? S.stage.sheet.items(count) : '', 52, h - 316 + drop, P.panelMuted, 'left');
     c.strokeStyle = P.panelMargin;
     c.lineWidth = 4;
     c.beginPath();
-    c.moveTo(44, h - 236 + drop);
-    c.lineTo(w - 44, h - 236 + drop);
+    c.moveTo(44, h - 284 + drop);
+    c.lineTo(w - 44, h - 284 + drop);
     c.stroke();
-    font(c, 800, 50);
-    text(c, S.stage.sheet.total, 52, h - 192 + drop, P.panelInk, 'left');
-    font(c, 800, 58);
-    text(c, menu ? money(orderTotal(menu, st.order)) : '', w - 52, h - 192 + drop, P.panelInk, 'right');
+    font(c, 800, 60);
+    text(c, S.stage.sheet.total, 52, h - 226 + drop, P.panelInk, 'left');
+    font(c, 800, 68);
+    text(c, menu ? money(orderTotal(menu, st.order)) : '', w - 52, h - 226 + drop, P.panelInk, 'right');
     if (!stage.card.payEnabled) return;
     const can = count > 0;
-    btn(pn, 44, h - 140, w - 88, 92, P.panelBtnStrong, () => can && onPay(summary()), can ? 1 : 0.35);
-    font(c, 800, 54);
-    text(c, S.stage.sheet.pay, w / 2, h - 93, P.panelBandText, 'center');
+    btn(pn, 44, h - 166, w - 88, 112, P.panelBtnStrong, () => can && onPay(summary()), can ? 1 : 0.35);
+    font(c, 800, 62);
+    text(c, S.stage.sheet.pay, w / 2, h - 110, P.panelBandText, 'center');
   }
 
   /** The order as it is right now, for the payment screen. */
@@ -354,11 +384,12 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
   // the sheets hang from the standing page and unfold toward the visitor; `back` is their fixed far edge
   const back = -H / 2 + PN.centreDepth;
   const centre = mk('centre', W, PN.sheetDepth, paintCentre, 0);
+  const sideShift = (PN.sheetDepth - PN.sideDepth) / 2; // side sheets share the far edge
   centre.pivot.position.set(0, back - PN.sheetDepth / 2, 0.02);
-  const index = mk('index', PN.indexWidth, PN.sheetDepth, paintIndex, -PN.indexWidth / 2);
-  index.pivot.position.set(-W / 2, 0, 0.03);
-  const order = mk('order', PN.orderWidth, PN.sheetDepth, paintOrder, PN.orderWidth / 2);
-  order.pivot.position.set(W / 2, 0, 0.03);
+  const index = mk('index', PN.indexWidth, PN.sideDepth, paintIndex, -PN.indexWidth / 2);
+  index.pivot.position.set(-W / 2, sideShift, 0.03);
+  const order = mk('order', PN.orderWidth, PN.sideDepth, paintOrder, PN.orderWidth / 2);
+  order.pivot.position.set(W / 2, sideShift, 0.03);
   centre.pivot.add(index.pivot, order.pivot);
   group.add(centre.pivot);
   const panels = [centre, index, order];
@@ -441,7 +472,7 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     },
     corners(panel?: PanelId): THREE.Vector3[] {
       const z = 0.05;
-      const y0 = back - PN.sheetDepth;
+      const y0 = back - (panel === 'index' || panel === 'order' ? PN.sideDepth : PN.sheetDepth);
       const y1 = back;
       let x0 = -W / 2 - PN.indexWidth;
       let x1 = W / 2 + PN.orderWidth;

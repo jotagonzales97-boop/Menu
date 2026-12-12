@@ -19,6 +19,8 @@ export const es = {
     unavailable: 'Agotado',
     emptyMenu: 'El menú aún no tiene productos',
   },
+  /** How a currency code is written for customers. */
+  currencySymbols: { BOB: 'Bs' } as Record<string, string>,
   stage: {
     canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería.',
     openCard: 'Abrir la tarjeta',

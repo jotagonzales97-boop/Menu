@@ -1,7 +1,7 @@
 import { useSignal } from '@preact/signals';
 import { assets } from '@/config/assets';
 import { S } from '@/config/strings';
-import { formatMoney } from '@/core/money';
+import { money as formatMoney } from '@/shared/money';
 import { buildReceipt, type PayMethod, type Receipt } from '@/core/menu/receipt';
 import type { OrderSummary } from './menuSheet';
 import './checkout.css';

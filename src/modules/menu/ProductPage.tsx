@@ -1,6 +1,6 @@
 import { productImage } from '@/config/assets';
 import { S } from '@/config/strings';
-import { formatMoney } from '@/core/money';
+import { money } from '@/shared/money';
 import type { NotebookPage } from '@/core/menu/types';
 
 /** One notebook page: product image on top, content below. */
@@ -20,7 +20,7 @@ export function ProductPage({ page, currency }: { page: NotebookPage; currency: 
         <h2 class="page__title">{product.name}</h2>
         <p class="page__text">{product.description}</p>
         <div class="page__meta">
-          <strong class="page__price">{formatMoney(product.price, currency)}</strong>
+          <strong class="page__price">{money(product.price, currency)}</strong>
           {!product.available && <span class="page__badge">{S.menu.unavailable}</span>}
         </div>
       </div>

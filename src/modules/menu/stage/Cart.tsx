@@ -1,6 +1,6 @@
 import { productImage } from '@/config/assets';
 import { S } from '@/config/strings';
-import { formatMoney } from '@/core/money';
+import { money as formatMoney } from '@/shared/money';
 import { MAX_QTY, orderCount, orderTotal, recommend } from '@/core/menu/order';
 import type { OrderSummary } from './menuSheet';
 

@@ -132,10 +132,10 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     const probe = new THREE.PerspectiveCamera(CAM.fov, view.w / view.h, 0.01, 50);
     const tanHalf = Math.tan(toRad(CAM.fov) / 2);
     // tall phone screens are width-limited: let the card use almost the full width (height keeps its margin)
-    const marginX = cfg.margin * (view.w / view.h < 0.85 ? 1.12 : 1);
+    const marginX = cfg.margin * (view.w / view.h < 0.85 && !cfg.fill ? 1.12 : 1);
     const marginY = cfg.margin;
     let dist = 1.5;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 18; i++) {
       const pos = orbitPosition([tgt.x, tgt.y, tgt.z], az, el, dist);
       probe.position.set(pos[0], pos[1], pos[2]);
       probe.lookAt(tgt);
@@ -153,8 +153,8 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       }
       const fx = (maxX - minX) / 2 / marginX;
       const fy = (maxY - minY) / 2 / marginY;
-      // fill: cover the screen (no table around the sheet), cropping at most a fifth of the longer side
-      dist = clamp(dist * (cfg.fill ? Math.max(Math.min(fx, fy), Math.max(fx, fy) * 0.8) : Math.max(fx, fy)), 0.25, 8);
+      // fill: the height always fits (nothing cut top or bottom); the width may crop up to 5% so no table shows at the sides
+      dist = clamp(dist * (cfg.fill ? Math.max(fy, fx * 0.95) : Math.max(fx, fy)), 0.25, 8);
       const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0);
       const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
       tgt.addScaledVector(right, ((minX + maxX) / 2) * dist * tanHalf * probe.aspect);
