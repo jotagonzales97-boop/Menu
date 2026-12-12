@@ -418,6 +418,9 @@ interface Popup {
   pivot: THREE.Group;
   from: number;
   to: number;
+  /** Height of the fold line when closed, and how much it rises once the piece stands. */
+  z: number;
+  lift: number;
 }
 
 // ---------------------------------------------------------------------------- the whole card
@@ -444,15 +447,15 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
 
   // pop-ups standing from the meadow
   const popups: Popup[] = [];
-  const addPopup = (obj: THREE.Object3D, x: number, y: number, z: number, from: number, to: number) => {
+  const addPopup = (obj: THREE.Object3D, x: number, y: number, z: number, from: number, to: number, lift = 0) => {
     const pivot = new THREE.Group();
     pivot.position.set(x, y, z);
     pivot.add(obj);
     root.add(pivot);
-    popups.push({ pivot, from, to });
+    popups.push({ pivot, from, to, z, lift });
   };
   // the table and the product stand almost against the photo and each other
-  addPopup(buildPlants(art.plants), 0, H / 2, 0.025, 0.3, 0.64);
+  addPopup(buildPlants(art.plants), 0, H / 2, 0.025, 0.3, 0.64, stage.card.plants.lift);
   addPopup(buildTable(art.table), 0, H / 2 - 0.22, 0.035, 0.38, 0.72);
   const photo = buildPhoto();
   addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.5, 0.86);
@@ -484,7 +487,11 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     setOpen(p: number): void {
       hinge.rotation.x = -openRad * window01(p, 0.0, 0.62);
       // folded flat toward the front of the card (under the cover), they swing up to stand
-      for (const u of popups) u.pivot.rotation.x = Math.PI - (Math.PI / 2) * window01(p, u.from, u.to);
+      for (const u of popups) {
+        const k = window01(p, u.from, u.to);
+        u.pivot.rotation.x = Math.PI - (Math.PI / 2) * k;
+        u.pivot.position.z = u.z + u.lift * k;
+      }
       menuSheet.setOpen(p);
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
