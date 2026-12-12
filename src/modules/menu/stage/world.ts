@@ -124,7 +124,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
    * wanted margin, for the current aspect ratio. This is what keeps the card from being cut off
    * on phones, tall windows and desktop alike.
    */
-  const fitPose = (cfg: { elevationDeg: number; azimuthDeg: number; margin: number; shiftY: number }, local: THREE.Vector3[]): Pose => {
+  const fitPose = (cfg: { elevationDeg: number; azimuthDeg: number; margin: number; shiftY: number; fill?: boolean; anchorBottom?: boolean }, local: THREE.Vector3[]): Pose => {
     const az = toRad(cfg.azimuthDeg);
     const el = toRad(cfg.elevationDeg);
     const pts = local.map((v) => card.root.localToWorld(v.clone()));
@@ -151,11 +151,16 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
         minY = Math.min(minY, n.y);
         maxY = Math.max(maxY, n.y);
       }
-      dist = clamp(dist * Math.max((maxX - minX) / 2 / marginX, (maxY - minY) / 2 / marginY), 0.25, 8);
+      const fx = (maxX - minX) / 2 / marginX;
+      const fy = (maxY - minY) / 2 / marginY;
+      // fill: cover the screen (no table around the sheet), cropping at most a fifth of the longer side
+      dist = clamp(dist * (cfg.fill ? Math.max(Math.min(fx, fy), Math.max(fx, fy) * 0.8) : Math.max(fx, fy)), 0.25, 8);
       const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0);
       const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
       tgt.addScaledVector(right, ((minX + maxX) / 2) * dist * tanHalf * probe.aspect);
-      tgt.addScaledVector(up, ((minY + maxY) / 2 - cfg.shiftY) * dist * tanHalf);
+      // anchorBottom: the lowest point sits on the bottom edge of the screen (the footer), the slack goes above
+      const lift = cfg.anchorBottom ? minY + marginY : (minY + maxY) / 2 - cfg.shiftY;
+      tgt.addScaledVector(up, lift * dist * tanHalf);
     }
     return { az, el, dist, tgt };
   };
