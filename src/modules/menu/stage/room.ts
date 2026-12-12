@@ -296,7 +296,9 @@ function buildBanquette(root: THREE.Group): void {
   const seatDepth = b.seatX1 - b.seatX0;
 
   // cream plinth with short chrome feet
-  dbox(root, b.sideX - b.seatX0, len, 0.36, (b.seatX0 + b.sideX) / 2, cy, 0.23, cream, 0.025);
+  const plinth = padMesh(root, pad(b.sideX - b.seatX0, 0.36, len, { n: 9, segs: [8, 8, 24], bulge: 0.012, lip: 0, cells: [1, 4], puff: 0.006 }), cream, (b.seatX0 + b.sideX) / 2, cy, 0.23);
+  plinth.rotation.y = Math.PI;
+  dbox(root, seatDepth + 0.03, len + 0.004, 0.012, (b.seatX0 + b.seatX1) / 2 - 0.015, cy, 0.4, plain(C.seat, 0.6), 0.005); // piping where seat meets plinth
   for (const fx of [b.seatX0 + 0.07, b.sideX - 0.07]) for (const fy of [b.y0 + 0.08, b.y1 - 0.08]) {
     dcyl(root, 0.024, 0.05, fx, fy, 0.025, foot, 16);
     dcyl(root, 0.03, 0.012, fx, fy, 0.006, foot, 16);
@@ -306,7 +308,7 @@ function buildBanquette(root: THREE.Group): void {
   const cols = 3;
   const rows = Math.round(len / 0.21);
   const th = b.seatTop - 0.4;
-  const seat = padMesh(root, pad(seatDepth, th, len - 0.01, { n: 7, segs: [cols * 6, 2, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.022 }), cream, (b.seatX0 + b.seatX1) / 2, cy, 0.4 + th / 2);
+  const seat = padMesh(root, pad(seatDepth + 0.03, th, len - 0.004, { n: 5, segs: [cols * 6, 3, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.024 }), cream, (b.seatX0 + b.seatX1) / 2 - 0.015, cy, 0.4 + th / 2);
   seat.rotation.y = Math.PI;
   for (let i = 1; i < cols; i++) {
     for (let j = 1; j < rows; j++) {
@@ -324,7 +326,7 @@ function buildBanquette(root: THREE.Group): void {
   dbox(root, bd * 0.7, len - 0.01, backH * 0.9, bx + 0.02, cy, b.seatTop + backH * 0.45, deep, 0.03);
   const rw = len / b.rolls;
   const rh = backH + 0.03;
-  const cushion = pad(bd, rh, rw - 0.004, { n: 4.2, segs: [10, 18, 8], bulge: 0.045, lip: 0.05 });
+  const cushion = pad(bd, rh, rw + 0.002, { n: 7, segs: [10, 18, 10], bulge: 0.04, lip: 0.05 });
   for (let i = 0; i < b.rolls; i++) {
     const m = padMesh(root, cushion, roll, bx, b.y0 + rw * (i + 0.5), b.seatTop + rh / 2 - 0.02);
     m.rotation.z = b.lean;
