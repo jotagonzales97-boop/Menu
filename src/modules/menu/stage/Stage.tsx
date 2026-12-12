@@ -21,6 +21,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const paying = useSignal<OrderSummary | null>(null);
   const focus = useSignal<PanelId | null>(null);
   const glow = useSignal<PanelId | null>(null);
+  const count = useSignal(0);
 
   useEffect(() => {
     let dead = false;
@@ -33,6 +34,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         w = await mod.createWorld(el, {
           onState: (s) => (state.value = s),
           onPay: (o) => (paying.value = o),
+          onOrder: (n) => (count.value = n),
           onGuide: (f, g) => {
             focus.value = f;
             glow.value = g;
@@ -71,6 +73,11 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
           <div class="stage__dock">
             {isOpen ? (
               <>
+                {count.value > 0 && (
+                  <button type="button" class="stage__cta stage__cta--pay" onClick={() => world.current?.requestPay()}>
+                    {S.stage.payCount(count.value)}
+                  </button>
+                )}
                 <div class="stage__nav">
                   {(['index', 'centre', 'order'] as const).map((id) => (
                     <button

@@ -26,14 +26,15 @@ export interface Card {
   /** Empties the order shown on the panels. */
   clearOrder(): void;
   /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
-  tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card';
+  tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card' | 'product';
   /** Green halo around a panel ("touch here"), or none; `pulse` animates it. */
   setGuide(panel: PanelId | null): void;
   pulse(ms: number): void;
   selectedId(): string;
   orderCount(): number;
+  summary(): OrderSummary;
   /** Points (card units, local axes) the camera must keep on screen. */
-  framePoints(mode: 'closed' | 'open' | 'read', panel?: PanelId): THREE.Vector3[];
+  framePoints(mode: 'closed' | 'open' | 'read' | 'product', panel?: PanelId): THREE.Vector3[];
 }
 
 const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number): T => {
@@ -365,7 +366,7 @@ function buildPlants(img: HTMLImageElement | null, mirror: boolean): THREE.Group
 
 /** The product picture as a paper cut-out sticker (white border) that is swapped without rebuilding. */
 const PHOTO = stage.card.photo;
-function buildPhoto(): { group: THREE.Group; show(key: string): void } {
+function buildPhoto(): { group: THREE.Group; face: THREE.Mesh; show(key: string): void } {
   const px = 520;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = px;
@@ -412,6 +413,7 @@ function buildPhoto(): { group: THREE.Group; show(key: string): void } {
   group.add(face);
   return {
     group,
+    face,
     show(key: string): void {
       if (key === current) return;
       current = key;
@@ -488,6 +490,9 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
   root.add(hit);
 
   const openRad = toRad(stage.card.coverOpenDeg);
+  /** The product only counts as tappable once the card is open. */
+  let openNow = false;
+  const menuReady = (): boolean => openNow;
   return {
     root,
     hit,
@@ -499,6 +504,7 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
         u.pivot.rotation.x = Math.PI - (Math.PI / 2) * k;
         u.pivot.position.z = u.z + u.lift * k;
       }
+      openNow = p >= 0.99;
       menuSheet.setOpen(p);
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
@@ -507,12 +513,20 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     pulse: (ms) => menuSheet.pulse(ms),
     selectedId: () => menuSheet.selectedId(),
     orderCount: () => menuSheet.orderCount(),
-    tap(ray, focus): SheetHit | 'card' {
+    summary: () => menuSheet.summary(),
+    tap(ray, focus): SheetHit | 'card' | 'product' {
       const hitSheet = menuSheet.tap(ray, focus);
       if (hitSheet) return hitSheet;
+      if (menuReady() && ray.intersectObject(photo.face, false).length > 0) return 'product';
       return ray.intersectObject(hit, false).length > 0 ? 'card' : null;
     },
     framePoints(mode, panel): THREE.Vector3[] {
+      if (mode === 'product') {
+        // the standing product: its pop-up pivot sits at y = H/2 - 0.5 and rises along card z
+        const y = H / 2 - 0.5;
+        const zc = 0.045 + TABLE.h * TABLE.standAt + PHOTO / 2;
+        return [-1, 1].flatMap((sx) => [-1, 1].map((sz) => new THREE.Vector3((sx * PHOTO) / 2, y, zc + (sz * PHOTO) / 2)));
+      }
       if (mode === 'closed') {
         const pts: THREE.Vector3[] = [];
         for (const x of [-W / 2, W / 2]) for (const y of [-H / 2, H / 2]) pts.push(new THREE.Vector3(x, y, -0.4), new THREE.Vector3(x, y, 1));

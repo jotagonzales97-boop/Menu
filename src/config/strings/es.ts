@@ -23,6 +23,7 @@ export const es = {
     canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería.',
     openCard: 'Abrir la tarjeta',
     closeCard: 'Cerrar',
+    payCount: (n: number) => `Pagar (${n})`,
     nav: { index: 'Índice', info: 'Info', order: 'Tu pedido' },
     sheet: {
       index: 'Índice',

@@ -9,6 +9,8 @@ import { paperSettings } from './paper';
 import { buildProps } from './props';
 import { buildRoom, d, loadTextures, onTable } from './room';
 
+type Focus = PanelId | 'detail' | 'product';
+
 export type StageState = 'closed' | 'opening' | 'open' | 'closing';
 
 export interface WorldEvents {
@@ -17,12 +19,16 @@ export interface WorldEvents {
   onPay(order: OrderSummary): void;
   /** Which panel the camera is zoomed on and which one glows as the next step. */
   onGuide(focus: PanelId | null, glow: PanelId | null): void;
+  /** How many items are in the order now (to show the Pay button). */
+  onOrder(count: number): void;
 }
 
 export interface World {
   setOpen(open: boolean): void;
   /** Zoom on a panel, or back to the whole card with null. */
   focusPanel(panel: PanelId | null): void;
+  /** Opens the payment screen for the current order. */
+  requestPay(): void;
   setMenu(menu: MenuData): void;
   clearOrder(): void;
   dispose(): void;
@@ -94,7 +100,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const view = { w: 1, h: 1 };
   // progress 0 = closed, 1 = open; the visitor's look-around offsets sit on top of the pose
   let guide: PanelId | null = null;
-  const s = { p: 0, target: 0, r: 0, rt: 0, focus: null as PanelId | null, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
+  const s = { p: 0, target: 0, r: 0, rt: 0, focus: null as Focus | null, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
   let state: StageState = 'closed';
 
   interface Pose {
@@ -103,7 +109,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     dist: number;
     tgt: THREE.Vector3;
   }
-  let poses: { closed: Pose; open: Pose; read: Record<PanelId, Pose> } | null = null;
+  let poses: { closed: Pose; open: Pose; read: Record<Focus, Pose> } | null = null;
   /** The close-up pose eases toward the focused panel, so moving between panels is smooth. */
   let readPose: Pose | null = null;
 
@@ -149,7 +155,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
 
   const refit = (): void => {
     root.updateMatrixWorld(true);
-    poses = { closed: fitPose(CAM.closed, card.framePoints('closed')), open: fitPose(CAM.open, card.framePoints('open')), read: { index: fitPose(CAM.read, card.framePoints('read', 'index')), centre: fitPose(CAM.info, card.framePoints('open', 'centre')), order: fitPose(CAM.read, card.framePoints('read', 'order')) } };
+    poses = { closed: fitPose(CAM.closed, card.framePoints('closed')), open: fitPose(CAM.open, card.framePoints('open')), read: { index: fitPose(CAM.read, card.framePoints('read', 'index')), centre: fitPose(CAM.info, card.framePoints('open', 'centre')), order: fitPose(CAM.read, card.framePoints('read', 'order')), detail: fitPose(CAM.detail, card.framePoints('read', 'centre')), product: fitPose(CAM.product, card.framePoints('product')) } };
   };
 
   const placeCamera = (): void => {
@@ -182,25 +188,28 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   let raf = 0;
   let last = 0;
 
+  const asPanel = (f: Focus): PanelId => (f === 'detail' || f === 'product' ? 'centre' : f);
+
   const setGuide = (g: PanelId | null): void => {
     guide = g;
     card.setGuide(g);
-    events.onGuide(s.rt > 0 ? s.focus : null, g);
+    events.onGuide(s.rt > 0 && s.focus ? asPanel(s.focus) : null, g);
     wake();
   };
 
   /** Zooms on a panel (or back to the whole card) and moves the little tour along. */
-  const focusOn = (id: PanelId | null): void => {
+  const focusOn = (id: Focus | null): void => {
     if (id === null) s.rt = 0;
     else {
       if (s.rt === 0 && s.r === 0) readPose = null;
       s.focus = id;
       s.rt = 1;
     }
+    const pid = id ? asPanel(id) : null;
     let g = guide;
-    if (id === 'index' && g === 'index') g = null;
-    else if (id === 'order' && g === 'order') g = 'centre';
-    else if (id === 'centre' && g === 'centre') g = null;
+    if (pid === 'index' && g === 'index') g = null;
+    else if (pid === 'order' && g === 'order') g = 'centre';
+    else if (pid === 'centre' && g === 'centre') g = null;
     setGuide(g);
   };
 
@@ -323,14 +332,22 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     if (wasSingle && moved < 10 && performance.now() - downAt < 600) {
       const r = canvas.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      const focus = s.rt > 0 ? s.focus : null;
+      const focusNow = s.rt > 0 ? s.focus : null;
+      const focus: PanelId | null = focusNow === 'detail' ? 'centre' : focusNow === 'product' ? null : focusNow;
       const before = { id: card.selectedId(), n: card.orderCount() };
       const hit = card.tap(raycaster, focus);
       if (hit === 'card' && s.target === 0) api.setOpen(true);
       // plain paper: look at that panel closely, tap it again to come back
-      if (typeof hit === 'object' && hit) focusOn(s.rt > 0 && s.focus === hit.paper ? null : hit.paper);
+      if (hit === 'product') focusOn(focusNow === 'product' ? 'centre' : 'product');
+      else if (typeof hit === 'object' && hit) {
+        // middle sheet: first tap looks at it, the next ones step in a little / back out (never away)
+        if (hit.paper === 'centre' && focusNow === 'centre') focusOn('detail');
+        else if (hit.paper === 'centre' && focusNow === 'detail') focusOn('centre');
+        else focusOn(focusNow === hit.paper ? null : hit.paper);
+      }
       // the little tour: pick something -> look at it; add one -> point at the order
       if (hit === 'button') {
+        events.onOrder(card.orderCount());
         if (focus === 'index' && card.selectedId() !== before.id) focusOn('centre');
         else if (focus === 'centre' && card.orderCount() > before.n) {
           // step back so the glowing order sheet is in view
@@ -373,8 +390,10 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       card.setMenu(menu);
       wake();
     },
+    requestPay: () => events.onPay(card.summary()),
     clearOrder: () => {
       card.clearOrder();
+      events.onOrder(0);
       wake();
     },
     setOpen(open: boolean): void {

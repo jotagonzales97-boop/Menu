@@ -67,6 +67,11 @@
   box-shadow: 0 6px 22px var(--color-shadow);
 }
 
+.stage__cta--pay {
+  padding: 12px 26px;
+  font-size: 16px;
+}
+
 .stage__cta:disabled {
   opacity: 0.5;
 }

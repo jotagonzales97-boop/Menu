@@ -63,6 +63,8 @@ export interface MenuSheet {
   /** What the visitor has picked, so the camera can follow their steps. */
   selectedId(): string;
   orderCount(): number;
+  /** The order as it is right now, for the payment screen. */
+  summary(): OrderSummary;
 }
 
 /**
@@ -418,6 +420,7 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     },
     selectedId: () => st.productId,
     orderCount: () => orderCount(st.order),
+    summary,
     setOpen(p: number): void {
       // the centre panel is part of the card; the side panels turn over after the cover is up
       const u = smooth(p, 0.7, 0.92);

@@ -118,7 +118,7 @@ export const stage = {
     /** The owner's counter picture (size in card units) and how high up it the product's base stands (fraction of its height). */
     table: { w: 5.4, h: 3.34, standAt: 0.69 },
     /** Payment screen after the order (switched off until the ordering flow is built). */
-    payEnabled: false,
+    payEnabled: true,
     /** Product picture size (square, card units). */
     photo: 3.2,
     /** Hanging plants: two copies side by side, each this size, hanging from `top` units up (the top of the page). */
@@ -142,6 +142,10 @@ export const stage = {
     /** Looking down at the panels, like the signing view of the original card. */
     /** Close-up of the middle sheet with the product standing behind it. */
     info: { elevationDeg: 40, azimuthDeg: 0, margin: 0.86, shiftY: 0.08 },
+    /** A bit closer and more from above on the middle sheet (second tap on it). */
+    detail: { elevationDeg: 56, azimuthDeg: 0, margin: 0.86, shiftY: 0.1 },
+    /** The product standing on the table (tap the photo). */
+    product: { elevationDeg: 24, azimuthDeg: 0, margin: 0.55, shiftY: 0.0 },
     read: { elevationDeg: 78, azimuthDeg: 0, margin: 0.9, shiftY: 0.1 },
     /** How far the visitor may look around (radians / degrees), and zoom limits. */
     maxAzimuthDeg: 55,
