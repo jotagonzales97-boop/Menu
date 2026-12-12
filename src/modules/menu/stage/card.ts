@@ -132,8 +132,8 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
 
   ring(P.leafLight, WIN.rx, WIN.ry, 42, 21, 6, 0.52, P.rimLight, 0.45);
 
-  // the logo sits in front of every layer
-  g.add(at(pictureSheet(art.logo, 3.6, 3.6, P.white), -0.45, (350 - WIN.cy) / 100, z0 + 0.95 * DEPTH));
+  // the logo is the deepest layer: it shows through the window, under the leaves
+  g.add(at(pictureSheet(art.logo, 3.1, 3.1, P.white), 0, (350 - WIN.cy) / 100, z0 + 0.08 * DEPTH));
 
   // pink-gold ring around the window
   g.add(
