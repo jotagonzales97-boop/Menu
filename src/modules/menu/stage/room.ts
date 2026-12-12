@@ -287,6 +287,8 @@ function buildBanquette(root: THREE.Group): void {
   const cream = new THREE.MeshPhysicalMaterial({ color: C.seat, roughness: 0.5, sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xffffff) });
   const seatMat = cream.clone();
   seatMat.map = seatTexture(rows);
+  seatMat.bumpMap = seatMat.map;
+  seatMat.bumpScale = 2.5;
   const foot = plain(C.foot, 0.15, 1);
   const seatDepth = b.seatX1 - b.seatX0;
 
@@ -307,8 +309,7 @@ function buildBanquette(root: THREE.Group): void {
   const rw = len / b.rolls;
   const rh = backH + 0.03;
   for (let i = 0; i < b.rolls; i++) {
-    const m = dbox(root, bd, rw - 0.012, rh, bx, b.y0 + rw * (i + 0.5), b.seatTop + rh / 2 - 0.02, roll, 0.09);
-    taper(m.geometry, rh, 0.9);
+    const m = dbox(root, bd, rw - 0.006, rh, bx, b.y0 + rw * (i + 0.5), b.seatTop + rh / 2 - 0.02, roll, 0.055);
     m.rotation.z = b.lean;
   }
   // the two end faces of the module: a flat padded panel leaning like the back
@@ -316,16 +317,6 @@ function buildBanquette(root: THREE.Group): void {
     const m = dbox(root, bd + 0.02, 0.05, rh, bx, ey, b.seatTop + rh / 2 - 0.02, velvet(C.velvet, false), 0.03);
     m.rotation.z = b.lean;
   }
-}
-
-/** Narrows a roll toward its foot (`bottom` = width factor at the bottom) so the channels fan out like real padding. */
-function taper(geo: THREE.BufferGeometry, height: number, bottom: number): void {
-  const pos = geo.getAttribute('position');
-  for (let i = 0; i < pos.count; i++) {
-    const t = pos.getY(i) / height + 0.5;
-    pos.setZ(i, pos.getZ(i) * (bottom + (1 - bottom) * Math.min(1, Math.max(0, t))));
-  }
-  pos.needsUpdate = true;
 }
 
 /** Behind the banquette: a second banquette with its small table, and the window seat under the arched window. */

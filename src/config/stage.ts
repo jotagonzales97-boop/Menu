@@ -20,12 +20,12 @@ export const stage = {
     tableTint: [0.95, 0.5, 0.24] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
     /** The banquette: sage velvet back (its sheen is the lighter green), cream tufted seat, chrome feet. */
-    velvet: 0x869b5c,
+    velvet: 0x7d9553,
     velvetDeep: 0x6b8048,
     /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
-    shade: { mid: '#ffffff', edge: '#7c7c7c', foot: '#8e8e8e', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#8f8f8f', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.38)', tuftLight: 'rgba(255,255,255,0.35)', tuftDark: 'rgba(0,0,0,0.42)' },
+    shade: { mid: '#ffffff', edge: '#aaaaaa', foot: '#b8b8b8', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#a2a2a2', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.22)', tuftLight: 'rgba(255,255,255,0.2)', tuftDark: 'rgba(0,0,0,0.2)' },
     velvetSheen: 0xcfe0a4,
-    seat: 0xd2cdb9,
+    seat: 0xc8c4b0,
     seatButton: 0xbdb394,
     foot: 0xd8d8dc,
     windowFrame: 0xdfe3e6,
@@ -91,7 +91,7 @@ export const stage = {
   },
 
   banquette: {
-    sideX: 0.4, // outer face of the back
+    sideX: 0.46, // outer face of the back
     y0: 0.05,
     y1: 1.65,
     seatX0: -0.26, // seat front
