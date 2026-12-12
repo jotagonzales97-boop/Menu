@@ -15,10 +15,14 @@ export interface WorldEvents {
   onState(state: StageState): void;
   /** The visitor pressed Pay on the order panel. */
   onPay(order: OrderSummary): void;
+  /** Which panel the camera is zoomed on and which one glows as the next step. */
+  onGuide(focus: PanelId | null, glow: PanelId | null): void;
 }
 
 export interface World {
   setOpen(open: boolean): void;
+  /** Zoom on a panel, or back to the whole card with null. */
+  focusPanel(panel: PanelId | null): void;
   setMenu(menu: MenuData): void;
   clearOrder(): void;
   dispose(): void;
@@ -89,6 +93,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const camera = new THREE.PerspectiveCamera(CAM.fov, 1, CAM.near, CAM.far);
   const view = { w: 1, h: 1 };
   // progress 0 = closed, 1 = open; the visitor's look-around offsets sit on top of the pose
+  let guide: PanelId | null = null;
   const s = { p: 0, target: 0, r: 0, rt: 0, focus: null as PanelId | null, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
   let state: StageState = 'closed';
 
@@ -107,13 +112,15 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
    * wanted margin, for the current aspect ratio. This is what keeps the card from being cut off
    * on phones, tall windows and desktop alike.
    */
-  const fitPose = (cfg: typeof CAM.closed | typeof CAM.open | typeof CAM.read, local: THREE.Vector3[]): Pose => {
+  const fitPose = (cfg: { elevationDeg: number; azimuthDeg: number; margin: number; shiftY: number }, local: THREE.Vector3[]): Pose => {
     const az = toRad(cfg.azimuthDeg);
     const el = toRad(cfg.elevationDeg);
     const pts = local.map((v) => card.root.localToWorld(v.clone()));
     const tgt = pts.reduce((acc, v) => acc.add(v), new THREE.Vector3()).multiplyScalar(1 / pts.length);
     const probe = new THREE.PerspectiveCamera(CAM.fov, view.w / view.h, 0.01, 50);
     const tanHalf = Math.tan(toRad(CAM.fov) / 2);
+    // tall phone screens are width-limited: let the card use almost the full width
+    const margin = cfg.margin * (view.w / view.h < 0.85 ? 1.12 : 1);
     let dist = 1.5;
     for (let i = 0; i < 10; i++) {
       const pos = orbitPosition([tgt.x, tgt.y, tgt.z], az, el, dist);
@@ -131,7 +138,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
         minY = Math.min(minY, n.y);
         maxY = Math.max(maxY, n.y);
       }
-      dist = clamp(dist * Math.max((maxX - minX) / 2, (maxY - minY) / 2) / cfg.margin, 0.25, 8);
+      dist = clamp(dist * Math.max((maxX - minX) / 2, (maxY - minY) / 2) / margin, 0.25, 8);
       const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0);
       const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
       tgt.addScaledVector(right, ((minX + maxX) / 2) * dist * tanHalf * probe.aspect);
@@ -142,7 +149,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
 
   const refit = (): void => {
     root.updateMatrixWorld(true);
-    poses = { closed: fitPose(CAM.closed, card.framePoints('closed')), open: fitPose(CAM.open, card.framePoints('open', view.w / view.h < 0.85 ? 'centre' : undefined)), read: { index: fitPose(CAM.read, card.framePoints('read', 'index')), centre: fitPose(CAM.read, card.framePoints('read', 'centre')), order: fitPose(CAM.read, card.framePoints('read', 'order')) } };
+    poses = { closed: fitPose(CAM.closed, card.framePoints('closed')), open: fitPose(CAM.open, card.framePoints('open')), read: { index: fitPose(CAM.read, card.framePoints('read', 'index')), centre: fitPose(CAM.info, card.framePoints('open', 'centre')), order: fitPose(CAM.read, card.framePoints('read', 'order')) } };
   };
 
   const placeCamera = (): void => {
@@ -175,9 +182,33 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   let raf = 0;
   let last = 0;
 
+  const setGuide = (g: PanelId | null): void => {
+    guide = g;
+    card.setGuide(g);
+    events.onGuide(s.rt > 0 ? s.focus : null, g);
+    wake();
+  };
+
+  /** Zooms on a panel (or back to the whole card) and moves the little tour along. */
+  const focusOn = (id: PanelId | null): void => {
+    if (id === null) s.rt = 0;
+    else {
+      if (s.rt === 0 && s.r === 0) readPose = null;
+      s.focus = id;
+      s.rt = 1;
+    }
+    let g = guide;
+    if (id === 'index' && g === 'index') g = null;
+    else if (id === 'order' && g === 'order') g = 'centre';
+    else if (id === 'centre' && g === 'centre') g = null;
+    setGuide(g);
+  };
+
   const setState = (next: StageState): void => {
     if (next !== state) {
       state = next;
+      if (next === 'open') setGuide('index');
+      if (next === 'closing' || next === 'closed') setGuide(null);
       events.onState(next);
     }
   };
@@ -221,10 +252,11 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     }
 
     card.setOpen(s.p);
+    if (guide) card.pulse(now);
     placeCamera();
     renderer.render(scene, camera);
 
-    if (s.p !== s.target || s.r !== s.rt || s.dragging || (s.rt > 0 && readPose !== null && s.focus !== null && poses !== null && Math.abs(readPose.dist - poses.read[s.focus].dist) > 1e-3) || Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4) wake();
+    if (s.p !== s.target || s.r !== s.rt || s.dragging || (s.rt > 0 && readPose !== null && s.focus !== null && poses !== null && Math.abs(readPose.dist - poses.read[s.focus].dist) > 1e-3) || Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4 || guide !== null) wake();
   };
 
   function wake(): void {
@@ -291,15 +323,19 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     if (wasSingle && moved < 10 && performance.now() - downAt < 600) {
       const r = canvas.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      const hit = card.tap(raycaster, s.rt > 0 ? s.focus : null);
+      const focus = s.rt > 0 ? s.focus : null;
+      const before = { id: card.selectedId(), n: card.orderCount() };
+      const hit = card.tap(raycaster, focus);
       if (hit === 'card' && s.target === 0) api.setOpen(true);
-      // plain paper: look at that panel from above, tap it again to come back
-      if (typeof hit === 'object' && hit) {
-        if (s.rt > 0 && s.focus === hit.paper) s.rt = 0;
-        else {
-          if (s.rt === 0 && s.r === 0) readPose = null;
-          s.focus = hit.paper;
-          s.rt = 1;
+      // plain paper: look at that panel closely, tap it again to come back
+      if (typeof hit === 'object' && hit) focusOn(s.rt > 0 && s.focus === hit.paper ? null : hit.paper);
+      // the little tour: pick something -> look at it; add one -> point at the order
+      if (hit === 'button') {
+        if (focus === 'index' && card.selectedId() !== before.id) focusOn('centre');
+        else if (focus === 'centre' && card.orderCount() > before.n) {
+          // step back so the glowing order sheet is in view
+          focusOn(null);
+          setGuide('order');
         }
       }
       wake();
@@ -332,6 +368,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   resize();
 
   const api: World = {
+    focusPanel: focusOn,
     setMenu: (menu) => {
       card.setMenu(menu);
       wake();
@@ -345,6 +382,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       if (!open) {
         s.rt = 0;
         s.focus = null;
+        events.onGuide(null, null);
       }
       setState(open ? 'opening' : s.p > 0 ? 'closing' : 'closed');
       wake();

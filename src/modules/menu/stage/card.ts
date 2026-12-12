@@ -27,6 +27,11 @@ export interface Card {
   clearOrder(): void;
   /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card';
+  /** Green halo around a panel ("touch here"), or none; `pulse` animates it. */
+  setGuide(panel: PanelId | null): void;
+  pulse(ms: number): void;
+  selectedId(): string;
+  orderCount(): number;
   /** Points (card units, local axes) the camera must keep on screen. */
   framePoints(mode: 'closed' | 'open' | 'read', panel?: PanelId): THREE.Vector3[];
 }
@@ -498,6 +503,10 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
     clearOrder: () => menuSheet.clearOrder(),
+    setGuide: (id) => menuSheet.setGuide(id),
+    pulse: (ms) => menuSheet.pulse(ms),
+    selectedId: () => menuSheet.selectedId(),
+    orderCount: () => menuSheet.orderCount(),
     tap(ray, focus): SheetHit | 'card' {
       const hitSheet = menuSheet.tap(ray, focus);
       if (hitSheet) return hitSheet;

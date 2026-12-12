@@ -39,6 +39,8 @@ export const theme = {
     cta: '#5FAE78',
     ctaStrong: '#3F8F5B',
     onCta: '#FBF3E2',
+    /** Green light that says "start here" around the next thing to touch. */
+    glow: '#2FE27A',
     /** Quiet pill over the 3D stage. */
     stagePill: 'rgba(47, 90, 68, 0.9)',
     onStagePill: '#F6EAD0',

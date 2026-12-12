@@ -32,6 +32,7 @@ interface Panel {
   tex: THREE.CanvasTexture;
   face: THREE.Mesh;
   pivot: THREE.Group;
+  glow: THREE.Mesh;
   regions: Region[];
   paint: (p: Panel) => void;
 }
@@ -55,6 +56,13 @@ export interface MenuSheet {
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit;
   /** Card-local corners of one panel, or of all of them, once unfolded. */
   corners(panel?: PanelId): THREE.Vector3[];
+  /** Lights the edge of one panel in green ("touch here"), or none. */
+  setGuide(panel: PanelId | null): void;
+  /** Animates the glow; call every frame while a guide is shown. */
+  pulse(ms: number): void;
+  /** What the visitor has picked, so the camera can follow their steps. */
+  selectedId(): string;
+  orderCount(): number;
 }
 
 /**
@@ -312,8 +320,31 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     back.position.set(flatOffset, 0, 0);
     back.receiveShadow = true;
     const pivot = new THREE.Group();
-    pivot.add(face, back);
-    return { id, w, d, canvas, ctx, tex, face, pivot, regions: [], paint };
+    // green halo just outside the panel edge: a blurred rounded outline, hidden until guided
+    const pad = 0.5;
+    const gk = 80;
+    const gc = document.createElement('canvas');
+    gc.width = Math.round((w + pad * 2) * gk);
+    gc.height = Math.round((d + pad * 2) * gk);
+    const g2 = gc.getContext('2d');
+    if (g2) {
+      g2.shadowColor = P.glow;
+      g2.shadowBlur = 30;
+      g2.strokeStyle = P.glow;
+      g2.lineWidth = 14;
+      for (let i = 0; i < 3; i++) {
+        ink.rr(g2, pad * gk, pad * gk, w * gk, d * gk, 22);
+        g2.stroke();
+      }
+    }
+    const gt = new THREE.CanvasTexture(gc);
+    gt.colorSpace = THREE.SRGBColorSpace;
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w + pad * 2, d + pad * 2), new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
+    glow.position.set(flatOffset, 0, 0.03);
+    glow.visible = false;
+    glow.renderOrder = 5;
+    pivot.add(face, back, glow);
+    return { id, w, d, canvas, ctx, tex, face, pivot, glow, regions: [], paint };
   };
 
   const cy = -H / 2 + PN.centreDepth / 2; // the centre panel lies in the front part of the card
@@ -328,6 +359,7 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
   const panels = [centre, index, order];
 
   let interactive = false;
+  let guided: PanelId | null = null;
 
   function refresh(): void {
     for (const pn of panels) {
@@ -376,6 +408,16 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
       refresh();
     },
     tap,
+    setGuide(id: PanelId | null): void {
+      guided = id;
+      for (const pn of panels) pn.glow.visible = pn.id === id;
+    },
+    pulse(ms: number): void {
+      const o = 0.55 + 0.45 * Math.sin(ms * 0.005);
+      for (const pn of panels) if (pn.id === guided) (pn.glow.material as THREE.MeshBasicMaterial).opacity = o;
+    },
+    selectedId: () => st.productId,
+    orderCount: () => orderCount(st.order),
     setOpen(p: number): void {
       // the centre panel is part of the card; the side panels turn over after the cover is up
       const u = smooth(p, 0.7, 0.92);

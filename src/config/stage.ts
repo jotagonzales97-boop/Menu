@@ -140,6 +140,8 @@ export const stage = {
     closed: { elevationDeg: 46, azimuthDeg: -12, margin: 0.9, shiftY: 0.06 },
     open: { elevationDeg: 32, azimuthDeg: 0, margin: 0.88, shiftY: 0.1 },
     /** Looking down at the panels, like the signing view of the original card. */
+    /** Close-up of the middle sheet with the product standing behind it. */
+    info: { elevationDeg: 40, azimuthDeg: 0, margin: 0.86, shiftY: 0.08 },
     read: { elevationDeg: 78, azimuthDeg: 0, margin: 0.9, shiftY: 0.1 },
     /** How far the visitor may look around (radians / degrees), and zoom limits. */
     maxAzimuthDeg: 55,
@@ -201,6 +203,7 @@ export const stage = {
     panelRowOn: '#f1d9a6',
     panelBtn: '#ecd5b0',
     panelBtnStrong: '#4fa66b',
+    glow: '#2fe27a',
     /** Paper table of the pop-up. */
     tableTop: '#d9a066',
     tableTopLight: '#ecc08a',

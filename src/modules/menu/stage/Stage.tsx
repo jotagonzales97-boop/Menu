@@ -3,7 +3,7 @@ import { useSignal } from '@preact/signals';
 import { S } from '@/config/strings';
 import { menu } from '../state';
 import { Checkout } from './Checkout';
-import type { OrderSummary } from './menuSheet';
+import type { OrderSummary, PanelId } from './menuSheet';
 import type { StageState, World } from './world';
 import './stage.css';
 
@@ -19,6 +19,8 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const ready = useSignal(false);
   const state = useSignal<StageState>('closed');
   const paying = useSignal<OrderSummary | null>(null);
+  const focus = useSignal<PanelId | null>(null);
+  const glow = useSignal<PanelId | null>(null);
 
   useEffect(() => {
     let dead = false;
@@ -31,6 +33,10 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         w = await mod.createWorld(el, {
           onState: (s) => (state.value = s),
           onPay: (o) => (paying.value = o),
+          onGuide: (f, g) => {
+            focus.value = f;
+            glow.value = g;
+          },
         });
         if (dead) {
           w.dispose();
@@ -64,9 +70,25 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         <>
           <div class="stage__dock">
             {isOpen ? (
-              <button type="button" class="stage__pill" onClick={() => world.current?.setOpen(false)}>
-                {S.stage.closeCard}
-              </button>
+              <>
+                <div class="stage__nav">
+                  {(['index', 'centre', 'order'] as const).map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      class="stage__pill stage__pill--nav"
+                      aria-pressed={focus.value === id}
+                      data-glow={glow.value === id ? '' : undefined}
+                      onClick={() => world.current?.focusPanel(focus.value === id ? null : id)}
+                    >
+                      {id === 'centre' ? S.stage.nav.info : S.stage.nav[id]}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" class="stage__pill" onClick={() => world.current?.setOpen(false)}>
+                  {S.stage.closeCard}
+                </button>
+              </>
             ) : (
               <button type="button" class="stage__cta" disabled={state.value === 'closing'} onClick={() => world.current?.setOpen(true)}>
                 {S.stage.openCard}

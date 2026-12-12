@@ -78,6 +78,43 @@
   background: var(--color-stage-pill);
 }
 
+.stage__nav {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.stage__pill--nav {
+  padding: 10px 16px;
+  border: 2px solid transparent;
+}
+
+.stage__pill--nav[aria-pressed='true'] {
+  color: var(--color-on-cta);
+  background: var(--color-cta-strong);
+}
+
+/* The next step glows green. */
+.stage__pill--nav[data-glow] {
+  border-color: var(--color-glow);
+  animation: stage-glow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes stage-glow {
+  from {
+    box-shadow: 0 0 4px var(--color-glow);
+  }
+  to {
+    box-shadow: 0 0 20px 4px var(--color-glow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__pill--nav[data-glow] {
+    animation: none;
+    box-shadow: 0 0 14px 2px var(--color-glow);
+  }
+}
+
 .stage__cta:focus-visible,
 .stage__pill:focus-visible {
   outline: 3px solid var(--color-on-stage-pill);
