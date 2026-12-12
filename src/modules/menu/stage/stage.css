@@ -18,7 +18,7 @@
 .stage__canvas {
   display: block;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--layout-bar) - env(safe-area-inset-bottom, 0px));
   touch-action: none;
   user-select: none;
 }
@@ -33,28 +33,12 @@
   opacity: 0.55;
 }
 
-.stage__dock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.stage__cta,
-.stage__pill {
+.stage__cta {
+  padding: 14px 28px;
   border: 0;
   border-radius: var(--radius-pill);
   font-family: var(--font-body);
   font-weight: 700;
-}
-
-.stage__cta {
-  padding: 14px 28px;
   font-size: 17px;
   letter-spacing: 0.04em;
   color: var(--color-on-cta);
@@ -66,54 +50,89 @@
   opacity: 0.5;
 }
 
-.stage__pill {
-  padding: 10px 20px;
-  font-size: 14px;
-  color: var(--color-on-stage-pill);
-  background: var(--color-stage-pill);
-}
-
-.stage__nav {
+/* The footer: one bar with three icons, like a social app. It never covers the menu. */
+.stage__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: calc(var(--layout-bar) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
-  gap: var(--space-sm);
+  align-items: stretch;
+  justify-content: space-around;
+  background: var(--color-paper);
+  border-top: 1px solid var(--color-line);
 }
 
-.stage__pill--nav {
-  padding: 10px 16px;
-  border: 2px solid transparent;
+.stage__tab {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-soft);
 }
 
-.stage__pill--nav[aria-pressed='true'] {
-  color: var(--color-on-cta);
+.stage__tab svg {
+  transition: transform var(--motion-quick) var(--motion-ease);
+}
+
+.stage__tab[aria-pressed='true'] {
+  color: var(--color-ink);
+}
+
+.stage__tab[aria-pressed='true'] svg {
+  transform: scale(1.12);
+  stroke-width: 2.4;
+}
+
+.stage__tab:disabled {
+  opacity: 0.35;
+}
+
+.stage__badge {
+  position: absolute;
+  top: 10px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
   background: var(--color-cta-strong);
+  color: var(--color-on-cta);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
 }
 
 /* The next step glows green. */
-.stage__pill--nav[data-glow] {
-  border-color: var(--color-glow);
+.stage__tab[data-glow] {
   animation: stage-glow 1.2s ease-in-out infinite alternate;
 }
 
 @keyframes stage-glow {
   from {
-    box-shadow: 0 0 4px var(--color-glow);
+    box-shadow: inset 0 -3px 0 var(--color-glow), 0 0 4px var(--color-glow);
   }
   to {
-    box-shadow: 0 0 20px 4px var(--color-glow);
+    box-shadow: inset 0 -3px 0 var(--color-glow), 0 0 20px 4px var(--color-glow);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage__pill--nav[data-glow] {
+  .stage__tab[data-glow] {
     animation: none;
-    box-shadow: 0 0 14px 2px var(--color-glow);
+    box-shadow: inset 0 -3px 0 var(--color-glow);
   }
 }
 
 .stage__cta:focus-visible,
-.stage__pill:focus-visible {
-  outline: 3px solid var(--color-on-stage-pill);
-  outline-offset: 3px;
+.stage__tab:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
 }
 
 /* A product flying into the "Tu pedido" button. */
@@ -140,11 +159,11 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(var(--layout-bar) + env(safe-area-inset-bottom, 0px));
   z-index: 2;
   display: flex;
   flex-direction: column;
-  max-height: 72%;
+  max-height: 66%;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--color-paper);
   color: var(--color-ink);
@@ -303,7 +322,6 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-md);
-  padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--color-line);
 }
 

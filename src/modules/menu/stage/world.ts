@@ -131,8 +131,9 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     const tgt = pts.reduce((acc, v) => acc.add(v), new THREE.Vector3()).multiplyScalar(1 / pts.length);
     const probe = new THREE.PerspectiveCamera(CAM.fov, view.w / view.h, 0.01, 50);
     const tanHalf = Math.tan(toRad(CAM.fov) / 2);
-    // tall phone screens are width-limited: let the card use almost the full width
-    const margin = cfg.margin * (view.w / view.h < 0.85 ? 1.12 : 1);
+    // tall phone screens are width-limited: let the card use almost the full width (height keeps its margin)
+    const marginX = cfg.margin * (view.w / view.h < 0.85 ? 1.12 : 1);
+    const marginY = cfg.margin;
     let dist = 1.5;
     for (let i = 0; i < 10; i++) {
       const pos = orbitPosition([tgt.x, tgt.y, tgt.z], az, el, dist);
@@ -150,7 +151,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
         minY = Math.min(minY, n.y);
         maxY = Math.max(maxY, n.y);
       }
-      dist = clamp(dist * Math.max((maxX - minX) / 2, (maxY - minY) / 2) / margin, 0.25, 8);
+      dist = clamp(dist * Math.max((maxX - minX) / 2 / marginX, (maxY - minY) / 2 / marginY), 0.25, 8);
       const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0);
       const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
       tgt.addScaledVector(right, ((minX + maxX) / 2) * dist * tanHalf * probe.aspect);

@@ -178,8 +178,8 @@ export const stage = {
     photo: 3.2,
     /** Hanging plants: two copies side by side, each this size, hanging from `top` units up (the top of the page). */
     plants: { w: 4.9, h: 3.36, top: 7, lift: 0.65 },
-    /** The menu panels in card units: the centre one lies in the card's front half, the index unfolds to its left and the order to its right. */
-    panels: { centreDepth: 6.4, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
+    /** The menu panels in card units: the three sheets are `sheetDepth` long and unfold toward the visitor from the standing page (`centreDepth` from the card front); the index opens to the left and the order to the right. */
+    panels: { centreDepth: 6.4, sheetDepth: 10.5, indexWidth: 4.4, orderWidth: 4.4, pxPerUnit: 200 },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */
@@ -193,16 +193,16 @@ export const stage = {
      * `shiftY` lifts the content above the centre to leave room for the buttons.
      */
     closed: { elevationDeg: 50, azimuthDeg: -8, margin: 0.94, shiftY: 0.0 },
-    open: { elevationDeg: 32, azimuthDeg: 0, margin: 0.88, shiftY: 0.1 },
+    open: { elevationDeg: 32, azimuthDeg: 0, margin: 0.88, shiftY: 0.02 },
     /** Looking down at the panels, like the signing view of the original card. */
     /** Close-up of the middle sheet with the product standing behind it. */
-    info: { elevationDeg: 40, azimuthDeg: 0, margin: 0.86, shiftY: 0.08 },
+    info: { elevationDeg: 40, azimuthDeg: 0, margin: 0.86, shiftY: 0.02 },
     /** A bit closer and more from above on the middle sheet (second tap on it). */
-    detail: { elevationDeg: 56, azimuthDeg: 0, margin: 0.86, shiftY: 0.1 },
+    detail: { elevationDeg: 56, azimuthDeg: 0, margin: 0.86, shiftY: 0.02 },
     /** The product standing on the table (tap the photo). */
     product: { elevationDeg: 24, azimuthDeg: 0, margin: 0.55, shiftY: 0.0 },
     /** Index / order panels filling the screen, seen almost straight down so the move ends looking like a flat page. */
-    read: { elevationDeg: 88, azimuthDeg: 0, margin: 0.98, shiftY: 0.1 },
+    read: { elevationDeg: 88, azimuthDeg: 0, margin: 0.98, shiftY: 0.02 },
     /** The camera is directed, never dragged: these only bound the poses. */
     minElevationDeg: 14,
     maxElevationDeg: 89,

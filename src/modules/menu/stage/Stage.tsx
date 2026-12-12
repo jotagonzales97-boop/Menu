@@ -11,6 +11,27 @@ import './stage.css';
 
 export type StageStatus = 'ready' | 'failed';
 
+/** Line icons for the bottom bar (drawn with the text colour): the list, an "i" in a circle, a shopping bag. */
+function NavIcon({ id }: { id: 'index' | 'centre' | 'order' }) {
+  return (
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      {id === 'index' && <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />}
+      {id === 'centre' && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5.5M12 7.6h.01" />
+        </>
+      )}
+      {id === 'order' && (
+        <>
+          <path d="M5.5 8.5h13l-1 11h-11z" />
+          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /**
  * The 3D table with the pop-up card. The heavy part (three.js + the scene) is a separate chunk
  * that loads after the first paint; until it is ready the caller keeps showing the still image.
@@ -117,28 +138,33 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
       {ready.value && (
         <>
           <div class="stage__fly-layer" ref={fly} aria-hidden="true" />
-          {isOpen && !cartOpen.value && (
-            <div class="stage__dock">
-              <div class="stage__nav">
-                {(['index', 'centre', 'order'] as const).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    class="stage__pill stage__pill--nav"
-                    data-nav={id}
-                    aria-pressed={id === 'order' ? false : focus.value === id}
-                    data-glow={id === 'order' && orderGlow.value ? '' : undefined}
-                    onClick={() => {
-                      if (id === 'order') cartOpen.value = true;
-                      else world.current?.focusPanel(id);
-                    }}
-                  >
-                    {id === 'centre' ? S.stage.nav.info : id === 'order' && count.value > 0 ? S.stage.nav.orderWithCount(count.value) : S.stage.nav[id]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          <nav class="stage__bar" aria-label={S.stage.nav.label}>
+            {(['index', 'centre', 'order'] as const).map((id) => {
+              const active = id === 'order' ? cartOpen.value : focus.value === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  class="stage__tab"
+                  data-nav={id}
+                  disabled={!isOpen}
+                  aria-label={id === 'centre' ? S.stage.nav.info : S.stage.nav[id]}
+                  aria-pressed={active}
+                  data-glow={id === 'order' && orderGlow.value ? '' : undefined}
+                  onClick={() => {
+                    if (id === 'order') cartOpen.value = !cartOpen.value;
+                    else {
+                      cartOpen.value = false;
+                      world.current?.focusPanel(id);
+                    }
+                  }}
+                >
+                  <NavIcon id={id} />
+                  {id === 'order' && count.value > 0 && <span class="stage__badge">{count.value}</span>}
+                </button>
+              );
+            })}
+          </nav>
           {cartOpen.value && order.value && (
             <Cart
               summary={order.value}

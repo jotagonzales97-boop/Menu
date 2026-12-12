@@ -62,6 +62,8 @@ export const theme = {
   layout: {
     /** Phone first: wider screens get a centered phone-sized column. */
     maxWidth: '480px',
+    /** Height of the icon footer of the menu (the safe-area inset is added by the stylesheet). */
+    bar: '64px',
   },
 } as const;
 

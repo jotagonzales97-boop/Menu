@@ -23,7 +23,7 @@ export const es = {
     canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería.',
     openCard: 'Abrir la tarjeta',
     closeCard: 'Cerrar',
-    nav: { index: 'Índice', info: 'Info', order: 'Tu pedido', orderWithCount: (n: number) => `Tu pedido (${n})` },
+    nav: { label: 'Menú', index: 'Índice', info: 'Info', order: 'Tu pedido', orderWithCount: (n: number) => `Tu pedido (${n})` },
     cart: {
       title: 'Tu pedido',
       empty: 'Aún no agregaste nada. Elige algo del índice.',

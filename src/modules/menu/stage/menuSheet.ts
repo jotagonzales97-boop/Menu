@@ -351,12 +351,13 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     return { id, w, d, canvas, ctx, tex, face, pivot, glow, regions: [], paint };
   };
 
-  const cy = -H / 2 + PN.centreDepth / 2; // the centre panel lies in the front part of the card
-  const centre = mk('centre', W, PN.centreDepth, paintCentre, 0);
-  centre.pivot.position.set(0, cy, 0.02);
-  const index = mk('index', PN.indexWidth, PN.centreDepth, paintIndex, -PN.indexWidth / 2);
+  // the sheets hang from the standing page and unfold toward the visitor; `back` is their fixed far edge
+  const back = -H / 2 + PN.centreDepth;
+  const centre = mk('centre', W, PN.sheetDepth, paintCentre, 0);
+  centre.pivot.position.set(0, back - PN.sheetDepth / 2, 0.02);
+  const index = mk('index', PN.indexWidth, PN.sheetDepth, paintIndex, -PN.indexWidth / 2);
   index.pivot.position.set(-W / 2, 0, 0.03);
-  const order = mk('order', PN.orderWidth, PN.centreDepth, paintOrder, PN.orderWidth / 2);
+  const order = mk('order', PN.orderWidth, PN.sheetDepth, paintOrder, PN.orderWidth / 2);
   order.pivot.position.set(W / 2, 0, 0.03);
   centre.pivot.add(index.pivot, order.pivot);
   group.add(centre.pivot);
@@ -430,14 +431,18 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     setOpen(p: number): void {
       // the centre panel is part of the card; the side panels turn over after the cover is up
       const u = smooth(p, 0.7, 0.92);
+      // ...and then roll out lengthwise, growing from the far edge
+      const len = 0.4 + 0.6 * smooth(p, 0.78, 1);
+      centre.pivot.scale.y = len;
+      centre.pivot.position.y = back - (PN.sheetDepth * len) / 2;
       index.pivot.rotation.y = Math.PI * (1 - u);
       order.pivot.rotation.y = -Math.PI * (1 - u);
       interactive = p >= 0.99;
     },
     corners(panel?: PanelId): THREE.Vector3[] {
       const z = 0.05;
-      const y0 = -H / 2;
-      const y1 = y0 + PN.centreDepth;
+      const y0 = back - PN.sheetDepth;
+      const y1 = back;
       let x0 = -W / 2 - PN.indexWidth;
       let x1 = W / 2 + PN.orderWidth;
       if (panel === 'centre') [x0, x1] = [-W / 2, W / 2];
