@@ -164,45 +164,150 @@ function buildPillars(root: THREE.Group): void {
   };
   mk(stage.pillars.left, C.black, C.ledWarm, [0.06, 0.22, 0.38, 0.62, 0.96]);
   mk(stage.pillars.right, C.pillarGreen, C.ledGreen, [0.08, 0.92]);
+  const L = stage.light.led;
+  const led = new THREE.PointLight(C.ledLight, L.intensity, L.distance, L.decay);
+  led.position.copy(d(...L.pos));
+  root.add(led);
 }
 
 // ---------------------------------------------------------------------------- furniture
+
+/** A small painted canvas used as a colour/bump map (greys only; the material colour tints it). */
+function paintTexture(w: number, h: number, paint: (c: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  const c = cv.getContext('2d');
+  if (c) paint(c);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** One velvet roll seen from the front: bright puffy middle, pinched dark sides, darker at the foot. */
+function rollShade(): THREE.CanvasTexture {
+  const sh = C.shade;
+  return paintTexture(96, 256, (c) => {
+    c.fillStyle = sh.edge;
+    c.fillRect(0, 0, 96, 256);
+    const g = c.createLinearGradient(0, 0, 96, 0);
+    g.addColorStop(0, sh.edge);
+    g.addColorStop(0.28, sh.mid);
+    g.addColorStop(0.72, sh.mid);
+    g.addColorStop(1, sh.edge);
+    c.fillStyle = g;
+    c.fillRect(0, 0, 96, 256);
+    const v = c.createLinearGradient(0, 0, 0, 256);
+    v.addColorStop(0, sh.clear);
+    v.addColorStop(0.7, sh.clear);
+    v.addColorStop(1, sh.footShade);
+    c.fillStyle = v;
+    c.fillRect(0, 0, 96, 256);
+  });
+}
+
+const fuzzGrey = (v: number): string => `#${v.toString(16).padStart(2, '0').repeat(3)}`;
+
+/** Velvet pile: fine random strokes as a bump map. */
+function fuzzBump(): THREE.CanvasTexture {
+  const r = rng(11);
+  const t = paintTexture(128, 128, (c) => {
+    c.fillStyle = C.shade.fuzz;
+    c.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 1600; i++) {
+      const v = 120 + Math.floor(r() * 120);
+      c.fillStyle = fuzzGrey(v);
+      c.fillRect(r() * 128, r() * 128, 1 + r() * 3, 1 + r() * 2);
+    }
+  }, false);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 3);
+  return t;
+}
+
+/** The tufted cream seat top: 3 x rows cells, puffy centres, seams and a button at each crossing. */
+function seatTexture(rows: number): THREE.CanvasTexture {
+  const cols = 3;
+  const cell = 64;
+  const sh = C.shade;
+  return paintTexture(cols * cell, rows * cell, (c) => {
+    c.fillStyle = sh.seatMid;
+    c.fillRect(0, 0, cols * cell, rows * cell);
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        const g = c.createRadialGradient(i * cell + cell / 2, j * cell + cell / 2, 4, i * cell + cell / 2, j * cell + cell / 2, cell * 0.78);
+        g.addColorStop(0, sh.tuftLight);
+        g.addColorStop(1, sh.tuftDark);
+        c.fillStyle = g;
+        c.fillRect(i * cell, j * cell, cell, cell);
+      }
+    }
+    c.strokeStyle = sh.seatSeam;
+    c.lineWidth = 3;
+    c.beginPath();
+    for (let i = 1; i < cols; i++) {
+      c.moveTo(i * cell, 0);
+      c.lineTo(i * cell, rows * cell);
+    }
+    for (let j = 1; j < rows; j++) {
+      c.moveTo(0, j * cell);
+      c.lineTo(cols * cell, j * cell);
+    }
+    c.stroke();
+    c.fillStyle = sh.seatSeam;
+    for (let i = 1; i < cols; i++) for (let j = 1; j < rows; j++) {
+      c.beginPath();
+      c.arc(i * cell, j * cell, 4, 0, Math.PI * 2);
+      c.fill();
+    }
+  });
+}
 
 function buildBanquette(root: THREE.Group): void {
   const b = stage.banquette;
   const len = b.y1 - b.y0;
   const cy = (b.y0 + b.y1) / 2;
-  // Velvet: a flat sage colour with a soft sheen on the rolls; the back is lighter than the deep seams.
-  const velvet = (color: number, sheen: number) =>
-    new THREE.MeshPhysicalMaterial({ color, roughness: 0.9, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(sheen) });
-  const roll = velvet(C.velvet, C.velvetSheen);
-  const deep = velvet(C.velvetDeep, C.velvetSheen);
-  const cream = new THREE.MeshPhysicalMaterial({ color: C.seat, roughness: 0.55, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffffff) });
-  const button = plain(C.seatButton, 0.6);
-  const foot = plain(C.foot, 0.18, 1);
-
-  // cream base, short chrome feet, tufted cream seat with its buttons
-  dbox(root, b.sideX - b.seatX0, len, 0.35, (b.seatX0 + b.sideX) / 2, cy, 0.225, cream, 0.02);
-  for (const fx of [b.seatX0 + 0.06, b.sideX - 0.06]) for (const fy of [b.y0 + 0.07, b.y1 - 0.07]) dcyl(root, 0.022, 0.05, fx, fy, 0.025, foot, 16);
-  dbox(root, b.seatX1 - b.seatX0, len - 0.02, 0.1, (b.seatX0 + b.seatX1) / 2, cy, 0.43, cream, 0.04);
-  const cols = 3;
+  const velvet = (color: number, shaded: boolean) => {
+    const m = new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: 0.92,
+      sheen: 1,
+      sheenRoughness: 0.35,
+      sheenColor: new THREE.Color(C.velvetSheen),
+      bumpMap: fuzzBump(),
+      bumpScale: 0.6,
+    });
+    if (shaded) m.map = rollShade();
+    return m;
+  };
+  const roll = velvet(C.velvet, true);
+  const deep = velvet(C.velvetDeep, false);
   const rows = Math.round(len / 0.2);
-  for (let i = 1; i < rows; i++) {
-    for (let j = 1; j < cols; j++) {
-      const bx = b.seatX0 + ((b.seatX1 - b.seatX0) * j) / cols;
-      const by = b.y0 + (len * i) / rows;
-      const bm = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 6), button);
-      bm.scale.y = 0.45;
-      bm.position.copy(d(bx, by, 0.481));
-      root.add(bm);
-    }
-  }
+  const cream = new THREE.MeshPhysicalMaterial({ color: C.seat, roughness: 0.5, sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xffffff) });
+  const seatMat = cream.clone();
+  seatMat.map = seatTexture(rows);
+  const foot = plain(C.foot, 0.15, 1);
+  const seatDepth = b.seatX1 - b.seatX0;
 
-  // channelled back: a deep body and one fat rounded roll per channel
-  dbox(root, b.sideX - b.seatX1 - 0.03, len - 0.01, 0.76, (b.seatX1 + b.sideX) / 2, cy, 0.8, deep, 0.01);
+  // cream plinth with short chrome feet
+  dbox(root, b.sideX - b.seatX0, len, 0.36, (b.seatX0 + b.sideX) / 2, cy, 0.23, cream, 0.025);
+  for (const fx of [b.seatX0 + 0.07, b.sideX - 0.07]) for (const fy of [b.y0 + 0.08, b.y1 - 0.08]) {
+    dcyl(root, 0.024, 0.05, fx, fy, 0.025, foot, 16);
+    dcyl(root, 0.03, 0.012, fx, fy, 0.006, foot, 16);
+  }
+  // tufted seat cushion
+  dbox(root, seatDepth, len - 0.01, b.seatTop - 0.4, (b.seatX0 + b.seatX1) / 2, cy, (0.4 + b.seatTop) / 2, seatMat, 0.04);
+
+  // back: a deep core, then one fat, slightly leaning roll per channel
+  const backH = b.backTop - b.seatTop;
+  const bx = (b.seatX1 + b.sideX) / 2;
+  const bd = b.sideX - b.seatX1;
+  dbox(root, bd * 0.7, len - 0.01, backH * 0.9, bx + 0.015, cy, b.seatTop + backH * 0.45, deep, 0.03);
   const rw = len / b.rolls;
   for (let i = 0; i < b.rolls; i++) {
-    dbox(root, b.sideX - b.seatX1, rw - 0.008, 0.84, (b.seatX1 + b.sideX) / 2, b.y0 + rw * (i + 0.5), 0.82, roll, 0.085);
+    const m = dbox(root, bd, rw - 0.008, backH + 0.03, bx, b.y0 + rw * (i + 0.5), b.seatTop + (backH + 0.03) / 2 - 0.02, roll, 0.085);
+    m.rotation.z = b.lean;
   }
 }
 

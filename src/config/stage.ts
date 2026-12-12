@@ -20,8 +20,10 @@ export const stage = {
     tableTint: [0.95, 0.5, 0.24] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
     /** The banquette: sage velvet back (its sheen is the lighter green), cream tufted seat, chrome feet. */
-    velvet: 0x8fa664,
-    velvetDeep: 0x73894f,
+    velvet: 0x869b5c,
+    velvetDeep: 0x6b8048,
+    /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
+    shade: { mid: '#ffffff', edge: '#7c7c7c', foot: '#8e8e8e', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#8f8f8f', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.38)', tuftLight: 'rgba(255,255,255,0.35)', tuftDark: 'rgba(0,0,0,0.42)' },
     velvetSheen: 0xcfe0a4,
     seat: 0xd9d1b8,
     seatButton: 0xbdb394,
@@ -33,7 +35,8 @@ export const stage = {
     baseGreen: 0x16311a,
     black: 0x070708,
     pillarGreen: 0x0b2412,
-    ledWarm: 0xffa028,
+    ledWarm: 0xffd23a,
+    ledLight: 0xffc93c,
     ledGreen: 0x59ff40,
     beam: 0xd0d0d6,
     lampTint: [0.9, 0.5, 0.1] as Tint,
@@ -69,6 +72,8 @@ export const stage = {
     fill: { pos: [-2.3, 0.3, 2.2] as Vec3, intensity: 0.8 },
     rim: { pos: [1.6, 1.6, 2.8] as Vec3, intensity: 1.0 },
     lamp: { intensity: 0.9, distance: 4, decay: 1.4 },
+    /** The gold LED strip in the pillar at the end of the table. */
+    led: { pos: [-1.0, 0.3, 1.3] as Vec3, intensity: 0.9, distance: 3, decay: 1.5 },
     environment: 0.22,
     shadowMap: 2048,
   },
@@ -86,18 +91,22 @@ export const stage = {
     y0: 0.05,
     y1: 1.65,
     seatX0: -0.26, // seat front
-    seatX1: 0.24, // seat back / start of the channelled back
+    seatX1: 0.2, // seat back / start of the channelled back
     rolls: 9,
+    seatTop: 0.47,
+    backTop: 1.0,
+    /** How far the back leans away from the table (radians). */
+    lean: 0.1,
   },
 
   /** The top is a rounded rectangle: square at the wall end, both corners at the aisle end rounded by `corner`. */
-  table: { length: 1.3, width: 0.64, y0: 0.12, x1: -0.33, corner: 0.24, thick: 0.034 },
+  table: { length: 1.3, width: 0.8, y0: 0.12, x1: -0.33, corner: 0.24, thick: 0.034 },
 
   /** Where the things on the table stand: fractions across the width (0 = banquette edge) and along the length. */
   props: {
-    plant: { f: 0.3, t: 0.1 },
-    salt: { f: 0.34, t: 0.26 },
-    napkins: { f: 0.3, t: 0.83 },
+    plant: { f: 0.24, t: 0.1 },
+    salt: { f: 0.27, t: 0.26 },
+    napkins: { f: 0.24, t: 0.83 },
   },
 
   shelf: { pos: [1.435, 0.13] as readonly [number, number], top: 0.78, cup: [1.54, 0.15] as readonly [number, number] },
@@ -116,7 +125,7 @@ export const stage = {
   card: {
     unit: 0.032,
     /** Fractions across/along the table where the card centre is. */
-    f: 0.6,
+    f: 0.5,
     t: 0.48,
     width: 10,
     height: 7,
