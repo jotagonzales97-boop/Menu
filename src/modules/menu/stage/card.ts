@@ -452,7 +452,7 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     popups.push({ pivot, from, to });
   };
   // the table and the product stand almost against the photo and each other
-  addPopup(buildPlants(art.plants), 0, H / 2 - 0.1, 0.025, 0.3, 0.64);
+  addPopup(buildPlants(art.plants), 0, H / 2, 0.025, 0.3, 0.64);
   addPopup(buildTable(art.table), 0, H / 2 - 0.22, 0.035, 0.38, 0.72);
   const photo = buildPhoto();
   addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.5, 0.86);

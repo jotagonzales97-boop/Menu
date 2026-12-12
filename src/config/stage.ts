@@ -122,7 +122,7 @@ export const stage = {
     /** Product picture size (square, card units). */
     photo: 3.2,
     /** Hanging plants layer: its top edge hangs from the top of the page (`top` units up). */
-    plants: { w: 7.4, h: 5.18, top: 6.9 },
+    plants: { w: 7.4, h: 5.08, top: 7 },
     /** The menu panels in card units: the centre one lies in the card's front half, the index unfolds to its left and the order to its right. */
     panels: { centreDepth: 6.4, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
   },
