@@ -354,12 +354,12 @@ function buildBehind(root: THREE.Group, tx: Textures): void {
   dcyl(root, 0.2, 0.015, t.x, t.y, 0.0075, black, 24);
 
   // window seat
-  const S = B.seat;
+  const ws = B.seat;
   const w = B.window;
   const cream = new THREE.MeshStandardMaterial({ color: C.seat, roughness: 0.6 });
-  dbox(root, S.depth, S.y1 - S.y0, S.h, S.x, (S.y0 + S.y1) / 2, S.h / 2, cream, 0.03);
+  dbox(root, ws.depth, ws.y1 - ws.y0, ws.h, ws.x, (ws.y0 + ws.y1) / 2, ws.h / 2, cream, 0.03);
   for (const p of B.pillows) {
-    const m = dbox(root, 0.1, 0.28, 0.28, R.xMax - 0.1, p.y, S.h + 0.15, new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.85 }), 0.05);
+    const m = dbox(root, 0.1, 0.28, 0.28, R.xMax - 0.1, p.y, ws.h + 0.15, new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.85 }), 0.05);
     m.rotation.z = -0.15;
   }
 
@@ -392,10 +392,83 @@ function buildBehind(root: THREE.Group, tx: Textures): void {
   root.add(holder);
   const frame = plain(C.windowFrame, 0.6);
   const bar = (sy: number, sz: number, y: number, z: number) => dbox(root, 0.03, sy, sz, R.xMax - 0.015, y, z, frame);
-  bar(w.bar, H - w.w / 2, w.y - w.w / 2 + w.bar / 2, w.z0 + (H - w.w / 2) / 2);
-  bar(w.bar, H - w.w / 2, w.y + w.w / 2 - w.bar / 2, w.z0 + (H - w.w / 2) / 2);
-  bar(w.bar, H - w.w / 2, w.y, w.z0 + (H - w.w / 2) / 2);
-  for (const k of [0.04, 0.4, 0.7]) bar(w.w, w.bar, w.y, w.z0 + k * (H - w.w / 2));
+  const straight = H - w.w / 2;
+  bar(w.bar, straight, w.y - w.w / 2 + w.bar / 2, w.z0 + straight / 2);
+  bar(w.bar, straight, w.y + w.w / 2 - w.bar / 2, w.z0 + straight / 2);
+  for (const k of [-1 / 6, 1 / 6]) bar(w.bar * 0.7, H - w.bar, w.y + k * w.w, w.z0 + (H - w.bar) / 2);
+  for (const k of [0.03, 0.3, 0.52, 0.74, 0.97]) bar(w.w, w.bar * 0.7, w.y, w.z0 + k * straight);
+  // an open shutter leaning on the right side, white pilasters framing the alcove and a lintel beam
+  const shutter = dbox(root, 0.025, 0.42, straight * 0.95, R.xMax - 0.07, w.y + w.w / 2 + 0.2, w.z0 + straight / 2, frame, 0.004);
+  shutter.rotation.x = 0.0;
+  for (const py of B.pilasters) dbox(root, 0.07, 0.14, R.height, R.xMax - 0.035, py, R.height / 2, plain(C.pilaster, 0.85));
+  dbox(root, 0.1, B.pilasters[1]! - B.pilasters[0]! + 0.14, 0.18, R.xMax - 0.05, (B.pilasters[0]! + B.pilasters[1]!) / 2, R.height - 0.09, plain(C.pilaster, 0.85));
+
+  // lit round sign: brown ring, warm cream face, brand in green, "Cafe" in script
+  const sg = B.sign;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 512;
+  const c = cv.getContext('2d');
+  if (c) {
+    c.fillStyle = C.signRing;
+    c.beginPath();
+    c.arc(256, 256, 250, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = C.signFace;
+    c.beginPath();
+    c.arc(256, 256, 226, 0, Math.PI * 2);
+    c.fill();
+    c.textAlign = 'center';
+    c.fillStyle = C.signBrand;
+    c.font = `700 74px ${stage.paper.fontSans}`;
+    c.fillText(S.stage.sign.brand, 256, 150);
+    c.strokeStyle = C.signBrand;
+    c.lineWidth = 9;
+    for (const cx of [212, 300]) {
+      c.beginPath();
+      c.moveTo(cx - 44, 190);
+      c.lineTo(cx + 44, 190);
+      c.lineTo(cx + 32, 262);
+      c.quadraticCurveTo(cx, 284, cx - 32, 262);
+      c.closePath();
+      c.stroke();
+    }
+    c.fillStyle = C.signScript;
+    c.font = `italic 700 108px ${stage.paper.fontScript}`;
+    c.fillText(S.stage.sign.script, 256, 395);
+  }
+  const signTex = new THREE.CanvasTexture(cv);
+  signTex.colorSpace = THREE.SRGBColorSpace;
+  signTex.anisotropy = 8;
+  const sign = new THREE.Mesh(new THREE.CircleGeometry(sg.r, 48), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }));
+  sign.rotation.y = Math.PI / 2;
+  sign.position.copy(d(R.xMax - 0.012, sg.y, sg.z));
+  root.add(sign);
+
+  // menu board: a black ledge and a line of dark capitals for every drink
+  const lines = S.stage.menuBoard;
+  const bd = B.board;
+  const mc = document.createElement('canvas');
+  mc.width = 512;
+  mc.height = 640;
+  const m2 = mc.getContext('2d');
+  if (m2) {
+    m2.fillStyle = C.boardInk;
+    m2.strokeStyle = C.boardInk;
+    m2.textAlign = 'left';
+    m2.font = `600 36px ${stage.paper.fontSans}`;
+    const step = 640 / lines.length;
+    lines.forEach((t, i) => {
+      m2.fillText(t, 40, step * (i + 0.72));
+      m2.fillRect(20, step * (i + 0.86), 480, 7);
+    });
+  }
+  const boardTex = new THREE.CanvasTexture(mc);
+  boardTex.colorSpace = THREE.SRGBColorSpace;
+  boardTex.anisotropy = 8;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(bd.w, bd.h), new THREE.MeshBasicMaterial({ map: boardTex, transparent: true, depthWrite: false }));
+  board.rotation.y = Math.PI / 2;
+  board.position.copy(d(R.xMax - 0.01, bd.y, bd.z));
+  root.add(board);
 }
 
 function buildTable(root: THREE.Group, tx: Textures): void {
@@ -566,13 +639,19 @@ function buildLamp(root: THREE.Group): Lamp {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), glow(C.bulb));
   bulb.position.copy(d(lx, ly, lz + 0.08));
   root.add(bulb);
-  for (const l of stage.behind.lamps) {
-    const copy = shell.clone();
-    copy.scale.setScalar(l.scale);
-    copy.position.copy(d(...l.pos));
-    root.add(copy);
-    const h = R.height - l.pos[2] - 0.32 * l.scale;
-    dcyl(root, 0.0018, h, l.pos[0], l.pos[1], l.pos[2] + 0.32 * l.scale + h / 2, plain(C.wire, 0.5), 8);
+  for (const l of stage.behind.bells) {
+    const bell = new THREE.Mesh(
+      new THREE.LatheGeometry([[0.17, 0], [0.165, 0.04], [0.13, 0.15], [0.085, 0.25], [0.045, 0.31], [0.03, 0.33]].map(([x, y]) => new THREE.Vector2(x, y)), 36),
+      new THREE.MeshStandardMaterial({ map: weave, color: C.bell, emissive: l.glow ? C.bellGlow : 0x000000, emissiveIntensity: l.glow ? 0.9 : 0, roughness: 0.95, side: THREE.DoubleSide }),
+    );
+    bell.scale.setScalar(l.scale);
+    bell.position.copy(d(...l.pos));
+    root.add(bell);
+    const h = R.height - l.pos[2] - 0.33 * l.scale;
+    dcyl(root, 0.0018, h, l.pos[0], l.pos[1], l.pos[2] + 0.33 * l.scale + h / 2, plain(C.wire, 0.5), 8);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), glow(C.bulb));
+    bulb.position.copy(d(l.pos[0], l.pos[1], l.pos[2] + 0.07 * l.scale));
+    root.add(bulb);
   }
   const light = new THREE.PointLight(C.lampLight, stage.light.lamp.intensity, stage.light.lamp.distance, stage.light.lamp.decay);
   light.position.copy(d(lx, ly, lz - 0.02));

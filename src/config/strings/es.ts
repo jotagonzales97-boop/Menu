@@ -56,6 +56,8 @@ export const es = {
       note: 'Muestra este recibo en caja para completar el pago',
       newOrder: 'Nuevo pedido',
     },
+    sign: { brand: 'ME GUSTA', script: 'Café' },
+    menuBoard: ['ESPRESSO', 'CORTADO', 'CAPPUCCINO', 'LATTE', 'AMERICANO', 'MOCCA', 'COLD BREW', 'AFFOGATO', 'FRAPPE'],
     wallText: ['Aquí los Idiomas se mezclan', 'las Culturas se abrazan,', 'y el Café nos conecta.'],
     card: {
       cover: 'MENÚ',

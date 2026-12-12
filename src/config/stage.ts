@@ -29,6 +29,15 @@ export const stage = {
     seatButton: 0xbdb394,
     foot: 0xd8d8dc,
     windowFrame: 0xdfe3e6,
+    pilaster: 0xe6e6e2,
+    bell: 0x4b3827,
+    bellGlow: 0xffa24d,
+    bauble: 0xc8453b,
+    signRing: '#6b3a22',
+    signFace: '#fbf0d8',
+    signBrand: '#3f8f5b',
+    signScript: '#8a4b2a',
+    boardInk: '#141211',
     windowSky: '#f4f9ff',
     windowTree: '#9dbb7c',
     windowTreeDeep: '#6f9456',
@@ -108,16 +117,21 @@ export const stage = {
   behind: {
     sofaDx: 1.55,
     table: { x: 0.95, y: 0.85, r: 0.3, h: 0.74 },
-    window: { y: 1.0, w: 1.1, z0: 0.55, z1: 2.5, bar: 0.035 },
+    window: { y: 1.0, w: 1.15, z0: 0.5, z1: 2.7, bar: 0.035 },
+    /** The lit round sign and the menu board on the end wall, right of the window. */
+    sign: { y: 2.5, z: 2.45, r: 0.33 },
+    board: { y: 2.5, z: 1.55, w: 0.8, h: 1.0 },
+    pilasters: [0.2, 1.8],
     seat: { x: 2.75, y0: 0.35, y1: 1.65, depth: 0.5, h: 0.4 },
     pillows: [
       { y: 0.6, color: 0xb8352f },
       { y: 0.95, color: 0x41628c },
       { y: 1.3, color: 0xe4dac2 },
     ],
-    lamps: [
-      { pos: [1.2, 0.85, 1.95] as Vec3, scale: 0.62 },
-      { pos: [2.1, 1.0, 2.15] as Vec3, scale: 0.5 },
+    /** Woven bell pendants; the small one glows. */
+    bells: [
+      { pos: [1.15, 0.85, 2.15] as Vec3, scale: 1.0, glow: false },
+      { pos: [2.1, 1.05, 2.3] as Vec3, scale: 0.7, glow: true },
     ],
   },
 
