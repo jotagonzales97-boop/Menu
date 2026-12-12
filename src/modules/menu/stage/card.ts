@@ -351,7 +351,7 @@ function buildTable(img: HTMLImageElement | null): THREE.Group {
 /** The hanging plants, in front of the photo. Origin: bottom centre. */
 function buildPlants(img: HTMLImageElement | null): THREE.Group {
   const g = pictureSheet(img, stage.card.plants.w, stage.card.plants.h, P.edge, 1.4);
-  g.position.y = stage.card.plants.h / 2;
+  g.position.y = stage.card.plants.top - stage.card.plants.h / 2;
   const holder = new THREE.Group();
   holder.add(g);
   return holder;

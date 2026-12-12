@@ -267,18 +267,20 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
       text(c, S.stage.sheet.moreItems(lines.length - maxRows), w / 2, 156 + maxRows * rowH + 4, P.panelMuted, 'center');
     }
     const count = orderCount(st.order);
+    const drop = stage.card.payEnabled ? 0 : 130; // no pay button yet: the total sits lower
     font(c, 600, 38, true);
-    text(c, count ? S.stage.sheet.items(count) : '', 52, h - 262, P.panelMuted, 'left');
+    text(c, count ? S.stage.sheet.items(count) : '', 52, h - 262 + drop, P.panelMuted, 'left');
     c.strokeStyle = P.panelMargin;
     c.lineWidth = 4;
     c.beginPath();
-    c.moveTo(44, h - 236);
-    c.lineTo(w - 44, h - 236);
+    c.moveTo(44, h - 236 + drop);
+    c.lineTo(w - 44, h - 236 + drop);
     c.stroke();
     font(c, 800, 50);
-    text(c, S.stage.sheet.total, 52, h - 192, P.panelInk, 'left');
+    text(c, S.stage.sheet.total, 52, h - 192 + drop, P.panelInk, 'left');
     font(c, 800, 58);
-    text(c, menu ? money(orderTotal(menu, st.order)) : '', w - 52, h - 192, P.panelInk, 'right');
+    text(c, menu ? money(orderTotal(menu, st.order)) : '', w - 52, h - 192 + drop, P.panelInk, 'right');
+    if (!stage.card.payEnabled) return;
     const can = count > 0;
     btn(pn, 44, h - 140, w - 88, 92, P.panelBtnStrong, () => can && onPay(summary()), can ? 1 : 0.35);
     font(c, 800, 54);

@@ -116,11 +116,13 @@ export const stage = {
     /** Paper layers sit this much closer together than their drawn spacing (1 = as drawn). */
     depth: 0.22,
     /** The owner's counter picture (size in card units) and how high up it the product's base stands (fraction of its height). */
-    table: { w: 7.6, h: 4.7, standAt: 0.69 },
+    table: { w: 5.4, h: 3.34, standAt: 0.69 },
+    /** Payment screen after the order (switched off until the ordering flow is built). */
+    payEnabled: false,
     /** Product picture size (square, card units). */
     photo: 3.2,
-    /** Hanging plants layer: same shape as the page, a little smaller so it folds flat inside the card. */
-    plants: { w: 9.86, h: 6.9 },
+    /** Hanging plants layer: its top edge hangs from the top of the page (`top` units up). */
+    plants: { w: 7.4, h: 5.18, top: 6.9 },
     /** The menu panels in card units: the centre one lies in the card's front half, the index unfolds to its left and the order to its right. */
     panels: { centreDepth: 6.4, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
   },
