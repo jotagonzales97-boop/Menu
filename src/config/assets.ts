@@ -29,7 +29,7 @@ import photoHelado from '../assets/product/helado.webp';
 export const assets = {
   scene: { background: sceneBackground },
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
-  brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop },
+  brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop, table: '' as string },
   /** Payment QR image (a real one goes here when the cafe has it); empty = not configured yet. */
   payment: { qr: '' as string },
   product: {

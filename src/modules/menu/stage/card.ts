@@ -26,7 +26,7 @@ export interface Card {
   /** Empties the order shown on the panels. */
   clearOrder(): void;
   /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
-  tap(ray: THREE.Raycaster): SheetHit | 'card';
+  tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card';
   /** Points (card units, local axes) the camera must keep on screen. */
   framePoints(mode: 'closed' | 'open' | 'read', panel?: PanelId): THREE.Vector3[];
 }
@@ -44,6 +44,8 @@ export interface CoverArt {
   logo: HTMLImageElement | null;
   beans: HTMLImageElement | null;
   backdrop: HTMLImageElement | null;
+  /** The owner's table picture (transparent); null = use the painted paper table. */
+  table: HTMLImageElement | null;
 }
 
 const loadImage = (src: string): Promise<HTMLImageElement | null> =>
@@ -55,8 +57,13 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
   });
 
 export async function loadCoverArt(): Promise<CoverArt> {
-  const [logo, beans, backdrop] = await Promise.all([loadImage(assets.brand.logo), loadImage(assets.brand.beans), loadImage(assets.brand.backdrop)]);
-  return { logo, beans, backdrop };
+  const [logo, beans, backdrop, table] = await Promise.all([
+    loadImage(assets.brand.logo),
+    loadImage(assets.brand.beans),
+    loadImage(assets.brand.backdrop),
+    assets.brand.table ? loadImage(assets.brand.table) : Promise.resolve(null),
+  ]);
+  return { logo, beans, backdrop, table };
 }
 
 /** A picture as a paper sheet of the given size (card units). */
@@ -321,8 +328,15 @@ function buildCoverInside(art: CoverArt): THREE.Group {
         }
         c.fillStyle = P.backdropShade;
         c.fillRect(0, 0, w, h);
-        const pw = h * (img.naturalWidth / img.naturalHeight);
-        c.drawImage(img, (w - pw) / 2, 0, pw, h);
+        const ratio = img.naturalWidth / img.naturalHeight;
+        if (ratio >= (w / h) * 0.9) {
+          // a landscape photo fills the whole page (cropped to the page's shape)
+          const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+          c.drawImage(img, (w - img.naturalWidth * k) / 2, (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+        } else {
+          const pw = h * ratio;
+          c.drawImage(img, (w - pw) / 2, 0, pw, h);
+        }
       }
       c.strokeStyle = P.foil;
       c.lineWidth = 3;
@@ -332,29 +346,32 @@ function buildCoverInside(art: CoverArt): THREE.Group {
   });
 }
 
-/** The meadow strip at the back of the card (the front half holds the menu panel). */
+/** The wooden floor strip at the back of the card (the front part of the base holds the menu panel). */
 function buildPage(): THREE.Group {
   return sheet({
     w: W,
     h: MEADOW,
     edge: P.edge,
     draw(c, w, h) {
-      c.fillStyle = P.meadow;
+      c.fillStyle = P.tableTop;
       c.fillRect(0, 0, w, h);
       const r = rng(4);
-      c.fillStyle = P.meadowDark;
-      for (let i = 0; i < 26; i++) {
-        ink.ell(c, r() * w, r() * h, 40 + r() * 50, 10 + r() * 12);
-        c.fill();
-      }
-      for (let i = 0; i < 160; i++) {
-        c.fillStyle = i % 5 ? P.meadowDot : P.white;
-        ink.ell(c, r() * w, r() * h, i % 5 ? 4 : 3);
-        c.fill();
+      const plank = 150;
+      for (let x = 0; x < w; x += plank) {
+        c.fillStyle = r() > 0.5 ? P.tableTopLight : P.tableMid;
+        c.globalAlpha = 0.35;
+        c.fillRect(x, 0, plank, h);
+        c.globalAlpha = 1;
+        c.strokeStyle = P.tableDark;
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(x, 0);
+        c.lineTo(x, h);
+        c.stroke();
       }
       c.strokeStyle = P.foil;
       c.lineWidth = 3;
-      ink.rr(c, 20, 20, w - 40, h - 40, 14);
+      ink.rr(c, 20, 10, w - 40, h - 20, 10);
       c.stroke();
     },
   });
@@ -363,13 +380,17 @@ function buildPage(): THREE.Group {
 const TABLE = { w: 6.2, h: 1.2 };
 
 /** A paper table seen from the front: lit top strip, apron and two legs. Origin: bottom centre. */
-function buildTable(): THREE.Group {
+function buildTable(img: HTMLImageElement | null): THREE.Group {
   const g = sheet({
     w: TABLE.w,
     h: TABLE.h,
     res: 2.2,
     edge: P.tableDark,
     draw(c, dw, dh) {
+      if (img) {
+        c.drawImage(img, 0, 0, dw, dh);
+        return;
+      }
       c.fillStyle = P.tableDark;
       for (const x of [dw * 0.1, dw * 0.9 - 26]) {
         c.fillRect(x, dh * 0.4, 26, dh * 0.6);
@@ -494,7 +515,7 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     popups.push({ pivot, from, to });
   };
   // the table and the product stand almost against the photo and each other
-  addPopup(buildTable(), 0, H / 2 - 0.22, 0.03, 0.34, 0.7);
+  addPopup(buildTable(art.table), 0, H / 2 - 0.22, 0.03, 0.34, 0.7);
   const photo = buildPhoto();
   addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.46, 0.86);
 
@@ -530,8 +551,8 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
     clearOrder: () => menuSheet.clearOrder(),
-    tap(ray): SheetHit | 'card' {
-      const hitSheet = menuSheet.tap(ray);
+    tap(ray, focus): SheetHit | 'card' {
+      const hitSheet = menuSheet.tap(ray, focus);
       if (hitSheet) return hitSheet;
       return ray.intersectObject(hit, false).length > 0 ? 'card' : null;
     },

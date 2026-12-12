@@ -291,7 +291,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     if (wasSingle && moved < 10 && performance.now() - downAt < 600) {
       const r = canvas.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-      const hit = card.tap(raycaster);
+      const hit = card.tap(raycaster, s.rt > 0 ? s.focus : null);
       if (hit === 'card' && s.target === 0) api.setOpen(true);
       // plain paper: look at that panel from above, tap it again to come back
       if (typeof hit === 'object' && hit) {

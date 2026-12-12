@@ -105,7 +105,7 @@ export const stage = {
   card: {
     unit: 0.032,
     /** Fractions across/along the table where the card centre is. */
-    f: 0.56,
+    f: 0.6,
     t: 0.48,
     width: 10,
     height: 7,
@@ -116,7 +116,7 @@ export const stage = {
     /** Paper layers sit this much closer together than their drawn spacing (1 = as drawn). */
     depth: 0.22,
     /** The menu panels in card units: the centre one lies in the card's front half, the index unfolds to its left and the order to its right. */
-    panels: { centreDepth: 5.2, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
+    panels: { centreDepth: 6.4, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */

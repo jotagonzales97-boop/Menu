@@ -51,7 +51,8 @@ export interface MenuSheet {
   setMenu(menu: MenuData): void;
   /** Empties the order (after the receipt). */
   clearOrder(): void;
-  tap(ray: THREE.Raycaster): SheetHit;
+  /** `focus`: the panel the camera is zoomed on; buttons only work on that one. */
+  tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit;
   /** Card-local corners of one panel, or of all of them, once unfolded. */
   corners(panel?: PanelId): THREE.Vector3[];
 }
@@ -209,19 +210,19 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     c.moveTo(96, 236);
     c.lineTo(w - 96, 236);
     c.stroke();
-    font(c, 600, 54, true);
-    wrap(c, p.description, w - 192, 3).forEach((l, i) => text(c, l, 96, 300 + i * 66, P.panelMuted));
+    font(c, 600, 58, true);
+    wrap(c, p.description, w - 192, 3).forEach((l, i) => text(c, l, 96, 304 + i * 72, P.panelMuted));
 
     // two roomy columns: what it is made of, and the extras
-    const colTop = 520;
+    const colTop = 560;
     const colW = (w - 288) / 2;
     const col = (x: number, title: string, rows: { a: string; b?: string }[]): void => {
       btn(pn, x, colTop - 40, colW, 78, P.panelBand, () => undefined, 1, false);
       font(c, 800, 46);
       text(c, title.toUpperCase(), x + 32, colTop - 1, P.panelBandText);
-      rows.slice(0, 5).forEach((r, i) => {
-        const y = colTop + 94 + i * 80;
-        font(c, 600, 54, true);
+      rows.slice(0, 6).forEach((r, i) => {
+        const y = colTop + 100 + i * 96;
+        font(c, 600, 58, true);
         text(c, `•  ${r.a}`, x + 16, y, P.panelInk, 'left', colW - (r.b ? 300 : 30));
         if (r.b) text(c, r.b, x + colW - 12, y, P.panelMuted, 'right');
       });
@@ -250,7 +251,8 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
       text(c, S.stage.sheet.noItems, w / 2, 330, P.panelMuted, 'center', w - 80);
     }
     const rowH = 138;
-    lines.slice(0, 4).forEach((p, i) => {
+    const maxRows = Math.max(1, Math.floor((h - 156 - 290) / rowH));
+    lines.slice(0, maxRows).forEach((p, i) => {
       const y = 156 + i * rowH;
       const qty = st.order.get(p.id) ?? 0;
       btn(pn, 32, y, w - 64, rowH - 12, P.panelRow, () => undefined, 1, false);
@@ -260,9 +262,9 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
       text(c, money(p.price * qty), w - 54, y + 34, P.panelMuted, 'right');
       stepper(pn, w / 2 + 6, y + 90, 62, p.id, qty, p.available);
     });
-    if (lines.length > 4) {
+    if (lines.length > maxRows) {
       font(c, 600, 36, true);
-      text(c, S.stage.sheet.moreItems(lines.length - 4), w / 2, 156 + 4 * rowH + 4, P.panelMuted, 'center');
+      text(c, S.stage.sheet.moreItems(lines.length - maxRows), w / 2, 156 + maxRows * rowH + 4, P.panelMuted, 'center');
     }
     const count = orderCount(st.order);
     font(c, 600, 38, true);
@@ -341,13 +343,15 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     refresh();
   }
 
-  function tap(ray: THREE.Raycaster): SheetHit {
+  function tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit {
     if (!interactive) return null;
     for (const pn of panels) {
       const hit = ray.intersectObject(pn.face, false)[0];
       if (!hit?.uv) continue;
       const x = hit.uv.x * pn.canvas.width;
       const y = (1 - hit.uv.y) * pn.canvas.height;
+      // a panel that is not zoomed yet only asks for the zoom: its buttons stay quiet
+      if (pn.id !== focus) return { paper: pn.id };
       const r = pn.regions.find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
       if (!r) return { paper: pn.id };
       r.run();
