@@ -142,7 +142,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
 
   const refit = (): void => {
     root.updateMatrixWorld(true);
-    poses = { closed: fitPose(CAM.closed, card.framePoints('closed')), open: fitPose(CAM.open, card.framePoints('open')), read: { index: fitPose(CAM.read, card.framePoints('read', 'index')), centre: fitPose(CAM.read, card.framePoints('read', 'centre')), order: fitPose(CAM.read, card.framePoints('read', 'order')) } };
+    poses = { closed: fitPose(CAM.closed, card.framePoints('closed')), open: fitPose(CAM.open, card.framePoints('open', view.w / view.h < 0.85 ? 'centre' : undefined)), read: { index: fitPose(CAM.read, card.framePoints('read', 'index')), centre: fitPose(CAM.read, card.framePoints('read', 'centre')), order: fitPose(CAM.read, card.framePoints('read', 'order')) } };
   };
 
   const placeCamera = (): void => {

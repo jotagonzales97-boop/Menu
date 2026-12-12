@@ -36,9 +36,9 @@ export const theme = {
     /** Floor colour at the bottom edge of the scene render: fills the screen below it on tall phones. */
     sceneFloor: '#A6835F',
     /** Main call-to-action pill on the 3D stage (soft top, stronger bottom of the gradient). */
-    cta: '#F8B7C2',
-    ctaStrong: '#EE92A6',
-    onCta: '#3A1C24',
+    cta: '#5FAE78',
+    ctaStrong: '#3F8F5B',
+    onCta: '#FBF3E2',
     /** Quiet pill over the 3D stage. */
     stagePill: 'rgba(47, 90, 68, 0.9)',
     onStagePill: '#F6EAD0',

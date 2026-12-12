@@ -20,10 +20,9 @@ export const es = {
     emptyMenu: 'El menú aún no tiene productos',
   },
   stage: {
-    canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería. Arrastra para mirar alrededor.',
+    canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería.',
     openCard: 'Abrir la tarjeta',
     closeCard: 'Cerrar',
-    hint: 'Arrastra para mirar alrededor',
     sheet: {
       index: 'Índice',
       yourOrder: 'Tu pedido',

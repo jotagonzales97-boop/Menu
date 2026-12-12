@@ -38,21 +38,6 @@
   opacity: 0.55;
 }
 
-.stage__hint {
-  position: absolute;
-  top: calc(var(--space-md) + env(safe-area-inset-top, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-pill);
-  background: var(--color-stage-pill);
-  color: var(--color-on-stage-pill);
-  font-size: 13px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 .stage__dock {
   position: absolute;
   left: 0;

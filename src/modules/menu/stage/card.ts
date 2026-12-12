@@ -261,7 +261,7 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
     res: 3,
     edge: P.tagEdge,
     draw(c) {
-      c.fillStyle = P.blush;
+      c.fillStyle = P.tagPaper;
       ink.rr(c, 2, 2, 296, 116, 12);
       c.fill();
       c.globalCompositeOperation = 'destination-out';
@@ -276,7 +276,7 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
       c.setLineDash([]);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillStyle = P.deep;
+      c.fillStyle = P.tagText;
       c.font = `italic 600 15px ${P.fontSans}`;
       const lines: string[] = [];
       let line = '';
@@ -509,7 +509,7 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
         for (const x of [-W / 2, W / 2]) for (const y of [-H / 2, H / 2]) pts.push(new THREE.Vector3(x, y, -0.4), new THREE.Vector3(x, y, 1));
         return pts;
       }
-      const pts = menuSheet.corners(mode === 'read' ? panel : undefined);
+      const pts = menuSheet.corners(panel);
       if (mode === 'open') {
         for (const x of [-W / 2, W / 2]) pts.push(new THREE.Vector3(x, H / 2, H + 0.5), new THREE.Vector3(x, H / 2, 0));
       }
