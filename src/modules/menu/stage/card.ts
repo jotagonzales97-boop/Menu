@@ -349,9 +349,10 @@ function buildTable(img: HTMLImageElement | null): THREE.Group {
 }
 
 /** The hanging plants, in front of the photo. Origin: bottom centre. */
-function buildPlants(img: HTMLImageElement | null): THREE.Group {
+function buildPlants(img: HTMLImageElement | null, mirror: boolean): THREE.Group {
   const g = pictureSheet(img, stage.card.plants.w, stage.card.plants.h, P.edge, 1.4);
   g.position.y = stage.card.plants.top - stage.card.plants.h / 2;
+  if (mirror) g.scale.x = -1;
   const holder = new THREE.Group();
   holder.add(g);
   return holder;
@@ -455,7 +456,8 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     popups.push({ pivot, from, to, z, lift });
   };
   // the table and the product stand almost against the photo and each other
-  addPopup(buildPlants(art.plants), 0, H / 2, 0.025, 0.3, 0.64, stage.card.plants.lift);
+  // two copies side by side (the right one mirrored) so each can be small
+  for (const side of [-1, 1]) addPopup(buildPlants(art.plants, side > 0), (side * stage.card.plants.w) / 2, H / 2, 0.025, 0.3, 0.64, stage.card.plants.lift);
   addPopup(buildTable(art.table), 0, H / 2 - 0.22, 0.035, 0.38, 0.72);
   const photo = buildPhoto();
   addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.5, 0.86);
