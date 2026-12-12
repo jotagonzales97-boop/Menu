@@ -57,14 +57,16 @@ export async function loadCoverArt(): Promise<CoverArt> {
 }
 
 /** A picture as a paper sheet of the given size (card units). */
-function pictureSheet(img: HTMLImageElement | null, w: number, h: number, edge: string, res = 2.4): THREE.Group {
+function pictureSheet(img: HTMLImageElement | null, w: number, h: number, edge: string, res = 2.4, src?: [number, number, number, number]): THREE.Group {
   return sheet({
     w,
     h,
     res,
     edge,
     draw(c, dw, dh) {
-      if (img) c.drawImage(img, 0, 0, dw, dh);
+      if (!img) return;
+      if (src) c.drawImage(img, src[0] * img.naturalWidth, src[1] * img.naturalHeight, src[2] * img.naturalWidth, src[3] * img.naturalHeight, 0, 0, dw, dh);
+      else c.drawImage(img, 0, 0, dw, dh);
     },
   });
 }
@@ -130,8 +132,8 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
 
   ring(P.leafLight, WIN.rx, WIN.ry, 42, 21, 6, 0.52, P.rimLight, 0.45);
 
-  // the logo sits in the window, in front of the leaves
-  g.add(at(pictureSheet(art.logo, 3.6, 3.6, P.white), -0.45, (350 - WIN.cy) / 100, z0 + 0.58 * DEPTH));
+  // the logo sits in front of every layer
+  g.add(at(pictureSheet(art.logo, 3.6, 3.6, P.white), -0.45, (350 - WIN.cy) / 100, z0 + 0.95 * DEPTH));
 
   // pink-gold ring around the window
   g.add(
@@ -223,64 +225,66 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
         },
       }),
       0,
-      -3.24,
+      -2.62,
       z0 + 0.78 * DEPTH,
     ),
   );
 
-  // coffee beans where the roses were
-  for (const [x, y, size, rot] of [[-3.95, 2.6, 1.25, 0.18], [-4.05, -0.95, 0.95, -0.2], [4.1, -0.7, 1.05, 0.14]] as const) {
-    const beans = pictureSheet(art.beans, size, size, P.tagEdge, 1.6);
-    beans.rotation.z = rot;
-    g.add(at(beans, x, y, z0 + 0.8 * DEPTH));
-  }
+  // single coffee beans scattered where the roses were (cells of the 3 x 3 bean picture)
+  const beanSpots: [number, number, number, number][] = [
+    [-4.2, 2.8, 0.6, 0.4], [-4.3, 1.3, 0.5, -0.5], [-4.25, -0.1, 0.62, 0.9], [-4.1, -1.5, 0.5, -0.3], [-4.15, -2.35, 0.58, 0.6],
+    [-2.9, -2.45, 0.5, -0.8], [-2.1, -3.0, 0.44, 0.3], [2.2, -3.0, 0.5, -0.4], [3.0, -2.4, 0.55, 0.7], [4.15, -2.3, 0.56, -0.6],
+    [4.3, -1.2, 0.5, 0.2], [4.2, 0.1, 0.62, -0.9], [4.25, 1.1, 0.5, 0.5],
+  ];
+  beanSpots.forEach(([x, y, size, rot], i) => {
+    const cell = (i * 4) % 9;
+    const bean = pictureSheet(art.beans, size, size, P.tagEdge, 2, [(cell % 3) / 3, Math.floor(cell / 3) / 3, 1 / 3, 1 / 3]);
+    bean.rotation.z = rot;
+    g.add(at(bean, x, y, z0 + 0.8 * DEPTH));
+  });
 
-  // the "who we are" tag: a big title, the quote in medium letters, the verse small
+  // the tag: the quote in medium letters and the verse small
   const tag = sheet({
-    w: 3.2,
-    h: 1.75,
+    w: 3,
+    h: 1.2,
     res: 3,
     edge: P.tagEdge,
     draw(c) {
       c.fillStyle = P.blush;
-      ink.rr(c, 2, 2, 316, 171, 12);
+      ink.rr(c, 2, 2, 296, 116, 12);
       c.fill();
       c.globalCompositeOperation = 'destination-out';
-      ink.ell(c, 20, 87, 7);
+      ink.ell(c, 19, 60, 6.5);
       c.fill();
       c.globalCompositeOperation = 'source-over';
       c.strokeStyle = P.tagDash;
       c.lineWidth = 1.6;
       c.setLineDash([5, 4]);
-      ink.rr(c, 38, 10, 270, 155, 8);
+      ink.rr(c, 34, 8, 256, 104, 8);
       c.stroke();
       c.setLineDash([]);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillStyle = P.deep;
-      c.font = `800 21px ${P.font}`;
-      ink.spaced(c, S.stage.card.tagTitle, 173, 32, 1.4, 250);
-      c.fillStyle = P.deep;
-      c.font = `italic 600 15.5px ${P.fontSans}`;
-      const words = S.stage.card.tagQuote.split(' ');
+      c.font = `italic 600 15px ${P.fontSans}`;
       const lines: string[] = [];
       let line = '';
-      for (const w of words) {
+      for (const w of S.stage.card.tagQuote.split(' ')) {
         const next = line ? `${line} ${w}` : w;
-        if (c.measureText(next).width > 244 && line) {
+        if (c.measureText(next).width > 236 && line) {
           lines.push(line);
           line = w;
         } else line = next;
       }
       lines.push(line);
-      lines.forEach((l, i) => c.fillText(l, 173, 66 + i * 20));
+      lines.forEach((l, i) => c.fillText(l, 162, 34 + i * 20));
       c.fillStyle = P.tagInk;
       c.font = `600 10.5px ${P.fontSans}`;
-      c.fillText(S.stage.card.tagVerse, 173, 148, 250);
+      c.fillText(S.stage.card.tagVerse, 162, 98, 236);
     },
   });
   tag.rotation.z = -0.08;
-  g.add(at(tag, 3.3, 2.55, z0 + 0.82 * DEPTH));
+  g.add(at(tag, 3.35, 2.75, z0 + 0.82 * DEPTH));
   return g;
 }
 
