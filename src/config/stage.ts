@@ -17,10 +17,19 @@ export const stage = {
     wallTint: [1.1, 1.14, 1.22] as Tint,
     ceilingTint: [1.1, 1.1, 1.15] as Tint,
     floorTint: [2.3, 1.7, 1.15] as Tint,
-    tableTint: [0.5, 0.3, 0.17] as Tint,
+    tableTint: [0.95, 0.5, 0.24] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
-    velvetTint: [0.5, 0.6, 0.36] as Tint,
-    seatTint: [1.25, 1.2, 0.95] as Tint,
+    /** The banquette: sage velvet back (its sheen is the lighter green), cream tufted seat, chrome feet. */
+    velvet: 0x8fa664,
+    velvetDeep: 0x73894f,
+    velvetSheen: 0xcfe0a4,
+    seat: 0xd9d1b8,
+    seatButton: 0xbdb394,
+    foot: 0xd8d8dc,
+    /** Sugar jar (black ceramic, bamboo lid, steel spoon) and napkin holder. */
+    jar: 0x131315,
+    lid: 0xd6a15c,
+    spoon: 0xc4c4c8,
     baseGreen: 0x16311a,
     black: 0x070708,
     pillarGreen: 0x0b2412,
@@ -40,7 +49,8 @@ export const stage = {
     pot: 0x0b0b0c,
     soil: 0x2a1c12,
     cane: 0x6d8a3f,
-    leaf: 0x3f7a2e,
+    leaf: 0x2c5226,
+    leafTip: 0x5b8a44,
     napkin: 0xfaf8f2,
     shelf: 0x4a3020,
     cup: 0xf2efe8,
@@ -64,7 +74,7 @@ export const stage = {
   },
 
   /** Texture tiling in metres per repeat. */
-  tile: { wall: 1.2, floor: 1.4, table: 0.6, velvet: 0.2, seat: 0.5, map: 0.6 },
+  tile: { wall: 1.2, floor: 1.4, table: 0.36, map: 0.6 },
 
   pillars: {
     left: { x0: -1.32, x1: -0.99, led: -1.055, ledWidth: 0.014, depth: 0.11 },
@@ -80,13 +90,14 @@ export const stage = {
     rolls: 9,
   },
 
-  table: { length: 1.3, width: 0.64, y0: 0.12, x1: -0.33 },
+  /** The top is a rounded rectangle: square at the wall end, both corners at the aisle end rounded by `corner`. */
+  table: { length: 1.3, width: 0.64, y0: 0.12, x1: -0.33, corner: 0.24, thick: 0.034 },
 
   /** Where the things on the table stand: fractions across the width (0 = banquette edge) and along the length. */
   props: {
-    salt: { f: 0.31, t: 0.22 },
-    plant: { f: 0.31, t: 0.93 },
-    napkins: { f: 0.31, t: 0.73 },
+    plant: { f: 0.3, t: 0.1 },
+    salt: { f: 0.34, t: 0.26 },
+    napkins: { f: 0.3, t: 0.83 },
   },
 
   shelf: { pos: [1.435, 0.13] as readonly [number, number], top: 0.78, cup: [1.54, 0.15] as readonly [number, number] },

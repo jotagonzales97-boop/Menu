@@ -20,9 +20,6 @@ export interface Textures {
   tableDiff: THREE.Texture;
   tableNor: THREE.Texture;
   mapDiff: THREE.Texture;
-  seatDiff: THREE.Texture;
-  velvetDiff: THREE.Texture;
-  velvetNor: THREE.Texture;
 }
 
 export async function loadTextures(anisotropy: number): Promise<Textures> {
@@ -35,7 +32,7 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     t.anisotropy = anisotropy;
     return t;
   };
-  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, seatDiff, velvetDiff, velvetNor] = await Promise.all([
+  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff] = await Promise.all([
     load(a.floorDiff, true),
     load(a.floorNor, false),
     load(a.wallDiff, true),
@@ -43,11 +40,8 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     load(a.tableDiff, true),
     load(a.tableNor, false),
     load(a.mapDiff, true),
-    load(a.seatDiff, true),
-    load(a.velvetDiff, true),
-    load(a.velvetNor, false),
   ]);
-  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, seatDiff, velvetDiff, velvetNor };
+  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff };
 }
 
 /** A tiled copy of a texture: `size` metres per repeat over a surface of `w` x `h` metres. */
@@ -174,36 +168,79 @@ function buildPillars(root: THREE.Group): void {
 
 // ---------------------------------------------------------------------------- furniture
 
-function buildBanquette(root: THREE.Group, tx: Textures): void {
+function buildBanquette(root: THREE.Group): void {
   const b = stage.banquette;
   const len = b.y1 - b.y0;
   const cy = (b.y0 + b.y1) / 2;
-  const dark = surface(tx.velvetDiff, tx.velvetNor, 1, 1, 0.45, [0.5, 0.55, 0.45], { rough: 0.9, normal: 0.7 });
-  const velvet = surface(tx.velvetDiff, tx.velvetNor, 0.16, 0.8, stage.tile.velvet, C.velvetTint, { rough: 0.85, normal: 1.2 });
-  const seat = surface(tx.seatDiff, null, 1, 1, stage.tile.seat, C.seatTint, { rough: 0.55 });
+  // Velvet: a flat sage colour with a soft sheen on the rolls; the back is lighter than the deep seams.
+  const velvet = (color: number, sheen: number) =>
+    new THREE.MeshPhysicalMaterial({ color, roughness: 0.9, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(sheen) });
+  const roll = velvet(C.velvet, C.velvetSheen);
+  const deep = velvet(C.velvetDeep, C.velvetSheen);
+  const cream = new THREE.MeshPhysicalMaterial({ color: C.seat, roughness: 0.55, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color(0xffffff) });
+  const button = plain(C.seatButton, 0.6);
+  const foot = plain(C.foot, 0.18, 1);
 
-  dbox(root, b.sideX - b.seatX0, len, 0.4, (b.seatX0 + b.sideX) / 2, cy, 0.2, dark, 0.02);
-  dbox(root, b.seatX1 - b.seatX0, len - 0.02, 0.095, (b.seatX0 + b.seatX1) / 2, cy, 0.445, seat, 0.035);
-  dbox(root, b.sideX - b.seatX1 - 0.03, len - 0.01, 0.76, (b.seatX1 + b.sideX) / 2, cy, 0.78, dark, 0.01);
+  // cream base, short chrome feet, tufted cream seat with its buttons
+  dbox(root, b.sideX - b.seatX0, len, 0.35, (b.seatX0 + b.sideX) / 2, cy, 0.225, cream, 0.02);
+  for (const fx of [b.seatX0 + 0.06, b.sideX - 0.06]) for (const fy of [b.y0 + 0.07, b.y1 - 0.07]) dcyl(root, 0.022, 0.05, fx, fy, 0.025, foot, 16);
+  dbox(root, b.seatX1 - b.seatX0, len - 0.02, 0.1, (b.seatX0 + b.seatX1) / 2, cy, 0.43, cream, 0.04);
+  const cols = 3;
+  const rows = Math.round(len / 0.2);
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      const bx = b.seatX0 + ((b.seatX1 - b.seatX0) * j) / cols;
+      const by = b.y0 + (len * i) / rows;
+      const bm = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 6), button);
+      bm.scale.y = 0.45;
+      bm.position.copy(d(bx, by, 0.481));
+      root.add(bm);
+    }
+  }
+
+  // channelled back: a deep body and one fat rounded roll per channel
+  dbox(root, b.sideX - b.seatX1 - 0.03, len - 0.01, 0.76, (b.seatX1 + b.sideX) / 2, cy, 0.8, deep, 0.01);
   const rw = len / b.rolls;
   for (let i = 0; i < b.rolls; i++) {
-    dbox(root, b.sideX - b.seatX1, rw - 0.006, 0.82, (b.seatX1 + b.sideX) / 2, b.y0 + rw * (i + 0.5), 0.81, velvet, 0.07);
+    dbox(root, b.sideX - b.seatX1, rw - 0.008, 0.84, (b.seatX1 + b.sideX) / 2, b.y0 + rw * (i + 0.5), 0.82, roll, 0.085);
   }
 }
 
 function buildTable(root: THREE.Group, tx: Textures): void {
   const t = stage.table;
-  const cx = t.x1 - t.width / 2;
-  const cy = t.y0 + t.length / 2;
   const top = R.tableTop;
-  const wood = surface(tx.tableDiff, tx.tableNor, t.width, t.length, stage.tile.table, C.tableTint, { rough: 0.45, normal: 0.6, clearcoat: 0.6 });
-  dbox(root, t.width, t.length, 0.04, cx, cy, top - 0.02, wood, 0.006);
+  // top view in (u, v) = (three x, design y): square wall end (v0), rounded aisle end (v1)
+  const u0 = -t.x1;
+  const u1 = u0 + t.width;
+  const v0 = t.y0;
+  const v1 = t.y0 + t.length;
+  const r = t.corner;
+  const bevel = 0.004;
+  const shape = new THREE.Shape();
+  shape.moveTo(u0, v0);
+  shape.lineTo(u1, v0);
+  shape.lineTo(u1, v1 - r);
+  shape.absarc(u1 - r, v1 - r, r, 0, Math.PI / 2, false);
+  shape.lineTo(u0 + r, v1);
+  shape.absarc(u0 + r, v1 - r, r, Math.PI / 2, Math.PI, false);
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: t.thick - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 20 });
+  const wood = surface(tx.tableDiff, tx.tableNor, 1, 1, stage.tile.table, C.tableTint, { rough: 0.38, normal: 0.5, clearcoat: 0.7 });
+  const slab = new THREE.Mesh(geo, wood);
+  slab.rotation.x = -Math.PI / 2;
+  slab.position.y = top - t.thick;
+  slab.castShadow = true;
+  slab.receiveShadow = true;
+  root.add(slab);
+
+  // black pedestal: one flat post on a cross-shaped foot
+  const cx = t.x1 - t.width / 2;
+  const cy = t.y0 + t.length * 0.5;
   const black = plain(C.black, 0.38);
-  for (const k of [0.22, 0.78]) {
-    const y = t.y0 + k * t.length;
-    dcyl(root, 0.035, top - 0.04, cx, y, (top - 0.04) / 2, black);
-    dcyl(root, 0.22, 0.02, cx, y, 0.01, black, 48);
-  }
+  dbox(root, 0.07, 0.05, top - t.thick, cx, cy, (top - t.thick) / 2, black, 0.004);
+  dbox(root, 0.22, 0.2, 0.012, cx, cy, top - t.thick - 0.006, black, 0.004);
+  dbox(root, 0.5, 0.05, 0.02, cx, cy, 0.01, black, 0.006);
+  dbox(root, 0.05, 0.5, 0.02, cx, cy, 0.01, black, 0.006);
 }
 
 function buildShelf(root: THREE.Group): void {
@@ -346,7 +383,7 @@ function buildLamp(root: THREE.Group): Lamp {
 export function buildRoom(root: THREE.Group, tx: Textures): Lamp {
   buildShell(root, tx);
   buildPillars(root);
-  buildBanquette(root, tx);
+  buildBanquette(root);
   buildTable(root, tx);
   buildShelf(root);
   buildMap(root, tx);

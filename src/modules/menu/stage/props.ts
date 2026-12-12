@@ -16,15 +16,28 @@ const lathe = (pts: readonly (readonly [number, number])[], mat: THREE.Material,
 
 const std = (color: number, rough = 0.5, metal = 0) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal });
 
-/** Glass salt shaker full of salt, with a chrome cap. */
-function salt(root: THREE.Group): void {
+/** Sugar jar: matte black tapered ceramic, round bamboo lid with a notch, steel spoon leaning out. */
+function jar(root: THREE.Group): void {
   const p = onTable(stage.props.salt.f, stage.props.salt.t);
-  const glass = new THREE.MeshPhysicalMaterial({ color: C.glass, roughness: 0.05, transparent: true, opacity: 0.38, clearcoat: 1 });
+  const ceramic = new THREE.MeshPhysicalMaterial({ color: C.jar, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+  const bamboo = std(C.lid, 0.6);
+  const steel = std(C.spoon, 0.22, 1);
+  const h = 0.07;
   root.add(
-    lathe([[0, 0], [0.0205, 0], [0.0235, 0.004], [0.0248, 0.012], [0.0248, 0.056], [0.0232, 0.0625], [0.0215, 0.066], [0.0188, 0.066], [0.0195, 0.0615], [0.0215, 0.0565], [0.0215, 0.0125], [0.0185, 0.0065], [0, 0.0065]], glass, p.x, p.y, TZ),
-    lathe([[0, 0.0065], [0.0187, 0.0065], [0.0204, 0.0125], [0.0204, 0.0485], [0.0135, 0.0525], [0.006, 0.0518], [0, 0.0538]], std(C.salt, 0.9), p.x, p.y, TZ),
-    lathe([[0, 0.0762], [0.0185, 0.0762], [0.0232, 0.0748], [0.0254, 0.0715], [0.0258, 0.059], [0.0252, 0.0575], [0.0232, 0.0575], [0.0232, 0.0602], [0.0222, 0.0655], [0.0215, 0.0662], [0, 0.0662]], std(C.chrome, 0.18, 1), p.x, p.y, TZ),
+    lathe([[0, 0.002], [0.027, 0.002], [0.033, 0.008], [0.0365, 0.016], [0.0345, h - 0.004], [0.0335, h], [0, h]], ceramic, p.x, p.y, TZ),
+    lathe([[0, h], [0.0355, h], [0.0358, h + 0.002], [0.0358, h + 0.0075], [0.0345, h + 0.0085], [0, h + 0.0085]], bamboo, p.x, p.y, TZ),
   );
+  // spoon: a thin steel rod rising out of the notch to a looped end
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0013, 0.0013, 0.07, 6), steel);
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.0075, 0.0012, 6, 16), steel);
+  const spoon = new THREE.Group();
+  rod.position.y = 0.035;
+  loop.position.y = 0.0775;
+  spoon.add(rod, loop);
+  spoon.position.copy(d(p.x, p.y - 0.02, TZ + h + 0.004));
+  spoon.rotation.set(0.5, 0, 0.12); // leans toward the aisle side and the right
+  spoon.traverse((o) => (o.castShadow = true));
+  root.add(spoon);
 }
 
 /** Bamboo-palm look: black pot, slender arching canes with narrow drooping leaflets. */
@@ -44,6 +57,10 @@ function plant(root: THREE.Group): void {
       .add(new THREE.Vector3(0, lc * t * (1 - 0.18 * t), 0));
 
   const pos: number[] = [];
+  const col: number[] = [];
+  const dark = new THREE.Color(C.leaf);
+  const tip = new THREE.Color(C.leafTip);
+  const tmp = new THREE.Color();
   const idx: number[] = [];
   const stems: THREE.BufferGeometry[] = [];
   const leaflet = (from: THREE.Vector3, dir: THREE.Vector3, len: number, wid: number, droop: number) => {
@@ -59,6 +76,8 @@ function plant(root: THREE.Group): void {
       const a = c.clone().addScaledVector(side, -ww);
       const b = c.clone().addScaledVector(side, ww);
       pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      tmp.copy(dark).lerp(tip, Math.min(1, t * 1.1));
+      col.push(tmp.r, tmp.g, tmp.b, tmp.r, tmp.g, tmp.b);
     }
     for (let s = 0; s < rows; s++) {
       const i = start + s * 2;
@@ -66,34 +85,35 @@ function plant(root: THREE.Group): void {
     }
   };
 
-  const canes = 11;
+  const canes = 17;
   for (let i = 0; i < canes; i++) {
     const th = (2 * Math.PI * i) / canes + (r() - 0.5) * 0.6;
     const hdir = new THREE.Vector3(Math.cos(th), 0, Math.sin(th));
-    const lc = 0.2 + r() * 0.1;
-    const lean = 0.05 + r() * 0.25;
-    const arch = 0.03 + r() * 0.17;
+    const lc = 0.17 + r() * 0.1;
+    const lean = 0.2 + r() * 0.35;
+    const arch = 0.1 + r() * 0.3;
     const r0 = r() * 0.014;
     base.set(r0 * Math.cos(th), 0, r0 * Math.sin(th));
     const pts = Array.from({ length: 9 }, (_, k) => cane(k / 8, hdir, lc, lean, arch));
     const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, 0.0016, 4);
     stems.push(tube);
-    const nl = 6 + Math.floor(r() * 4);
+    const nl = 9 + Math.floor(r() * 4);
     for (let k = 0; k < nl; k++) {
       const t = Math.min(0.28 + (0.72 * (k + r() * 0.4)) / nl, 0.97);
       const dv = cane(Math.min(t + 0.02, 1), hdir, lc, lean, arch).sub(cane(Math.max(t - 0.02, 0), hdir, lc, lean, arch)).normalize();
       const sd = new THREE.Vector3().crossVectors(dv, new THREE.Vector3(0, 1, 0)).normalize().multiplyScalar(k % 2 ? 1 : -1);
       const ang = ((32 + r() * 23) * Math.PI) / 180;
       const dl = dv.clone().multiplyScalar(Math.cos(ang)).addScaledVector(sd, Math.sin(ang)).normalize();
-      leaflet(cane(t, hdir, lc, lean, arch), dl, (0.06 + r() * 0.035) * (1 - 0.3 * t), 0.005 + r() * 0.003, 0.25 + r() * 0.25);
+      leaflet(cane(t, hdir, lc, lean, arch), dl, (0.07 + r() * 0.045) * (1 - 0.3 * t), 0.0058 + r() * 0.003, 0.5 + r() * 0.5);
     }
     leaflet(cane(1, hdir, lc, lean, arch), cane(1, hdir, lc, lean, arch).sub(cane(0.96, hdir, lc, lean, arch)).normalize(), 0.07, 0.006, 0.3);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const leaves = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: C.leaf, roughness: 0.5, side: THREE.DoubleSide }));
+  const leaves = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide }));
   leaves.castShadow = true;
   // everything above is in plant-local axes (origin on the soil, y up)
   const holder = new THREE.Group();
@@ -104,34 +124,55 @@ function plant(root: THREE.Group): void {
   root.add(holder);
 }
 
-/** Black metal tray with a standing stack of paper napkins. */
+/** Black plastic holder: tall wavy front and back walls, a stack of white napkins standing inside. */
 function napkins(root: THREE.Group): void {
   const p = onTable(stage.props.napkins.f, stage.props.napkins.t);
-  const HW = 0.092;
-  const HL = 0.172;
-  const black = std(C.black, 0.38);
-  dbox(root, HW, HL, 0.005, p.x, p.y, TZ + 0.0025, black, 0.0015);
-  for (const s of [-1, 1]) dbox(root, HW, 0.003, 0.05, p.x, p.y + s * (HL / 2 - 0.0015), TZ + 0.0275, black, 0.0012);
-  dbox(root, 0.003, HL, 0.02, p.x - HW / 2 + 0.0015, p.y, TZ + 0.012, black, 0.001);
+  const HL = 0.13; // along the table
+  const HW = 0.05; // across
+  const wall = 0.0028;
+  const black = new THREE.MeshPhysicalMaterial({ color: C.black, roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+  const top = (u: number): number => 0.062 + 0.02 * Math.cos(2 * Math.PI * u * 0.95) + 0.006 * u;
+  // wavy wall profile in (along the table, up)
+  const shape = new THREE.Shape();
+  shape.moveTo(-HL / 2, 0);
+  shape.lineTo(HL / 2, 0);
+  const steps = 24;
+  for (let i = steps; i >= 0; i--) {
+    const u = i / steps;
+    shape.lineTo(-HL / 2 + HL * u, top(u));
+  }
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: wall, bevelEnabled: false });
+  // local x -> along the table (-z in three), local y -> up, local z -> three +x
+  const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)));
+  const base = d(p.x, p.y, TZ);
+  for (const side of [-1, 1]) {
+    const m = new THREE.Mesh(geo, black);
+    m.quaternion.copy(q);
+    m.position.copy(base);
+    m.position.x += side < 0 ? -HW / 2 : HW / 2 - wall;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    root.add(m);
+  }
+  dbox(root, HW, HL, 0.004, p.x, p.y, TZ + 0.002, black, 0.001);
+  for (const s of [-1, 1]) dbox(root, HW, wall, 0.03, p.x, p.y + s * (HL / 2 - wall / 2), TZ + 0.015, black, 0.001);
+
+  // napkins: a stack of thin sheets standing inside, rising above the dip of the wave
   const r = rng(9);
-  const n = 15;
+  const n = 16;
   const span = HL - 0.012;
   const pitch = span / n;
   const paper = std(C.napkin, 0.9);
   for (let i = 0; i < n; i++) {
-    let hgt = 0.058 + (r() - 0.5) * 0.02;
-    let lean = ((r() - 0.5) * 7 * Math.PI) / 180;
-    if (i === n - 5 || i === 4) {
-      hgt += 0.012;
-      lean = ((r() > 0.5 ? 1 : -1) * 12 * Math.PI) / 180;
-    }
-    const m = dbox(root, HW - 0.014, pitch - 0.0012, hgt, p.x + (r() - 0.5) * 0.006, p.y - span / 2 + pitch * (i + 0.5), TZ + 0.005 + hgt / 2, paper, 0.0012);
-    m.rotation.z = lean;
+    const hgt = 0.074 + (r() - 0.5) * 0.008;
+    const m = dbox(root, HW - 0.012, pitch - 0.0008, hgt, p.x + (r() - 0.5) * 0.004, p.y - span / 2 + pitch * (i + 0.5), TZ + 0.004 + hgt / 2, paper, 0.0012);
+    m.rotation.z = ((r() - 0.5) * 5 * Math.PI) / 180;
   }
 }
 
 export function buildProps(root: THREE.Group): void {
-  salt(root);
+  jar(root);
   plant(root);
   napkins(root);
 }
