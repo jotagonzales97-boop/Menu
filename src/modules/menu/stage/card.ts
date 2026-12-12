@@ -44,8 +44,8 @@ export interface CoverArt {
   logo: HTMLImageElement | null;
   beans: HTMLImageElement | null;
   backdrop: HTMLImageElement | null;
-  /** The owner's table picture (transparent); null = use the painted paper table. */
   table: HTMLImageElement | null;
+  plants: HTMLImageElement | null;
 }
 
 const loadImage = (src: string): Promise<HTMLImageElement | null> =>
@@ -57,13 +57,14 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
   });
 
 export async function loadCoverArt(): Promise<CoverArt> {
-  const [logo, beans, backdrop, table] = await Promise.all([
+  const [logo, beans, backdrop, table, plants] = await Promise.all([
     loadImage(assets.brand.logo),
     loadImage(assets.brand.beans),
     loadImage(assets.brand.backdrop),
-    assets.brand.table ? loadImage(assets.brand.table) : Promise.resolve(null),
+    loadImage(assets.brand.table),
+    loadImage(assets.brand.plants),
   ]);
-  return { logo, beans, backdrop, table };
+  return { logo, beans, backdrop, table, plants };
 }
 
 /** A picture as a paper sheet of the given size (card units). */
@@ -300,50 +301,9 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
 
 // ---------------------------------------------------------------------------- the inside
 
-/**
- * What you see when the cover stands open: the cafe photo. It is portrait and the page is wide, so
- * the whole photo stands in the middle and a soft, enlarged copy of it fills the sides.
- */
+/** What you see when the cover stands open: the cafe photo, full page (same 10:7 shape as the page). */
 function buildCoverInside(art: CoverArt): THREE.Group {
-  return sheet({
-    w: W,
-    h: H,
-    edge: P.edge,
-    draw(c, w, h) {
-      c.fillStyle = P.skyBack;
-      c.fillRect(0, 0, w, h);
-      const img = art.backdrop;
-      if (img) {
-        // soft side fill: draw a tiny copy and let the smoothing blow it up
-        const tiny = document.createElement('canvas');
-        tiny.width = 28;
-        tiny.height = 20;
-        const t = tiny.getContext('2d');
-        if (t) {
-          const k = Math.max(28 / img.naturalWidth, 20 / img.naturalHeight);
-          t.drawImage(img, (28 - img.naturalWidth * k) / 2, (20 - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
-          c.imageSmoothingEnabled = true;
-          c.imageSmoothingQuality = 'high';
-          c.drawImage(tiny, 0, 0, w, h);
-        }
-        c.fillStyle = P.backdropShade;
-        c.fillRect(0, 0, w, h);
-        const ratio = img.naturalWidth / img.naturalHeight;
-        if (ratio >= (w / h) * 0.9) {
-          // a landscape photo fills the whole page (cropped to the page's shape)
-          const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-          c.drawImage(img, (w - img.naturalWidth * k) / 2, (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
-        } else {
-          const pw = h * ratio;
-          c.drawImage(img, (w - pw) / 2, 0, pw, h);
-        }
-      }
-      c.strokeStyle = P.foil;
-      c.lineWidth = 3;
-      ink.rr(c, 20, 20, 960, 660, 14);
-      c.stroke();
-    },
-  });
+  return pictureSheet(art.backdrop, W, H, P.edge, 1.6);
 }
 
 /** The wooden floor strip at the back of the card (the front part of the base holds the menu panel). */
@@ -377,51 +337,28 @@ function buildPage(): THREE.Group {
   });
 }
 
-const TABLE = { w: 6.2, h: 1.2 };
+const TABLE = stage.card.table;
 
-/** A paper table seen from the front: lit top strip, apron and two legs. Origin: bottom centre. */
+/** The counter picture standing on the card. Origin: bottom centre. */
 function buildTable(img: HTMLImageElement | null): THREE.Group {
-  const g = sheet({
-    w: TABLE.w,
-    h: TABLE.h,
-    res: 2.2,
-    edge: P.tableDark,
-    draw(c, dw, dh) {
-      if (img) {
-        c.drawImage(img, 0, 0, dw, dh);
-        return;
-      }
-      c.fillStyle = P.tableDark;
-      for (const x of [dw * 0.1, dw * 0.9 - 26]) {
-        c.fillRect(x, dh * 0.4, 26, dh * 0.6);
-      }
-      c.fillStyle = P.tableMid;
-      ink.rr(c, 0, dh * 0.22, dw, dh * 0.3, 6);
-      c.fill();
-      c.fillStyle = P.tableTop;
-      ink.rr(c, 0, 0, dw, dh * 0.3, 8);
-      c.fill();
-      c.fillStyle = P.tableTopLight;
-      ink.rr(c, 10, 8, dw - 20, dh * 0.1, 4);
-      c.fill();
-      c.strokeStyle = P.tableMid;
-      c.lineWidth = 2;
-      for (let i = 1; i < 8; i++) {
-        c.beginPath();
-        c.moveTo(dw * (i / 8), dh * 0.14);
-        c.lineTo(dw * (i / 8) + 18, dh * 0.26);
-        c.stroke();
-      }
-    },
-  });
+  const g = pictureSheet(img, TABLE.w, TABLE.h, P.edge, 1.7);
   g.position.y = TABLE.h / 2;
   const holder = new THREE.Group();
   holder.add(g);
   return holder;
 }
 
+/** The hanging plants, in front of the photo. Origin: bottom centre. */
+function buildPlants(img: HTMLImageElement | null): THREE.Group {
+  const g = pictureSheet(img, stage.card.plants.w, stage.card.plants.h, P.edge, 1.4);
+  g.position.y = stage.card.plants.h / 2;
+  const holder = new THREE.Group();
+  holder.add(g);
+  return holder;
+}
+
 /** The product picture as a paper cut-out sticker (white border) that is swapped without rebuilding. */
-const PHOTO = 3.6;
+const PHOTO = stage.card.photo;
 function buildPhoto(): { group: THREE.Group; show(key: string): void } {
   const px = 520;
   const canvas = document.createElement('canvas');
@@ -462,7 +399,7 @@ function buildPhoto(): { group: THREE.Group; show(key: string): void } {
     new THREE.PlaneGeometry(PHOTO, PHOTO),
     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide }),
   );
-  face.position.y = TABLE.h * 0.78 + PHOTO / 2;
+  face.position.y = TABLE.h * TABLE.standAt + PHOTO / 2;
   face.castShadow = true;
   face.receiveShadow = true;
   const group = new THREE.Group();
@@ -515,9 +452,10 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     popups.push({ pivot, from, to });
   };
   // the table and the product stand almost against the photo and each other
-  addPopup(buildTable(art.table), 0, H / 2 - 0.22, 0.03, 0.34, 0.7);
+  addPopup(buildPlants(art.plants), 0, H / 2 - 0.1, 0.025, 0.3, 0.64);
+  addPopup(buildTable(art.table), 0, H / 2 - 0.22, 0.035, 0.38, 0.72);
   const photo = buildPhoto();
-  addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.46, 0.86);
+  addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.5, 0.86);
 
   // cover: hinged on the far edge, outside layers on top, the sky printed underneath
   const hinge = new THREE.Group();

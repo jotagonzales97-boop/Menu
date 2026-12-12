@@ -110,11 +110,17 @@ export const stage = {
     width: 10,
     height: 7,
     /** Opening: the cover turns this far around the far-edge hinge (degrees). */
-    coverOpenDeg: 112,
+    coverOpenDeg: 94,
     openSeconds: 2.4,
     closeSeconds: 1.8,
     /** Paper layers sit this much closer together than their drawn spacing (1 = as drawn). */
     depth: 0.22,
+    /** The owner's counter picture (size in card units) and how high up it the product's base stands (fraction of its height). */
+    table: { w: 7.6, h: 4.7, standAt: 0.69 },
+    /** Product picture size (square, card units). */
+    photo: 3.2,
+    /** Hanging plants layer: same shape as the page, a little smaller so it folds flat inside the card. */
+    plants: { w: 9.86, h: 6.9 },
     /** The menu panels in card units: the centre one lies in the card's front half, the index unfolds to its left and the order to its right. */
     panels: { centreDepth: 6.4, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
   },
