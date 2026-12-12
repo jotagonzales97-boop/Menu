@@ -305,10 +305,87 @@ function buildBanquette(root: THREE.Group): void {
   const bd = b.sideX - b.seatX1;
   dbox(root, bd * 0.7, len - 0.01, backH * 0.9, bx + 0.015, cy, b.seatTop + backH * 0.45, deep, 0.03);
   const rw = len / b.rolls;
+  const rh = backH + 0.03;
   for (let i = 0; i < b.rolls; i++) {
-    const m = dbox(root, bd, rw - 0.008, backH + 0.03, bx, b.y0 + rw * (i + 0.5), b.seatTop + (backH + 0.03) / 2 - 0.02, roll, 0.085);
+    const m = dbox(root, bd, rw - 0.012, rh, bx, b.y0 + rw * (i + 0.5), b.seatTop + rh / 2 - 0.02, roll, 0.09);
+    taper(m.geometry, rh, 0.9);
     m.rotation.z = b.lean;
   }
+  // the two end faces of the module: a flat padded panel leaning like the back
+  for (const ey of [b.y0 - 0.02, b.y1 + 0.02]) {
+    const m = dbox(root, bd + 0.02, 0.05, rh, bx, ey, b.seatTop + rh / 2 - 0.02, velvet(C.velvet, false), 0.03);
+    m.rotation.z = b.lean;
+  }
+}
+
+/** Narrows a roll toward its foot (`bottom` = width factor at the bottom) so the channels fan out like real padding. */
+function taper(geo: THREE.BufferGeometry, height: number, bottom: number): void {
+  const pos = geo.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getY(i) / height + 0.5;
+    pos.setZ(i, pos.getZ(i) * (bottom + (1 - bottom) * Math.min(1, Math.max(0, t))));
+  }
+  pos.needsUpdate = true;
+}
+
+/** Behind the banquette: a second banquette with its small table, and the window seat under the arched window. */
+function buildBehind(root: THREE.Group, tx: Textures): void {
+  const B = stage.behind;
+  const far = new THREE.Group();
+  far.position.x = -B.sofaDx;
+  buildBanquette(far);
+  root.add(far);
+
+  const wood = surface(tx.tableDiff, tx.tableNor, 0.6, 0.6, stage.tile.table, C.tableTint, { rough: 0.38, normal: 0.5, clearcoat: 0.7 });
+  const black = plain(C.black, 0.38);
+  const t = B.table;
+  dcyl(root, t.r, 0.03, t.x, t.y, t.h - 0.015, wood, 40);
+  dcyl(root, 0.03, t.h - 0.03, t.x, t.y, (t.h - 0.03) / 2, black, 12);
+  dcyl(root, 0.2, 0.015, t.x, t.y, 0.0075, black, 24);
+
+  // window seat
+  const S = B.seat;
+  const w = B.window;
+  const cream = new THREE.MeshStandardMaterial({ color: C.seat, roughness: 0.6 });
+  dbox(root, S.depth, S.y1 - S.y0, S.h, S.x, (S.y0 + S.y1) / 2, S.h / 2, cream, 0.03);
+  for (const p of B.pillows) {
+    const m = dbox(root, 0.1, 0.28, 0.28, R.xMax - 0.1, p.y, S.h + 0.15, new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.85 }), 0.05);
+    m.rotation.z = -0.15;
+  }
+
+  // arched window on the end wall: bright outside (sky and trees), white frame and bars
+  const H = w.z1 - w.z0;
+  const shape = new THREE.Shape();
+  shape.moveTo(-w.w / 2, 0);
+  shape.lineTo(w.w / 2, 0);
+  shape.lineTo(w.w / 2, H - w.w / 2);
+  shape.absarc(0, H - w.w / 2, w.w / 2, 0, Math.PI, false);
+  shape.closePath();
+  const sky = paintTexture(8, 128, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, C.windowSky);
+    g.addColorStop(0.55, C.windowSky);
+    g.addColorStop(0.75, C.windowTree);
+    g.addColorStop(1, C.windowTreeDeep);
+    c.fillStyle = g;
+    c.fillRect(0, 0, 8, 128);
+  });
+  sky.repeat.set(1 / w.w, 1 / H);
+  sky.offset.set(0.5, 0);
+  const holder = new THREE.Group();
+  holder.rotation.y = Math.PI / 2;
+  holder.position.copy(d(R.xMax - 0.005, w.y, w.z0));
+  holder.add(new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshBasicMaterial({ map: sky })));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(w.w / 2 - w.bar, w.w / 2, 32, 1, 0, Math.PI), plain(C.windowFrame, 0.6));
+  ring.position.set(0, H - w.w / 2, 0.004);
+  holder.add(ring);
+  root.add(holder);
+  const frame = plain(C.windowFrame, 0.6);
+  const bar = (sy: number, sz: number, y: number, z: number) => dbox(root, 0.03, sy, sz, R.xMax - 0.015, y, z, frame);
+  bar(w.bar, H - w.w / 2, w.y - w.w / 2 + w.bar / 2, w.z0 + (H - w.w / 2) / 2);
+  bar(w.bar, H - w.w / 2, w.y + w.w / 2 - w.bar / 2, w.z0 + (H - w.w / 2) / 2);
+  bar(w.bar, H - w.w / 2, w.y, w.z0 + (H - w.w / 2) / 2);
+  for (const k of [0.04, 0.4, 0.7]) bar(w.w, w.bar, w.y, w.z0 + k * (H - w.w / 2));
 }
 
 function buildTable(root: THREE.Group, tx: Textures): void {
@@ -479,6 +556,14 @@ function buildLamp(root: THREE.Group): Lamp {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), glow(C.bulb));
   bulb.position.copy(d(lx, ly, lz + 0.08));
   root.add(bulb);
+  for (const l of stage.behind.lamps) {
+    const copy = shell.clone();
+    copy.scale.setScalar(l.scale);
+    copy.position.copy(d(...l.pos));
+    root.add(copy);
+    const h = R.height - l.pos[2] - 0.32 * l.scale;
+    dcyl(root, 0.0018, h, l.pos[0], l.pos[1], l.pos[2] + 0.32 * l.scale + h / 2, plain(C.wire, 0.5), 8);
+  }
   const light = new THREE.PointLight(C.lampLight, stage.light.lamp.intensity, stage.light.lamp.distance, stage.light.lamp.decay);
   light.position.copy(d(lx, ly, lz - 0.02));
   root.add(light);
@@ -489,6 +574,7 @@ export function buildRoom(root: THREE.Group, tx: Textures): Lamp {
   buildShell(root, tx);
   buildPillars(root);
   buildBanquette(root);
+  buildBehind(root, tx);
   buildTable(root, tx);
   buildShelf(root);
   buildMap(root, tx);

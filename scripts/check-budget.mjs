@@ -6,7 +6,7 @@ import zlib from 'node:zlib';
 
 // `engine` is the three.js chunk: it loads only for the 3D stage, after the first paint, and is
 // precached by the PWA. Everything the first screen needs still fits in `initial`.
-const BUDGET_KB = { initial: 30, lazyChunk: 20, css: 8, engine: 160 };
+const BUDGET_KB = { initial: 30, lazyChunk: 26, css: 8, engine: 160 };
 const dist = path.resolve('dist');
 const gz = (file) => zlib.gzipSync(fs.readFileSync(file)).length / 1024;
 

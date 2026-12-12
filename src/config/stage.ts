@@ -25,9 +25,13 @@ export const stage = {
     /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
     shade: { mid: '#ffffff', edge: '#7c7c7c', foot: '#8e8e8e', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#8f8f8f', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.38)', tuftLight: 'rgba(255,255,255,0.35)', tuftDark: 'rgba(0,0,0,0.42)' },
     velvetSheen: 0xcfe0a4,
-    seat: 0xd9d1b8,
+    seat: 0xd2cdb9,
     seatButton: 0xbdb394,
     foot: 0xd8d8dc,
+    windowFrame: 0xdfe3e6,
+    windowSky: '#f4f9ff',
+    windowTree: '#9dbb7c',
+    windowTreeDeep: '#6f9456',
     /** Sugar jar (black ceramic, bamboo lid, steel spoon) and napkin holder. */
     jar: 0x131315,
     lid: 0xd6a15c,
@@ -96,10 +100,27 @@ export const stage = {
     seatTop: 0.47,
     backTop: 1.0,
     /** How far the back leans away from the table (radians). */
-    lean: 0.1,
+    lean: 0.17,
   },
 
   /** The top is a rounded rectangle: square at the wall end, both corners at the aisle end rounded by `corner`. */
+  /** What stands behind the banquette (like the cafe's far end): a second banquette and small table, then a window with a seat. */
+  behind: {
+    sofaDx: 1.55,
+    table: { x: 0.95, y: 0.85, r: 0.3, h: 0.74 },
+    window: { y: 1.0, w: 1.1, z0: 0.55, z1: 2.5, bar: 0.035 },
+    seat: { x: 2.75, y0: 0.35, y1: 1.65, depth: 0.5, h: 0.4 },
+    pillows: [
+      { y: 0.6, color: 0xb8352f },
+      { y: 0.95, color: 0x41628c },
+      { y: 1.3, color: 0xe4dac2 },
+    ],
+    lamps: [
+      { pos: [1.2, 0.85, 1.95] as Vec3, scale: 0.62 },
+      { pos: [2.1, 1.0, 2.15] as Vec3, scale: 0.5 },
+    ],
+  },
+
   table: { length: 1.3, width: 0.8, y0: 0.12, x1: -0.33, corner: 0.24, thick: 0.034 },
 
   /** Where the things on the table stand: fractions across the width (0 = banquette edge) and along the length. */
