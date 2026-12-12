@@ -20,12 +20,12 @@ export const stage = {
     tableTint: [0.95, 0.5, 0.24] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
     /** The banquette: sage velvet back (its sheen is the lighter green), cream tufted seat, chrome feet. */
-    velvet: 0x7d9553,
+    velvet: 0x768d4f,
     velvetDeep: 0x6b8048,
     /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
     shade: { mid: '#ffffff', edge: '#aaaaaa', foot: '#b8b8b8', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#a2a2a2', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.22)', tuftLight: 'rgba(255,255,255,0.2)', tuftDark: 'rgba(0,0,0,0.2)' },
     velvetSheen: 0xcfe0a4,
-    seat: 0xc8c4b0,
+    seat: 0xbdbaa8,
     seatButton: 0xbdb394,
     foot: 0xd8d8dc,
     windowFrame: 0xdfe3e6,
@@ -96,7 +96,7 @@ export const stage = {
     y1: 1.65,
     seatX0: -0.26, // seat front
     seatX1: 0.2, // seat back / start of the channelled back
-    rolls: 9,
+    rolls: 8,
     seatTop: 0.47,
     backTop: 1.0,
     /** How far the back leans away from the table (radians). */
