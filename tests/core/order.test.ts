@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeQty, emptyOrder, MAX_QTY, orderCount, orderTotal } from '@/core/menu/order';
+import { changeQty, emptyOrder, MAX_QTY, orderCount, orderTotal, recommend } from '@/core/menu/order';
 import type { MenuData } from '@/core/menu/types';
 
 const menu: MenuData = {
@@ -31,5 +31,24 @@ describe('order', () => {
     o = changeQty(o, 'zzz', 1);
     expect(orderTotal(menu, o)).toBe(3000);
     expect(orderCount(o)).toBe(4);
+  });
+
+  it('recommends available products not in the order, other categories first', () => {
+    const rich = {
+      ...menu,
+      categories: [
+        { id: 'c1', name: 'Drinks', order: 1 },
+        { id: 'c2', name: 'Cakes', order: 2 },
+      ],
+      products: [
+        { ...menu.products[0]!, id: 'd1', categoryId: 'c1', available: true },
+        { ...menu.products[0]!, id: 'd2', categoryId: 'c1', available: true },
+        { ...menu.products[0]!, id: 'k1', categoryId: 'c2', available: true },
+        { ...menu.products[0]!, id: 'x1', categoryId: 'c2', available: false },
+      ],
+    };
+    const o = changeQty(emptyOrder, 'd1', 1);
+    expect(recommend(rich, o, 5).map((p) => p.id)).toEqual(['k1', 'd2']);
+    expect(recommend(rich, o, 1).map((p) => p.id)).toEqual(['k1']);
   });
 });

@@ -19,8 +19,10 @@ export interface WorldEvents {
   onPay(order: OrderSummary): void;
   /** Which panel the camera is zoomed on and which one glows as the next step. */
   onGuide(focus: PanelId | null, glow: PanelId | null): void;
-  /** How many items are in the order now (to show the Pay button). */
+  /** How many items are in the order now. */
   onOrder(count: number): void;
+  /** A product was just added from its sheet (so the page can fly it to the order button). */
+  onAdd(productId: string): void;
 }
 
 export interface World {
@@ -29,6 +31,9 @@ export interface World {
   focusPanel(panel: PanelId | null): void;
   /** Opens the payment screen for the current order. */
   requestPay(): void;
+  /** The order as it is now, and a way to change one quantity (the order drawer uses both). */
+  summary(): OrderSummary;
+  changeOrder(id: string, delta: number): void;
   setMenu(menu: MenuData): void;
   clearOrder(): void;
   dispose(): void;
@@ -100,8 +105,9 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const view = { w: 1, h: 1 };
   // progress 0 = closed, 1 = open; the visitor's look-around offsets sit on top of the pose
   let guide: PanelId | null = null;
-  const s = { p: 0, target: 0, r: 0, rt: 0, focus: null as Focus | null, az: 0, el: 0, zoom: 1, vaz: 0, vel: 0, dragging: false };
+  const s = { p: 0, target: 0, r: 0, rt: 0, focus: null as Focus | null, az: 0, el: 0, zoom: 1 };
   let state: StageState = 'closed';
+  let introTimer: ReturnType<typeof setTimeout> | undefined;
 
   interface Pose {
     az: number;
@@ -216,7 +222,9 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const setState = (next: StageState): void => {
     if (next !== state) {
       state = next;
-      if (next === 'open') setGuide('index');
+      clearTimeout(introTimer);
+      // the card has opened by itself: after a beat the camera glides onto the index and fills the screen
+      if (next === 'open') introTimer = setTimeout(() => focusOn('index'), reduceMotion ? 0 : 900);
       if (next === 'closing' || next === 'closed') setGuide(null);
       events.onState(next);
     }
@@ -251,21 +259,13 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       const step = dt / (reduceMotion ? 0.2 : 0.9);
       s.r = s.rt > s.r ? Math.min(s.rt, s.r + step) : Math.max(s.rt, s.r - step);
     }
-    if (!s.dragging && (Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4)) {
-      const maxAz = toRad(CAM.maxAzimuthDeg);
-      s.az = clamp(s.az + s.vaz * dt, -maxAz, maxAz);
-      s.el += s.vel * dt;
-      const f = Math.exp(-CAM.inertia * dt);
-      s.vaz *= f;
-      s.vel *= f;
-    }
 
     card.setOpen(s.p);
     if (guide) card.pulse(now);
     placeCamera();
     renderer.render(scene, camera);
 
-    if (s.p !== s.target || s.r !== s.rt || s.dragging || (s.rt > 0 && readPose !== null && s.focus !== null && poses !== null && Math.abs(readPose.dist - poses.read[s.focus].dist) > 1e-3) || Math.abs(s.vaz) > 1e-4 || Math.abs(s.vel) > 1e-4 || guide !== null) wake();
+    if (s.p !== s.target || s.r !== s.rt || (s.rt > 0 && readPose !== null && s.focus !== null && poses !== null && Math.abs(readPose.dist - poses.read[s.focus].dist) > 1e-3) || guide !== null) wake();
   };
 
   function wake(): void {
@@ -275,61 +275,20 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     }
   }
 
-  // ------------------------------------------------------------------ pointer: look around, pinch, tap
-  const pointers = new Map<number, { x: number; y: number }>();
-  let moved = 0;
+  // ------------------------------------------------------------------ pointer: taps only (the camera is directed, never dragged)
+  let startX = 0;
+  let startY = 0;
   let downAt = 0;
-  let pinch = 0;
   const raycaster = new THREE.Raycaster();
 
   const onDown = (e: PointerEvent): void => {
-    canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 1) {
-      moved = 0;
-      downAt = performance.now();
-      s.vaz = s.vel = 0;
-    }
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()] as [{ x: number; y: number }, { x: number; y: number }];
-      pinch = Math.hypot(a.x - b.x, a.y - b.y);
-    }
-    s.dragging = true;
-    wake();
-  };
-
-  const onMove = (e: PointerEvent): void => {
-    const p = pointers.get(e.pointerId);
-    if (!p) return;
-    const dx = e.clientX - p.x;
-    const dy = e.clientY - p.y;
-    p.x = e.clientX;
-    p.y = e.clientY;
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()] as [{ x: number; y: number }, { x: number; y: number }];
-      const now = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch > 0) s.zoom = clamp(s.zoom * (pinch / now), CAM.zoom[0], CAM.zoom[1]);
-      pinch = now;
-      moved += 20;
-    } else {
-      moved += Math.abs(dx) + Math.abs(dy);
-      const maxAz = toRad(CAM.maxAzimuthDeg);
-      s.az = clamp(s.az + dx * CAM.dragSpeed, -maxAz, maxAz);
-      s.el += dy * CAM.dragSpeed;
-      s.vaz = dx * CAM.dragSpeed * 60;
-      s.vel = dy * CAM.dragSpeed * 60;
-    }
-    wake();
+    startX = e.clientX;
+    startY = e.clientY;
+    downAt = performance.now();
   };
 
   const onUp = (e: PointerEvent): void => {
-    if (!pointers.has(e.pointerId)) return;
-    const wasSingle = pointers.size === 1;
-    pointers.delete(e.pointerId);
-    pinch = 0;
-    if (pointers.size === 0) s.dragging = false;
-    if (reduceMotion) s.vaz = s.vel = 0;
-    if (wasSingle && moved < 10 && performance.now() - downAt < 600) {
+    if (Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) < 10 && performance.now() - downAt < 600) {
       const r = canvas.getBoundingClientRect();
       raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       const focusNow = s.rt > 0 ? s.focus : null;
@@ -345,24 +304,14 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
         else if (hit.paper === 'centre' && focusNow === 'detail') focusOn('centre');
         else focusOn(focusNow === hit.paper ? null : hit.paper);
       }
-      // the little tour: pick something -> look at it; add one -> point at the order
+      // the tour: pick something -> look at it; add one -> it flies to "Tu pedido"
       if (hit === 'button') {
         events.onOrder(card.orderCount());
         if (focus === 'index' && card.selectedId() !== before.id) focusOn('centre');
-        else if (focus === 'centre' && card.orderCount() > before.n) {
-          // step back so the glowing order sheet is in view
-          focusOn(null);
-          setGuide('order');
-        }
+        else if (focus === 'centre' && card.orderCount() > before.n) events.onAdd(card.selectedId());
       }
       wake();
     }
-    wake();
-  };
-
-  const onWheel = (e: WheelEvent): void => {
-    e.preventDefault();
-    s.zoom = clamp(s.zoom * Math.exp(e.deltaY * 0.001), CAM.zoom[0], CAM.zoom[1]);
     wake();
   };
 
@@ -374,10 +323,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const onRestored = (): void => wake();
 
   canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
-  canvas.addEventListener('wheel', onWheel, { passive: false });
   canvas.addEventListener('webglcontextlost', onLost);
   canvas.addEventListener('webglcontextrestored', onRestored);
   const observer = new ResizeObserver(resize);
@@ -391,6 +337,12 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       wake();
     },
     requestPay: () => events.onPay(card.summary()),
+    summary: () => card.summary(),
+    changeOrder: (id, delta) => {
+      card.adjust(id, delta);
+      events.onOrder(card.orderCount());
+      wake();
+    },
     clearOrder: () => {
       card.clearOrder();
       events.onOrder(0);
@@ -409,11 +361,9 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     dispose(): void {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      clearTimeout(introTimer);
       canvas.removeEventListener('pointerdown', onDown);
-      canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
-      canvas.removeEventListener('pointercancel', onUp);
-      canvas.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       scene.traverse((o) => {

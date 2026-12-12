@@ -52,6 +52,8 @@ export interface MenuSheet {
   setMenu(menu: MenuData): void;
   /** Empties the order (after the receipt). */
   clearOrder(): void;
+  /** Changes one product's quantity (from the order drawer). */
+  adjust(id: string, delta: number): void;
   /** `focus`: the panel the camera is zoomed on; buttons only work on that one. */
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit;
   /** Card-local corners of one panel, or of all of them, once unfolded. */
@@ -407,6 +409,10 @@ export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o
     setMenu,
     clearOrder(): void {
       st.order = emptyOrder;
+      refresh();
+    },
+    adjust(id: string, delta: number): void {
+      st.order = changeQty(st.order, id, delta);
       refresh();
     },
     tap,

@@ -1,4 +1,4 @@
-import type { Cents, MenuData } from './types';
+import type { Cents, MenuData, Product } from './types';
 
 /** What the visitor has picked so far: product id -> quantity. Immutable, cheap to copy. */
 export type Order = ReadonlyMap<string, number>;
@@ -25,4 +25,15 @@ export function orderTotal(menu: MenuData, order: Order): Cents {
     if (qty && p.available) total += p.price * qty;
   }
   return total;
+}
+
+/**
+ * Products worth offering next: available ones not in the order yet, those from categories the visitor
+ * has NOT picked from first (a drink with a dessert), then the rest in menu order.
+ */
+export function recommend(menu: MenuData, order: Order, limit: number): Product[] {
+  const picked = new Set(menu.products.filter((p) => order.has(p.id)).map((p) => p.categoryId));
+  const rest = menu.products.filter((p) => p.available && !order.has(p.id));
+  const fresh = rest.filter((p) => !picked.has(p.categoryId));
+  return [...fresh, ...rest.filter((p) => picked.has(p.categoryId))].slice(0, limit);
 }

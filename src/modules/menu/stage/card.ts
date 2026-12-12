@@ -25,6 +25,7 @@ export interface Card {
   setMenu(menu: MenuData): void;
   /** Empties the order shown on the panels. */
   clearOrder(): void;
+  adjust(id: string, delta: number): void;
   /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card' | 'product';
   /** Green halo around a panel ("touch here"), or none; `pulse` animates it. */
@@ -509,6 +510,7 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
     clearOrder: () => menuSheet.clearOrder(),
+    adjust: (id, delta) => menuSheet.adjust(id, delta),
     setGuide: (id) => menuSheet.setGuide(id),
     pulse: (ms) => menuSheet.pulse(ms),
     selectedId: () => menuSheet.selectedId(),

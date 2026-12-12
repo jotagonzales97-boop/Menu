@@ -172,7 +172,7 @@ export const stage = {
     depth: 0.22,
     /** The owner's counter picture (size in card units) and how high up it the product's base stands (fraction of its height). */
     table: { w: 5.4, h: 3.34, standAt: 0.69 },
-    /** Payment screen after the order (switched off until the ordering flow is built). */
+    /** Payment screen after the order. */
     payEnabled: true,
     /** Product picture size (square, card units). */
     photo: 3.2,
@@ -192,7 +192,7 @@ export const stage = {
      * sheet) fits the screen at ANY aspect ratio; `margin` is the fraction of the half-screen used,
      * `shiftY` lifts the content above the centre to leave room for the buttons.
      */
-    closed: { elevationDeg: 46, azimuthDeg: -12, margin: 0.9, shiftY: 0.06 },
+    closed: { elevationDeg: 50, azimuthDeg: -8, margin: 0.94, shiftY: 0.0 },
     open: { elevationDeg: 32, azimuthDeg: 0, margin: 0.88, shiftY: 0.1 },
     /** Looking down at the panels, like the signing view of the original card. */
     /** Close-up of the middle sheet with the product standing behind it. */
@@ -201,14 +201,11 @@ export const stage = {
     detail: { elevationDeg: 56, azimuthDeg: 0, margin: 0.86, shiftY: 0.1 },
     /** The product standing on the table (tap the photo). */
     product: { elevationDeg: 24, azimuthDeg: 0, margin: 0.55, shiftY: 0.0 },
-    read: { elevationDeg: 78, azimuthDeg: 0, margin: 0.9, shiftY: 0.1 },
-    /** How far the visitor may look around (radians / degrees), and zoom limits. */
-    maxAzimuthDeg: 55,
+    /** Index / order panels filling the screen, seen almost straight down so the move ends looking like a flat page. */
+    read: { elevationDeg: 88, azimuthDeg: 0, margin: 0.98, shiftY: 0.1 },
+    /** The camera is directed, never dragged: these only bound the poses. */
     minElevationDeg: 14,
-    maxElevationDeg: 80,
-    zoom: [0.6, 1.5] as readonly [number, number],
-    dragSpeed: 0.005,
-    inertia: 6,
+    maxElevationDeg: 89,
   },
 
   /** Palette of the New baby card (nest in the wood). */

@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
+import { productImage } from '@/config/assets';
 import { S } from '@/config/strings';
 import { menu } from '../state';
+import { Cart } from './Cart';
 import { Checkout } from './Checkout';
 import type { OrderSummary, PanelId } from './menuSheet';
 import type { StageState, World } from './world';
@@ -22,6 +24,11 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const focus = useSignal<PanelId | null>(null);
   const glow = useSignal<PanelId | null>(null);
   const count = useSignal(0);
+  const order = useSignal<OrderSummary | null>(null);
+  const cartOpen = useSignal(false);
+  const orderGlow = useSignal(false);
+  const fly = useRef<HTMLDivElement>(null);
+  const glowTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     let dead = false;
@@ -34,7 +41,11 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         w = await mod.createWorld(el, {
           onState: (s) => (state.value = s),
           onPay: (o) => (paying.value = o),
-          onOrder: (n) => (count.value = n),
+          onOrder: (n) => {
+            count.value = n;
+            if (w) order.value = w.summary();
+          },
+          onAdd: (id) => flyToOrder(id),
           onGuide: (f, g) => {
             focus.value = f;
             glow.value = g;
@@ -46,6 +57,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         }
         world.current = w;
         w.setMenu(menu.value);
+        order.value = w.summary();
         ready.value = true;
         onStatus('ready');
       } catch {
@@ -57,6 +69,40 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
       w?.dispose();
     };
   }, []);
+
+  // the visitor lands on the table for a moment, then the card opens by itself and the camera takes over
+  useEffect(() => {
+    if (!ready.value) return;
+    const t = setTimeout(() => world.current?.setOpen(true), 2200);
+    return () => clearTimeout(t);
+  }, [ready.value]);
+
+  /** A little copy of the product flies from the middle of the screen into the "Tu pedido" button, which then glows. */
+  function flyToOrder(id: string): void {
+    const p = menu.value.products.find((x) => x.id === id);
+    const target = document.querySelector('[data-nav="order"]');
+    const layer = fly.current;
+    if (p && target && layer) {
+      const to = target.getBoundingClientRect();
+      const img = document.createElement('img');
+      img.src = productImage(p.image);
+      img.className = 'stage__fly';
+      layer.appendChild(img);
+      const x = to.left + to.width / 2 - layer.clientWidth / 2;
+      const y = to.top + to.height / 2 - layer.clientHeight * 0.42;
+      const anim = img.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(0.18)`, opacity: 0.35 },
+        ],
+        { duration: 750, easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)' },
+      );
+      anim.onfinish = () => img.remove();
+    }
+    orderGlow.value = true;
+    clearTimeout(glowTimer.current);
+    glowTimer.current = setTimeout(() => (orderGlow.value = false), 3200);
+  }
 
   // a newer menu (the one background refresh) updates the sheet and the photo
   useEffect(() => {
@@ -70,38 +116,37 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
       <canvas ref={canvas} class="stage__canvas" role="img" aria-label={S.stage.canvasLabel} />
       {ready.value && (
         <>
-          <div class="stage__dock">
-            {isOpen ? (
-              <>
-                {count.value > 0 && (
-                  <button type="button" class="stage__cta stage__cta--pay" onClick={() => world.current?.requestPay()}>
-                    {S.stage.payCount(count.value)}
+          <div class="stage__fly-layer" ref={fly} aria-hidden="true" />
+          {isOpen && !cartOpen.value && (
+            <div class="stage__dock">
+              <div class="stage__nav">
+                {(['index', 'centre', 'order'] as const).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    class="stage__pill stage__pill--nav"
+                    data-nav={id}
+                    aria-pressed={id === 'order' ? false : focus.value === id}
+                    data-glow={id === 'order' && orderGlow.value ? '' : undefined}
+                    onClick={() => {
+                      if (id === 'order') cartOpen.value = true;
+                      else world.current?.focusPanel(id);
+                    }}
+                  >
+                    {id === 'centre' ? S.stage.nav.info : id === 'order' && count.value > 0 ? S.stage.nav.orderWithCount(count.value) : S.stage.nav[id]}
                   </button>
-                )}
-                <div class="stage__nav">
-                  {(['index', 'centre', 'order'] as const).map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      class="stage__pill stage__pill--nav"
-                      aria-pressed={focus.value === id}
-                      data-glow={glow.value === id ? '' : undefined}
-                      onClick={() => world.current?.focusPanel(focus.value === id ? null : id)}
-                    >
-                      {id === 'centre' ? S.stage.nav.info : S.stage.nav[id]}
-                    </button>
-                  ))}
-                </div>
-                <button type="button" class="stage__pill" onClick={() => world.current?.setOpen(false)}>
-                  {S.stage.closeCard}
-                </button>
-              </>
-            ) : (
-              <button type="button" class="stage__cta" disabled={state.value === 'closing'} onClick={() => world.current?.setOpen(true)}>
-                {S.stage.openCard}
-              </button>
-            )}
-          </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {cartOpen.value && order.value && (
+            <Cart
+              summary={order.value}
+              onChange={(id, delta) => world.current?.changeOrder(id, delta)}
+              onPay={() => world.current?.requestPay()}
+              onClose={() => (cartOpen.value = false)}
+            />
+          )}
         </>
       )}
       {paying.value && (
