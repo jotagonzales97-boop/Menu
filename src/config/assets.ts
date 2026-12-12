@@ -17,6 +17,7 @@ import stageSeatDiff from '../assets/stage/seat-diff.webp';
 import stageVelvetDiff from '../assets/stage/velvet-diff.webp';
 import stageVelvetNor from '../assets/stage/velvet-nor.webp';
 import brandLogo from '../assets/brand/logo.webp';
+import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandBeans from '../assets/brand/beans.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
 import photoEspresso from '../assets/product/espresso.webp';
@@ -28,7 +29,9 @@ import photoHelado from '../assets/product/helado.webp';
 export const assets = {
   scene: { background: sceneBackground },
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
-  brand: { logo: brandLogo, beans: brandBeans },
+  brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop },
+  /** Payment QR image (a real one goes here when the cafe has it); empty = not configured yet. */
+  payment: { qr: '' as string },
   product: {
     placeholder: productPlaceholder,
     /** Menu photos by the key used in `image` of src/content/menu.json (transparent cut-outs from the owner's menu). */

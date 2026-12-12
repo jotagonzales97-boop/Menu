@@ -4,8 +4,8 @@ import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
 import { toRad, window01 } from '@/core/orbit';
 import type { MenuData } from '@/core/menu/types';
-import { createMenuSheet, loadProductImage, type PanelId, type SheetHit } from './menuSheet';
-import { flower, ink, leafRing, paperSettings, rng, sheet } from './paper';
+import { createMenuSheet, loadProductImage, type OrderSummary, type PanelId, type SheetHit } from './menuSheet';
+import { ink, leafRing, paperSettings, rng, sheet } from './paper';
 
 const P = stage.paper;
 const W = stage.card.width;
@@ -23,6 +23,8 @@ export interface Card {
   setOpen(p: number): void;
   /** Fills the menu sheet and the photo from the menu. */
   setMenu(menu: MenuData): void;
+  /** Empties the order shown on the panels. */
+  clearOrder(): void;
   /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
   tap(ray: THREE.Raycaster): SheetHit | 'card';
   /** Points (card units, local axes) the camera must keep on screen. */
@@ -41,6 +43,7 @@ const WIN = { cx: 500, cy: 268, rx: 322, ry: 222 };
 export interface CoverArt {
   logo: HTMLImageElement | null;
   beans: HTMLImageElement | null;
+  backdrop: HTMLImageElement | null;
 }
 
 const loadImage = (src: string): Promise<HTMLImageElement | null> =>
@@ -52,8 +55,8 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
   });
 
 export async function loadCoverArt(): Promise<CoverArt> {
-  const [logo, beans] = await Promise.all([loadImage(assets.brand.logo), loadImage(assets.brand.beans)]);
-  return { logo, beans };
+  const [logo, beans, backdrop] = await Promise.all([loadImage(assets.brand.logo), loadImage(assets.brand.beans), loadImage(assets.brand.backdrop)]);
+  return { logo, beans, backdrop };
 }
 
 /** A picture as a paper sheet of the given size (card units). */
@@ -290,8 +293,11 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
 
 // ---------------------------------------------------------------------------- the inside
 
-/** What you see when the cover stands open: a sunny sky with trees, printed on the cover's underside. */
-function buildCoverInside(): THREE.Group {
+/**
+ * What you see when the cover stands open: the cafe photo. It is portrait and the page is wide, so
+ * the whole photo stands in the middle and a soft, enlarged copy of it fills the sides.
+ */
+function buildCoverInside(art: CoverArt): THREE.Group {
   return sheet({
     w: W,
     h: H,
@@ -299,32 +305,24 @@ function buildCoverInside(): THREE.Group {
     draw(c, w, h) {
       c.fillStyle = P.skyBack;
       c.fillRect(0, 0, w, h);
-      c.fillStyle = P.skyBand;
-      c.fillRect(0, 0, w, 120);
-      c.fillStyle = P.skyMid;
-      c.fillRect(0, 300, w, 120);
-      c.fillStyle = P.skyWarm;
-      c.fillRect(0, 420, w, 280);
-      c.fillStyle = P.treeTop;
-      for (const [x, y, r] of [[120, 470, 90], [300, 500, 70], [760, 460, 100], [920, 500, 70], [560, 510, 60]] as const) {
-        ink.ell(c, x, y, r);
-        c.fill();
-        c.fillRect(x - 6, y, 12, 240);
-      }
-      // sun
-      c.fillStyle = P.butter;
-      ink.burst(c, 735, 170, 112, 62, 14);
-      c.fill();
-      c.fillStyle = P.sunCore;
-      ink.ell(c, 735, 170, 52);
-      c.fill();
-      // clouds
-      c.fillStyle = P.cloud;
-      for (const [x, y, s] of [[230, 150, 1], [430, 90, 0.7]] as const) {
-        for (const [dx, dy, r] of [[0, 0, 34], [38, 8, 28], [-38, 10, 26], [8, 14, 30]] as const) {
-          ink.ell(c, x + dx * s, y + dy * s, r * s);
-          c.fill();
+      const img = art.backdrop;
+      if (img) {
+        // soft side fill: draw a tiny copy and let the smoothing blow it up
+        const tiny = document.createElement('canvas');
+        tiny.width = 28;
+        tiny.height = 20;
+        const t = tiny.getContext('2d');
+        if (t) {
+          const k = Math.max(28 / img.naturalWidth, 20 / img.naturalHeight);
+          t.drawImage(img, (28 - img.naturalWidth * k) / 2, (20 - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+          c.imageSmoothingEnabled = true;
+          c.imageSmoothingQuality = 'high';
+          c.drawImage(tiny, 0, 0, w, h);
         }
+        c.fillStyle = P.backdropShade;
+        c.fillRect(0, 0, w, h);
+        const pw = h * (img.naturalWidth / img.naturalHeight);
+        c.drawImage(img, (w - pw) / 2, 0, pw, h);
       }
       c.strokeStyle = P.foil;
       c.lineWidth = 3;
@@ -362,30 +360,44 @@ function buildPage(): THREE.Group {
   });
 }
 
-function bush(w: number, h: number, face: string, seed: number, n: number, edge: string): THREE.Group {
-  return sheet({
-    w,
-    h,
-    res: 1.4,
-    edge,
+const TABLE = { w: 6.2, h: 1.2 };
+
+/** A paper table seen from the front: lit top strip, apron and two legs. Origin: bottom centre. */
+function buildTable(): THREE.Group {
+  const g = sheet({
+    w: TABLE.w,
+    h: TABLE.h,
+    res: 2.2,
+    edge: P.tableDark,
     draw(c, dw, dh) {
-      c.fillStyle = face;
-      const gain = Math.min(dh * 0.46, dw * 0.13);
-      c.beginPath();
-      c.ellipse(dw / 2, dh, dw / 2 - dw * 0.1, dh - dw * 0.1, 0, Math.PI, 0);
-      c.fill();
-      const r = rng(seed);
-      for (let i = 0; i <= n; i++) {
-        const a = (Math.PI * i) / n;
-        const rad = Math.min(gain, dw * 0.13 * (0.7 + r() * 0.5));
-        ink.ell(c, dw / 2 - Math.cos(a) * (dw / 2 - rad - 3), dh - Math.sin(a) * (dh - rad - 3), rad);
-        c.fill();
+      c.fillStyle = P.tableDark;
+      for (const x of [dw * 0.1, dw * 0.9 - 26]) {
+        c.fillRect(x, dh * 0.4, 26, dh * 0.6);
       }
-      c.fillRect(dw * 0.08, dh - 6, dw * 0.84, 6);
+      c.fillStyle = P.tableMid;
+      ink.rr(c, 0, dh * 0.22, dw, dh * 0.3, 6);
+      c.fill();
+      c.fillStyle = P.tableTop;
+      ink.rr(c, 0, 0, dw, dh * 0.3, 8);
+      c.fill();
+      c.fillStyle = P.tableTopLight;
+      ink.rr(c, 10, 8, dw - 20, dh * 0.1, 4);
+      c.fill();
+      c.strokeStyle = P.tableMid;
+      c.lineWidth = 2;
+      for (let i = 1; i < 8; i++) {
+        c.beginPath();
+        c.moveTo(dw * (i / 8), dh * 0.14);
+        c.lineTo(dw * (i / 8) + 18, dh * 0.26);
+        c.stroke();
+      }
     },
   });
+  g.position.y = TABLE.h / 2;
+  const holder = new THREE.Group();
+  holder.add(g);
+  return holder;
 }
-
 
 /** The product picture as a paper cut-out sticker (white border) that is swapped without rebuilding. */
 const PHOTO = 3.6;
@@ -429,7 +441,7 @@ function buildPhoto(): { group: THREE.Group; show(key: string): void } {
     new THREE.PlaneGeometry(PHOTO, PHOTO),
     new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide }),
   );
-  face.position.y = PHOTO / 2;
+  face.position.y = TABLE.h * 0.78 + PHOTO / 2;
   face.castShadow = true;
   face.receiveShadow = true;
   const group = new THREE.Group();
@@ -452,7 +464,7 @@ interface Popup {
 
 // ---------------------------------------------------------------------------- the whole card
 
-export function createCard(art: CoverArt): Card {
+export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void }): Card {
   const root = new THREE.Group();
   const hingeY = H / 2;
   const lidZ = 0.34;
@@ -481,28 +493,10 @@ export function createCard(art: CoverArt): Card {
     root.add(pivot);
     popups.push({ pivot, from, to });
   };
-  // the pop-up layers stand almost against each other, like the paper stack of the original card
-  const backBush = bush(9, 2.2, P.leafDark, 5, 13, P.rimDark);
-  const midBush = bush(6.4, 1.2, P.leaf, 15, 11, P.rimMid);
-  const frontBush = bush(3.4, 0.8, P.leafLight, 25, 8, P.rimLight);
-  for (const [bushObj, h, fl] of [
-    [backBush, 2.2, [[-3.2, 1.1, 0.24, P.pink], [-1.6, 0.7, 0.2, P.white], [2.6, 1.2, 0.18, P.white], [3.4, 0.7, 0.2, P.pink]]],
-    [midBush, 1.2, [[0.4, 0.8, 0.2, P.pink], [-2.3, 0.45, 0.15, P.white]]],
-    [frontBush, 0.8, [[-0.7, 0.45, 0.13, P.butter]]],
-  ] as const) {
-    bushObj.position.y = h / 2;
-    for (const [x, y, sc, col] of fl) {
-      const f = flower(sc, col, P.butter);
-      f.position.set(x, y - h / 2, 0.05);
-      bushObj.add(f);
-    }
-  }
-  const edgeY = H / 2 - MEADOW; // front edge of the meadow strip
-  addPopup(backBush, 0, edgeY + 1.5, 0.03, 0.32, 0.66);
+  // the table and the product stand almost against the photo and each other
+  addPopup(buildTable(), 0, H / 2 - 0.22, 0.03, 0.34, 0.7);
   const photo = buildPhoto();
-  addPopup(photo.group, 0.2, edgeY + 1.2, 0.04, 0.46, 0.84);
-  addPopup(midBush, -1.1, edgeY + 0.9, 0.05, 0.4, 0.72);
-  addPopup(frontBush, 2.5, edgeY + 0.6, 0.06, 0.5, 0.8);
+  addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.46, 0.86);
 
   // cover: hinged on the far edge, outside layers on top, the sky printed underneath
   const hinge = new THREE.Group();
@@ -510,14 +504,14 @@ export function createCard(art: CoverArt): Card {
   const leaf = new THREE.Group();
   leaf.position.y = -hingeY;
   const outside = buildCoverOutside(art);
-  const inside = buildCoverInside();
+  const inside = buildCoverInside(art);
   inside.rotation.x = Math.PI; // faces down; its top ends up upward once the cover stands
   inside.position.z = -0.02;
   leaf.add(outside, inside);
   hinge.add(leaf);
   root.add(hinge);
 
-  const menuSheet = createMenuSheet((p) => photo.show(p?.image ?? ''));
+  const menuSheet = createMenuSheet((p) => photo.show(p?.image ?? ''), events.onPay);
   root.add(menuSheet.group);
 
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W, H, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
@@ -535,6 +529,7 @@ export function createCard(art: CoverArt): Card {
       menuSheet.setOpen(p);
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
+    clearOrder: () => menuSheet.clearOrder(),
     tap(ray): SheetHit | 'card' {
       const hitSheet = menuSheet.tap(ray);
       if (hitSheet) return hitSheet;

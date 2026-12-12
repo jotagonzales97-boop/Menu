@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { S } from '@/config/strings';
 import { menu } from '../state';
+import { Checkout } from './Checkout';
+import type { OrderSummary } from './menuSheet';
 import type { StageState, World } from './world';
 import './stage.css';
 
@@ -16,6 +18,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const world = useRef<World | null>(null);
   const ready = useSignal(false);
   const state = useSignal<StageState>('closed');
+  const paying = useSignal<OrderSummary | null>(null);
 
   useEffect(() => {
     let dead = false;
@@ -27,6 +30,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         if (dead || !el) return;
         w = await mod.createWorld(el, {
           onState: (s) => (state.value = s),
+          onPay: (o) => (paying.value = o),
         });
         if (dead) {
           w.dispose();
@@ -58,7 +62,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
       <canvas ref={canvas} class="stage__canvas" role="img" aria-label={S.stage.canvasLabel} />
       {ready.value && (
         <>
-          <p class="stage__hint">{state.value === 'open' ? S.stage.hintOpen : S.stage.hint}</p>
+          {!isOpen && <p class="stage__hint">{S.stage.hint}</p>}
           <div class="stage__dock">
             {isOpen ? (
               <button type="button" class="stage__pill" onClick={() => world.current?.setOpen(false)}>
@@ -71,6 +75,16 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
             )}
           </div>
         </>
+      )}
+      {paying.value && (
+        <Checkout
+          order={paying.value}
+          onClose={() => (paying.value = null)}
+          onDone={() => {
+            paying.value = null;
+            world.current?.clearOrder();
+          }}
+        />
       )}
     </div>
   );

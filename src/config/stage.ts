@@ -105,7 +105,7 @@ export const stage = {
   card: {
     unit: 0.032,
     /** Fractions across/along the table where the card centre is. */
-    f: 0.5,
+    f: 0.56,
     t: 0.48,
     width: 10,
     height: 7,
@@ -116,7 +116,7 @@ export const stage = {
     /** Paper layers sit this much closer together than their drawn spacing (1 = as drawn). */
     depth: 0.22,
     /** The menu panels in card units: the centre one lies in the card's front half, the index unfolds to its left and the order to its right. */
-    panels: { centreDepth: 4, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
+    panels: { centreDepth: 5.2, indexWidth: 3.4, orderWidth: 3.2, pxPerUnit: 200 },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */
@@ -181,6 +181,22 @@ export const stage = {
     strawMid: '#c49a66',
     chickEdge: '#fff6e6',
     white: '#ffffff',
+    /** Menu panels: coffee-brown ink and margins, green bands, the logo's colours. */
+    panelInk: '#3b2314',
+    panelMuted: '#7a5a3e',
+    panelMargin: '#8a4b16',
+    panelBand: '#3f8f5b',
+    panelBandText: '#fbf3e2',
+    panelRow: '#fffaf0',
+    panelRowOn: '#f1d9a6',
+    panelBtn: '#ecd5b0',
+    panelBtnStrong: '#4fa66b',
+    /** Paper table of the pop-up. */
+    tableTop: '#d9a066',
+    tableTopLight: '#ecc08a',
+    tableMid: '#b97b45',
+    tableDark: '#8a5a32',
+    backdropShade: 'rgba(30, 20, 10, 0.35)',
     hillFar: '#b5ddb8',
     sunHalo: 'rgba(255, 233, 170, 0.45)',
     sunCore: '#ffe3a6',

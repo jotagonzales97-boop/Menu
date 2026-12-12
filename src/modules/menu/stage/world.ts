@@ -4,7 +4,7 @@ import { stage } from '@/config/stage';
 import type { MenuData } from '@/core/menu/types';
 import { clamp, easeInOut, lerp, orbitPosition, toRad } from '@/core/orbit';
 import { createCard, loadCoverArt } from './card';
-import type { PanelId } from './menuSheet';
+import type { OrderSummary, PanelId } from './menuSheet';
 import { paperSettings } from './paper';
 import { buildProps } from './props';
 import { buildRoom, d, loadTextures, onTable } from './room';
@@ -13,11 +13,14 @@ export type StageState = 'closed' | 'opening' | 'open' | 'closing';
 
 export interface WorldEvents {
   onState(state: StageState): void;
+  /** The visitor pressed Pay on the order panel. */
+  onPay(order: OrderSummary): void;
 }
 
 export interface World {
   setOpen(open: boolean): void;
   setMenu(menu: MenuData): void;
+  clearOrder(): void;
   dispose(): void;
 }
 
@@ -51,7 +54,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   buildProps(root);
 
   // ------------------------------------------------------------------ the card on the table
-  const card = createCard(coverArt);
+  const card = createCard(coverArt, { onPay: (o) => events.onPay(o) });
   const spot = onTable(stage.card.f, stage.card.t);
   const unit = stage.card.unit;
   card.root.scale.setScalar(unit);
@@ -331,6 +334,10 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   const api: World = {
     setMenu: (menu) => {
       card.setMenu(menu);
+      wake();
+    },
+    clearOrder: () => {
+      card.clearOrder();
       wake();
     },
     setOpen(open: boolean): void {

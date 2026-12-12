@@ -36,6 +36,12 @@ interface Panel {
   paint: (p: Panel) => void;
 }
 
+/** What the payment screen needs: the menu (prices) and what was picked. */
+export interface OrderSummary {
+  menu: MenuData | null;
+  order: Order;
+}
+
 export type PanelId = 'index' | 'centre' | 'order';
 export type SheetHit = 'button' | { paper: PanelId } | null;
 
@@ -43,6 +49,8 @@ export interface MenuSheet {
   group: THREE.Group;
   setOpen(p: number): void;
   setMenu(menu: MenuData): void;
+  /** Empties the order (after the receipt). */
+  clearOrder(): void;
   tap(ray: THREE.Raycaster): SheetHit;
   /** Card-local corners of one panel, or of all of them, once unfolded. */
   corners(panel?: PanelId): THREE.Vector3[];
@@ -53,7 +61,7 @@ export interface MenuSheet {
  * chosen product; the index folds out to its left and the order to its right. Each is painted on a
  * canvas with code; taps are matched against the buttons drawn on it.
  */
-export function createMenuSheet(onSelect: (p: Product | null) => void): MenuSheet {
+export function createMenuSheet(onSelect: (p: Product | null) => void, onPay: (o: OrderSummary) => void): MenuSheet {
   const st = { menu: null as MenuData | null, productId: '', indexStart: 0, order: emptyOrder as Order };
 
   const product = (): Product | undefined => st.menu?.products.find((p) => p.id === st.productId);
@@ -69,23 +77,23 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
     if (maxW) c.fillText(s, x, y, maxW);
     else c.fillText(s, x, y);
   };
-  const btn = (pn: Panel, x: number, y: number, w: number, h: number, fill: string, run: () => void, alpha = 1): void => {
+  const btn = (pn: Panel, x: number, y: number, w: number, h: number, fill: string, run: () => void, alpha = 1, clickable = true): void => {
     const c = pn.ctx;
     c.globalAlpha = alpha;
     c.fillStyle = fill;
     ink.rr(c, x, y, w, h, Math.min(h / 2, 40));
     c.fill();
     c.globalAlpha = 1;
-    if (alpha === 1) pn.regions.push({ x, y, w, h, run });
+    if (alpha === 1 && clickable) pn.regions.push({ x, y, w, h, run });
   };
   const frame = (pn: Panel): void => {
     const c = pn.ctx;
     c.clearRect(0, 0, pn.canvas.width, pn.canvas.height);
     c.fillStyle = P.cream;
     c.fillRect(0, 0, pn.canvas.width, pn.canvas.height);
-    c.strokeStyle = P.foil;
-    c.lineWidth = 5;
-    ink.rr(c, 14, 14, pn.canvas.width - 28, pn.canvas.height - 28, 28);
+    c.strokeStyle = P.panelMargin;
+    c.lineWidth = 9;
+    ink.rr(c, 16, 16, pn.canvas.width - 32, pn.canvas.height - 32, 30);
     c.stroke();
     pn.regions = [];
   };
@@ -104,12 +112,12 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
   };
   const stepper = (pn: Panel, cx: number, cy: number, size: number, id: string, qty: number, canAdd: boolean): void => {
     const c = pn.ctx;
-    btn(pn, cx - size * 1.9, cy - size / 2, size, size, P.blush, () => (st.order = changeQty(st.order, id, -1)));
-    btn(pn, cx + size * 0.9, cy - size / 2, size, size, P.pink, () => (st.order = changeQty(st.order, id, 1)), canAdd && qty < MAX_QTY ? 1 : 0.35);
+    btn(pn, cx - size * 1.9, cy - size / 2, size, size, P.panelBtn, () => (st.order = changeQty(st.order, id, -1)));
+    btn(pn, cx + size * 0.9, cy - size / 2, size, size, P.panelBtnStrong, () => (st.order = changeQty(st.order, id, 1)), canAdd && qty < MAX_QTY ? 1 : 0.35);
     font(c, 800, size * 0.8);
-    text(c, '−', cx - size * 1.4, cy + 3, P.deep, 'center');
-    text(c, '+', cx + size * 1.4, cy + 3, P.deep, 'center');
-    text(c, String(qty), cx, cy + 3, P.deep, 'center');
+    text(c, '−', cx - size * 1.4, cy + 3, P.panelInk, 'center');
+    text(c, '+', cx + size * 1.4, cy + 3, P.panelBandText, 'center');
+    text(c, String(qty), cx, cy + 3, P.panelInk, 'center');
   };
 
   // ------------------------------------------------------------------ the three panels
@@ -118,10 +126,10 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
     const c = pn.ctx;
     const menu = st.menu;
     font(c, 800, 76);
-    text(c, S.stage.sheet.index, pn.canvas.width / 2, 84, P.deep, 'center');
+    text(c, S.stage.sheet.index, pn.canvas.width / 2, 84, P.panelInk, 'center');
     if (!menu || menu.products.length === 0) {
       font(c, 600, 38, true);
-      text(c, S.stage.sheet.emptyMenu, pn.canvas.width / 2, pn.canvas.height / 2, P.tagInk, 'center', pn.canvas.width - 80);
+      text(c, S.stage.sheet.emptyMenu, pn.canvas.width / 2, pn.canvas.height / 2, P.panelMuted, 'center', pn.canvas.width - 80);
       return;
     }
     type Entry = { h: number; draw: (y: number) => void };
@@ -132,9 +140,9 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
       entries.push({
         h: 78,
         draw: (y) => {
-          btn(pn, 36, y + 8, pn.canvas.width - 72, 56, P.deep, () => undefined, 0.92);
+          btn(pn, 36, y + 8, pn.canvas.width - 72, 56, P.panelBand, () => undefined, 1, false);
           font(c, 800, 36);
-          text(c, cat.name.toUpperCase(), 62, y + 37, P.cream);
+          text(c, cat.name.toUpperCase(), 62, y + 37, P.panelBandText);
         },
       });
       for (const p of items) {
@@ -142,11 +150,11 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
           h: 84,
           draw: (y) => {
             const on = p.id === st.productId;
-            btn(pn, 36, y + 4, pn.canvas.width - 72, 74, on ? P.blush : P.white, () => (st.productId = p.id));
+            btn(pn, 36, y + 4, pn.canvas.width - 72, 74, on ? P.panelRowOn : P.panelRow, () => (st.productId = p.id));
             font(c, 700, 40);
-            text(c, p.name, 58, y + 42, P.deep, 'left', pn.canvas.width - 300);
+            text(c, p.name, 58, y + 42, P.panelInk, 'left', pn.canvas.width - 300);
             font(c, 600, 32, true);
-            text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, pn.canvas.width - 58, y + 42, P.tagInk, 'right');
+            text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, pn.canvas.width - 58, y + 42, P.panelMuted, 'right');
           },
         });
       }
@@ -167,8 +175,8 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
     if (start > 0 || end < entries.length) {
       const cy = pn.canvas.height - 62;
       const draw = (cx: number, dir: -1 | 1, on: boolean): void => {
-        btn(pn, cx - 60, cy - 34, 120, 68, P.blush, () => (st.indexStart = dir < 0 ? Math.max(0, start - 3) : Math.min(entries.length - 1, start + 3)), on ? 1 : 0.3);
-        c.fillStyle = P.deep;
+        btn(pn, cx - 60, cy - 34, 120, 68, P.panelBtn, () => (st.indexStart = dir < 0 ? Math.max(0, start - 3) : Math.min(entries.length - 1, start + 3)), on ? 1 : 0.3);
+        c.fillStyle = P.panelInk;
         c.beginPath();
         c.moveTo(cx - 20, cy + dir * 10);
         c.lineTo(cx + 20, cy + dir * 10);
@@ -185,81 +193,99 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
     frame(pn);
     const c = pn.ctx;
     const w = pn.canvas.width;
+    const h = pn.canvas.height;
     const p = product();
     if (!p) {
-      font(c, 700, 70);
-      text(c, S.stage.sheet.pickOne, w / 2, pn.canvas.height / 2, P.tagInk, 'center', w - 160);
+      font(c, 700, 80);
+      text(c, S.stage.sheet.pickOne, w / 2, h / 2, P.panelMuted, 'center', w - 160);
       return;
     }
-    font(c, 800, 120);
-    text(c, p.name, 90, 130, P.deep, 'left', w - 560);
-    text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, w - 90, 130, P.deep, 'right');
-    font(c, 600, 46, true);
-    wrap(c, p.description, w - 180, 2).forEach((l, i) => text(c, l, 90, 232 + i * 56, P.tagInk));
+    font(c, 800, 138);
+    text(c, p.name, 96, 150, P.panelInk, 'left', w - 620);
+    text(c, p.available ? money(p.price) : S.stage.sheet.soldOut, w - 96, 150, P.panelBand, 'right');
+    c.strokeStyle = P.panelMargin;
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(96, 236);
+    c.lineTo(w - 96, 236);
+    c.stroke();
+    font(c, 600, 54, true);
+    wrap(c, p.description, w - 192, 3).forEach((l, i) => text(c, l, 96, 300 + i * 66, P.panelMuted));
 
-    // two columns: what it is made of, and the extras
-    const colTop = 380;
-    const colW = (w - 270) / 2;
+    // two roomy columns: what it is made of, and the extras
+    const colTop = 520;
+    const colW = (w - 288) / 2;
     const col = (x: number, title: string, rows: { a: string; b?: string }[]): void => {
-      btn(pn, x, colTop - 30, colW, 56, P.blush, () => undefined, 0.9);
-      font(c, 800, 36);
-      text(c, title.toUpperCase(), x + 26, colTop - 2, P.deep);
-      rows.slice(0, 4).forEach((r, i) => {
-        font(c, 600, 42, true);
-        text(c, `•  ${r.a}`, x + 14, colTop + 66 + i * 62, P.deep, 'left', colW - (r.b ? 230 : 30));
-        if (r.b) text(c, r.b, x + colW - 10, colTop + 66 + i * 62, P.tagInk, 'right');
+      btn(pn, x, colTop - 40, colW, 78, P.panelBand, () => undefined, 1, false);
+      font(c, 800, 46);
+      text(c, title.toUpperCase(), x + 32, colTop - 1, P.panelBandText);
+      rows.slice(0, 5).forEach((r, i) => {
+        const y = colTop + 94 + i * 80;
+        font(c, 600, 54, true);
+        text(c, `•  ${r.a}`, x + 16, y, P.panelInk, 'left', colW - (r.b ? 300 : 30));
+        if (r.b) text(c, r.b, x + colW - 12, y, P.panelMuted, 'right');
       });
     };
-    col(90, S.stage.sheet.ingredients, p.ingredients.map((a) => ({ a })));
-    col(90 + colW + 90, S.stage.sheet.extras, p.extras.length ? p.extras.map((e) => ({ a: e.name, b: `+${money(e.price)}` })) : [{ a: S.stage.sheet.noExtras }]);
+    col(96, S.stage.sheet.ingredients, p.ingredients.map((a) => ({ a })));
+    col(96 + colW + 96, S.stage.sheet.extras, p.extras.length ? p.extras.map((e) => ({ a: e.name, b: `+${money(e.price)}` })) : [{ a: S.stage.sheet.noExtras }]);
 
     // add to the order
     const qty = st.order.get(p.id) ?? 0;
-    font(c, 700, 44);
-    text(c, S.stage.sheet.addToOrder, 90, pn.canvas.height - 88, P.deep, 'left');
-    stepper(pn, w - 330, pn.canvas.height - 88, 112, p.id, qty, p.available);
+    font(c, 700, 56);
+    text(c, S.stage.sheet.addToOrder, 96, h - 100, P.panelInk, 'left');
+    stepper(pn, w - 360, h - 100, 128, p.id, qty, p.available);
   }
 
   function paintOrder(pn: Panel): void {
     frame(pn);
     const c = pn.ctx;
     const w = pn.canvas.width;
+    const h = pn.canvas.height;
     const menu = st.menu;
-    font(c, 800, 72);
-    text(c, S.stage.sheet.yourOrder, w / 2, 84, P.deep, 'center');
+    font(c, 800, 76);
+    text(c, S.stage.sheet.yourOrder, w / 2, 90, P.panelInk, 'center');
     const lines = menu ? menu.products.filter((p) => (st.order.get(p.id) ?? 0) > 0) : [];
     if (lines.length === 0) {
-      font(c, 600, 40, true);
-      text(c, S.stage.sheet.noItems, w / 2, 330, P.tagInk, 'center', w - 80);
+      font(c, 600, 44, true);
+      text(c, S.stage.sheet.noItems, w / 2, 330, P.panelMuted, 'center', w - 80);
     }
-    const rowH = 150;
+    const rowH = 138;
     lines.slice(0, 4).forEach((p, i) => {
-      const y = 150 + i * rowH;
+      const y = 156 + i * rowH;
       const qty = st.order.get(p.id) ?? 0;
-      btn(pn, 30, y, w - 60, rowH - 12, P.white, () => undefined, 0.9);
-      font(c, 700, 38);
-      text(c, p.name, 52, y + 36, P.deep, 'left', w - 240);
-      font(c, 600, 32, true);
-      text(c, money(p.price * qty), w - 52, y + 36, P.tagInk, 'right');
-      stepper(pn, w / 2 + 6, y + 96, 64, p.id, qty, p.available);
+      btn(pn, 32, y, w - 64, rowH - 12, P.panelRow, () => undefined, 1, false);
+      font(c, 700, 40);
+      text(c, p.name, 54, y + 34, P.panelInk, 'left', w - 250);
+      font(c, 600, 34, true);
+      text(c, money(p.price * qty), w - 54, y + 34, P.panelMuted, 'right');
+      stepper(pn, w / 2 + 6, y + 90, 62, p.id, qty, p.available);
     });
     if (lines.length > 4) {
-      font(c, 600, 34, true);
-      text(c, S.stage.sheet.moreItems(lines.length - 4), w / 2, 150 + 4 * rowH + 4, P.tagInk, 'center');
+      font(c, 600, 36, true);
+      text(c, S.stage.sheet.moreItems(lines.length - 4), w / 2, 156 + 4 * rowH + 4, P.panelMuted, 'center');
     }
     const count = orderCount(st.order);
-    font(c, 600, 36, true);
-    text(c, count ? S.stage.sheet.items(count) : '', 50, pn.canvas.height - 130, P.tagInk, 'left');
-    c.strokeStyle = P.foil;
+    font(c, 600, 38, true);
+    text(c, count ? S.stage.sheet.items(count) : '', 52, h - 262, P.panelMuted, 'left');
+    c.strokeStyle = P.panelMargin;
     c.lineWidth = 4;
     c.beginPath();
-    c.moveTo(40, pn.canvas.height - 100);
-    c.lineTo(w - 40, pn.canvas.height - 100);
+    c.moveTo(44, h - 236);
+    c.lineTo(w - 44, h - 236);
     c.stroke();
-    font(c, 800, 48);
-    text(c, S.stage.sheet.total, 50, pn.canvas.height - 56, P.deep, 'left');
-    font(c, 800, 56);
-    text(c, menu ? money(orderTotal(menu, st.order)) : '', w - 50, pn.canvas.height - 56, P.deep, 'right');
+    font(c, 800, 50);
+    text(c, S.stage.sheet.total, 52, h - 192, P.panelInk, 'left');
+    font(c, 800, 58);
+    text(c, menu ? money(orderTotal(menu, st.order)) : '', w - 52, h - 192, P.panelInk, 'right');
+    const can = count > 0;
+    btn(pn, 44, h - 140, w - 88, 92, P.panelBtnStrong, () => can && onPay(summary()), can ? 1 : 0.35);
+    font(c, 800, 54);
+    text(c, S.stage.sheet.pay, w / 2, h - 93, P.panelBandText, 'center');
+  }
+
+  /** The order as it is right now, for the payment screen. */
+  function summary(): OrderSummary {
+    return { menu: st.menu, order: st.order };
   }
 
   // ------------------------------------------------------------------ meshes
@@ -339,6 +365,10 @@ export function createMenuSheet(onSelect: (p: Product | null) => void): MenuShee
   return {
     group,
     setMenu,
+    clearOrder(): void {
+      st.order = emptyOrder;
+      refresh();
+    },
     tap,
     setOpen(p: number): void {
       // the centre panel is part of the card; the side panels turn over after the cover is up
