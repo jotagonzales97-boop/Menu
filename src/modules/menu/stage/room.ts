@@ -22,7 +22,9 @@ export interface Textures {
   tableNor: THREE.Texture;
   mapDiff: THREE.Texture;
   velvetDiff: THREE.Texture;
+  velvetNap: THREE.Texture;
   seatDiff: THREE.Texture;
+  backdrop: THREE.Texture;
 }
 
 export async function loadTextures(anisotropy: number): Promise<Textures> {
@@ -35,7 +37,7 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     t.anisotropy = anisotropy;
     return t;
   };
-  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, velvetDiff, seatDiff] = await Promise.all([
+  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, velvetDiff, velvetNap, seatDiff, backdrop] = await Promise.all([
     load(a.floorDiff, true),
     load(a.floorNor, false),
     load(a.wallDiff, true),
@@ -44,9 +46,11 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     load(a.tableNor, false),
     load(a.mapDiff, true),
     load(a.velvetDiff, true),
+    load(a.velvetNap, false),
     load(a.seatDiff, true),
+    load(a.backdrop, true),
   ]);
-  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, velvetDiff, seatDiff };
+  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, velvetDiff, velvetNap, seatDiff, backdrop };
 }
 
 /** A tiled copy of a texture: `size` metres per repeat over a surface of `w` x `h` metres. */
@@ -177,19 +181,6 @@ function buildPillars(root: THREE.Group): void {
 
 // ---------------------------------------------------------------------------- furniture
 
-/** A small painted canvas used as a colour/bump map (greys only; the material colour tints it). */
-function paintTexture(w: number, h: number, paint: (c: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture {
-  const cv = document.createElement('canvas');
-  cv.width = w;
-  cv.height = h;
-  const c = cv.getContext('2d');
-  if (c) paint(c);
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-
 interface PadOptions {
   /** Squareness of the outline (2 = ellipse, large = box). */
   n: number;
@@ -241,7 +232,7 @@ function pad(sx: number, sy: number, sz: number, o: PadOptions): THREE.BufferGeo
     x *= k;
     y *= k;
     z *= k;
-    let shade = 1 - 0.22 * Math.pow(Math.abs(z), 5) - 0.2 * Math.pow(Math.max(0, -y), 2);
+    let shade = 1 - 0.22 * Math.pow(Math.abs(z), 5) - 0.08 * Math.pow(Math.max(0, -y), 2);
     if (o.cells && o.puff) {
       // crown between seams on the top face; fades out down the sides
       const fx = ((x + 1) / 2) * o.cells[0];
@@ -278,6 +269,110 @@ function pad(sx: number, sy: number, sz: number, o: PadOptions): THREE.BufferGeo
   return g;
 }
 
+interface TubeOptions {
+  /** Squareness of the plan outline (2 = ellipse; higher = flatter sides that press against the neighbours). */
+  n: number;
+  /** Depth of the tube at its top compared to its foot. */
+  taper: number;
+  /** How much the foot swells forward over the seat, and where (fraction of the height). */
+  flare: number;
+  flareAt: number;
+  /** Rounded top: fraction of the height it takes and its squareness. */
+  cap: number;
+  capN: number;
+  /** Extra push of the middle of the face forward, as a fraction of the depth. */
+  crown: number;
+  /** Fraction of the height over which the top corners round when seen from the front. */
+  corner: number;
+  /** The foot tucks in over this fraction of the height. */
+  foot: number;
+  /** Metres of fabric per repeat of the texture, and where on it this tube starts. */
+  tile: number;
+  seed: number;
+}
+
+const smooth = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * One channel of the backrest: a fat upholstered tube swept up from the seat. Its plan is a rounded rectangle
+ * (so neighbours press flat against each other and leave a crease at the corners), it swells forward near the
+ * foot, thins a little toward the top and ends in a blunt rounded cap. Local axes: x toward the viewer, y up
+ * from the foot, z along the banquette. Vertex colours darken the creases and the foot (cloth ambient occlusion).
+ */
+function tube(w: number, h: number, depth: number, o: TubeOptions): THREE.BufferGeometry {
+  const cols = 36;
+  const rows = 34;
+  const pos = new Float32Array((cols + 1) * (rows + 1) * 3);
+  const col = new Float32Array((cols + 1) * (rows + 1) * 3);
+  const uv = new Float32Array((cols + 1) * (rows + 1) * 2);
+  const perimeter = 2 * (w + depth) * 0.85;
+  const e = 2 / o.n;
+  let k = 0;
+  for (let j = 0; j <= rows; j++) {
+    const v = j / rows;
+    const capStart = 1 - o.cap;
+    const t = v > capStart ? (v - capStart) / o.cap : 0;
+    const capF = Math.pow(Math.max(0, 1 - Math.pow(t, o.capN)), 1 / o.capN);
+    // seen from the front the top is a rounded rectangle: only the corners round, the crown stays wide
+    const tw = v > 1 - o.corner ? (v - (1 - o.corner)) / o.corner : 0;
+    const capW = Math.pow(Math.max(0, 1 - Math.pow(tw, 3)), 1 / 3);
+    const f = o.foot > 0 && v < o.foot ? (o.foot - v) / o.foot : 0;
+    const footF = 0.72 + 0.28 * Math.sqrt(Math.max(0, 1 - f * f));
+    const swell = 1 + o.flare * Math.exp(-(((v - o.flareAt) / 0.13) ** 2));
+    const a = (depth / 2) * (1 - (1 - o.taper) * v) * swell * capF * footF;
+    const b = (w / 2) * capW;
+    for (let i = 0; i <= cols; i++, k++) {
+      const th = (i / cols) * Math.PI * 2 + Math.PI; // the texture seam sits at the back, out of sight
+      const c = Math.cos(th);
+      const s = Math.sin(th);
+      const sz0 = Math.pow(Math.abs(s), e);
+      // the face crowns across its width (fat half-round channels, not flat panels)
+      const x = a * Math.sign(c) * Math.pow(Math.abs(c), e) + (c > 0 ? o.crown * a * (1 - sz0 * sz0) * Math.pow(c, 1.5) : 0);
+      const z = b * Math.sign(s) * Math.pow(Math.abs(s), e);
+      pos.set([x, v * h, z], k * 3);
+      // the cloth turns away from the viewer toward the creases: darker there, brightest on the crown
+      const side = b > 1e-6 ? Math.abs(z) / b : 0;
+      let shade = (0.45 + 0.55 * smooth(0, 0.5, c)) * (1 - 0.42 * smooth(0.4, 1, side));
+      shade *= 0.74 + 0.26 * smooth(0, 0.16, v);
+      shade *= 1 + 0.06 * Math.exp(-(((v - o.flareAt - 0.1) / 0.18) ** 2)) * smooth(0.3, 1, c);
+      col.set([shade, shade, shade], k * 3);
+      uv.set([(i / cols) * Math.max(1, Math.round(perimeter / o.tile)) + o.seed * 0.37, (v * h) / o.tile + o.seed * 0.61], k * 2);
+    }
+  }
+  const idx: number[] = [];
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const A = j * (cols + 1) + i;
+      const B = A + 1;
+      const Cc = A + cols + 1;
+      const D = Cc + 1;
+      idx.push(A, Cc, B, B, Cc, D);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // the seam column is duplicated for the texture: give both copies the same smooth normal
+  const nor = g.getAttribute('normal');
+  for (let j = 0; j <= rows; j++) {
+    const first = j * (cols + 1);
+    const last = first + cols;
+    const nx = nor.getX(first) + nor.getX(last);
+    const ny = nor.getY(first) + nor.getY(last);
+    const nz = nor.getZ(first) + nor.getZ(last);
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nor.setXYZ(first, nx / len, ny / len, nz / len);
+    nor.setXYZ(last, nx / len, ny / len, nz / len);
+  }
+  return g;
+}
+
 const padMesh = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
   const m = new THREE.Mesh(geo, mat);
   m.position.copy(d(x, y, z));
@@ -304,14 +399,15 @@ function buildBanquette(root: THREE.Group, tx: Textures): void {
       bumpMap: map,
       bumpScale: bump,
     });
-  const roll = fabric(C.velvet, tx.velvetDiff, C.velvetSheen, 0.92, 0.12);
-  const cream = fabric(C.seat, tx.seatDiff, 0xffffff, 0.55, 0.5);
+  const roll = fabric(C.velvet, tx.velvetDiff, C.velvetSheen, 0.85, 0.3);
+  roll.bumpMap = tx.velvetNap;
+  roll.sheenRoughness = 0.5;
+  const cream = fabric(C.seat, tx.seatDiff, 0xffffff, 0.55, 0.25);
   cream.sheen = 0.7;
   // flat parts (no shading colours): the cream plinth and its piping
   const creamFlat = new THREE.MeshPhysicalMaterial({ color: C.seat, map: tx.seatDiff, roughness: 0.55, sheen: 0.7, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xffffff) });
   const button = plain(C.seatButton, 0.6);
   const foot = plain(C.foot, 0.3, 0.55);
-  const deep = new THREE.MeshStandardMaterial({ color: C.velvetDeep, roughness: 0.95 });
   const seatDepth = b.seatX1 - b.seatX0;
 
   // cream plinth: a real box with soft edges, piped where the seat meets it, on short chrome feet
@@ -330,7 +426,7 @@ function buildBanquette(root: THREE.Group, tx: Textures): void {
   const cols = 3;
   const rows = Math.round(len / (seatDepth / cols));
   const th = b.seatTop - 0.4;
-  const seat = padMesh(root, pad(seatDepth + 0.004, th, len - 0.004, { n: 8, segs: [cols * 6, 3, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.016, tile: b.tile.seat }), cream, (b.seatX0 + b.seatX1) / 2, cy, 0.4 + th / 2);
+  const seat = padMesh(root, pad(seatDepth + 0.004, th, len - 0.004, { n: 8, segs: [cols * 6, 3, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.009, tile: b.tile.seat }), cream, (b.seatX0 + b.seatX1) / 2, cy, 0.4 + th / 2);
   seat.rotation.y = Math.PI;
   for (let i = 1; i < cols; i++) {
     for (let j = 1; j < rows; j++) {
@@ -341,156 +437,33 @@ function buildBanquette(root: THREE.Group, tx: Textures): void {
     }
   }
 
-  // back: a dark core, then fat padded cushions side by side (touching, creased between), leaning back a little
+  // back: fat upholstered channels side by side (touching, creased between), leaning back a little
   const backH = b.backTop - b.seatTop;
   const bx = (b.seatX1 + b.sideX) / 2;
   const bd = b.sideX - b.seatX1;
-  dbox(root, bd * 0.7, len - 0.01, backH * 0.9, bx + 0.02, cy, b.seatTop + backH * 0.45, deep, 0.03);
   const rw = len / b.rolls;
-  const rh = backH + 0.03;
-  const cushion = pad(bd, rh, rw + 0.012, { n: 7, segs: [10, 18, 10], bulge: 0.04, lip: 0.05, tile: b.tile.velvet });
+  const rh = backH + 0.02;
   for (let i = 0; i < b.rolls; i++) {
-    const m = padMesh(root, cushion, roll, bx, b.y0 + rw * (i + 0.5), b.seatTop + rh / 2 - 0.02);
+    const m = padMesh(root, tube(rw, rh, bd * 1.02, { ...b.tube, tile: b.tile.velvet, seed: i + 1 }), roll, bx, b.y0 + rw * (i + 0.5), b.seatTop - 0.02);
     m.rotation.z = b.lean;
+    m.receiveShadow = false; // touching channels would speckle each other with shadow acne
   }
-  // the two end faces of the module: a flat padded panel leaning like the back
-  const endPad = pad(bd + 0.02, rh, 0.06, { n: 4, segs: [6, 12, 2], bulge: 0, lip: 0, tile: b.tile.velvet });
-  for (const ey of [b.y0 - 0.02, b.y1 + 0.02]) {
-    padMesh(root, endPad, roll, bx, ey, b.seatTop + rh / 2 - 0.02).rotation.z = b.lean;
-  }
+  // the two end faces of the module: a flat padded slab with the same profile as the channels
+  [b.y0 - 0.025, b.y1 + 0.025].forEach((ey, i) => {
+    padMesh(root, tube(0.05, rh, bd * 1.02, { ...b.tube, n: 6, tile: b.tile.velvet, seed: 20 + i }), roll, bx, ey, b.seatTop - 0.02).rotation.z = b.lean;
+  });
 }
 
-/** Behind the banquette: a second banquette with its small table, and the window seat under the arched window. */
-function buildBehind(root: THREE.Group, tx: Textures): void {
-  const B = stage.behind;
-  const far = new THREE.Group();
-  far.position.x = -B.sofaDx;
-  buildBanquette(far, tx);
-  root.add(far);
-
-  const wood = surface(tx.tableDiff, tx.tableNor, 0.6, 0.6, stage.tile.table, C.tableTint, { rough: 0.38, normal: 0.5, clearcoat: 0.7 });
-  const black = plain(C.black, 0.38);
-  const t = B.table;
-  dcyl(root, t.r, 0.03, t.x, t.y, t.h - 0.015, wood, 40);
-  dcyl(root, 0.03, t.h - 0.03, t.x, t.y, (t.h - 0.03) / 2, black, 12);
-  dcyl(root, 0.2, 0.015, t.x, t.y, 0.0075, black, 24);
-
-  // window seat
-  const ws = B.seat;
-  const w = B.window;
-  const cream = new THREE.MeshStandardMaterial({ color: C.seat, roughness: 0.6 });
-  dbox(root, ws.depth, ws.y1 - ws.y0, ws.h, ws.x, (ws.y0 + ws.y1) / 2, ws.h / 2, cream, 0.03);
-  for (const p of B.pillows) {
-    const m = dbox(root, 0.1, 0.28, 0.28, R.xMax - 0.1, p.y, ws.h + 0.15, new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.85 }), 0.05);
-    m.rotation.z = -0.15;
-  }
-
-  // arched window on the end wall: bright outside (sky and trees), white frame and bars
-  const H = w.z1 - w.z0;
-  const shape = new THREE.Shape();
-  shape.moveTo(-w.w / 2, 0);
-  shape.lineTo(w.w / 2, 0);
-  shape.lineTo(w.w / 2, H - w.w / 2);
-  shape.absarc(0, H - w.w / 2, w.w / 2, 0, Math.PI, false);
-  shape.closePath();
-  const sky = paintTexture(8, 128, (c) => {
-    const g = c.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, C.windowSky);
-    g.addColorStop(0.55, C.windowSky);
-    g.addColorStop(0.75, C.windowTree);
-    g.addColorStop(1, C.windowTreeDeep);
-    c.fillStyle = g;
-    c.fillRect(0, 0, 8, 128);
-  });
-  sky.repeat.set(1 / w.w, 1 / H);
-  sky.offset.set(0.5, 0);
-  const holder = new THREE.Group();
-  holder.rotation.y = Math.PI / 2;
-  holder.position.copy(d(R.xMax - 0.005, w.y, w.z0));
-  holder.add(new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshBasicMaterial({ map: sky })));
-  const ring = new THREE.Mesh(new THREE.RingGeometry(w.w / 2 - w.bar, w.w / 2, 32, 1, 0, Math.PI), plain(C.windowFrame, 0.6));
-  ring.position.set(0, H - w.w / 2, 0.004);
-  holder.add(ring);
-  root.add(holder);
-  const frame = plain(C.windowFrame, 0.6);
-  const bar = (sy: number, sz: number, y: number, z: number) => dbox(root, 0.03, sy, sz, R.xMax - 0.015, y, z, frame);
-  const straight = H - w.w / 2;
-  bar(w.bar, straight, w.y - w.w / 2 + w.bar / 2, w.z0 + straight / 2);
-  bar(w.bar, straight, w.y + w.w / 2 - w.bar / 2, w.z0 + straight / 2);
-  for (const k of [-1 / 6, 1 / 6]) bar(w.bar * 0.7, H - w.bar, w.y + k * w.w, w.z0 + (H - w.bar) / 2);
-  for (const k of [0.03, 0.3, 0.52, 0.74, 0.97]) bar(w.w, w.bar * 0.7, w.y, w.z0 + k * straight);
-  // an open shutter leaning on the right side, white pilasters framing the alcove and a lintel beam
-  const shutter = dbox(root, 0.025, 0.42, straight * 0.95, R.xMax - 0.07, w.y + w.w / 2 + 0.2, w.z0 + straight / 2, frame, 0.004);
-  shutter.rotation.x = 0.0;
-  for (const py of B.pilasters) dbox(root, 0.07, 0.14, R.height, R.xMax - 0.035, py, R.height / 2, plain(C.pilaster, 0.85));
-  dbox(root, 0.1, B.pilasters[1]! - B.pilasters[0]! + 0.14, 0.18, R.xMax - 0.05, (B.pilasters[0]! + B.pilasters[1]!) / 2, R.height - 0.09, plain(C.pilaster, 0.85));
-
-  // lit round sign: brown ring, warm cream face, brand in green, "Cafe" in script
-  const sg = B.sign;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 512;
-  const c = cv.getContext('2d');
-  if (c) {
-    c.fillStyle = C.signRing;
-    c.beginPath();
-    c.arc(256, 256, 250, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = C.signFace;
-    c.beginPath();
-    c.arc(256, 256, 226, 0, Math.PI * 2);
-    c.fill();
-    c.textAlign = 'center';
-    c.fillStyle = C.signBrand;
-    c.font = `700 74px ${stage.paper.fontSans}`;
-    c.fillText(S.stage.sign.brand, 256, 150);
-    c.strokeStyle = C.signBrand;
-    c.lineWidth = 9;
-    for (const cx of [212, 300]) {
-      c.beginPath();
-      c.moveTo(cx - 44, 190);
-      c.lineTo(cx + 44, 190);
-      c.lineTo(cx + 32, 262);
-      c.quadraticCurveTo(cx, 284, cx - 32, 262);
-      c.closePath();
-      c.stroke();
-    }
-    c.fillStyle = C.signScript;
-    c.font = `italic 700 108px ${stage.paper.fontScript}`;
-    c.fillText(S.stage.sign.script, 256, 395);
-  }
-  const signTex = new THREE.CanvasTexture(cv);
-  signTex.colorSpace = THREE.SRGBColorSpace;
-  signTex.anisotropy = 8;
-  const sign = new THREE.Mesh(new THREE.CircleGeometry(sg.r, 48), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }));
-  sign.rotation.y = Math.PI / 2;
-  sign.position.copy(d(R.xMax - 0.012, sg.y, sg.z));
-  root.add(sign);
-
-  // menu board: a black ledge and a line of dark capitals for every drink
-  const lines = S.stage.menuBoard;
-  const bd = B.board;
-  const mc = document.createElement('canvas');
-  mc.width = 512;
-  mc.height = 640;
-  const m2 = mc.getContext('2d');
-  if (m2) {
-    m2.fillStyle = C.boardInk;
-    m2.strokeStyle = C.boardInk;
-    m2.textAlign = 'left';
-    m2.font = `600 36px ${stage.paper.fontSans}`;
-    const step = 640 / lines.length;
-    lines.forEach((t, i) => {
-      m2.fillText(t, 40, step * (i + 0.72));
-      m2.fillRect(20, step * (i + 0.86), 480, 7);
-    });
-  }
-  const boardTex = new THREE.CanvasTexture(mc);
-  boardTex.colorSpace = THREE.SRGBColorSpace;
-  boardTex.anisotropy = 8;
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(bd.w, bd.h), new THREE.MeshBasicMaterial({ map: boardTex, transparent: true, depthWrite: false }));
-  board.rotation.y = Math.PI / 2;
-  board.position.copy(d(R.xMax - 0.01, bd.y, bd.z));
-  root.add(board);
+/**
+ * What is behind the banquette is the cafe itself: a photo of the far wall (arched window, round sign,
+ * menu board, the other banquette, pendant lamps) hung on the end wall, unlit so it keeps its own light.
+ */
+function buildBackdrop(root: THREE.Group, tx: Textures): void {
+  const B = stage.backdrop;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(B.width, B.height), new THREE.MeshBasicMaterial({ map: tx.backdrop, toneMapped: false }));
+  m.rotation.y = Math.PI / 2;
+  m.position.copy(d(R.xMax - 0.004, B.y, B.height / 2));
+  root.add(m);
 }
 
 function buildTable(root: THREE.Group, tx: Textures): void {
@@ -661,20 +634,6 @@ function buildLamp(root: THREE.Group): Lamp {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), glow(C.bulb));
   bulb.position.copy(d(lx, ly, lz + 0.08));
   root.add(bulb);
-  for (const l of stage.behind.bells) {
-    const bell = new THREE.Mesh(
-      new THREE.LatheGeometry([[0.17, 0], [0.165, 0.04], [0.13, 0.15], [0.085, 0.25], [0.045, 0.31], [0.03, 0.33]].map(([x, y]) => new THREE.Vector2(x, y)), 36),
-      new THREE.MeshStandardMaterial({ map: weave, color: C.bell, emissive: l.glow ? C.bellGlow : 0x000000, emissiveIntensity: l.glow ? 0.9 : 0, roughness: 0.95, side: THREE.DoubleSide }),
-    );
-    bell.scale.setScalar(l.scale);
-    bell.position.copy(d(...l.pos));
-    root.add(bell);
-    const h = R.height - l.pos[2] - 0.33 * l.scale;
-    dcyl(root, 0.0018, h, l.pos[0], l.pos[1], l.pos[2] + 0.33 * l.scale + h / 2, plain(C.wire, 0.5), 8);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), glow(C.bulb));
-    bulb.position.copy(d(l.pos[0], l.pos[1], l.pos[2] + 0.07 * l.scale));
-    root.add(bulb);
-  }
   const light = new THREE.PointLight(C.lampLight, stage.light.lamp.intensity, stage.light.lamp.distance, stage.light.lamp.decay);
   light.position.copy(d(lx, ly, lz - 0.02));
   root.add(light);
@@ -685,7 +644,7 @@ export function buildRoom(root: THREE.Group, tx: Textures): Lamp {
   buildShell(root, tx);
   buildPillars(root);
   buildBanquette(root, tx);
-  buildBehind(root, tx);
+  buildBackdrop(root, tx);
   buildTable(root, tx);
   buildShelf(root);
   buildMap(root, tx);

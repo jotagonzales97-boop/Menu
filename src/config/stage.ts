@@ -21,26 +21,13 @@ export const stage = {
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
     /** The banquette: sage velvet back (its sheen is the lighter green), cream tufted seat, chrome feet. */
     velvet: 0xeaf0ec,
-    velvetDeep: 0x7a825c,
     /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
     shade: { mid: '#ffffff', edge: '#aaaaaa', foot: '#b8b8b8', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#a2a2a2', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.22)', tuftLight: 'rgba(255,255,255,0.2)', tuftDark: 'rgba(0,0,0,0.2)' },
     velvetSheen: 0xc4cc9c,
     seat: 0xd3cfc3,
     seatButton: 0xa59d8c,
     foot: 0xe4e4e8,
-    windowFrame: 0xdfe3e6,
-    pilaster: 0xe6e6e2,
-    bell: 0x4b3827,
-    bellGlow: 0xffa24d,
     bauble: 0xc8453b,
-    signRing: '#6b3a22',
-    signFace: '#fbf0d8',
-    signBrand: '#3f8f5b',
-    signScript: '#8a4b2a',
-    boardInk: '#141211',
-    windowSky: '#f4f9ff',
-    windowTree: '#9dbb7c',
-    windowTreeDeep: '#6f9456',
     /** Sugar jar (black ceramic, bamboo lid, steel spoon) and napkin holder. */
     jar: 0x131315,
     lid: 0xd6a15c,
@@ -105,7 +92,10 @@ export const stage = {
     y1: 1.65,
     seatX0: -0.26, // seat front
     seatX1: 0.2, // seat back / start of the channelled back
-    rolls: 8,
+    /** Channels of the back: about 15 cm each, like the real ones (the seat cells are the same width). */
+    rolls: 11,
+    /** Shape of one channel (see `tube` in room.ts). */
+    tube: { n: 3.2, crown: 0.22, taper: 0.8, flare: 0.12, flareAt: 0.16, cap: 0.17, capN: 2.5, corner: 0.09, foot: 0.08 },
     seatTop: 0.47,
     backTop: 1.0,
     /** How far the back leans away from the table (radians). */
@@ -114,28 +104,11 @@ export const stage = {
     tile: { velvet: 0.3, seat: 0.3 },
   },
 
-  /** The top is a rounded rectangle: square at the wall end, both corners at the aisle end rounded by `corner`. */
-  /** What stands behind the banquette (like the cafe's far end): a second banquette and small table, then a window with a seat. */
-  behind: {
-    sofaDx: 1.55,
-    table: { x: 0.95, y: 0.85, r: 0.3, h: 0.74 },
-    window: { y: 1.0, w: 1.15, z0: 0.5, z1: 2.7, bar: 0.035 },
-    /** The lit round sign and the menu board on the end wall, right of the window. */
-    sign: { y: 2.5, z: 2.45, r: 0.33 },
-    board: { y: 2.5, z: 1.55, w: 0.8, h: 1.0 },
-    pilasters: [0.2, 1.8],
-    seat: { x: 2.75, y0: 0.35, y1: 1.65, depth: 0.5, h: 0.4 },
-    pillows: [
-      { y: 0.6, color: 0xb8352f },
-      { y: 0.95, color: 0x41628c },
-      { y: 1.3, color: 0xe4dac2 },
-    ],
-    /** Woven bell pendants; the small one glows. */
-    bells: [
-      { pos: [1.15, 0.85, 2.15] as Vec3, scale: 1.0, glow: false },
-      { pos: [2.1, 1.05, 2.3] as Vec3, scale: 0.7, glow: true },
-    ],
-  },
+  /**
+   * The far wall of the cafe is a photo of the real place (measured on the photo: 150 px per metre), hung on the end wall:
+   * `y` is the design y of its centre, `width` and `height` its size in metres (it runs floor to ceiling).
+   */
+  backdrop: { y: 1.635, width: 3.07, height: 3.6 },
 
   table: { length: 1.3, width: 0.8, y0: 0.12, x1: -0.33, corner: 0.24, thick: 0.034 },
 
