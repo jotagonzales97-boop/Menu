@@ -50,7 +50,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const count = useSignal(0);
   const order = useSignal<OrderSummary | null>(null);
   const rect = useSignal<{ x: number; y: number; w: number; h: number } | null>(null);
-  const settled = useSignal(false);
+  const settled = useSignal<PanelId | null>(null);
   const orderGlow = useSignal(false);
   const fly = useRef<HTMLDivElement>(null);
   const glowTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -106,10 +106,11 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     const id = focus.value;
     if (!id || !isOpen) {
       rect.value = null;
-      settled.value = false;
+      settled.value = null;
       return;
     }
-    settled.value = false;
+    settled.value = null;
+    rect.value = null;
     let raf = 0;
     let still = 0;
     let prev = '';
@@ -121,7 +122,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         still = 0;
         rect.value = r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) } : null;
       } else still++;
-      if (still > 10) settled.value = true;
+      if (still > 10) settled.value = id;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -196,7 +197,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
             })}
           </nav>
           {rect.value && order.value && focus.value && (
-            <div class="stage__panel" data-on={settled.value ? '' : undefined} style={{ left: `${rect.value.x}px`, top: `${rect.value.y}px`, width: `${rect.value.w}px`, height: `${rect.value.h}px` }}>
+            <div class="stage__panel" data-on={settled.value === focus.value ? '' : undefined} style={{ left: `${rect.value.x}px`, top: `${rect.value.y}px`, width: `${rect.value.w}px`, height: `${rect.value.h}px` }}>
               {focus.value === 'index' && (
                 <MenuPanel summary={order.value} onChange={(id, d) => world.current?.changeOrder(id, d)} onFly={flyToOrder} onEdit={() => world.current?.focusPanel('centre')} />
               )}

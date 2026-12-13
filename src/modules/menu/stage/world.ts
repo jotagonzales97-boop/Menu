@@ -335,9 +335,11 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       if (pts.length === 0) return null;
       const xs = pts.map((p) => ((p.x + 1) / 2) * view.w);
       const ys = pts.map((p) => ((1 - p.y) / 2) * view.h);
-      const x0 = Math.max(0, Math.min(...xs));
+      // corners are [front-left, front-right, back-left, back-right]; seen from an angle the sheet is a trapezoid,
+      // so take the rectangle inside it: a layer of HTML never sticks out past the paper
+      const x0 = Math.max(0, xs[0]!, xs[2]!);
       const y0 = Math.max(0, Math.min(...ys));
-      const x1 = Math.min(view.w, Math.max(...xs));
+      const x1 = Math.min(view.w, xs[1]!, xs[3]!);
       const y1 = Math.min(view.h, Math.max(...ys));
       return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
     },
