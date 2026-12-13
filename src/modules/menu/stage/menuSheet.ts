@@ -85,12 +85,8 @@ export function createMenuSheet(): MenuSheet {
     c.lineWidth = 9;
     ink.rr(c, 16, 16, pn.canvas.width - 32, pn.canvas.height - 32, 30);
     c.stroke();
-    // the real content is an HTML layer over the sheet once the camera has arrived; the paper only shows its title
-    c.font = `800 ${Math.round(pn.canvas.width * 0.075)}px ${P.font}`;
-    c.fillStyle = P.panelInk;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(title, pn.canvas.width / 2, pn.canvas.width * 0.12);
+    // the content is a transparent HTML layer printed over this blank sheet once the camera has arrived
+    void title;
     pn.regions = [];
   };
   const paintIndex = (pn: Panel): void => frame(pn, S.stage.sheet.index);
