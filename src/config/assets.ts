@@ -13,6 +13,7 @@ import stageWallNor from '../assets/stage/wall-nor.webp';
 import stageTableDiff from '../assets/stage/table-diff.webp';
 import stageTableNor from '../assets/stage/table-nor.webp';
 import stageMapDiff from '../assets/stage/map-diff.webp';
+import stageChalkboard from '../assets/stage/chalkboard.webp';
 import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandTable from '../assets/brand/table.webp';
@@ -37,7 +38,7 @@ export const assets = {
     photos: { espresso: photoEspresso, latte: photoLatte, capuchino: photoCapuchino, mocaccino: photoMocaccino, helado: photoHelado } as Record<string, string>,
   },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
-  stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff },
+  stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, chalkboard: stageChalkboard },
 } as const;
 
 /** Picture for a menu product: a bundled photo key, a full URL, or the placeholder when empty. */

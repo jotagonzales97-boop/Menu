@@ -44,6 +44,9 @@ export const theme = {
     /** Quiet pill over the 3D stage. */
     stagePill: 'rgba(47, 90, 68, 0.9)',
     onStagePill: '#F6EAD0',
+    /** Chalk on the blackboard footer bar: icons (active) and quieter icons. */
+    chalk: '#F3EEE0',
+    chalkSoft: '#B8B2A2',
   },
   font: {
     body: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",

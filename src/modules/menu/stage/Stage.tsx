@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
-import { productImage } from '@/config/assets';
+import { assets, productImage } from '@/config/assets';
 import { S } from '@/config/strings';
 import { menu } from '../state';
 import { Cart } from './Cart';
@@ -138,7 +138,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
       {ready.value && (
         <>
           <div class="stage__fly-layer" ref={fly} aria-hidden="true" />
-          <nav class="stage__bar" aria-label={S.stage.nav.label}>
+          <nav class="stage__bar" aria-label={S.stage.nav.label} style={{ borderImageSource: `url(${assets.stage.chalkboard})` }}>
             {(['index', 'centre', 'order'] as const).map((id) => {
               const active = id === 'order' ? cartOpen.value : focus.value === id;
               return (

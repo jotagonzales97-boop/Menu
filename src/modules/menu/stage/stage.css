@@ -62,8 +62,11 @@
   display: flex;
   align-items: stretch;
   justify-content: space-around;
-  background: var(--color-paper);
-  border-top: 1px solid var(--color-line);
+  box-sizing: border-box;
+  /* the blackboard picture: its wooden frame becomes the border, the chalk stretches (source set inline) */
+  border: 5px solid transparent;
+  border-image-slice: 17 fill;
+  border-image-repeat: stretch;
 }
 
 .stage__tab {
@@ -73,7 +76,7 @@
   place-items: center;
   border: 0;
   background: transparent;
-  color: var(--color-ink-soft);
+  color: var(--color-chalk-soft);
 }
 
 .stage__tab svg {
@@ -81,7 +84,7 @@
 }
 
 .stage__tab[aria-pressed='true'] {
-  color: var(--color-ink);
+  color: var(--color-chalk);
 }
 
 .stage__tab[aria-pressed='true'] svg {
