@@ -106,6 +106,17 @@ export function sheet(o: SheetOptions): THREE.Group {
 
 // ---------------------------------------------------------------------------- drawing helpers
 
+/** Fills the rectangle with a picture scaled to cover it (centred, cropped); `fallback` colour if it is missing. */
+export function paintCover(c: CanvasRenderingContext2D, img: HTMLImageElement | null, w: number, h: number, fallback: string): void {
+  c.fillStyle = fallback;
+  c.fillRect(0, 0, w, h);
+  if (!img) return;
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const sw = w / s;
+  const sh = h / s;
+  c.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, w, h);
+}
+
 export const ink = {
   ell(c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry = rx): void {
     c.beginPath();

@@ -5,7 +5,7 @@ import { S } from '@/config/strings';
 import { toRad, window01 } from '@/core/orbit';
 import type { MenuData } from '@/core/menu/types';
 import { createMenuSheet, type OrderSummary, type PanelId, type SheetHit } from './menuSheet';
-import { ink, leafRing, rng, sheet } from './paper';
+import { ink, leafRing, paintCover, rng, sheet } from './paper';
 import { createShowcase } from './showcase';
 
 const P = stage.paper;
@@ -54,6 +54,8 @@ export interface CoverArt {
   logo: HTMLImageElement | null;
   beans: HTMLImageElement | null;
   backdrop: HTMLImageElement | null;
+  /** Marble paper of the cover frame and the menu sheets. */
+  marble: HTMLImageElement | null;
 }
 
 const loadImage = (src: string): Promise<HTMLImageElement | null> =>
@@ -65,12 +67,13 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
   });
 
 export async function loadCoverArt(): Promise<CoverArt> {
-  const [logo, beans, backdrop] = await Promise.all([
+  const [logo, beans, backdrop, marble] = await Promise.all([
     loadImage(assets.brand.logo),
     loadImage(assets.brand.beans),
     loadImage(assets.brand.backdrop),
+    loadImage(assets.brand.marble),
   ]);
-  return { logo, beans, backdrop };
+  return { logo, beans, backdrop, marble };
 }
 
 /** A picture as a paper sheet of the given size (card units). */
@@ -181,8 +184,7 @@ function buildCoverOutside(art: CoverArt): THREE.Group {
         h: H,
         edge: P.edge,
         draw(c, w, h) {
-          c.fillStyle = P.cream;
-          c.fillRect(0, 0, w, h);
+          paintCover(c, art.marble, w, h, P.cream);
           c.globalCompositeOperation = 'destination-out';
           ink.ell(c, WIN.cx, WIN.cy, WIN.rx + 14, WIN.ry + 14);
           c.fill();
@@ -379,7 +381,7 @@ export function createCard(art: CoverArt): Card {
   hinge.add(leaf);
   root.add(hinge);
 
-  const menuSheet = createMenuSheet();
+  const menuSheet = createMenuSheet(art.marble);
   root.add(menuSheet.group);
 
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W, H, 1.6), new THREE.MeshBasicMaterial({ visible: false }));

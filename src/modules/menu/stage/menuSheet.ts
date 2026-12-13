@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { stage } from '@/config/stage';
 import { changeQty, emptyOrder, orderCount, type Order } from '@/core/menu/order';
 import type { MenuData } from '@/core/menu/types';
-import { ink, paperSettings } from './paper';
+import { ink, paintCover, paperSettings } from './paper';
 
 const P = stage.paper;
 const PN = stage.card.panels;
@@ -71,14 +71,13 @@ export interface MenuSheet {
  * chosen product; the index folds out to its left and the order to its right. Each is painted on a
  * canvas with code; taps are matched against the buttons drawn on it.
  */
-export function createMenuSheet(): MenuSheet {
+export function createMenuSheet(marble: HTMLImageElement | null = null): MenuSheet {
   const st = { menu: null as MenuData | null, productId: '', order: emptyOrder as Order };
 
   const frame = (pn: Panel): void => {
     const c = pn.ctx;
     c.clearRect(0, 0, pn.canvas.width, pn.canvas.height);
-    c.fillStyle = P.cream;
-    c.fillRect(0, 0, pn.canvas.width, pn.canvas.height);
+    paintCover(c, marble, pn.canvas.width, pn.canvas.height, P.cream);
     c.strokeStyle = P.panelMargin;
     c.lineWidth = 9;
     ink.rr(c, 16, 16, pn.canvas.width - 32, pn.canvas.height - 32, 30);
@@ -107,11 +106,11 @@ export function createMenuSheet(): MenuSheet {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = paperSettings.anisotropy;
     const geo = new THREE.PlaneGeometry(w, d);
-    const face = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88 }));
+    const face = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.62 }));
     face.position.set(flatOffset, 0, 0.012);
     face.receiveShadow = true;
     face.castShadow = true;
-    const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: P.cream, roughness: 0.9, side: THREE.BackSide }));
+    const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.BackSide }));
     back.position.set(flatOffset, 0, 0);
     back.receiveShadow = true;
     const pivot = new THREE.Group();

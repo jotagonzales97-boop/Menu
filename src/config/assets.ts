@@ -20,6 +20,7 @@ import stageChalkboard from '../assets/stage/chalkboard.webp';
 import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandBeans from '../assets/brand/beans.webp';
+import brandMarble from '../assets/brand/marble.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
 import photoEspresso from '../assets/product/espresso.webp';
 import photoLatte from '../assets/product/latte.webp';
@@ -39,7 +40,7 @@ import photoPanini from '../assets/product/panini.webp';
 
 export const assets = {
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
-  brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop },
+  brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop, marble: brandMarble },
   /** Payment QR image (a real one goes here when the cafe has it); empty = not configured yet. */
   payment: { qr: '' as string },
   product: {
