@@ -22,13 +22,14 @@ export interface WorldEvents {
   /** How many items are in the order now. */
   onOrder(count: number): void;
   /** A product was just added from its sheet (so the page can fly it to the order button). */
-  onAdd(productId: string, x: number, y: number): void;
 }
 
 export interface World {
   setOpen(open: boolean): void;
   /** Zoom on a panel, or back to the whole card with null. */
   focusPanel(panel: PanelId | null): void;
+  /** Where a sheet is on the canvas right now (CSS px), so a layer of HTML can sit exactly on it. */
+  panelRect(panel: PanelId): { x: number; y: number; w: number; h: number } | null;
   /** Opens the payment screen for the current order. */
   requestPay(): void;
   /** The order as it is now, and a way to change one quantity (the order drawer uses both). */
@@ -69,7 +70,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   buildProps(root);
 
   // ------------------------------------------------------------------ the card on the table
-  const card = createCard(coverArt, { onPay: (o) => events.onPay(o) });
+  const card = createCard(coverArt);
   const spot = onTable(stage.card.f, stage.card.t);
   const unit = stage.card.unit;
   card.root.scale.setScalar(unit);
@@ -303,17 +304,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       if (hit === 'card' && s.target === 0) api.setOpen(true);
       // plain paper: look at that panel closely, tap it again to come back
       if (typeof hit === 'object' && hit) {
-        // middle sheet: first tap looks at it, the next ones step in a little / back out (never away)
-        if (hit.paper === 'centre' && focusNow === 'centre') focusOn('detail');
-        else if (hit.paper === 'centre' && focusNow === 'detail') focusOn('centre');
-        else focusOn(focusNow === hit.paper ? null : hit.paper);
-      }
-      // + on the index: the picture flies off to the order; the pencil: look at the order sheet
-      if (hit === 'button') {
-        events.onOrder(card.orderCount());
-        const intent = card.takeIntent();
-        if (intent.edit) focusOn('centre');
-        else if (intent.add) events.onAdd(intent.add, e.clientX - r.left, e.clientY - r.top);
+        focusOn(focusNow === hit.paper ? null : hit.paper);
       }
       wake();
     }
@@ -337,6 +328,19 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
 
   const api: World = {
     focusPanel: focusOn,
+    panelRect(panel) {
+      root.updateMatrixWorld(true);
+      camera.updateMatrixWorld(true);
+      const pts = card.framePoints('read', panel).map((v) => card.root.localToWorld(v.clone()).project(camera));
+      if (pts.length === 0) return null;
+      const xs = pts.map((p) => ((p.x + 1) / 2) * view.w);
+      const ys = pts.map((p) => ((1 - p.y) / 2) * view.h);
+      const x0 = Math.max(0, Math.min(...xs));
+      const y0 = Math.max(0, Math.min(...ys));
+      const x1 = Math.min(view.w, Math.max(...xs));
+      const y1 = Math.min(view.h, Math.max(...ys));
+      return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+    },
     setMenu: (menu) => {
       card.setMenu(menu);
       wake();

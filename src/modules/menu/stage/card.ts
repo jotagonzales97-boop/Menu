@@ -34,8 +34,6 @@ export interface Card {
   selectedId(): string;
   orderCount(): number;
   summary(): OrderSummary;
-  /** What the last tap asked for: a product added from the index, or "edit my order" (read once). */
-  takeIntent(): { add: string; edit: boolean };
   /** Points (card units, local axes) the camera must keep on screen. */
   framePoints(mode: 'closed' | 'open' | 'read' | 'product', panel?: PanelId): THREE.Vector3[];
 }
@@ -342,7 +340,7 @@ function buildPage(): THREE.Group {
   });
 }
 
-export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void }): Card {
+export function createCard(art: CoverArt): Card {
   const root = new THREE.Group();
   const hingeY = H / 2;
   const lidZ = 0.34;
@@ -375,7 +373,7 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
   hinge.add(leaf);
   root.add(hinge);
 
-  const menuSheet = createMenuSheet(() => undefined, events.onPay);
+  const menuSheet = createMenuSheet();
   root.add(menuSheet.group);
 
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W, H, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
@@ -398,7 +396,6 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     selectedId: () => menuSheet.selectedId(),
     orderCount: () => menuSheet.orderCount(),
     summary: () => menuSheet.summary(),
-    takeIntent: () => menuSheet.takeIntent(),
     tap(ray, focus): SheetHit | 'card' {
       const hitSheet = menuSheet.tap(ray, focus);
       if (hitSheet) return hitSheet;

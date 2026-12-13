@@ -279,7 +279,7 @@ export const stage = {
     skyWarm: '#fff6dc',
     meadowDot: '#8fc49a',
     slab: ['#2f6b4a', '#f2f0ea', '#2f6b4a'],
-    font: "'Lato', 'Trebuchet MS', system-ui, sans-serif",
+    font: "'Poppins', 'Lato', 'Trebuchet MS', system-ui, sans-serif",
     fontSans: "'Lato', 'Trebuchet MS', system-ui, sans-serif",
     /** Calligraphy on the wall (Edwardian Script in the Blender render). */
     fontScript: "'Segoe Script', 'Snell Roundhand', 'Brush Script MT', cursive",

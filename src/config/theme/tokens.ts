@@ -20,11 +20,11 @@ export const theme = {
     /** Secondary text. */
     inkSoft: '#6E5848',
     /** Brand highlight (buttons, active tab). */
-    accent: '#3E7B3A',
+    accent: '#489860',
     /** Text/icons drawn on top of `accent`. */
     onAccent: '#FFFFFF',
     /** Warm secondary highlight (wood, prices). */
-    warm: '#B5651D',
+    warm: '#8F4300',
     /** Thin separators and notebook rules. */
     line: '#E2D6BF',
     /** Dim layer behind full-screen surfaces. */
@@ -49,7 +49,9 @@ export const theme = {
     chalkSoft: '#B8B2A2',
   },
   font: {
-    body: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    body: "'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    /** Titles and names: the heavy rounded sans of the owner's menu. */
+    heading: "'Poppins', 'Lato', system-ui, sans-serif",
     /** Handwritten feel for titles; swap for a self-hosted woff2 later. */
     display: "'Segoe Script', 'Snell Roundhand', 'Brush Script MT', cursive",
   },
