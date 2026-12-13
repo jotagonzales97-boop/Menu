@@ -20,14 +20,14 @@ export const stage = {
     tableTint: [0.95, 0.5, 0.24] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
     /** The banquette: sage velvet back (its sheen is the lighter green), cream tufted seat, chrome feet. */
-    velvet: 0x768d4f,
-    velvetDeep: 0x6b8048,
+    velvet: 0xeaf0ec,
+    velvetDeep: 0x7a825c,
     /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
     shade: { mid: '#ffffff', edge: '#aaaaaa', foot: '#b8b8b8', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#a2a2a2', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.22)', tuftLight: 'rgba(255,255,255,0.2)', tuftDark: 'rgba(0,0,0,0.2)' },
-    velvetSheen: 0xcfe0a4,
-    seat: 0xbdbaa8,
-    seatButton: 0xbdb394,
-    foot: 0xd8d8dc,
+    velvetSheen: 0xc4cc9c,
+    seat: 0xd3cfc3,
+    seatButton: 0xa59d8c,
+    foot: 0xe4e4e8,
     windowFrame: 0xdfe3e6,
     pilaster: 0xe6e6e2,
     bell: 0x4b3827,
@@ -110,6 +110,8 @@ export const stage = {
     backTop: 1.0,
     /** How far the back leans away from the table (radians). */
     lean: 0.17,
+    /** Metres of upholstery per repeat of the photo-made velvet and seat textures (made from the cafe's own sofa photos). */
+    tile: { velvet: 0.3, seat: 0.3 },
   },
 
   /** The top is a rounded rectangle: square at the wall end, both corners at the aisle end rounded by `corner`. */

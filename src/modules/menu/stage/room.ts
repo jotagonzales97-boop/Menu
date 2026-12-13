@@ -21,6 +21,8 @@ export interface Textures {
   tableDiff: THREE.Texture;
   tableNor: THREE.Texture;
   mapDiff: THREE.Texture;
+  velvetDiff: THREE.Texture;
+  seatDiff: THREE.Texture;
 }
 
 export async function loadTextures(anisotropy: number): Promise<Textures> {
@@ -33,7 +35,7 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     t.anisotropy = anisotropy;
     return t;
   };
-  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff] = await Promise.all([
+  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, velvetDiff, seatDiff] = await Promise.all([
     load(a.floorDiff, true),
     load(a.floorNor, false),
     load(a.wallDiff, true),
@@ -41,8 +43,10 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     load(a.tableDiff, true),
     load(a.tableNor, false),
     load(a.mapDiff, true),
+    load(a.velvetDiff, true),
+    load(a.seatDiff, true),
   ]);
-  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff };
+  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, velvetDiff, seatDiff };
 }
 
 /** A tiled copy of a texture: `size` metres per repeat over a surface of `w` x `h` metres. */
@@ -186,25 +190,6 @@ function paintTexture(w: number, h: number, paint: (c: CanvasRenderingContext2D)
   return t;
 }
 
-const fuzzGrey = (v: number): string => `#${v.toString(16).padStart(2, '0').repeat(3)}`;
-
-/** Velvet pile: fine random strokes as a bump map. */
-function fuzzBump(): THREE.CanvasTexture {
-  const r = rng(11);
-  const t = paintTexture(128, 128, (c) => {
-    c.fillStyle = C.shade.fuzz;
-    c.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 1600; i++) {
-      const v = 120 + Math.floor(r() * 120);
-      c.fillStyle = fuzzGrey(v);
-      c.fillRect(r() * 128, r() * 128, 1 + r() * 3, 1 + r() * 2);
-    }
-  }, false);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(2, 3);
-  return t;
-}
-
 interface PadOptions {
   /** Squareness of the outline (2 = ellipse, large = box). */
   n: number;
@@ -215,21 +200,38 @@ interface PadOptions {
   /** Tufting: cells across (x) and along (z); `puff` is the height of each cell's crown, 0 = plain pad. */
   cells?: readonly [number, number];
   puff?: number;
+  /** Metres of fabric per repeat of the texture. */
+  tile: number;
+}
+
+/**
+ * Texture coordinates by box projection: every vertex takes the plane its face looks along (so the cloth
+ * keeps its scale on all faces), in metres divided by `tile`.
+ */
+function projectUV(geo: THREE.BufferGeometry, tile: number): void {
+  const pos = geo.getAttribute('position');
+  const nor = geo.getAttribute('normal');
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const ax = Math.abs(nor.getX(i));
+    const ay = Math.abs(nor.getY(i));
+    const az = Math.abs(nor.getZ(i));
+    const [u, v] = ax >= ay && ax >= az ? [pos.getZ(i), pos.getY(i)] : ay >= az ? [pos.getX(i), pos.getZ(i)] : [pos.getX(i), pos.getY(i)];
+    uv.set([u / tile, v / tile], i * 2);
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
 
 /**
  * A soft padded block: a subdivided box pulled into a rounded "squircle", with a domed front, a lip at the
  * foot, optional tufting (cells that crown between pinched seams) and darker vertex colours where the
  * fabric folds. Local axes: x toward the viewer (front), y up, z along the banquette.
+ * Faces keep their own vertices (so the cloth can be projected per face); normals are smoothed across them.
  */
 function pad(sx: number, sy: number, sz: number, o: PadOptions): THREE.BufferGeometry {
-  let g: THREE.BufferGeometry = new THREE.BoxGeometry(2, 2, 2, o.segs[0], o.segs[1], o.segs[2]);
-  g.deleteAttribute('normal');
-  g.deleteAttribute('uv');
-  g = mergeVertices(g);
+  const g = new THREE.BoxGeometry(2, 2, 2, o.segs[0], o.segs[1], o.segs[2]);
   const pos = g.getAttribute('position');
   const col = new Float32Array(pos.count * 3);
-  const uv = new Float32Array(pos.count * 2);
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
@@ -244,20 +246,35 @@ function pad(sx: number, sy: number, sz: number, o: PadOptions): THREE.BufferGeo
       // crown between seams on the top face; fades out down the sides
       const fx = ((x + 1) / 2) * o.cells[0];
       const fz = ((z + 1) / 2) * o.cells[1];
-      const crown = Math.pow(Math.sin(Math.PI * (fx - Math.floor(fx))) * Math.sin(Math.PI * (fz - Math.floor(fz))), 0.55);
+      const crown = Math.pow(Math.sin(Math.PI * (fx - Math.floor(fx))) * Math.sin(Math.PI * (fz - Math.floor(fz))), 0.4);
       const top = Math.max(0, (y - 0.4) / 0.6);
       y += (o.puff / (sy / 2)) * crown * top;
-      shade -= 0.2 * (1 - crown) * top;
+      shade -= 0.24 * (1 - crown) * top;
     }
     const front = Math.max(0, x);
     x += front * (o.bulge / (sx / 2)) * (1 - z * z) * (1 - y * y * 0.8) + front * (o.lip / (sx / 2)) * Math.pow(Math.max(0, -y), 2);
     pos.setXYZ(i, (x * sx) / 2, (y * sy) / 2, (z * sz) / 2);
     col.set([shade, shade, shade], i * 3);
-    uv.set([(z + 1) / 2, (y + 1) / 2], i * 2);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.computeVertexNormals();
+  // smooth normals: computed on a welded copy, then handed back to the per-face vertices that share a spot
+  const welded = new THREE.BufferGeometry();
+  welded.setAttribute('position', pos.clone());
+  welded.setIndex(g.getIndex());
+  const merged = mergeVertices(welded, 1e-4);
+  merged.computeVertexNormals();
+  const mp = merged.getAttribute('position');
+  const mn = merged.getAttribute('normal');
+  const key = (px: number, py: number, pz: number): string => `${Math.round(px * 1e4)}|${Math.round(py * 1e4)}|${Math.round(pz * 1e4)}`;
+  const at = new Map<string, number>();
+  for (let j = 0; j < mp.count; j++) at.set(key(mp.getX(j), mp.getY(j), mp.getZ(j)), j);
+  const normals = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const j = at.get(key(pos.getX(i), pos.getY(i), pos.getZ(i)));
+    if (j !== undefined) normals.set([mn.getX(j), mn.getY(j), mn.getZ(j)], i * 3);
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  projectUV(g, o.tile);
   return g;
 }
 
@@ -270,69 +287,74 @@ const padMesh = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.M
   return m;
 };
 
-function buildBanquette(root: THREE.Group): void {
+function buildBanquette(root: THREE.Group, tx: Textures): void {
   const b = stage.banquette;
   const len = b.y1 - b.y0;
   const cy = (b.y0 + b.y1) / 2;
-  const fabric = (color: number) =>
+  // the cloth comes from photos of the cafe's own sofa: sage velvet and cream linen
+  const fabric = (color: number, map: THREE.Texture, sheen: number, rough: number, bump: number) =>
     new THREE.MeshPhysicalMaterial({
       color,
+      map,
       vertexColors: true,
-      roughness: 0.92,
+      roughness: rough,
       sheen: 1,
       sheenRoughness: 0.35,
-      sheenColor: new THREE.Color(C.velvetSheen),
-      bumpMap: fuzzBump(),
-      bumpScale: 0.6,
+      sheenColor: new THREE.Color(sheen),
+      bumpMap: map,
+      bumpScale: bump,
     });
-  const roll = fabric(C.velvet);
-  const cream = fabric(C.seat);
-  cream.sheenColor.set(0xffffff);
-  cream.roughness = 0.55;
+  const roll = fabric(C.velvet, tx.velvetDiff, C.velvetSheen, 0.92, 0.12);
+  const cream = fabric(C.seat, tx.seatDiff, 0xffffff, 0.55, 0.5);
   cream.sheen = 0.7;
+  // flat parts (no shading colours): the cream plinth and its piping
+  const creamFlat = new THREE.MeshPhysicalMaterial({ color: C.seat, map: tx.seatDiff, roughness: 0.55, sheen: 0.7, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xffffff) });
   const button = plain(C.seatButton, 0.6);
-  const foot = plain(C.foot, 0.15, 1);
+  const foot = plain(C.foot, 0.3, 0.55);
   const deep = new THREE.MeshStandardMaterial({ color: C.velvetDeep, roughness: 0.95 });
   const seatDepth = b.seatX1 - b.seatX0;
 
-  // cream plinth with short chrome feet
-  const plinth = padMesh(root, pad(b.sideX - b.seatX0, 0.36, len, { n: 9, segs: [8, 8, 24], bulge: 0.012, lip: 0, cells: [1, 4], puff: 0.006 }), cream, (b.seatX0 + b.sideX) / 2, cy, 0.23);
-  plinth.rotation.y = Math.PI;
-  dbox(root, seatDepth + 0.03, len + 0.004, 0.012, (b.seatX0 + b.seatX1) / 2 - 0.015, cy, 0.4, plain(C.seat, 0.6), 0.005); // piping where seat meets plinth
+  // cream plinth: a real box with soft edges, piped where the seat meets it, on short chrome feet
+  const plinth = dbox(root, b.sideX - b.seatX0, len, 0.36, (b.seatX0 + b.sideX) / 2, cy, 0.23, creamFlat, 0.016);
+  plinth.geometry = plinth.geometry.clone();
+  projectUV(plinth.geometry, b.tile.seat);
+  const piping = dbox(root, seatDepth + 0.006, len + 0.006, 0.01, (b.seatX0 + b.seatX1) / 2, cy, 0.4, creamFlat, 0.004);
+  piping.geometry = piping.geometry.clone();
+  projectUV(piping.geometry, b.tile.seat);
   for (const fx of [b.seatX0 + 0.07, b.sideX - 0.07]) for (const fy of [b.y0 + 0.08, b.y1 - 0.08]) {
     dcyl(root, 0.024, 0.05, fx, fy, 0.025, foot, 16);
     dcyl(root, 0.03, 0.012, fx, fy, 0.006, foot, 16);
   }
 
-  // tufted seat cushion: cells crown between pinched seams, a button at every crossing
+  // tufted seat cushion: square cells (as in the real one) crown between pinched seams, a button at every crossing
   const cols = 3;
-  const rows = Math.round(len / 0.21);
+  const rows = Math.round(len / (seatDepth / cols));
   const th = b.seatTop - 0.4;
-  const seat = padMesh(root, pad(seatDepth + 0.03, th, len - 0.004, { n: 5, segs: [cols * 6, 3, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.024 }), cream, (b.seatX0 + b.seatX1) / 2 - 0.015, cy, 0.4 + th / 2);
+  const seat = padMesh(root, pad(seatDepth + 0.004, th, len - 0.004, { n: 8, segs: [cols * 6, 3, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.016, tile: b.tile.seat }), cream, (b.seatX0 + b.seatX1) / 2, cy, 0.4 + th / 2);
   seat.rotation.y = Math.PI;
   for (let i = 1; i < cols; i++) {
     for (let j = 1; j < rows; j++) {
-      const bm = new THREE.Mesh(new THREE.SphereGeometry(0.01, 10, 6), button);
+      const bm = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 6), button);
       bm.scale.y = 0.5;
       bm.position.copy(d(b.seatX0 + (seatDepth * i) / cols, b.y0 + 0.005 + ((len - 0.01) * j) / rows, b.seatTop - 0.003));
       root.add(bm);
     }
   }
 
-  // back: a dark core, then 8 fat padded cushions side by side, leaning back a little
+  // back: a dark core, then fat padded cushions side by side (touching, creased between), leaning back a little
   const backH = b.backTop - b.seatTop;
   const bx = (b.seatX1 + b.sideX) / 2;
   const bd = b.sideX - b.seatX1;
   dbox(root, bd * 0.7, len - 0.01, backH * 0.9, bx + 0.02, cy, b.seatTop + backH * 0.45, deep, 0.03);
   const rw = len / b.rolls;
   const rh = backH + 0.03;
-  const cushion = pad(bd, rh, rw + 0.002, { n: 7, segs: [10, 18, 10], bulge: 0.04, lip: 0.05 });
+  const cushion = pad(bd, rh, rw + 0.012, { n: 7, segs: [10, 18, 10], bulge: 0.04, lip: 0.05, tile: b.tile.velvet });
   for (let i = 0; i < b.rolls; i++) {
     const m = padMesh(root, cushion, roll, bx, b.y0 + rw * (i + 0.5), b.seatTop + rh / 2 - 0.02);
     m.rotation.z = b.lean;
   }
   // the two end faces of the module: a flat padded panel leaning like the back
-  const endPad = pad(bd + 0.02, rh, 0.06, { n: 4, segs: [6, 12, 2], bulge: 0, lip: 0 });
+  const endPad = pad(bd + 0.02, rh, 0.06, { n: 4, segs: [6, 12, 2], bulge: 0, lip: 0, tile: b.tile.velvet });
   for (const ey of [b.y0 - 0.02, b.y1 + 0.02]) {
     padMesh(root, endPad, roll, bx, ey, b.seatTop + rh / 2 - 0.02).rotation.z = b.lean;
   }
@@ -343,7 +365,7 @@ function buildBehind(root: THREE.Group, tx: Textures): void {
   const B = stage.behind;
   const far = new THREE.Group();
   far.position.x = -B.sofaDx;
-  buildBanquette(far);
+  buildBanquette(far, tx);
   root.add(far);
 
   const wood = surface(tx.tableDiff, tx.tableNor, 0.6, 0.6, stage.tile.table, C.tableTint, { rough: 0.38, normal: 0.5, clearcoat: 0.7 });
@@ -662,7 +684,7 @@ function buildLamp(root: THREE.Group): Lamp {
 export function buildRoom(root: THREE.Group, tx: Textures): Lamp {
   buildShell(root, tx);
   buildPillars(root);
-  buildBanquette(root);
+  buildBanquette(root, tx);
   buildBehind(root, tx);
   buildTable(root, tx);
   buildShelf(root);
