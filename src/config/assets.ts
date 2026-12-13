@@ -5,7 +5,6 @@
  * `scene` is the Blender render shown as the menu entry; the notebook position on
  * top of it is configured in ./scene.ts.
  */
-import sceneBackground from '../assets/scene/scene-cafe.webp';
 import stageFloorDiff from '../assets/stage/floor-diff.webp';
 import stageFloorNor from '../assets/stage/floor-nor.webp';
 import stageWallDiff from '../assets/stage/wall-diff.webp';
@@ -37,7 +36,6 @@ import photoEsfirra2 from '../assets/product/esfirra2.webp';
 import photoPanini from '../assets/product/panini.webp';
 
 export const assets = {
-  scene: { background: sceneBackground },
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
   brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop },
   /** Payment QR image (a real one goes here when the cafe has it); empty = not configured yet. */

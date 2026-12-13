@@ -25,6 +25,8 @@ export const es = {
     canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería.',
     openCard: 'Abrir la tarjeta',
     closeCard: 'Cerrar',
+    unavailable: 'No pudimos cargar el menú en 3D.',
+    retry: 'Reintentar',
     nav: { label: 'Navegación' },
     menu: {
       title: 'Menú',
@@ -89,8 +91,6 @@ export const es = {
       note: 'Muestra esta factura en caja para completar el pago',
       newOrder: 'Nuevo pedido',
     },
-    sign: { brand: 'ME GUSTA', script: 'Café' },
-    menuBoard: ['ESPRESSO', 'CORTADO', 'CAPPUCCINO', 'LATTE', 'AMERICANO', 'MOCCA', 'COLD BREW', 'AFFOGATO', 'FRAPPE'],
     wallText: ['Aquí los Idiomas se mezclan', 'las Culturas se abrazan,', 'y el Café nos conecta.'],
     card: {
       cover: 'MENÚ',

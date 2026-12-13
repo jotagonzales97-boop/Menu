@@ -51,34 +51,41 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   useEffect(() => {
     let dead = false;
     let w: World | null = null;
+    // creating the 3D world can fail now and then (a texture that did not arrive, a busy GPU): try again before giving up
     (async () => {
-      try {
-        const mod = await import('./world');
-        const el = canvas.current;
-        if (dead || !el) return;
-        w = await mod.createWorld(el, {
-          onState: (s) => (state.value = s),
-          onOrder: (n) => {
-            count.value = n;
-            if (w) order.value = w.summary();
-          },
-          onGuide: (f, g) => {
-            focus.value = f;
-            glow.value = g;
-          },
-        });
-        if (dead) {
-          w.dispose();
+      for (let attempt = 0; attempt < 4 && !dead; attempt++) {
+        try {
+          const mod = await import('./world');
+          const el = canvas.current;
+          if (dead || !el) return;
+          w = await mod.createWorld(el, {
+            onState: (s) => (state.value = s),
+            onOrder: (n) => {
+              count.value = n;
+              if (w) order.value = w.summary();
+            },
+            onGuide: (f, g) => {
+              focus.value = f;
+              glow.value = g;
+            },
+          });
+          if (dead) {
+            w.dispose();
+            return;
+          }
+          world.current = w;
+          w.setMenu(menu.value);
+          order.value = w.summary();
+          ready.value = true;
+          onStatus('ready');
           return;
+        } catch (err) {
+          console.warn('3D stage failed to start', attempt, err);
+          w = null;
+          await new Promise((r) => setTimeout(r, 900));
         }
-        world.current = w;
-        w.setMenu(menu.value);
-        order.value = w.summary();
-        ready.value = true;
-        onStatus('ready');
-      } catch {
-        if (!dead) onStatus('failed');
       }
+      if (!dead) onStatus('failed');
     })();
     return () => {
       dead = true;
