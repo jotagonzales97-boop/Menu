@@ -15,13 +15,10 @@ export type StageState = 'closed' | 'opening' | 'open' | 'closing';
 
 export interface WorldEvents {
   onState(state: StageState): void;
-  /** The visitor pressed Pay on the order panel. */
-  onPay(order: OrderSummary): void;
   /** Which panel the camera is zoomed on and which one glows as the next step. */
   onGuide(focus: PanelId | null, glow: PanelId | null): void;
   /** How many items are in the order now. */
   onOrder(count: number): void;
-  /** A product was just added from its sheet (so the page can fly it to the order button). */
 }
 
 export interface World {
@@ -30,8 +27,8 @@ export interface World {
   focusPanel(panel: PanelId | null): void;
   /** Where a sheet is on the canvas right now (CSS px), so a layer of HTML can sit exactly on it. */
   panelRect(panel: PanelId): { x: number; y: number; w: number; h: number } | null;
-  /** Opens the payment screen for the current order. */
-  requestPay(): void;
+  /** The standing page of the card shows these product pictures (image keys). */
+  showProducts(keys: string[]): void;
   /** The order as it is now, and a way to change one quantity (the order drawer uses both). */
   summary(): OrderSummary;
   changeOrder(id: string, delta: number): void;
@@ -125,7 +122,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
    * wanted margin, for the current aspect ratio. This is what keeps the card from being cut off
    * on phones, tall windows and desktop alike.
    */
-  const fitPose = (cfg: { elevationDeg: number; azimuthDeg: number; margin: number; shiftY: number; fill?: boolean; anchorBottom?: boolean }, local: THREE.Vector3[]): Pose => {
+  const fitPose = (cfg: { elevationDeg: number; azimuthDeg: number; margin: number; shiftY: number; fill?: boolean; cover?: boolean; anchorBottom?: boolean }, local: THREE.Vector3[]): Pose => {
     const az = toRad(cfg.azimuthDeg);
     const el = toRad(cfg.elevationDeg);
     const pts = local.map((v) => card.root.localToWorld(v.clone()));
@@ -133,7 +130,7 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     const probe = new THREE.PerspectiveCamera(CAM.fov, view.w / view.h, 0.01, 50);
     const tanHalf = Math.tan(toRad(CAM.fov) / 2);
     // tall phone screens are width-limited: let the card use almost the full width (height keeps its margin)
-    const marginX = cfg.margin * (view.w / view.h < 0.85 && !cfg.fill ? 1.12 : 1);
+    const marginX = cfg.margin * (view.w / view.h < 0.85 && !cfg.fill && !cfg.cover ? 1.12 : 1);
     const marginY = cfg.margin;
     let dist = 1.5;
     for (let i = 0; i < 18; i++) {
@@ -155,7 +152,8 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       const fx = (maxX - minX) / 2 / marginX;
       const fy = (maxY - minY) / 2 / marginY;
       // fill: the height always fits (nothing cut top or bottom); the width may crop up to 5% so no table shows at the sides
-      dist = clamp(dist * (cfg.fill ? Math.max(fy, fx * 0.95) : Math.max(fx, fy)), 0.25, 8);
+      // cover: the sheet is bigger than the screen on both axes, so no table shows around it
+      dist = clamp(dist * (cfg.cover ? Math.min(fy, fx) : cfg.fill ? Math.max(fy, fx * 0.95) : Math.max(fx, fy)), 0.25, 8);
       const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0);
       const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
       tgt.addScaledVector(right, ((minX + maxX) / 2) * dist * tanHalf * probe.aspect);
@@ -272,7 +270,13 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     placeCamera();
     renderer.render(scene, camera);
 
-    if (s.p !== s.target || s.r !== s.rt || (s.rt > 0 && readPose !== null && s.focus !== null && poses !== null && Math.abs(readPose.dist - poses.read[s.focus].dist) > 1e-3) || guide !== null) wake();
+    // keep animating while the close-up pose is still travelling to its panel (distance, angles or target)
+    const travelling = ((): boolean => {
+      if (s.rt === 0 || !readPose || !s.focus || !poses) return false;
+      const goal = poses.read[s.focus];
+      return Math.abs(readPose.dist - goal.dist) > 1e-3 || Math.abs(readPose.az - goal.az) > 1e-4 || Math.abs(readPose.el - goal.el) > 1e-4 || readPose.tgt.distanceTo(goal.tgt) > 1e-3;
+    })();
+    if (s.p !== s.target || s.r !== s.rt || travelling || guide !== null) wake();
   };
 
   function wake(): void {
@@ -347,7 +351,10 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       card.setMenu(menu);
       wake();
     },
-    requestPay: () => events.onPay(card.summary()),
+    showProducts: (keys) => {
+      card.showProducts(keys);
+      wake();
+    },
     summary: () => card.summary(),
     changeOrder: (id, delta) => {
       card.adjust(id, delta);

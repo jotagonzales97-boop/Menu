@@ -1,5 +1,6 @@
+import { cartTotal, customOf, emptyCustoms, extraLines, lineTotal, type Customs, type ExtraLine } from './custom';
 import type { Cents, MenuData } from './types';
-import { orderTotal, type Order } from './order';
+import type { Order } from './order';
 
 export type PayMethod = 'qr' | 'card' | 'cash';
 
@@ -8,6 +9,10 @@ export interface ReceiptLine {
   name: string;
   qty: number;
   unit: Cents;
+  extras: ExtraLine[];
+  /** The visitor's note for this product ("" when none). */
+  note: string;
+  /** Product times quantity plus its extras. */
   total: Cents;
 }
 
@@ -18,6 +23,8 @@ export interface Receipt {
   method: PayMethod;
   currency: string;
   lines: ReceiptLine[];
+  /** The note for the whole order ("" when none). */
+  note: string;
   total: Cents;
 }
 
@@ -27,14 +34,16 @@ export function receiptNumber(now: number): string {
 }
 
 /**
- * The receipt of an order: only available products are billed, in menu order, and the total
+ * The invoice of an order: only available products are billed, in menu order, and the total
  * always equals the sum of the lines (so it matches what the visitor saw).
  */
-export function buildReceipt(menu: MenuData, order: Order, method: PayMethod, now: number): Receipt {
+export function buildReceipt(menu: MenuData, order: Order, method: PayMethod, now: number, customs: Customs = emptyCustoms, note = ''): Receipt {
   const lines: ReceiptLine[] = [];
   for (const p of menu.products) {
     const qty = order.get(p.id);
-    if (qty && p.available) lines.push({ id: p.id, name: p.name, qty, unit: p.price, total: p.price * qty });
+    if (!qty || !p.available) continue;
+    const custom = customOf(customs, p.id);
+    lines.push({ id: p.id, name: p.name, qty, unit: p.price, extras: extraLines(p, custom), note: custom.note.trim(), total: lineTotal(p, qty, custom) });
   }
   return {
     number: receiptNumber(now),
@@ -42,6 +51,7 @@ export function buildReceipt(menu: MenuData, order: Order, method: PayMethod, no
     method,
     currency: menu.currency,
     lines,
-    total: orderTotal(menu, order),
+    note: note.trim(),
+    total: cartTotal(menu, order, customs),
   };
 }

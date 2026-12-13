@@ -179,7 +179,9 @@ export const stage = {
     /** Hanging plants: two copies side by side, each this size, hanging from `top` units up (the top of the page). */
     plants: { w: 4.9, h: 3.36, top: 7, lift: 0.65 },
     /** The menu panels in card units: the three sheets are `sheetDepth` long and unfold toward the visitor from the standing page (`centreDepth` from the card front); the index opens to the left and the order to the right. */
-    panels: { centreDepth: 6.4, sheetDepth: 15, sideDepth: 12, indexWidth: 6.9, orderWidth: 6.9, pxPerUnit: 180 },
+    panels: { centreDepth: 6.4, sheetDepth: 15, sideDepth: 12, indexWidth: 8, orderWidth: 8, pxPerUnit: 180 },
+    /** The standing page shows the photos of the cart as paper prints: canvas size, the box they fill (canvas px), how much of each cell the print takes, and a small tilt (rad). */
+    showcase: { canvasW: 1200, canvasH: 840, area: { x: 150, y: 90, w: 900, h: 620 }, fill: 0.92, tilt: 0.05 },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */
@@ -201,8 +203,8 @@ export const stage = {
     detail: { elevationDeg: 56, azimuthDeg: 0, margin: 0.86, shiftY: 0.02 },
     /** The product standing on the table (tap the photo). */
     product: { elevationDeg: 24, azimuthDeg: 0, margin: 0.55, shiftY: 0.0 },
-    /** Index / order panels filling the screen, seen almost straight down so the move ends looking like a flat page. */
-    read: { elevationDeg: 88, azimuthDeg: 0, margin: 1.03, shiftY: 0.0, fill: true, anchorBottom: true },
+    /** Menu / pay sheets covering the whole screen (no table around them), seen almost straight down so the move ends looking like a flat page. */
+    read: { elevationDeg: 88, azimuthDeg: 0, margin: 1.03, shiftY: 0.0, cover: true, anchorBottom: true },
     /** The camera is directed, never dragged: these only bound the poses. */
     minElevationDeg: 14,
     maxElevationDeg: 89,

@@ -1,7 +1,5 @@
 import * as THREE from 'three';
-import { productImage } from '@/config/assets';
 import { stage } from '@/config/stage';
-import { S } from '@/config/strings';
 import { changeQty, emptyOrder, orderCount, type Order } from '@/core/menu/order';
 import type { MenuData } from '@/core/menu/types';
 import { ink, paperSettings } from './paper';
@@ -76,7 +74,7 @@ export interface MenuSheet {
 export function createMenuSheet(): MenuSheet {
   const st = { menu: null as MenuData | null, productId: '', order: emptyOrder as Order };
 
-  const frame = (pn: Panel, title: string): void => {
+  const frame = (pn: Panel): void => {
     const c = pn.ctx;
     c.clearRect(0, 0, pn.canvas.width, pn.canvas.height);
     c.fillStyle = P.cream;
@@ -86,12 +84,11 @@ export function createMenuSheet(): MenuSheet {
     ink.rr(c, 16, 16, pn.canvas.width - 32, pn.canvas.height - 32, 30);
     c.stroke();
     // the content is a transparent HTML layer printed over this blank sheet once the camera has arrived
-    void title;
     pn.regions = [];
   };
-  const paintIndex = (pn: Panel): void => frame(pn, S.stage.sheet.index);
-  const paintCentre = (pn: Panel): void => frame(pn, S.stage.sheet.selection);
-  const paintOrder = (pn: Panel): void => frame(pn, S.stage.sheet.yourOrder);
+  const paintIndex = frame;
+  const paintCentre = frame;
+  const paintOrder = frame;
 
   /** The order as it is right now, for the payment screen. */
   function summary(): OrderSummary {
@@ -246,14 +243,4 @@ export function createMenuSheet(): MenuSheet {
       return [new THREE.Vector3(x0, y0, z), new THREE.Vector3(x1, y0, z), new THREE.Vector3(x0, y1, z), new THREE.Vector3(x1, y1, z)];
     },
   };
-}
-
-/** Loads a product picture; resolves null when it fails so the card keeps the previous one. */
-export function loadProductImage(key: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = productImage(key);
-  });
 }

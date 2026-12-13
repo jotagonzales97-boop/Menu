@@ -6,6 +6,7 @@ import { toRad, window01 } from '@/core/orbit';
 import type { MenuData } from '@/core/menu/types';
 import { createMenuSheet, type OrderSummary, type PanelId, type SheetHit } from './menuSheet';
 import { ink, leafRing, rng, sheet } from './paper';
+import { createShowcase } from './showcase';
 
 const P = stage.paper;
 const W = stage.card.width;
@@ -25,6 +26,8 @@ export interface Card {
   setMenu(menu: MenuData): void;
   /** Empties the order shown on the panels. */
   clearOrder(): void;
+  /** The standing page shows these product pictures (image keys), or nothing. */
+  showProducts(keys: string[]): void;
   adjust(id: string, delta: number): void;
   /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card';
@@ -369,7 +372,10 @@ export function createCard(art: CoverArt): Card {
   const inside = buildCoverInside(art);
   inside.rotation.x = Math.PI; // faces down; its top ends up upward once the cover stands
   inside.position.z = -0.02;
-  leaf.add(outside, inside);
+  const showcase = createShowcase();
+  showcase.mesh.rotation.x = Math.PI; // same side as the inside picture, just in front of it
+  showcase.mesh.position.z = -0.06;
+  leaf.add(outside, inside, showcase.mesh);
   hinge.add(leaf);
   root.add(hinge);
 
@@ -390,6 +396,7 @@ export function createCard(art: CoverArt): Card {
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
     clearOrder: () => menuSheet.clearOrder(),
+    showProducts: (keys) => void showcase.set(keys),
     adjust: (id, delta) => menuSheet.adjust(id, delta),
     setGuide: (id) => menuSheet.setGuide(id),
     pulse: (ms) => menuSheet.pulse(ms),

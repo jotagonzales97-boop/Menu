@@ -2,9 +2,13 @@ import { useEffect, useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { assets, productImage } from '@/config/assets';
 import { S } from '@/config/strings';
+import { cartTotal, changeExtra, dropCustom, emptyCustoms, setNote, type Customs } from '@/core/menu/custom';
+import { orderCount } from '@/core/menu/order';
+import { buildReceipt, type PayMethod, type Receipt } from '@/core/menu/receipt';
+import { money as formatMoney } from '@/shared/money';
 import { menu } from '../state';
-import { Checkout } from './Checkout';
-import { MenuPanel, OrderPanel, SelectionPanel } from './Panels';
+import { Invoice } from './Invoice';
+import { CartPanel, MenuPanel, PayPanel, type CartCtl } from './Panels';
 import type { OrderSummary, PanelId } from './menuSheet';
 import type { StageState, World } from './world';
 import '@fontsource/lato/latin-400.css';
@@ -14,26 +18,11 @@ import './stage.css';
 
 export type StageStatus = 'ready' | 'failed';
 
-/** Line icons for the bottom bar (drawn with the text colour): the list, an "i" in a circle, a shopping bag. */
-function NavIcon({ id }: { id: 'index' | 'centre' | 'order' }) {
-  return (
-    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      {id === 'index' && <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />}
-      {id === 'centre' && (
-        <>
-          <rect x="5" y="4.5" width="14" height="16" rx="2" />
-          <path d="M9 4.5V3.5h6v1M8.5 13l2.5 2.5 4.5-5" />
-        </>
-      )}
-      {id === 'order' && (
-        <>
-          <path d="M5.5 8.5h13l-1 11h-11z" />
-          <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" />
-        </>
-      )}
-    </svg>
-  );
-}
+const BackIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+);
 
 /**
  * The 3D table with the pop-up card. The heavy part (three.js + the scene) is a separate chunk
@@ -44,7 +33,6 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const world = useRef<World | null>(null);
   const ready = useSignal(false);
   const state = useSignal<StageState>('closed');
-  const paying = useSignal<OrderSummary | null>(null);
   const focus = useSignal<PanelId | null>(null);
   const glow = useSignal<PanelId | null>(null);
   const count = useSignal(0);
@@ -52,6 +40,11 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const rect = useSignal<{ x: number; y: number; w: number; h: number } | null>(null);
   const settled = useSignal<PanelId | null>(null);
   const orderGlow = useSignal(false);
+  const customs = useSignal<Customs>(emptyCustoms);
+  const orderNote = useSignal('');
+  const editing = useSignal<string | null>(null);
+  const method = useSignal<PayMethod | null>(null);
+  const invoice = useSignal<Receipt | null>(null);
   const fly = useRef<HTMLDivElement>(null);
   const glowTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -65,7 +58,6 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         if (dead || !el) return;
         w = await mod.createWorld(el, {
           onState: (s) => (state.value = s),
-          onPay: (o) => (paying.value = o),
           onOrder: (n) => {
             count.value = n;
             if (w) order.value = w.summary();
@@ -129,13 +121,13 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     return () => cancelAnimationFrame(raf);
   }, [focus.value, state.value]);
 
-  /** A little copy of the product flies from the + that was tapped to the middle tab of the bar, which then glows. */
+  /** A little copy of the product flies from the + that was tapped to the View cart button of the bar, which then glows. */
   function flyToOrder(id: string, source: HTMLElement): void {
     const sr = source.getBoundingClientRect();
     const x0 = sr.left + sr.width / 2;
     const y0 = sr.top + sr.height / 2;
     const p = menu.value.products.find((x) => x.id === id);
-    const target = document.querySelector('[data-nav="centre"]');
+    const target = document.querySelector('[data-nav="cart"]');
     const layer = fly.current;
     if (p && target && layer) {
       const to = target.getBoundingClientRect();
@@ -169,6 +161,79 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
 
   const isOpen = state.value === 'open' || state.value === 'opening';
 
+  // the cart sheet is the only place with an edit view; leaving it closes the edit
+  useEffect(() => {
+    if (focus.value !== 'centre') editing.value = null;
+  }, [focus.value]);
+
+  // the standing page of the card shows the photos of what is in the cart (only the product being edited while editing)
+  useEffect(() => {
+    const s = order.value;
+    if (!ready.value || !s?.menu) return;
+    const picked = s.menu.products.filter((p) => s.order.has(p.id) && (!editing.value || p.id === editing.value));
+    world.current?.showProducts(picked.map((p) => p.image));
+  }, [ready.value, order.value, editing.value]);
+
+  const change = (id: string, delta: number): void => {
+    const w = world.current;
+    if (!w) return;
+    w.changeOrder(id, delta);
+    if (!w.summary().order.has(id)) {
+      customs.value = dropCustom(customs.value, id);
+      if (editing.value === id) editing.value = null;
+    }
+  };
+
+  const cart: CartCtl = {
+    get customs() {
+      return customs.value;
+    },
+    get note() {
+      return orderNote.value;
+    },
+    get editing() {
+      return editing.value;
+    },
+    change,
+    edit: (id) => (editing.value = id),
+    extra: (id, name, d) => (customs.value = changeExtra(customs.value, id, name, d)),
+    productNote: (id, text) => (customs.value = setNote(customs.value, id, text)),
+    orderNote: (text) => (orderNote.value = text),
+    more: () => world.current?.focusPanel('index'),
+  };
+
+  const pay = (): void => {
+    const s = order.value;
+    if (!s?.menu || !method.value || orderCount(s.order) === 0) return;
+    invoice.value = buildReceipt(s.menu, s.order, method.value, Date.now(), customs.value, orderNote.value);
+  };
+
+  const newOrder = (): void => {
+    invoice.value = null;
+    customs.value = emptyCustoms;
+    orderNote.value = '';
+    method.value = null;
+    editing.value = null;
+    world.current?.clearOrder();
+    world.current?.focusPanel('index');
+  };
+
+  // the bar at the bottom follows the step: menu (price, count, View cart), cart (subtotal, Go pay), pay (total, Pay)
+  const step = focus.value === 'centre' ? 'cart' : focus.value === 'order' ? 'pay' : 'menu';
+  const sum = order.value;
+  const total = sum?.menu ? cartTotal(sum.menu, sum.order, customs.value) : 0;
+  const price = sum?.menu ? formatMoney(total, sum.menu.currency) : '';
+  const empty = count.value === 0;
+  const action =
+    step === 'menu'
+      ? { label: S.stage.bar.viewCart, off: empty, run: () => world.current?.focusPanel('centre'), nav: 'cart' }
+      : step === 'cart'
+        ? editing.value
+          ? { label: S.stage.bar.done, off: false, run: () => (editing.value = null), nav: 'done' }
+          : { label: S.stage.bar.goPay, off: empty, run: () => world.current?.focusPanel('order'), nav: 'pay' }
+        : { label: S.stage.bar.pay, off: empty || !method.value, run: pay, nav: 'confirm' };
+  const small = step === 'menu' ? S.stage.menu.in(count.value) : step === 'cart' ? S.stage.bar.subtotal : S.stage.bar.total;
+
   return (
     <div class="stage" data-ready={ready.value ? '' : undefined}>
       <canvas ref={canvas} class="stage__canvas" role="img" aria-label={S.stage.canvasLabel} />
@@ -176,53 +241,42 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         <>
           <div class="stage__fly-layer" ref={fly} aria-hidden="true" />
           <nav class="stage__bar" aria-label={S.stage.nav.label} style={{ borderImageSource: `url(${assets.stage.chalkboard})` }}>
-            {(['index', 'centre', 'order'] as const).map((id) => {
-              const active = focus.value === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  class="stage__tab"
-                  data-nav={id}
-                  disabled={!isOpen}
-                  aria-label={id === 'centre' ? S.stage.nav.info : S.stage.nav[id]}
-                  aria-pressed={active}
-                  data-glow={id === 'centre' && orderGlow.value ? '' : undefined}
-                  onClick={() => world.current?.focusPanel(id)}
-                >
-                  <NavIcon id={id} />
-                  {id === 'centre' && count.value > 0 && <span class="stage__badge">{count.value}</span>}
-                </button>
-              );
-            })}
+            {step === 'pay' && (
+              <button type="button" class="stage__back" aria-label={S.stage.bar.back} onClick={() => world.current?.focusPanel('centre')}>
+                <BackIcon />
+              </button>
+            )}
+            <div class="stage__sum">
+              {step === 'menu' && empty ? (
+                <span class="stage__hint">{S.stage.bar.pickHint}</span>
+              ) : (
+                <>
+                  <strong>{price}</strong>
+                  <small>{small}</small>
+                </>
+              )}
+            </div>
+            <button
+              type="button"
+              class="stage__go"
+              data-nav={action.nav}
+              disabled={!isOpen || action.off}
+              data-glow={step === 'menu' && orderGlow.value ? '' : undefined}
+              onClick={action.run}
+            >
+              {action.label}
+            </button>
           </nav>
-          {rect.value && order.value && focus.value && (
+          {rect.value && sum && focus.value && (
             <div class="stage__panel" data-on={settled.value === focus.value ? '' : undefined} style={{ left: `${rect.value.x}px`, top: `${rect.value.y}px`, width: `${rect.value.w}px`, height: `${rect.value.h}px` }}>
-              {focus.value === 'index' && (
-                <MenuPanel summary={order.value} onChange={(id, d) => world.current?.changeOrder(id, d)} onFly={flyToOrder} onEdit={() => world.current?.focusPanel('centre')} />
-              )}
-              {focus.value === 'centre' && <SelectionPanel summary={order.value} onChange={(id, d) => world.current?.changeOrder(id, d)} />}
-              {focus.value === 'order' && (
-                <OrderPanel
-                  summary={order.value}
-                  onChange={(id, d) => world.current?.changeOrder(id, d)}
-                  onPay={() => world.current?.requestPay()}
-                />
-              )}
+              {focus.value === 'index' && <MenuPanel summary={sum} onChange={change} onFly={flyToOrder} />}
+              {focus.value === 'centre' && <CartPanel summary={sum} ctl={cart} />}
+              {focus.value === 'order' && <PayPanel summary={sum} customs={customs.value} note={orderNote.value} method={method.value} onMethod={(m) => (method.value = m)} />}
             </div>
           )}
         </>
       )}
-      {paying.value && (
-        <Checkout
-          order={paying.value}
-          onClose={() => (paying.value = null)}
-          onDone={() => {
-            paying.value = null;
-            world.current?.clearOrder();
-          }}
-        />
-      )}
+      {invoice.value && <Invoice receipt={invoice.value} onDone={newOrder} />}
     </div>
   );
 }
