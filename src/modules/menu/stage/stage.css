@@ -176,8 +176,12 @@
 }
 
 /* ---- the sheets as HTML over the 3D paper ---- */
+/* Laid out flat, then bent by a matrix3d so it lies on the sheet the way the camera sees it. */
 .stage__panel {
   position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
   z-index: 2;
   opacity: 0;
   pointer-events: none;

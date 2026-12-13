@@ -37,7 +37,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const glow = useSignal<PanelId | null>(null);
   const count = useSignal(0);
   const order = useSignal<OrderSummary | null>(null);
-  const rect = useSignal<{ x: number; y: number; w: number; h: number } | null>(null);
+  const rect = useSignal<{ w: number; h: number; matrix: string } | null>(null);
   const settled = useSignal<PanelId | null>(null);
   const orderGlow = useSignal(false);
   const customs = useSignal<Customs>(emptyCustoms);
@@ -107,12 +107,12 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     let still = 0;
     let prev = '';
     const tick = (): void => {
-      const r = world.current?.panelRect(id) ?? null;
-      const key = r ? `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.w)},${Math.round(r.h)}` : '';
+      const r = world.current?.panelLayer(id) ?? null;
+      const key = r ? `${r.w},${r.h},${r.matrix}` : '';
       if (key !== prev) {
         prev = key;
         still = 0;
-        rect.value = r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) } : null;
+        rect.value = r;
       } else still++;
       if (still > 10) settled.value = id;
       raf = requestAnimationFrame(tick);
@@ -268,7 +268,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
             </button>
           </nav>
           {rect.value && sum && focus.value && (
-            <div class="stage__panel" data-on={settled.value === focus.value ? '' : undefined} style={{ left: `${rect.value.x}px`, top: `${rect.value.y}px`, width: `${rect.value.w}px`, height: `${rect.value.h}px` }}>
+            <div class="stage__panel" data-on={settled.value === focus.value ? '' : undefined} style={{ width: `${rect.value.w}px`, height: `${rect.value.h}px`, transform: rect.value.matrix }}>
               {focus.value === 'index' && <MenuPanel summary={sum} onChange={change} onFly={flyToOrder} />}
               {focus.value === 'centre' && <CartPanel summary={sum} ctl={cart} />}
               {focus.value === 'order' && <PayPanel summary={sum} customs={customs.value} note={orderNote.value} method={method.value} onMethod={(m) => (method.value = m)} />}

@@ -25,8 +25,12 @@ export interface World {
   setOpen(open: boolean): void;
   /** Zoom on a panel, or back to the whole card with null. */
   focusPanel(panel: PanelId | null): void;
-  /** Where a sheet is on the canvas right now (CSS px), so a layer of HTML can sit exactly on it. */
-  panelRect(panel: PanelId): { x: number; y: number; w: number; h: number } | null;
+  /**
+   * A layer of HTML that lies on a sheet exactly as the camera sees it: lay the content out in a
+   * `w` x `h` box (CSS px, transform-origin 0 0) and apply `matrix` (a CSS matrix3d) so it follows the
+   * sheet's perspective. The box covers the whole sheet, or the part of it that fits on screen.
+   */
+  panelLayer(panel: PanelId): { w: number; h: number; matrix: string } | null;
   /** The standing page of the card shows these product pictures (image keys). */
   showProducts(keys: string[]): void;
   /** The order as it is now, and a way to change one quantity (the order drawer uses both). */
@@ -332,20 +336,69 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
 
   const api: World = {
     focusPanel: focusOn,
-    panelRect(panel) {
+    panelLayer(panel) {
       root.updateMatrixWorld(true);
       camera.updateMatrixWorld(true);
-      const pts = card.framePoints('read', panel).map((v) => card.root.localToWorld(v.clone()).project(camera));
-      if (pts.length === 0) return null;
-      const xs = pts.map((p) => ((p.x + 1) / 2) * view.w);
-      const ys = pts.map((p) => ((1 - p.y) / 2) * view.h);
-      // corners are [front-left, front-right, back-left, back-right]; seen from an angle the sheet is a trapezoid,
-      // so take the rectangle inside it: a layer of HTML never sticks out past the paper
-      const x0 = Math.max(0, xs[0]!, xs[2]!);
-      const y0 = Math.max(0, Math.min(...ys));
-      const x1 = Math.min(view.w, xs[1]!, xs[3]!);
-      const y1 = Math.min(view.h, Math.max(...ys));
-      return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+      const [fl, fr, bl] = card.framePoints('read', panel);
+      const br = card.framePoints('read', panel)[3];
+      if (!fl || !fr || !bl || !br) return null;
+      const at = (u: number, v: number): THREE.Vector2 => {
+        // u across (0 = left), v from the near edge (0) to the far edge (1) of the sheet
+        const local = new THREE.Vector3(fl.x + (fr.x - fl.x) * u, fl.y + (bl.y - fl.y) * v, fl.z);
+        const p = card.root.localToWorld(local).project(camera);
+        return new THREE.Vector2(((p.x + 1) / 2) * view.w, ((1 - p.y) / 2) * view.h);
+      };
+      // shrink the area symmetrically across and from the edges that fall off screen, until the four corners are visible
+      let u0 = 0;
+      let u1 = 1;
+      let v0 = 0;
+      let v1 = 1;
+      const inside = (p: THREE.Vector2): boolean => p.x >= 0 && p.x <= view.w && p.y >= 0 && p.y <= view.h;
+      for (let i = 0; i < 300; i++) {
+        const nl = at(u0, v0);
+        const nr = at(u1, v0);
+        const fL = at(u0, v1);
+        const fR = at(u1, v1);
+        if (inside(nl) && inside(nr) && inside(fL) && inside(fR)) break;
+        if (!inside(nl) || !inside(nr)) {
+          if (nl.y > view.h || nr.y > view.h || nl.y < 0 || nr.y < 0) v0 = Math.min(v1 - 0.05, v0 + 0.01);
+          else {
+            u0 = Math.min(0.45, u0 + 0.01);
+            u1 = Math.max(0.55, u1 - 0.01);
+          }
+        }
+        if (!inside(fL) || !inside(fR)) {
+          if (fL.y < 0 || fR.y < 0 || fL.y > view.h || fR.y > view.h) v1 = Math.max(v0 + 0.05, v1 - 0.01);
+          else {
+            u0 = Math.min(0.45, u0 + 0.01);
+            u1 = Math.max(0.55, u1 - 0.01);
+          }
+        }
+      }
+      const tl = at(u0, v1);
+      const tr = at(u1, v1);
+      const brr = at(u1, v0);
+      const bll = at(u0, v0);
+      const du = (fr.x - fl.x) * (u1 - u0);
+      const dv = (bl.y - fl.y) * (v1 - v0);
+      const wBox = Math.max(120, Math.round(bll.distanceTo(brr)));
+      const hBox = Math.max(120, Math.round((wBox * dv) / du));
+      // homography from the box (0,0)-(w,h) to the sheet's quad on screen (Heckbert's unit-square solution)
+      const dx1 = tr.x - brr.x;
+      const dx2 = bll.x - brr.x;
+      const dx3 = tl.x - tr.x + brr.x - bll.x;
+      const dy1 = tr.y - brr.y;
+      const dy2 = bll.y - brr.y;
+      const dy3 = tl.y - tr.y + brr.y - bll.y;
+      const den = dx1 * dy2 - dy1 * dx2;
+      const g = den === 0 ? 0 : (dx3 * dy2 - dy3 * dx2) / den;
+      const h = den === 0 ? 0 : (dx1 * dy3 - dy1 * dx3) / den;
+      const a = tr.x - tl.x + g * tr.x;
+      const b = bll.x - tl.x + h * bll.x;
+      const d = tr.y - tl.y + g * tr.y;
+      const e = bll.y - tl.y + h * bll.y;
+      const m = [a / wBox, d / wBox, 0, g / wBox, b / hBox, e / hBox, 0, h / hBox, 0, 0, 1, 0, tl.x, tl.y, 0, 1];
+      return { w: wBox, h: hBox, matrix: `matrix3d(${m.map((n) => n.toFixed(6)).join(',')})` };
     },
     setMenu: (menu) => {
       card.setMenu(menu);
