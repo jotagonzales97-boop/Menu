@@ -51,7 +51,6 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const order = useSignal<OrderSummary | null>(null);
   const rect = useSignal<{ x: number; y: number; w: number; h: number } | null>(null);
   const settled = useSignal(false);
-  const jump = useSignal('');
   const orderGlow = useSignal(false);
   const fly = useRef<HTMLDivElement>(null);
   const glowTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -199,7 +198,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
           {rect.value && order.value && focus.value && (
             <div class="stage__panel" data-on={settled.value ? '' : undefined} style={{ left: `${rect.value.x}px`, top: `${rect.value.y}px`, width: `${rect.value.w}px`, height: `${rect.value.h}px` }}>
               {focus.value === 'index' && (
-                <MenuPanel summary={order.value} jump={jump} onChange={(id, d) => world.current?.changeOrder(id, d)} onFly={flyToOrder} onEdit={() => world.current?.focusPanel('centre')} />
+                <MenuPanel summary={order.value} onChange={(id, d) => world.current?.changeOrder(id, d)} onFly={flyToOrder} onEdit={() => world.current?.focusPanel('centre')} />
               )}
               {focus.value === 'centre' && <SelectionPanel summary={order.value} onChange={(id, d) => world.current?.changeOrder(id, d)} />}
               {focus.value === 'order' && (
@@ -207,10 +206,6 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
                   summary={order.value}
                   onChange={(id, d) => world.current?.changeOrder(id, d)}
                   onPay={() => world.current?.requestPay()}
-                  onPick={(cat) => {
-                    jump.value = cat;
-                    world.current?.focusPanel('index');
-                  }}
                 />
               )}
             </div>

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'preact/hooks';
-import { useSignal, type Signal } from '@preact/signals';
+import { useRef } from 'preact/hooks';
+import { useSignal } from '@preact/signals';
 import { productImage } from '@/config/assets';
 import { S } from '@/config/strings';
 import { MAX_QTY, orderCount, orderTotal, recommend } from '@/core/menu/order';
@@ -51,22 +51,19 @@ const SearchIcon = () => (
 );
 
 /** The menu: title, search, category chips, and one long list that scrolls. */
-export function MenuPanel({ summary, onChange, onFly, onEdit, jump }: { summary: OrderSummary; onChange: Change; onFly: (id: string, el: HTMLElement) => void; onEdit: () => void; jump: Signal<string> }) {
+export function MenuPanel({ summary, onChange, onFly, onEdit }: { summary: OrderSummary; onChange: Change; onFly: (id: string, el: HTMLElement) => void; onEdit: () => void }) {
   const { menu, order } = summary;
   const query = useSignal('');
   const active = useSignal('');
   const list = useRef<HTMLDivElement>(null);
+  const jumping = useRef(0);
   const go = (id: string): void => {
     const el = list.current?.querySelector<HTMLElement>(`[data-cat="${id}"]`);
-    if (el && list.current) list.current.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
+    if (!el || !list.current) return;
+    active.value = id;
+    jumping.current = performance.now() + 800; // the list passes other sections on its way: ignore them
+    list.current.scrollTo({ top: el.offsetTop, behavior: 'smooth' });
   };
-  useEffect(() => {
-    if (!jump.value) return;
-    const id = jump.value;
-    jump.value = '';
-    const t = setTimeout(() => go(id), 650);
-    return () => clearTimeout(t);
-  }, [jump.value]);
   if (!menu) return null;
   const q = norm(query.value.trim());
   const groups = menu.categories
@@ -77,7 +74,7 @@ export function MenuPanel({ summary, onChange, onFly, onEdit, jump }: { summary:
 
   const onScroll = (): void => {
     const box = list.current;
-    if (!box) return;
+    if (!box || performance.now() < jumping.current) return;
     let id = groups[0]?.c.id ?? '';
     box.querySelectorAll<HTMLElement>('[data-cat]').forEach((el) => {
       if (el.offsetTop <= box.scrollTop + 24) id = el.dataset.cat ?? id;
@@ -103,13 +100,7 @@ export function MenuPanel({ summary, onChange, onFly, onEdit, jump }: { summary:
             list.current?.scrollTo({ top: 0 });
           }} />
       </label>
-      <nav class="mp__cats" aria-label={S.stage.menu.title}>
-        {groups.map(({ c }) => (
-          <button key={c.id} type="button" class="mp__chip" aria-pressed={current?.c.id === c.id} onClick={() => go(c.id)}>
-            {c.name}
-          </button>
-        ))}
-      </nav>
+      <CategoryCarousel compact items={carouselItems(menu, groups.map((g) => g.c.id))} countLabel={S.stage.menu.unit} active={current?.c.id} onSelect={go} />
       {current && (
         <p class="mp__now">
           <strong>{current.c.name}</strong> · {S.stage.menu.in(current.items.length)}
@@ -181,8 +172,9 @@ export function SelectionPanel({ summary, onChange }: { summary: OrderSummary; o
   );
 }
 
-function carouselItems(menu: MenuData) {
+function carouselItems(menu: MenuData, only?: string[]) {
   return menu.categories
+    .filter((c) => !only || only.includes(c.id))
     .map((c) => {
       const items = menu.products.filter((p) => p.categoryId === c.id);
       return { id: c.id, name: c.name, count: items.length, img: productImage(items[0]?.image ?? '') };
@@ -191,7 +183,7 @@ function carouselItems(menu: MenuData) {
 }
 
 /** "Tu pedido": edit what you ordered, recommendations, total and pay; the category carousel sits in the background. */
-export function OrderPanel({ summary, onChange, onPay, onPick }: { summary: OrderSummary; onChange: Change; onPay: () => void; onPick: (cat: string) => void }) {
+export function OrderPanel({ summary, onChange, onPay }: { summary: OrderSummary; onChange: Change; onPay: () => void }) {
   const { menu, order } = summary;
   if (!menu) return null;
   const lines = menu.products.filter((p) => order.has(p.id));
@@ -247,7 +239,6 @@ export function OrderPanel({ summary, onChange, onPay, onPick }: { summary: Orde
           {S.stage.cart.pay}
         </button>
       </footer>
-      <CategoryCarousel items={carouselItems(menu)} countLabel={S.stage.menu.unit} onPick={onPick} />
     </section>
   );
 }

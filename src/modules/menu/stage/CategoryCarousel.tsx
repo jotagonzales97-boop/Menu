@@ -12,10 +12,32 @@ export interface CarouselItem {
  * curved on a circle, a counter that scrolls vertically, and a strip of vertical photos (the centre one
  * big, the others shrinking toward the sides). It drags, wheels and advances by itself.
  */
-export function CategoryCarousel({ items, countLabel, onPick }: { items: CarouselItem[]; countLabel: (n: number) => string; onPick: (id: string) => void }) {
+export function CategoryCarousel({
+  items,
+  countLabel,
+  onPick,
+  onSelect,
+  active,
+  compact = false,
+}: {
+  items: CarouselItem[];
+  countLabel: (n: number) => string;
+  /** The centre photo was tapped. */
+  onPick?: (id: string) => void;
+  /** The visitor moved the carousel and it stopped on this category. */
+  onSelect?: (id: string) => void;
+  /** Category to show in the centre (follows the list); moving to it does not fire `onSelect`. */
+  active?: string;
+  /** Small version for a menu header: no counter, no automatic advance. */
+  compact?: boolean;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const pick = useRef(onPick);
   pick.current = onPick;
+  const select = useRef(onSelect);
+  select.current = onSelect;
+  const ctl = useRef<{ goTo(i: number): void } | null>(null);
+  const ids = items.map((i) => i.id).join('|');
 
   useEffect(() => {
     const root = box.current;
@@ -43,6 +65,7 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
     let idleUntil = 0;
     let moved = false;
     let vis = true;
+    let announced = 0;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let W = 0;
     let Wc = 0;
@@ -66,7 +89,7 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
 
     function build(): void {
       const narrow = W < 600;
-      const fs = Math.max(26, Math.min(narrow ? 40 : 56, W * (narrow ? 0.085 : 0.05)));
+      const fs = compact ? Math.max(18, Math.min(26, W * 0.065)) : Math.max(26, Math.min(narrow ? 40 : 56, W * (narrow ? 0.085 : 0.05)));
       meas.style.fontSize = `${fs}px`;
       meas.innerHTML = '';
       names.forEach((b) => {
@@ -121,14 +144,14 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
       }
       const th = padTop + fs * 1.15;
       tick.style.top = `${th + 6}px`;
-      tbox.style.height = `${Math.round(th + 6 + LINE + 30)}px`;
+      tbox.style.height = compact ? `${Math.round(th + 12)}px` : `${Math.round(th + 6 + LINE + 30)}px`;
     }
 
     function size(): void {
       W = stage.clientWidth;
       if (W === 0) return;
       const narrow = W < 600;
-      Wc = narrow ? Math.min(W * 0.3, 140) : Math.min(W * 0.19, 250);
+      Wc = compact ? Math.min(W * 0.16, 62) : narrow ? Math.min(W * 0.3, 140) : Math.min(W * 0.19, 250);
       Hc = Wc / ASPECT;
       g = narrow ? 0.36 : 0.4;
       A = (Wc * g) / (2 * (1 - Math.exp(-g / 2)));
@@ -191,6 +214,14 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
       render();
       raf = pos !== target || drag ? requestAnimationFrame(loop) : 0;
     }
+    // tell the parent where the carousel came to rest (only when it is a new category)
+    const settle = (): void => {
+      const idx = ((Math.round(target) % n) + n) % n;
+      if (idx !== announced) {
+        announced = idx;
+        select.current?.(items[idx]!.id);
+      }
+    };
     const kick = (): void => {
       if (!raf) {
         last = performance.now();
@@ -198,25 +229,21 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
       }
     };
 
-    cards.forEach((c, i) =>
-      c.addEventListener(
-        'click',
-        () => {
-          if (moved) return;
-          const u = wrapN(i - pos);
-          if (Math.abs(u) > 0.3) {
-            target = Math.round(pos + u);
-            idleUntil = performance.now() + 5000;
-            kick();
-          } else pick.current(items[i]!.id);
-        },
-        sig,
-      ),
-    );
+    // a tap on a photo: the centre one is "picked", a side one comes to the centre
+    // (done on pointer-up because pointer capture sends the click to the strip, not to the photo)
+    const tapCard = (i: number): void => {
+      const u = wrapN(i - pos);
+      if (Math.abs(u) > 0.3) {
+        target = Math.round(pos + u);
+        idleUntil = performance.now() + 5000;
+        settle();
+        kick();
+      } else pick.current?.(items[i]!.id);
+    };
 
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((en) => (vis = en[0]!.isIntersecting)) : null;
     io?.observe(root);
-    const timer = reduce
+    const timer = reduce || compact
       ? 0
       : window.setInterval(() => {
           if (vis && !paused && !drag && !document.hidden && performance.now() > idleUntil) {
@@ -236,6 +263,7 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
       clearTimeout(wheelT);
       wheelT = window.setTimeout(() => {
         target = Math.round(target);
+        settle();
         kick();
       }, 180);
     };
@@ -277,14 +305,20 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
       target = st0 - dx / (Wc * 0.75);
       kick();
     };
-    const up = (): void => {
+    const up = (e: PointerEvent): void => {
       if (!drag) return;
       drag = false;
+      const hitCard = !moved && e.type === 'pointerup' ? document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.classList.contains('cc__card')) : undefined;
+      const tapped = hitCard ? cards.indexOf(hitCard as HTMLElement) : -1;
       stage.classList.remove('cc--drag');
       tbox.classList.remove('cc--drag');
-      target = Math.round(target + Math.max(-3, Math.min(3, vT * 0.22)));
-      idleUntil = performance.now() + 5000;
-      kick();
+      if (tapped >= 0) tapCard(tapped);
+      else {
+        target = Math.round(target + Math.max(-3, Math.min(3, vT * 0.22)));
+        idleUntil = performance.now() + 5000;
+        settle();
+        kick();
+      }
       setTimeout(() => (moved = false), 0);
     };
     for (const el of [stage, tbox]) {
@@ -293,6 +327,16 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
       el.addEventListener('pointerup', up, sig);
       el.addEventListener('pointercancel', up, sig);
     }
+    ctl.current = {
+      goTo(i: number): void {
+        announced = i;
+        const next = Math.round(pos + wrapN(i - pos));
+        if (next !== Math.round(target)) {
+          target = next;
+          kick();
+        }
+      },
+    };
     window.addEventListener('resize', size, sig);
     const ro = new ResizeObserver(size);
     ro.observe(stage);
@@ -308,10 +352,15 @@ export function CategoryCarousel({ items, countLabel, onPick }: { items: Carouse
       ro.disconnect();
       meas.remove();
     };
-  }, [items.length]);
+  }, [ids, compact]);
+
+  useEffect(() => {
+    const i = items.findIndex((c) => c.id === active);
+    if (i >= 0) ctl.current?.goTo(i);
+  }, [active, ids]);
 
   return (
-    <div class="cc" ref={box}>
+    <div class={compact ? 'cc cc--compact' : 'cc'} ref={box}>
       <div class="cc__titles">
         <div class="cc__ring" />
         <div class="cc__ticker">

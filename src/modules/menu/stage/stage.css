@@ -500,7 +500,7 @@
 
 /* your order: edit lines, recommendations, pay; the carousel is the background strip */
 .op {
-  padding-bottom: 0;
+  padding-bottom: 18px;
 }
 
 .op__head {
@@ -618,6 +618,15 @@
 
 .op__pay {
   padding: 12px 26px;
+}
+
+/* the small carousel in the menu header has no counter */
+.cc--compact .cc__ticker {
+  display: none;
+}
+
+.cc--compact {
+  margin-bottom: 6px;
 }
 
 /* ---- category carousel (names on a circle, counter, vertical photos) ---- */
