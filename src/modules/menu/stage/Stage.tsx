@@ -7,6 +7,9 @@ import { Cart } from './Cart';
 import { Checkout } from './Checkout';
 import type { OrderSummary, PanelId } from './menuSheet';
 import type { StageState, World } from './world';
+import '@fontsource/lato/latin-400.css';
+import '@fontsource/lato/latin-700.css';
+import '@fontsource/lato/latin-900.css';
 import './stage.css';
 
 export type StageStatus = 'ready' | 'failed';
@@ -66,7 +69,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
             count.value = n;
             if (w) order.value = w.summary();
           },
-          onAdd: (id) => flyToOrder(id),
+          onAdd: (id, x, y) => flyToOrder(id, x, y),
           onGuide: (f, g) => {
             focus.value = f;
             glow.value = g;
@@ -98,25 +101,28 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     return () => clearTimeout(t);
   }, [ready.value]);
 
-  /** A little copy of the product flies from the middle of the screen into the "Tu pedido" button, which then glows. */
-  function flyToOrder(id: string): void {
+  /** A little copy of the product flies from where it was tapped to the "Mi pedido" button, which then glows. */
+  function flyToOrder(id: string, x0: number, y0: number): void {
     const p = menu.value.products.find((x) => x.id === id);
-    const target = document.querySelector('[data-nav="order"]');
+    const target = document.querySelector('[data-nav="centre"]');
     const layer = fly.current;
     if (p && target && layer) {
       const to = target.getBoundingClientRect();
+      const from = layer.getBoundingClientRect();
       const img = document.createElement('img');
       img.src = productImage(p.image);
       img.className = 'stage__fly';
+      img.style.left = `${x0}px`;
+      img.style.top = `${y0}px`;
       layer.appendChild(img);
-      const x = to.left + to.width / 2 - layer.clientWidth / 2;
-      const y = to.top + to.height / 2 - layer.clientHeight * 0.42;
+      const x = to.left + to.width / 2 - from.left - x0;
+      const y = to.top + to.height / 2 - from.top - y0;
       const anim = img.animate(
         [
           { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-          { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(0.18)`, opacity: 0.35 },
+          { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(0.2)`, opacity: 0.4 },
         ],
-        { duration: 750, easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)' },
+        { duration: 700, easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)' },
       );
       anim.onfinish = () => img.remove();
     }
@@ -150,7 +156,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
                   disabled={!isOpen}
                   aria-label={id === 'centre' ? S.stage.nav.info : S.stage.nav[id]}
                   aria-pressed={active}
-                  data-glow={id === 'order' && orderGlow.value ? '' : undefined}
+                  data-glow={id === 'centre' && orderGlow.value ? '' : undefined}
                   onClick={() => {
                     if (id === 'order') cartOpen.value = !cartOpen.value;
                     else {
@@ -160,7 +166,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
                   }}
                 >
                   <NavIcon id={id} />
-                  {id === 'order' && count.value > 0 && <span class="stage__badge">{count.value}</span>}
+                  {id === 'centre' && count.value > 0 && <span class="stage__badge">{count.value}</span>}
                 </button>
               );
             })}

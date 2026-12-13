@@ -25,7 +25,7 @@ export const es = {
     canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería.',
     openCard: 'Abrir la tarjeta',
     closeCard: 'Cerrar',
-    nav: { label: 'Menú', index: 'Índice', info: 'Info', order: 'Tu pedido', orderWithCount: (n: number) => `Tu pedido (${n})` },
+    nav: { label: 'Menú', index: 'Índice', info: 'Mi pedido', order: 'Tu pedido', orderWithCount: (n: number) => `Tu pedido (${n})` },
     cart: {
       title: 'Tu pedido',
       empty: 'Aún no agregaste nada. Elige algo del índice.',
@@ -40,6 +40,9 @@ export const es = {
     sheet: {
       index: 'Índice',
       yourOrder: 'Tu pedido',
+      selection: 'Tu pedido',
+      selectionEmpty: 'Aún no elegiste nada. Ve al Índice y toca +',
+      edit: 'Editar',
       noItems: 'Aún no hay nada',
       items: (n: number) => (n === 1 ? '1 producto' : `${n} productos`),
       total: 'Total',

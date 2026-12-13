@@ -16,26 +16,34 @@ import stageMapDiff from '../assets/stage/map-diff.webp';
 import stageChalkboard from '../assets/stage/chalkboard.webp';
 import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
-import brandTable from '../assets/brand/table.webp';
-import brandPlants from '../assets/brand/plants.webp';
 import brandBeans from '../assets/brand/beans.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
 import photoEspresso from '../assets/product/espresso.webp';
 import photoLatte from '../assets/product/latte.webp';
 import photoCapuchino from '../assets/product/capuchino.webp';
-import photoMocaccino from '../assets/product/mocaccino.webp';
-import photoHelado from '../assets/product/helado.webp';
+import photoMoquita from '../assets/product/moquita.webp';
+import photoAffogato from '../assets/product/affogato.webp';
+import photoMatcha from '../assets/product/matcha.webp';
+import photoIcedLatte from '../assets/product/icedlatte.webp';
+import photoColdBrew from '../assets/product/coldbrew.webp';
+import photoFrappe from '../assets/product/frappe.webp';
+import photoFrappeOreo from '../assets/product/frappeoreo.webp';
+import photoFrutosRojos from '../assets/product/frutosrojos.webp';
+import photoSmoothieVerde from '../assets/product/smoothieverde.webp';
+import photoEsfirra from '../assets/product/esfirra.webp';
+import photoEsfirra2 from '../assets/product/esfirra2.webp';
+import photoPanini from '../assets/product/panini.webp';
 
 export const assets = {
   scene: { background: sceneBackground },
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
-  brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop, table: brandTable, plants: brandPlants },
+  brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop },
   /** Payment QR image (a real one goes here when the cafe has it); empty = not configured yet. */
   payment: { qr: '' as string },
   product: {
     placeholder: productPlaceholder,
     /** Menu photos by the key used in `image` of src/content/menu.json (transparent cut-outs from the owner's menu). */
-    photos: { espresso: photoEspresso, latte: photoLatte, capuchino: photoCapuchino, mocaccino: photoMocaccino, helado: photoHelado } as Record<string, string>,
+    photos: { espresso: photoEspresso, latte: photoLatte, capuchino: photoCapuchino, moquita: photoMoquita, affogato: photoAffogato, matcha: photoMatcha, icedlatte: photoIcedLatte, coldbrew: photoColdBrew, frappe: photoFrappe, frappeoreo: photoFrappeOreo, frutosrojos: photoFrutosRojos, smoothieverde: photoSmoothieVerde, esfirra: photoEsfirra, esfirra2: photoEsfirra2, panini: photoPanini } as Record<string, string>,
   },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
   stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, chalkboard: stageChalkboard },

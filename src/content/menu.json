@@ -1,138 +1,1223 @@
 {
-  "_note": "PLACEHOLDER CONTENT: replace with the real menu. Prices are integers in cents (2000 = 20 Bs). 'image' is a key of assets.product.photos, a full URL, or empty. Raise 'version' on every change.",
-  "version": 2,
+  "_note": "Menu transcribed from the owner's PDF (Copia de MENUUUUU). Descriptions are short summaries: review them. Prices are integers in cents (2000 = 20 Bs). Raise 'version' on every change.",
+  "version": 3,
   "currency": "BOB",
   "categories": [
     {
-      "id": "cafe",
-      "name": "Café",
+      "id": "calientes",
+      "name": "Bebidas calientes",
       "order": 1
     },
     {
-      "id": "frio",
-      "name": "Fríos",
+      "id": "frias",
+      "name": "Bebidas frías",
       "order": 2
+    },
+    {
+      "id": "batidos",
+      "name": "Frappés y smoothies",
+      "order": 3
+    },
+    {
+      "id": "tes",
+      "name": "Tés e infusiones",
+      "order": 4
+    },
+    {
+      "id": "salados",
+      "name": "Salados",
+      "order": 5
+    },
+    {
+      "id": "postres",
+      "name": "Postres",
+      "order": 6
     }
   ],
   "products": [
     {
       "id": "espresso",
-      "categoryId": "cafe",
+      "categoryId": "calientes",
       "name": "Espresso",
-      "description": "Café corto e intenso, extraído al momento.",
-      "price": 2000,
+      "description": "Concentra toda la fuerza del café: aroma profundo, cuerpo intenso y crema dorada.",
+      "price": 1300,
       "image": "espresso",
       "tags": [
         "caliente"
       ],
       "available": true,
-      "ingredients": [
-        "Café de especialidad",
-        "Agua"
-      ],
+      "ingredients": [],
       "extras": [
         {
-          "name": "Doble shot",
+          "name": "Espresso extra",
           "price": 500
-        }
-      ]
-    },
-    {
-      "id": "latte",
-      "categoryId": "cafe",
-      "name": "Latte",
-      "description": "Espresso con leche vaporizada y arte latte.",
-      "price": 2200,
-      "image": "latte",
-      "tags": [
-        "caliente"
-      ],
-      "available": true,
-      "ingredients": [
-        "Espresso",
-        "Leche entera"
-      ],
-      "extras": [
-        {
-          "name": "Leche de almendras",
-          "price": 400
         },
         {
-          "name": "Jarabe de vainilla",
-          "price": 300
-        }
-      ]
-    },
-    {
-      "id": "capuchino",
-      "categoryId": "cafe",
-      "name": "Capuchino",
-      "description": "Espresso con espuma de leche cremosa.",
-      "price": 2400,
-      "image": "capuchino",
-      "tags": [
-        "caliente"
-      ],
-      "available": true,
-      "ingredients": [
-        "Espresso",
-        "Leche",
-        "Espuma",
-        "Cacao"
-      ],
-      "extras": [
+          "name": "Leche de soja",
+          "price": 0
+        },
         {
-          "name": "Canela",
+          "name": "Leche deslactosada",
           "price": 200
         }
       ]
     },
     {
-      "id": "mocaccino",
-      "categoryId": "cafe",
-      "name": "Mocaccino",
-      "description": "Café con chocolate, leche y crema batida.",
-      "price": 2600,
-      "image": "mocaccino",
-      "tags": [
-        "caliente"
-      ],
+      "id": "ristretto",
+      "categoryId": "calientes",
+      "name": "Ristretto",
+      "description": "Un espresso más corto y concentrado, de sabor intenso.",
+      "price": 1300,
+      "image": "espresso",
+      "tags": [],
       "available": true,
-      "ingredients": [
-        "Espresso",
-        "Chocolate",
-        "Leche",
-        "Crema batida"
-      ],
+      "ingredients": [],
       "extras": [
         {
-          "name": "Extra chocolate",
-          "price": 300
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
         }
       ]
     },
     {
-      "id": "helado",
-      "categoryId": "frio",
-      "name": "Café helado",
-      "description": "Café frío con leche sobre hielo.",
-      "price": 2500,
-      "image": "helado",
-      "tags": [
-        "frío"
-      ],
+      "id": "lungo",
+      "categoryId": "calientes",
+      "name": "Lungo",
+      "description": "Espresso alargado, más suave y de más volumen.",
+      "price": 1300,
+      "image": "espresso",
+      "tags": [],
       "available": true,
-      "ingredients": [
-        "Café",
-        "Leche",
-        "Hielo"
-      ],
+      "ingredients": [],
       "extras": [
         {
-          "name": "Jarabe de caramelo",
-          "price": 300
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
         }
       ]
+    },
+    {
+      "id": "cortado",
+      "categoryId": "calientes",
+      "name": "Cortado",
+      "description": "Espresso cortado con un toque de leche caliente.",
+      "price": 1500,
+      "image": "espresso",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "macchiato",
+      "categoryId": "calientes",
+      "name": "Macchiato",
+      "description": "Espresso manchado con una cucharada de espuma de leche.",
+      "price": 1500,
+      "image": "espresso",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "americano",
+      "categoryId": "calientes",
+      "name": "Americano",
+      "description": "Espresso alargado con agua caliente, suave y aromático.",
+      "price": 1500,
+      "image": "espresso",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "capuccino",
+      "categoryId": "calientes",
+      "name": "Capuccino",
+      "description": "Espresso, leche cremosa y espuma suave en perfecta armonía.",
+      "price": 1800,
+      "image": "capuchino",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "latte",
+      "categoryId": "calientes",
+      "name": "Latte",
+      "description": "Espresso con abundante leche vaporizada, suave y reconfortante.",
+      "price": 1800,
+      "image": "latte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "chai-latte",
+      "categoryId": "calientes",
+      "name": "Chai Latte",
+      "description": "Té especiado con leche vaporizada y espuma cremosa.",
+      "price": 2000,
+      "image": "latte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "menta-latte",
+      "categoryId": "calientes",
+      "name": "Menta Latte",
+      "description": "Latte con un toque fresco de menta.",
+      "price": 2000,
+      "image": "latte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "caramel-latte",
+      "categoryId": "calientes",
+      "name": "Caramel Latte",
+      "description": "Latte dulce con salsa de caramelo.",
+      "price": 2000,
+      "image": "latte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "vainilla-latte",
+      "categoryId": "calientes",
+      "name": "Vainilla Latte",
+      "description": "Latte suave con aroma de vainilla.",
+      "price": 2000,
+      "image": "latte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "amaretto-latte",
+      "categoryId": "calientes",
+      "name": "Amaretto Latte",
+      "description": "Latte con el dulce sabor a almendra del amaretto.",
+      "price": 2000,
+      "image": "latte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "moquita",
+      "categoryId": "calientes",
+      "name": "Moquita",
+      "description": "Espresso, chocolate y leche: dulzura con notas a cacao.",
+      "price": 2000,
+      "image": "moquita",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "flat-white",
+      "categoryId": "calientes",
+      "name": "Flat White",
+      "description": "Doble espresso con leche texturizada, de sabor intenso y cremoso.",
+      "price": 2200,
+      "image": "latte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "matcha-latte",
+      "categoryId": "calientes",
+      "name": "Matcha Latte",
+      "description": "Té matcha con leche vaporizada.",
+      "price": 1800,
+      "image": "matcha",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "chocolatte",
+      "categoryId": "calientes",
+      "name": "Chocolatte",
+      "description": "Chocolate caliente cremoso con leche.",
+      "price": 1800,
+      "image": "moquita",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "chocolatte-after8",
+      "categoryId": "calientes",
+      "name": "Chocolatte After8",
+      "description": "Chocolate caliente con un toque de menta.",
+      "price": 2000,
+      "image": "moquita",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "iced-americano",
+      "categoryId": "frias",
+      "name": "Iced Americano",
+      "description": "Espresso sobre hielo y agua fría.",
+      "price": 1500,
+      "image": "coldbrew",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-latte",
+      "categoryId": "frias",
+      "name": "Iced Latte",
+      "description": "Espresso con leche fría y hielo.",
+      "price": 1800,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-chai-latte",
+      "categoryId": "frias",
+      "name": "Iced Chai Latte",
+      "description": "Chai especiado con leche fría y hielo.",
+      "price": 2000,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-menta-latte",
+      "categoryId": "frias",
+      "name": "Iced Menta Latte",
+      "description": "Latte frío con un toque de menta.",
+      "price": 2000,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-caramel-latte",
+      "categoryId": "frias",
+      "name": "Iced Caramel Latte",
+      "description": "Latte frío con salsa de caramelo.",
+      "price": 2000,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-vanilla-latte",
+      "categoryId": "frias",
+      "name": "Iced Vanilla Latte",
+      "description": "Latte frío con aroma de vainilla.",
+      "price": 2000,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "cold-brew",
+      "categoryId": "frias",
+      "name": "Cold Brew",
+      "description": "Café filtrado en frío durante horas: suave, limpio y sin prisa.",
+      "price": 2000,
+      "image": "coldbrew",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "cold-brew-latte",
+      "categoryId": "frias",
+      "name": "Cold Brew Latte",
+      "description": "Cold brew con un toque de leche.",
+      "price": 2200,
+      "image": "coldbrew",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "orange-cold-brew",
+      "categoryId": "frias",
+      "name": "Orange Cold Brew",
+      "description": "Cold brew con jugo de naranja y hielo.",
+      "price": 2300,
+      "image": "coldbrew",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "iced-macchiato",
+      "categoryId": "frias",
+      "name": "Iced Macchiato",
+      "description": "Leche fría y hielo manchados con espresso.",
+      "price": 2000,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-chai-macchiato",
+      "categoryId": "frias",
+      "name": "Iced Chai Macchiato",
+      "description": "Macchiato frío con chai.",
+      "price": 2200,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-menta-macchiato",
+      "categoryId": "frias",
+      "name": "Iced Menta Macchiato",
+      "description": "Macchiato frío con menta.",
+      "price": 2200,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-caramel-macchiato",
+      "categoryId": "frias",
+      "name": "Iced Caramel Macchiato",
+      "description": "Macchiato frío con caramelo.",
+      "price": 2200,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-vanilla-macchiato",
+      "categoryId": "frias",
+      "name": "Iced Vanilla Macchiato",
+      "description": "Macchiato frío con vainilla.",
+      "price": 2200,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-amaretto-macchiato",
+      "categoryId": "frias",
+      "name": "Iced Amaretto Macchiato",
+      "description": "Macchiato frío con amaretto.",
+      "price": 2200,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "affogato",
+      "categoryId": "frias",
+      "name": "Affogato",
+      "description": "Helado de vainilla “ahogado” en espresso caliente.",
+      "price": 2200,
+      "image": "affogato",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "iced-matcha-latte",
+      "categoryId": "frias",
+      "name": "Iced Matcha Latte",
+      "description": "Té matcha con leche fría y hielo.",
+      "price": 1800,
+      "image": "matcha",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "iced-strawberry-latte",
+      "categoryId": "frias",
+      "name": "Iced Strawberry Latte",
+      "description": "Latte frío con fresa.",
+      "price": 2000,
+      "image": "icedlatte",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "frappe-espresso",
+      "categoryId": "batidos",
+      "name": "Frappé Espresso",
+      "description": "Café espresso licuado con hielo, cremoso y refrescante.",
+      "price": 2000,
+      "image": "frappe",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": [
+        {
+          "name": "Espresso extra",
+          "price": 500
+        },
+        {
+          "name": "Leche de soja",
+          "price": 0
+        },
+        {
+          "name": "Leche deslactosada",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "id": "frappe-de-oreo",
+      "categoryId": "batidos",
+      "name": "Frappé de Oreo",
+      "description": "Frappé cremoso con galleta Oreo.",
+      "price": 2200,
+      "image": "frappeoreo",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "frappe-de-chocolatte",
+      "categoryId": "batidos",
+      "name": "Frappé de Chocolatte",
+      "description": "Frappé cremoso de chocolate.",
+      "price": 2200,
+      "image": "frappeoreo",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "smoothie-frutos-rojos",
+      "categoryId": "batidos",
+      "name": "Smoothie Frutos Rojos",
+      "description": "Smoothie natural de frutos rojos.",
+      "price": 1700,
+      "image": "frutosrojos",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "smoothie-tropical",
+      "categoryId": "batidos",
+      "name": "Smoothie Tropical",
+      "description": "Smoothie de frutas tropicales.",
+      "price": 1700,
+      "image": "smoothieverde",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "smoothie-de-manzana",
+      "categoryId": "batidos",
+      "name": "Smoothie de Manzana",
+      "description": "Smoothie fresco de manzana.",
+      "price": 1700,
+      "image": "smoothieverde",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "frutos-de-temporada",
+      "categoryId": "batidos",
+      "name": "Frutos de Temporada",
+      "description": "Batido con las frutas de la temporada.",
+      "price": 1200,
+      "image": "frutosrojos",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-clasico",
+      "categoryId": "tes",
+      "name": "Té Clásico",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-con-leche",
+      "categoryId": "tes",
+      "name": "Té con Leche",
+      "description": "Infusión caliente.",
+      "price": 1400,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-manzanilla",
+      "categoryId": "tes",
+      "name": "Té Manzanilla",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-verde",
+      "categoryId": "tes",
+      "name": "Té Verde",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "trimate",
+      "categoryId": "tes",
+      "name": "Trimate",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-de-coca",
+      "categoryId": "tes",
+      "name": "Té de Coca",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-de-pina",
+      "categoryId": "tes",
+      "name": "Té de Piña",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-de-manzana",
+      "categoryId": "tes",
+      "name": "Té de Manzana",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "te-de-durazno",
+      "categoryId": "tes",
+      "name": "Té de Durazno",
+      "description": "Infusión caliente.",
+      "price": 1000,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "esfirra-de-pollo",
+      "categoryId": "salados",
+      "name": "Esfirra de Pollo",
+      "description": "Masa horneada rellena de pollo suave y especiado.",
+      "price": 700,
+      "image": "esfirra",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "esfirra-de-carne",
+      "categoryId": "salados",
+      "name": "Esfirra de Carne",
+      "description": "Masa horneada rellena de carne especiada.",
+      "price": 700,
+      "image": "esfirra",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "esfirra-de-pizza",
+      "categoryId": "salados",
+      "name": "Esfirra de Pizza",
+      "description": "Esfirra con relleno estilo pizza.",
+      "price": 700,
+      "image": "esfirra2",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "esfirra-vegetariana",
+      "categoryId": "salados",
+      "name": "Esfirra Vegetariana",
+      "description": "Ligera y colorida, con relleno de verduras.",
+      "price": 700,
+      "image": "esfirra2",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "panini-clasico",
+      "categoryId": "salados",
+      "name": "Panini Clásico",
+      "description": "Pan prensado con jamón y queso, acompañado de chips.",
+      "price": 2000,
+      "image": "panini",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "panini-de-pollo",
+      "categoryId": "salados",
+      "name": "Panini de Pollo",
+      "description": "Panini prensado con pollo, acompañado de chips.",
+      "price": 2000,
+      "image": "panini",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "panini-italiano",
+      "categoryId": "salados",
+      "name": "Panini Italiano",
+      "description": "Sabores del Mediterráneo en pan prensado, con chips.",
+      "price": 2500,
+      "image": "panini",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "torta-de-zanahoria",
+      "categoryId": "postres",
+      "name": "Torta de Zanahoria",
+      "description": "Hecho en casa.",
+      "price": 1800,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "torta-de-chocolate",
+      "categoryId": "postres",
+      "name": "Torta de Chocolate",
+      "description": "Hecho en casa.",
+      "price": 1800,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "torta-red-velvet",
+      "categoryId": "postres",
+      "name": "Torta Red Velvet",
+      "description": "Hecho en casa.",
+      "price": 1800,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "brownie",
+      "categoryId": "postres",
+      "name": "Brownie",
+      "description": "Hecho en casa.",
+      "price": 1800,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "cupcake-de-oreo",
+      "categoryId": "postres",
+      "name": "Cupcake de Oreo",
+      "description": "Hecho en casa.",
+      "price": 800,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "cupcake-de-manzana",
+      "categoryId": "postres",
+      "name": "Cupcake de Manzana",
+      "description": "Hecho en casa.",
+      "price": 800,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
+    },
+    {
+      "id": "queque-de-banana",
+      "categoryId": "postres",
+      "name": "Queque de Banana",
+      "description": "Hecho en casa.",
+      "price": 1200,
+      "image": "",
+      "tags": [],
+      "available": true,
+      "ingredients": [],
+      "extras": []
     }
   ]
 }

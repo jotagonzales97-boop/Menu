@@ -4,8 +4,8 @@ import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
 import { toRad, window01 } from '@/core/orbit';
 import type { MenuData } from '@/core/menu/types';
-import { createMenuSheet, loadProductImage, type OrderSummary, type PanelId, type SheetHit } from './menuSheet';
-import { ink, leafRing, paperSettings, rng, sheet } from './paper';
+import { createMenuSheet, type OrderSummary, type PanelId, type SheetHit } from './menuSheet';
+import { ink, leafRing, rng, sheet } from './paper';
 
 const P = stage.paper;
 const W = stage.card.width;
@@ -27,13 +27,15 @@ export interface Card {
   clearOrder(): void;
   adjust(id: string, delta: number): void;
   /** Handles a tap: a menu button, plain paper of a panel, or the closed card itself. */
-  tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card' | 'product';
+  tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card';
   /** Green halo around a panel ("touch here"), or none; `pulse` animates it. */
   setGuide(panel: PanelId | null): void;
   pulse(ms: number): void;
   selectedId(): string;
   orderCount(): number;
   summary(): OrderSummary;
+  /** What the last tap asked for: a product added from the index, or "edit my order" (read once). */
+  takeIntent(): { add: string; edit: boolean };
   /** Points (card units, local axes) the camera must keep on screen. */
   framePoints(mode: 'closed' | 'open' | 'read' | 'product', panel?: PanelId): THREE.Vector3[];
 }
@@ -51,8 +53,6 @@ export interface CoverArt {
   logo: HTMLImageElement | null;
   beans: HTMLImageElement | null;
   backdrop: HTMLImageElement | null;
-  table: HTMLImageElement | null;
-  plants: HTMLImageElement | null;
 }
 
 const loadImage = (src: string): Promise<HTMLImageElement | null> =>
@@ -64,14 +64,12 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
   });
 
 export async function loadCoverArt(): Promise<CoverArt> {
-  const [logo, beans, backdrop, table, plants] = await Promise.all([
+  const [logo, beans, backdrop] = await Promise.all([
     loadImage(assets.brand.logo),
     loadImage(assets.brand.beans),
     loadImage(assets.brand.backdrop),
-    loadImage(assets.brand.table),
-    loadImage(assets.brand.plants),
   ]);
-  return { logo, beans, backdrop, table, plants };
+  return { logo, beans, backdrop };
 }
 
 /** A picture as a paper sheet of the given size (card units). */
@@ -344,96 +342,6 @@ function buildPage(): THREE.Group {
   });
 }
 
-const TABLE = stage.card.table;
-
-/** The counter picture standing on the card. Origin: bottom centre. */
-function buildTable(img: HTMLImageElement | null): THREE.Group {
-  const g = pictureSheet(img, TABLE.w, TABLE.h, P.edge, 1.7);
-  g.position.y = TABLE.h / 2;
-  const holder = new THREE.Group();
-  holder.add(g);
-  return holder;
-}
-
-/** The hanging plants, in front of the photo. Origin: bottom centre. */
-function buildPlants(img: HTMLImageElement | null, mirror: boolean): THREE.Group {
-  const g = pictureSheet(img, stage.card.plants.w, stage.card.plants.h, P.edge, 1.4);
-  g.position.y = stage.card.plants.top - stage.card.plants.h / 2;
-  if (mirror) g.scale.x = -1;
-  const holder = new THREE.Group();
-  holder.add(g);
-  return holder;
-}
-
-/** The product picture as a paper cut-out sticker (white border) that is swapped without rebuilding. */
-const PHOTO = stage.card.photo;
-function buildPhoto(): { group: THREE.Group; face: THREE.Mesh; show(key: string): void } {
-  const px = 520;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = px;
-  const c = canvas.getContext('2d');
-  const tmp = document.createElement('canvas');
-  tmp.width = tmp.height = px;
-  const t = tmp.getContext('2d');
-  if (!c || !t) throw new Error('2d canvas unavailable');
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = paperSettings.anisotropy;
-  let current = '';
-
-  const paint = (img: HTMLImageElement): void => {
-    const room = px - 44;
-    const k = Math.min(room / img.naturalWidth, room / img.naturalHeight);
-    const iw = img.naturalWidth * k;
-    const ih = img.naturalHeight * k;
-    const x = (px - iw) / 2;
-    const y = (px - ih) / 2;
-    t.clearRect(0, 0, px, px);
-    t.globalCompositeOperation = 'source-over';
-    t.drawImage(img, x, y, iw, ih);
-    t.globalCompositeOperation = 'source-in';
-    t.fillStyle = P.white;
-    t.fillRect(0, 0, px, px);
-    c.clearRect(0, 0, px, px);
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2;
-      c.drawImage(tmp, Math.cos(a) * 11, Math.sin(a) * 11);
-    }
-    c.drawImage(img, x, y, iw, ih);
-    tex.needsUpdate = true;
-  };
-
-  const face = new THREE.Mesh(
-    new THREE.PlaneGeometry(PHOTO, PHOTO),
-    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide }),
-  );
-  face.position.y = TABLE.h * TABLE.standAt + PHOTO / 2;
-  face.castShadow = true;
-  face.receiveShadow = true;
-  const group = new THREE.Group();
-  group.add(face);
-  return {
-    group,
-    face,
-    show(key: string): void {
-      if (key === current) return;
-      current = key;
-      void loadProductImage(key).then((img) => img && key === current && paint(img));
-    },
-  };
-}
-
-interface Popup {
-  pivot: THREE.Group;
-  from: number;
-  to: number;
-  /** Height of the fold line when closed, and how much it rises once the piece stands. */
-  z: number;
-  lift: number;
-}
-
-// ---------------------------------------------------------------------------- the whole card
-
 export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void }): Card {
   const root = new THREE.Group();
   const hingeY = H / 2;
@@ -454,22 +362,6 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
   const page = at(buildPage(), 0, H / 2 - MEADOW / 2, 0.02);
   root.add(slab, page);
 
-  // pop-ups standing from the meadow
-  const popups: Popup[] = [];
-  const addPopup = (obj: THREE.Object3D, x: number, y: number, z: number, from: number, to: number, lift = 0) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, y, z);
-    pivot.add(obj);
-    root.add(pivot);
-    popups.push({ pivot, from, to, z, lift });
-  };
-  // the table and the product stand almost against the photo and each other
-  // two copies side by side (the right one mirrored) so each can be small
-  for (const side of [-1, 1]) addPopup(buildPlants(art.plants, side > 0), (side * stage.card.plants.w) / 2, H / 2, 0.025, 0.3, 0.64, stage.card.plants.lift);
-  addPopup(buildTable(art.table), 0, H / 2 - 0.22, 0.035, 0.38, 0.72);
-  const photo = buildPhoto();
-  addPopup(photo.group, 0, H / 2 - 0.5, 0.045, 0.5, 0.86);
-
   // cover: hinged on the far edge, outside layers on top, the sky printed underneath
   const hinge = new THREE.Group();
   hinge.position.set(0, hingeY, lidZ);
@@ -483,7 +375,7 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
   hinge.add(leaf);
   root.add(hinge);
 
-  const menuSheet = createMenuSheet((p) => photo.show(p?.image ?? ''), events.onPay);
+  const menuSheet = createMenuSheet(() => undefined, events.onPay);
   root.add(menuSheet.group);
 
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W, H, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
@@ -491,21 +383,11 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
   root.add(hit);
 
   const openRad = toRad(stage.card.coverOpenDeg);
-  /** The product only counts as tappable once the card is open. */
-  let openNow = false;
-  const menuReady = (): boolean => openNow;
   return {
     root,
     hit,
     setOpen(p: number): void {
       hinge.rotation.x = -openRad * window01(p, 0.0, 0.62);
-      // folded flat toward the front of the card (under the cover), they swing up to stand
-      for (const u of popups) {
-        const k = window01(p, u.from, u.to);
-        u.pivot.rotation.x = Math.PI - (Math.PI / 2) * k;
-        u.pivot.position.z = u.z + u.lift * k;
-      }
-      openNow = p >= 0.99;
       menuSheet.setOpen(p);
     },
     setMenu: (menu) => menuSheet.setMenu(menu),
@@ -516,19 +398,13 @@ export function createCard(art: CoverArt, events: { onPay(o: OrderSummary): void
     selectedId: () => menuSheet.selectedId(),
     orderCount: () => menuSheet.orderCount(),
     summary: () => menuSheet.summary(),
-    tap(ray, focus): SheetHit | 'card' | 'product' {
+    takeIntent: () => menuSheet.takeIntent(),
+    tap(ray, focus): SheetHit | 'card' {
       const hitSheet = menuSheet.tap(ray, focus);
       if (hitSheet) return hitSheet;
-      if (menuReady() && ray.intersectObject(photo.face, false).length > 0) return 'product';
       return ray.intersectObject(hit, false).length > 0 ? 'card' : null;
     },
     framePoints(mode, panel): THREE.Vector3[] {
-      if (mode === 'product') {
-        // the standing product: its pop-up pivot sits at y = H/2 - 0.5 and rises along card z
-        const y = H / 2 - 0.5;
-        const zc = 0.045 + TABLE.h * TABLE.standAt + PHOTO / 2;
-        return [-1, 1].flatMap((sx) => [-1, 1].map((sz) => new THREE.Vector3((sx * PHOTO) / 2, y, zc + (sz * PHOTO) / 2)));
-      }
       if (mode === 'closed') {
         const pts: THREE.Vector3[] = [];
         for (const x of [-W / 2, W / 2]) for (const y of [-H / 2, H / 2]) pts.push(new THREE.Vector3(x, y, -0.4), new THREE.Vector3(x, y, 1));

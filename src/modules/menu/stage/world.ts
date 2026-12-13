@@ -22,7 +22,7 @@ export interface WorldEvents {
   /** How many items are in the order now. */
   onOrder(count: number): void;
   /** A product was just added from its sheet (so the page can fly it to the order button). */
-  onAdd(productId: string): void;
+  onAdd(productId: string, x: number, y: number): void;
 }
 
 export interface World {
@@ -299,22 +299,21 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
       raycaster.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       const focusNow = s.rt > 0 ? s.focus : null;
       const focus: PanelId | null = focusNow === 'detail' ? 'centre' : focusNow === 'product' ? null : focusNow;
-      const before = { id: card.selectedId(), n: card.orderCount() };
       const hit = card.tap(raycaster, focus);
       if (hit === 'card' && s.target === 0) api.setOpen(true);
       // plain paper: look at that panel closely, tap it again to come back
-      if (hit === 'product') focusOn(focusNow === 'product' ? 'centre' : 'product');
-      else if (typeof hit === 'object' && hit) {
+      if (typeof hit === 'object' && hit) {
         // middle sheet: first tap looks at it, the next ones step in a little / back out (never away)
         if (hit.paper === 'centre' && focusNow === 'centre') focusOn('detail');
         else if (hit.paper === 'centre' && focusNow === 'detail') focusOn('centre');
         else focusOn(focusNow === hit.paper ? null : hit.paper);
       }
-      // the tour: pick something -> look at it; add one -> it flies to "Tu pedido"
+      // + on the index: the picture flies off to the order; the pencil: look at the order sheet
       if (hit === 'button') {
         events.onOrder(card.orderCount());
-        if (focus === 'index' && card.selectedId() !== before.id) focusOn('centre');
-        else if (focus === 'centre' && card.orderCount() > before.n) events.onAdd(card.selectedId());
+        const intent = card.takeIntent();
+        if (intent.edit) focusOn('centre');
+        else if (intent.add) events.onAdd(intent.add, e.clientX - r.left, e.clientY - r.top);
       }
       wake();
     }
