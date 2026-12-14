@@ -27,7 +27,11 @@ interface Panel {
   canvas: HTMLCanvasElement;
   ctx: Ctx;
   tex: THREE.CanvasTexture;
-  face: THREE.Mesh;
+  /** Every mesh that shows the canvas (a hinged panel has two), for taps. */
+  faces: THREE.Mesh[];
+  mats: THREE.MeshStandardMaterial[];
+  /** The hinged far part of the sheet, when it has one. */
+  flap: THREE.Group | null;
   pivot: THREE.Group;
   glow: THREE.Mesh;
   regions: Region[];
@@ -96,7 +100,8 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
 
   // ------------------------------------------------------------------ meshes
   const group = new THREE.Group();
-  const mk = (id: PanelId, w: number, d: number, paint: (p: Panel) => void, flatOffset: number): Panel => {
+  /** `fold`: depth of the part that stays on the card; the rest is a flap hinged there that folds out toward the visitor. */
+  const mk = (id: PanelId, w: number, d: number, paint: (p: Panel) => void, flatOffset: number, fold = 0): Panel => {
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(w * K);
     canvas.height = Math.round(d * K);
@@ -105,14 +110,51 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = paperSettings.anisotropy;
-    const geo = new THREE.PlaneGeometry(w, d);
-    const face = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.62 }));
-    face.position.set(flatOffset, 0, 0.012);
-    face.receiveShadow = true;
-    face.castShadow = true;
-    const back = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.BackSide }));
-    back.position.set(flatOffset, 0, 0);
-    back.receiveShadow = true;
+    const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.62 });
+    const backMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.BackSide });
+    const faces: THREE.Mesh[] = [];
+    /** A piece of the sheet: depth `len`, centred `cy` from the sheet's middle, showing the matching part of the canvas. */
+    const piece = (len: number, cy: number, parent: THREE.Object3D, mat: THREE.Material, z: number): THREE.Mesh => {
+      const geo = new THREE.PlaneGeometry(w, len);
+      const uv = geo.getAttribute('uv');
+      const top = 0.5 + (cy + len / 2) / d;
+      const bottom = 0.5 + (cy - len / 2) / d;
+      for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) > 0.5 ? top : bottom);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(flatOffset, cy, z);
+      parent.add(m);
+      return m;
+    };
+    const near = fold > 0 ? fold : d;
+    const nearY = d / 2 - near / 2;
+    const face = piece(near, nearY, new THREE.Group(), faceMat, 0.012);
+    const base = new THREE.Group();
+    base.add(face);
+    faces.push(face);
+    const backNear = piece(near, nearY, base, backMat, 0);
+    let flap: THREE.Group | null = null;
+    if (fold > 0) {
+      flap = new THREE.Group();
+      flap.position.y = d / 2 - fold; // the hinge: the card's front edge
+      const farLen = d - fold;
+      const faceB = piece(farLen, -farLen / 2 + 0, flap, faceMat, 0.012);
+      // the flap's own centre is below the hinge: remap its UVs to the lower part of the canvas
+      const uvB = faceB.geometry.getAttribute('uv');
+      for (let i = 0; i < uvB.count; i++) uvB.setY(i, uvB.getY(i) > 0.5 ? farLen / d : 0);
+      const backB = piece(farLen, -farLen / 2, flap, backMat, 0);
+      const uvK = backB.geometry.getAttribute('uv');
+      for (let i = 0; i < uvK.count; i++) uvK.setY(i, uvK.getY(i) > 0.5 ? farLen / d : 0);
+      for (const m of [faceB, backB]) {
+        m.receiveShadow = true;
+        m.castShadow = true;
+      }
+      faces.push(faceB);
+      base.add(flap);
+    }
+    for (const m of [face, backNear]) {
+      m.receiveShadow = true;
+      m.castShadow = true;
+    }
     const pivot = new THREE.Group();
     // green halo just outside the panel edge: a blurred rounded outline, hidden until guided
     const pad = 0.5;
@@ -137,13 +179,13 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
     glow.position.set(flatOffset, 0, 0.03);
     glow.visible = false;
     glow.renderOrder = 5;
-    pivot.add(face, back, glow);
-    return { id, w, d, canvas, ctx, tex, face, pivot, glow, regions: [], paint };
+    pivot.add(base, glow);
+    return { id, w, d, canvas, ctx, tex, faces, mats: [faceMat, backMat], flap, pivot, glow, regions: [], paint };
   };
 
   // the sheets hang from the standing page and unfold toward the visitor; `back` is their fixed far edge
   const back = -H / 2 + PN.centreDepth;
-  const centre = mk('centre', W, PN.sheetDepth, paintCentre, 0);
+  const centre = mk('centre', W, PN.sheetDepth, paintCentre, 0, PN.centreDepth);
   const sideShift = (PN.sheetDepth - PN.sideDepth) / 2; // side sheets share the far edge
   centre.pivot.position.set(0, back - PN.sheetDepth / 2, 0.02);
   const index = mk('index', PN.indexWidth, PN.sideDepth, paintIndex, -PN.indexWidth / 2);
@@ -176,7 +218,7 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
   function tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit {
     if (!interactive) return null;
     for (const pn of panels) {
-      const hit = ray.intersectObject(pn.face, false)[0];
+      const hit = ray.intersectObjects(pn.faces, false)[0];
       if (!hit?.uv) continue;
       const x = hit.uv.x * pn.canvas.width;
       const y = (1 - hit.uv.y) * pn.canvas.height;
@@ -220,14 +262,26 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
     orderCount: () => orderCount(st.order),
     summary,
     setOpen(p: number): void {
-      // the centre panel is part of the card; the side panels turn over after the cover is up
-      const u = smooth(p, 0.7, 0.92);
-      // ...and then roll out lengthwise, growing from the far edge
-      const len = 0.4 + 0.6 * smooth(p, 0.78, 1);
-      centre.pivot.scale.y = len;
-      centre.pivot.position.y = back - (PN.sheetDepth * len) / 2;
-      index.pivot.rotation.y = Math.PI * (1 - u);
-      order.pivot.rotation.y = -Math.PI * (1 - u);
+      // the cover goes up first (p 0 - 0.62); then the sheets unfold one after the other:
+      // the middle one folds out toward the visitor, then the order opens to the right, then the index to the left
+      const fl = smooth(p, 0.62, 0.78);
+      const r = smooth(p, 0.78, 0.89);
+      const l = smooth(p, 0.89, 1);
+      centre.pivot.visible = p > 0.6;
+      if (centre.flap) {
+        centre.flap.rotation.x = -Math.PI * (1 - fl);
+        centre.flap.position.z = 0.03 * (1 - fl);
+      }
+      order.pivot.rotation.y = -Math.PI * (1 - r);
+      index.pivot.rotation.y = Math.PI * (1 - l);
+      // a side sheet lies on the middle one until its turn: it only shows once it starts to move
+      for (const [pn, t] of [[order, r], [index, l]] as const) {
+        pn.pivot.visible = t > 0.001;
+        for (const m of pn.mats) {
+          m.transparent = t < 1;
+          m.opacity = Math.min(1, t * 6);
+        }
+      }
       interactive = p >= 0.99;
     },
     corners(panel?: PanelId): THREE.Vector3[] {
