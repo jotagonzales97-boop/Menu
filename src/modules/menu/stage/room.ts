@@ -59,6 +59,7 @@ function tiled(t: THREE.Texture, w: number, h: number, size: number, rotate = 0,
   c.needsUpdate = true;
   c.repeat.set(w / size, h / size);
   c.offset.set(offset, offset * 2.3);
+  c.center.set(0.5, 0.5);
   c.rotation = rotate;
   return c;
 }
@@ -70,16 +71,16 @@ function surface(
   h: number,
   size: number,
   tint: Tint,
-  o: { rough?: number; normal?: number; clearcoat?: number; side?: THREE.Side } = {},
+  o: { rough?: number; normal?: number; clearcoat?: number; side?: THREE.Side; rotate?: number } = {},
 ): THREE.MeshPhysicalMaterial {
   const m = new THREE.MeshPhysicalMaterial({
-    map: tiled(diff, w, h, size),
+    map: tiled(diff, w, h, size, o.rotate ?? 0),
     roughness: o.rough ?? 0.8,
     metalness: 0,
     side: o.side ?? THREE.FrontSide,
   });
   if (nor) {
-    m.normalMap = tiled(nor, w, h, size);
+    m.normalMap = tiled(nor, w, h, size, o.rotate ?? 0);
     m.normalScale.setScalar(o.normal ?? 0.8);
   }
   if (o.clearcoat) {
@@ -399,7 +400,7 @@ function buildTable(root: THREE.Group, tx: Textures): void {
   shape.absarc(u0 + r, v1 - r, r, Math.PI / 2, Math.PI, false);
   shape.closePath();
   const geo = new THREE.ExtrudeGeometry(shape, { depth: t.thick - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 20 });
-  const wood = surface(tx.tableDiff, tx.tableNor, 1, 1, stage.tile.table, C.tableTint, { rough: 0.38, normal: 0.5, clearcoat: 0.7 });
+  const wood = surface(tx.tableDiff, tx.tableNor, 1, 1, stage.tile.table, C.tableTint, { rough: 0.38, normal: 0.5, clearcoat: 0.7, rotate: Math.PI / 2 }); // grain runs along the banquette, as on the real table
   const slab = new THREE.Mesh(geo, wood);
   slab.rotation.x = -Math.PI / 2;
   slab.position.y = top - t.thick;
