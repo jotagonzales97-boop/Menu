@@ -22,6 +22,19 @@ export interface Product {
   ingredients: string[];
   /** Optional additions with their price (information only for now). */
   extras: Extra[];
+  /** A drink that is built in layers: each one can be taken out ("con / sin") and the photo follows. */
+  build?: ProductBuild;
+}
+
+/** `base`: picture of the empty start (image key); every layer names itself and the picture of the glass once it is added. */
+export interface ProductBuild {
+  base: string;
+  layers: BuildLayer[];
+}
+
+export interface BuildLayer {
+  name: string;
+  image: string;
 }
 
 export interface Extra {

@@ -1,6 +1,6 @@
 {
   "_note": "Menu transcribed from the owner's PDF (Copia de MENUUUUU). Descriptions are short summaries: review them. Prices are integers in cents (2000 = 20 Bs). Raise 'version' on every change.",
-  "version": 3,
+  "version": 4,
   "currency": "BOB",
   "categories": [
     {
@@ -820,6 +820,40 @@
       "available": true,
       "ingredients": [],
       "extras": []
+    },
+    {
+      "id": "strawberry-matcha",
+      "categoryId": "frias",
+      "name": "Strawberry Matcha",
+      "description": "Matcha con leche fría y hielo sobre mermelada casera de frutilla.",
+      "price": 2200,
+      "image": "strawberrymatcha",
+      "tags": [],
+      "available": true,
+      "ingredients": [
+        "Mermelada de frutilla (home made)",
+        "Hielo",
+        "Leche",
+        "Matcha"
+      ],
+      "extras": [],
+      "build": {
+        "base": "strawberrybase",
+        "layers": [
+          {
+            "name": "Hielo",
+            "image": "strawberryice"
+          },
+          {
+            "name": "Leche",
+            "image": "strawberrymilk"
+          },
+          {
+            "name": "Matcha",
+            "image": "strawberrymatcha"
+          }
+        ]
+      }
     },
     {
       "id": "iced-strawberry-latte",

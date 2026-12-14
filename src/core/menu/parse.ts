@@ -1,4 +1,4 @@
-import type { Category, Extra, MenuData, Product } from './types';
+import type { Category, Extra, MenuData, Product, ProductBuild } from './types';
 
 /** Empty menu: safe fallback when nothing valid is available. */
 export const emptyMenu: MenuData = {
@@ -14,6 +14,15 @@ const num = (v: unknown, fallback = 0): number =>
 const rec = (v: unknown): Record<string, unknown> =>
   typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {};
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+
+/** A drink built in layers: needs a base picture and at least one named layer with a picture. */
+function parseBuild(raw: unknown): ProductBuild | undefined {
+  const o = rec(raw);
+  const layers = list(o.layers)
+    .map((l) => ({ name: str(rec(l).name), image: str(rec(l).image) }))
+    .filter((l) => l.name !== '' && l.image !== '');
+  return str(o.base) !== '' && layers.length > 0 ? { base: str(o.base), layers } : undefined;
+}
 
 /**
  * Builds a MenuData from untrusted JSON (bundled file, remote file, localStorage).
@@ -44,6 +53,7 @@ export function parseMenu(raw: unknown): MenuData {
         tags: list(o.tags).filter((t): t is string => typeof t === 'string'),
         available: o.available !== false,
         ingredients: list(o.ingredients).filter((t): t is string => typeof t === 'string'),
+        build: parseBuild(o.build),
         extras: list(o.extras)
           .map((x): Extra => {
             const e = rec(x);

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { assets, productImage } from '@/config/assets';
 import { S } from '@/config/strings';
-import { cartTotal, changeExtra, dropCustom, emptyCustoms, setNote, type Customs } from '@/core/menu/custom';
+import { buildLevel, cartTotal, changeExtra, customOf, dropCustom, emptyCustoms, levelImage, setNote, toggleLayer, type Customs } from '@/core/menu/custom';
 import { orderCount } from '@/core/menu/order';
 import { buildReceipt, type PayMethod, type Receipt } from '@/core/menu/receipt';
 import { money as formatMoney } from '@/shared/money';
@@ -43,6 +43,8 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const customs = useSignal<Customs>(emptyCustoms);
   const orderNote = useSignal('');
   const editing = useSignal<string | null>(null);
+  /** While a built drink's edit opens: how many of its layers are showing so far (null = as chosen). */
+  const reveal = useSignal<number | null>(null);
   const method = useSignal<PayMethod | null>(null);
   const invoice = useSignal<Receipt | null>(null);
   const fly = useRef<HTMLDivElement>(null);
@@ -178,8 +180,37 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     const s = order.value;
     if (!ready.value || !s?.menu) return;
     const picked = s.menu.products.filter((p) => s.order.has(p.id) && (!editing.value || p.id === editing.value));
-    world.current?.showProducts(picked.map((p) => p.image));
-  }, [ready.value, order.value, editing.value]);
+    // a built drink shows the glass as the visitor configured it; while its edit opens it is built up layer by layer
+    world.current?.showProducts(
+      picked.map((p) => {
+        if (!p.build) return p.image;
+        const building = editing.value === p.id && reveal.value !== null;
+        return levelImage(p, building ? (reveal.value ?? 0) : buildLevel(p, customOf(customs.value, p.id)));
+      }),
+    );
+  }, [ready.value, order.value, editing.value, customs.value, reveal.value]);
+
+  // opening the edit of a built drink: the empty glass first, then each layer is added in turn up to what is chosen
+  useEffect(() => {
+    const p = editing.value ? order.value?.menu?.products.find((x) => x.id === editing.value) : undefined;
+    if (!p?.build) {
+      reveal.value = null;
+      return undefined;
+    }
+    const target = buildLevel(p, customOf(customs.value, p.id));
+    reveal.value = 0;
+    if (target === 0) {
+      reveal.value = null;
+      return undefined;
+    }
+    let n = 0;
+    const t = window.setInterval(() => {
+      n += 1;
+      reveal.value = n >= target ? null : n;
+      if (n >= target) window.clearInterval(t);
+    }, 700);
+    return () => window.clearInterval(t);
+  }, [editing.value]);
 
   const change = (id: string, delta: number): void => {
     const w = world.current;
@@ -204,6 +235,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     change,
     edit: (id) => (editing.value = id),
     extra: (id, name, d) => (customs.value = changeExtra(customs.value, id, name, d)),
+    layer: (id, name) => (customs.value = toggleLayer(customs.value, id, name)),
     productNote: (id, text) => (customs.value = setNote(customs.value, id, text)),
     orderNote: (text) => (orderNote.value = text),
     more: () => world.current?.focusPanel('index'),
@@ -266,6 +298,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
             <button
               type="button"
               class="stage__go"
+              style={{ backgroundImage: `url(${assets.stage.chalkButton})` }}
               data-nav={action.nav}
               disabled={!isOpen || action.off}
               data-glow={step === 'menu' && orderGlow.value ? '' : undefined}

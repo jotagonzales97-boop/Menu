@@ -71,6 +71,9 @@ export const es = {
       note: 'Nota para este producto',
       noteHint: 'Ej.: sin azúcar, bien caliente…',
       lineTotal: 'Total del producto',
+      options: 'Opciones',
+      with: 'Con',
+      without: 'Sin',
     },
     pay: {
       title: 'Ir a pagar',

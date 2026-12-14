@@ -4,7 +4,7 @@ import { useSignal } from '@preact/signals';
 import { assets, productImage } from '@/config/assets';
 import { comboLimit, comboPairs } from '@/config/combos';
 import { S } from '@/config/strings';
-import { cartTotal, customOf, extraLines, lineTotal, MAX_EXTRA, type Customs } from '@/core/menu/custom';
+import { cartTotal, customOf, extraLines, lineTotal, MAX_EXTRA, withoutLines, type Customs } from '@/core/menu/custom';
 import { suggestCombos } from '@/core/menu/combos';
 import { MAX_QTY } from '@/core/menu/order';
 import type { PayMethod } from '@/core/menu/receipt';
@@ -179,6 +179,8 @@ export interface CartCtl {
   change: Change;
   edit: (id: string | null) => void;
   extra: (id: string, name: string, delta: number) => void;
+  /** Takes a layer of a built drink out ("sin") or puts it back ("con"). */
+  layer: (id: string, name: string) => void;
   productNote: (id: string, text: string) => void;
   orderNote: (text: string) => void;
   /** "Look for more products": back to the menu. */
@@ -211,6 +213,13 @@ function Summary({ summary, customs, note }: { summary: OrderSummary; customs: C
                     + {e.name} × {e.qty}
                   </span>
                   <b>{e.total > 0 ? money(e.total) : S.stage.edit.free}</b>
+                </span>
+              ))}
+              {withoutLines(p, custom).map((n) => (
+                <span class="sum__sub" key={`no-${n}`}>
+                  <span>
+                    {S.stage.edit.without} {n.toLowerCase()}
+                  </span>
                 </span>
               ))}
               {custom.note.trim() && <em class="sum__note">{custom.note.trim()}</em>}
@@ -271,7 +280,9 @@ export function CartPanel({ summary, ctl }: { summary: OrderSummary; ctl: CartCt
                 <li key={p.id} class="ct__line">
                   <div class="ct__name">
                     <b>{p.name}</b>
-                    {extras.length > 0 && <span>{extras.map((e) => `${e.name} × ${e.qty}`).join(', ')}</span>}
+                    {(extras.length > 0 || withoutLines(p, custom).length > 0) && (
+                      <span>{[...withoutLines(p, custom).map((n) => `${S.stage.edit.without} ${n.toLowerCase()}`), ...extras.map((e) => `${e.name} × ${e.qty}`)].join(', ')}</span>
+                    )}
                   </div>
                   <strong class="ct__price">{p.available ? money(lineTotal(p, qty, custom)) : S.stage.menu.soldOut}</strong>
                   <div class="ct__tools">
@@ -340,6 +351,31 @@ function EditView({ p, summary, ctl }: { p: Product; summary: OrderSummary; ctl:
               {p.ingredients.map((i) => (
                 <li key={i}>{i}</li>
               ))}
+            </ul>
+          </>
+        )}
+        {p.build && (
+          <>
+            <h3 class="ed__sub">{S.stage.edit.options}</h3>
+            <ul class="ed__extras">
+              {p.build.layers.map((l) => {
+                const out = custom.without.includes(l.name);
+                return (
+                  <li key={l.name}>
+                    <span class="ed__extra-name">
+                      <b>{l.name}</b>
+                    </span>
+                    <div class="seg" role="group" aria-label={l.name}>
+                      <button type="button" aria-pressed={!out} onClick={() => out && ctl.layer(p.id, l.name)}>
+                        {S.stage.edit.with}
+                      </button>
+                      <button type="button" aria-pressed={out} onClick={() => !out && ctl.layer(p.id, l.name)}>
+                        {S.stage.edit.without}
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </>
         )}

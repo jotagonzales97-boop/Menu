@@ -99,16 +99,19 @@
 
 .stage__go {
   flex: none;
-  padding: 11px 20px;
-  border: 0;
+  min-width: 150px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(var(--color-cta), var(--color-cta-strong));
-  color: var(--color-on-cta);
+  padding: 15px 30px;
+  border: 0;
+  /* the chalk-drawn green button (picture set inline) */
+  background: center / 100% 100% no-repeat;
+  color: var(--color-chalk);
   font-family: var(--font-heading);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   white-space: nowrap;
-  box-shadow: 0 3px 10px var(--color-shadow);
+  text-shadow: 0 1px 3px var(--color-shadow);
 }
 
 .stage__go:disabled {
@@ -1185,4 +1188,34 @@
   background: var(--color-ink);
   opacity: 0;
   pointer-events: none;
+}
+
+/* con / sin choice of a built drink */
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-placeholder);
+  box-shadow: inset 0 1px 3px var(--color-shadow);
+}
+
+.seg button {
+  min-width: 56px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink-soft);
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.seg button[aria-pressed='true'] {
+  background: linear-gradient(var(--color-cta), var(--color-cta-strong));
+  color: var(--color-on-cta);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 55%, transparent),
+    0 2px 0 var(--color-cta-strong),
+    0 4px 8px var(--color-shadow);
 }
