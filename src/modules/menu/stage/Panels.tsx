@@ -2,13 +2,16 @@ import type { ComponentChildren } from 'preact';
 import { useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { assets, productImage } from '@/config/assets';
+import { comboLimit, comboPairs } from '@/config/combos';
 import { S } from '@/config/strings';
 import { cartTotal, customOf, extraLines, lineTotal, MAX_EXTRA, type Customs } from '@/core/menu/custom';
+import { suggestCombos } from '@/core/menu/combos';
 import { MAX_QTY } from '@/core/menu/order';
 import type { PayMethod } from '@/core/menu/receipt';
 import type { MenuData, Product } from '@/core/menu/types';
 import { money as formatMoney } from '@/shared/money';
 import { CategoryCarousel } from './CategoryCarousel';
+import { ComboCarousel } from './ComboCarousel';
 import type { OrderSummary } from './menuSheet';
 
 /**
@@ -285,6 +288,10 @@ export function CartPanel({ summary, ctl }: { summary: OrderSummary; ctl: CartCt
         )}
         <div class="ct__more">
           <p>{S.stage.cart.interested}</p>
+          <ComboCarousel
+            items={suggestCombos(menu, order, comboPairs, comboLimit).map((p) => ({ id: p.id, name: p.name, price: money(p.price), img: productImage(p.image), addLabel: `${S.stage.cart.addCombo} ${p.name}` }))}
+            onAdd={(id) => ctl.change(id, 1)}
+          />
           <button type="button" class="pill pill--line" onClick={ctl.more}>
             <SearchIcon />
             {S.stage.cart.searchMore}

@@ -54,6 +54,7 @@ export const es = {
       empty: 'Aún no elegiste nada. Ve al Menú y toca +',
       edit: 'Editar',
       interested: '¿Te interesa algo más?',
+      addCombo: 'Agregar',
       searchMore: 'Buscar más productos',
       notes: 'Notas del pedido',
       notesHint: 'Alguna indicación para tu pedido…',
