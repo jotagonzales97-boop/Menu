@@ -196,6 +196,8 @@ export const stage = {
     product: { elevationDeg: 24, azimuthDeg: 0, margin: 0.55, shiftY: 0.0 },
     /** Menu / pay sheets covering the whole screen (no table around them), seen almost straight down so the move ends looking like a flat page. */
     read: { elevationDeg: 88, azimuthDeg: 0, margin: 1.03, shiftY: 0.0, cover: true, anchorBottom: true },
+    /** Going from one sheet to another: a direct glide that tilts down toward the table halfway (more of the room shows) and lands flat on the sheet. */
+    hop: { seconds: 1.15, dipDeg: 34, pullBack: 0.22 },
     /** The camera is directed, never dragged: these only bound the poses. */
     minElevationDeg: 14,
     maxElevationDeg: 89,

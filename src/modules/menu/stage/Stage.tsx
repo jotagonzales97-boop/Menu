@@ -130,6 +130,17 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     return () => cancelAnimationFrame(raf);
   }, [focus.value, state.value]);
 
+  // the sheet shows a painted preview of its content while it unfolds or the camera travels; once the real layer is fully in, the preview underneath goes
+  useEffect(() => {
+    const id = settled.value;
+    if (!id) {
+      world.current?.setCovered(null);
+      return;
+    }
+    const t = setTimeout(() => world.current?.setCovered(id), 360);
+    return () => clearTimeout(t);
+  }, [settled.value]);
+
   /** A little copy of the product flies from the + that was tapped to the View cart button of the bar, which then glows. */
   function flyToOrder(id: string, source: HTMLElement): void {
     const sr = source.getBoundingClientRect();

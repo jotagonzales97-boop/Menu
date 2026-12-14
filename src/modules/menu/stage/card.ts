@@ -33,6 +33,8 @@ export interface Card {
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card';
   /** Green halo around a panel ("touch here"), or none; `pulse` animates it. */
   setGuide(panel: PanelId | null): void;
+  /** The sheet whose real content is on screen; the other sheets show their preview. */
+  setCovered(panel: PanelId | null): void;
   pulse(ms: number): void;
   selectedId(): string;
   orderCount(): number;
@@ -401,6 +403,7 @@ export function createCard(art: CoverArt): Card {
     showProducts: (keys) => void showcase.set(keys),
     adjust: (id, delta) => menuSheet.adjust(id, delta),
     setGuide: (id) => menuSheet.setGuide(id),
+    setCovered: (id) => menuSheet.setCovered(id),
     pulse: (ms) => menuSheet.pulse(ms),
     selectedId: () => menuSheet.selectedId(),
     orderCount: () => menuSheet.orderCount(),

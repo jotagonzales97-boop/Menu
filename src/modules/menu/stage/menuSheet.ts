@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { stage } from '@/config/stage';
-import { changeQty, emptyOrder, orderCount, type Order } from '@/core/menu/order';
+import { S } from '@/config/strings';
+import { money as formatMoney } from '@/shared/money';
+import { changeQty, emptyOrder, orderCount, orderTotal, type Order } from '@/core/menu/order';
 import type { MenuData } from '@/core/menu/types';
 import { ink, paintCover, paperSettings } from './paper';
 
@@ -57,6 +59,8 @@ export interface MenuSheet {
   adjust(id: string, delta: number): void;
   /** `focus`: the panel the camera is zoomed on; buttons only work on that one. */
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit;
+  /** The sheet whose real content is on screen stays blank underneath; the others show their preview. */
+  setCovered(panel: PanelId | null): void;
   /** Card-local corners of one panel, or of all of them, once unfolded. */
   corners(panel?: PanelId): THREE.Vector3[];
   /** Lights the edge of one panel in green ("touch here"), or none. */
@@ -78,6 +82,99 @@ export interface MenuSheet {
 export function createMenuSheet(marble: HTMLImageElement | null = null): MenuSheet {
   const st = { menu: null as MenuData | null, productId: '', order: emptyOrder as Order };
 
+  /** Sheets whose real content (the HTML layer) is on screen: they stay blank underneath it. */
+  const covered = new Set<PanelId>();
+
+  /** One line of the sheet preview: text on the left, optional price on the right. */
+  const line = (c: Ctx, left: string, right: string, x: number, y: number, w: number, size: number, bold = false): void => {
+    c.font = `${bold ? 800 : 600} ${size}px Lato, sans-serif`;
+    c.fillStyle = P.panelInk;
+    c.textBaseline = 'middle';
+    c.textAlign = 'left';
+    let text = left;
+    const room = w - (right ? c.measureText(right).width + size : 0);
+    while (text.length > 1 && c.measureText(text).width > room) text = `${text.slice(0, -2)}…`;
+    c.fillText(text, x, y);
+    if (right) {
+      c.textAlign = 'right';
+      c.fillStyle = P.panelMuted;
+      c.fillText(right, x + w, y);
+    }
+  };
+
+  /**
+   * What the sheet will show, drawn small while it unfolds so it is never a blank page; the real layer
+   * replaces it once the camera has arrived.
+   */
+  const preview = (pn: Panel): void => {
+    const c = pn.ctx;
+    const cw = pn.canvas.width;
+    const x = cw * 0.1;
+    const w = cw * 0.8;
+    const size = cw * 0.052;
+    const gap = size * 2.1;
+    const title = pn.id === 'index' ? S.stage.menu.title : pn.id === 'centre' ? S.stage.cart.title : S.stage.pay.title;
+    c.font = `900 ${cw * 0.115}px Lato, sans-serif`;
+    c.fillStyle = P.panelInk;
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(title, x, cw * 0.17);
+    let y = cw * 0.17 + gap * 1.5;
+    const limit = pn.canvas.height - cw * 0.14;
+    const money = (cents: number): string => formatMoney(cents, st.menu?.currency ?? '');
+    const rule = (): void => {
+      c.strokeStyle = P.panelMuted;
+      c.globalAlpha = 0.25;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(x, y + gap / 2);
+      c.lineTo(x + w, y + gap / 2);
+      c.stroke();
+      c.globalAlpha = 1;
+    };
+    const menu = st.menu;
+    if (!menu) return;
+    if (pn.id === 'index') {
+      for (const cat of [...menu.categories].sort((a, b) => a.order - b.order)) {
+        if (y > limit) break;
+        ink.rr(c, x, y - gap * 0.42, w, gap * 0.84, gap * 0.42);
+        c.fillStyle = P.panelBand;
+        c.fill();
+        c.font = `800 ${size}px Lato, sans-serif`;
+        c.fillStyle = P.panelBandText;
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        c.fillText(cat.name, x + size, y);
+        y += gap;
+        for (const p of menu.products.filter((q) => q.categoryId === cat.id).slice(0, 2)) {
+          if (y > limit) break;
+          line(c, p.name, money(p.price), x, y, w, size * 0.9);
+          rule();
+          y += gap * 0.9;
+        }
+        y += gap * 0.3;
+      }
+      return;
+    }
+    const lines = menu.products.filter((p) => (st.order.get(p.id) ?? 0) > 0);
+    if (lines.length === 0) {
+      c.font = `600 ${size}px Lato, sans-serif`;
+      c.fillStyle = P.panelMuted;
+      c.textAlign = 'left';
+      c.fillText(S.stage.cart.empty, x, y);
+      return;
+    }
+    for (const p of lines) {
+      if (y > limit) break;
+      const q = st.order.get(p.id) ?? 0;
+      line(c, `${q} × ${p.name}`, money(p.price * q), x, y, w, size);
+      rule();
+      y += gap;
+    }
+    y += gap * 0.3;
+    line(c, pn.id === 'order' ? S.stage.pay.total : S.stage.cart.subtotal, money(orderTotal(menu, st.order)), x, y, w, size * 1.15, true);
+  };
+
   const frame = (pn: Panel): void => {
     const c = pn.ctx;
     c.clearRect(0, 0, pn.canvas.width, pn.canvas.height);
@@ -86,7 +183,8 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
     c.lineWidth = 9;
     ink.rr(c, 16, 16, pn.canvas.width - 32, pn.canvas.height - 32, 30);
     c.stroke();
-    // the content is a transparent HTML layer printed over this blank sheet once the camera has arrived
+    // while the sheet unfolds it shows a small copy of its content; once the camera is on it, the real HTML layer takes over
+    if (!covered.has(pn.id)) preview(pn);
     pn.regions = [];
   };
   const paintIndex = frame;
@@ -251,6 +349,13 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
       refresh();
     },
     tap,
+    setCovered(panel: PanelId | null): void {
+      const was = [...covered][0] ?? null;
+      if (was === panel) return;
+      covered.clear();
+      if (panel) covered.add(panel);
+      refresh();
+    },
     setGuide(id: PanelId | null): void {
       guided = id;
       for (const pn of panels) pn.glow.visible = pn.id === id;

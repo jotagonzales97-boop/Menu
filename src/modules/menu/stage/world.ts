@@ -25,6 +25,8 @@ export interface World {
   setOpen(open: boolean): void;
   /** Zoom on a panel, or back to the whole card with null. */
   focusPanel(panel: PanelId | null): void;
+  /** The sheet whose real content (HTML) is on screen: its painted preview is taken away. */
+  setCovered(panel: PanelId | null): void;
   /**
    * A layer of HTML that lies on a sheet exactly as the camera sees it: lay the content out in a
    * `w` x `h` box (CSS px, transform-origin 0 0) and apply `matrix` (a CSS matrix3d) so it follows the
@@ -42,6 +44,7 @@ export interface World {
 }
 
 const CAM = stage.camera;
+const HOP = stage.camera.hop;
 
 /** Builds the 3D stage on `canvas`. Rejects if WebGL is not available. */
 export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents): Promise<World> {
@@ -120,6 +123,8 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
   let poses: { closed: Pose; open: Pose; read: Record<Focus, Pose> } | null = null;
   /** The close-up pose eases toward the focused panel, so moving between panels is smooth. */
   let readPose: Pose | null = null;
+  /** A glide from one sheet to another (null when the camera is not hopping). */
+  let hop: { from: Pose; to: Focus; t: number } | null = null;
 
   /**
    * Finds the camera distance and target so every frame point lands inside the screen with the
@@ -217,6 +222,8 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     if (id === null) s.rt = 0;
     else {
       if (s.rt === 0 && s.r === 0) readPose = null;
+      // moving between sheets (the camera is already on one): hop; the first zoom after opening keeps its own blend
+      if (readPose && s.focus && s.focus !== id && s.r > 0.9) hop = { from: { ...readPose, tgt: readPose.tgt.clone() }, to: id, t: 0 };
       s.focus = id;
       s.rt = 1;
     }
@@ -258,11 +265,27 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
     if (poses && s.focus) {
       const goal = poses.read[s.focus];
       if (!readPose) readPose = { ...goal, tgt: goal.tgt.clone() };
-      const k = reduceMotion ? 1 : 1 - Math.exp(-6 * dt);
-      readPose.az = lerp(readPose.az, goal.az, k);
-      readPose.el = lerp(readPose.el, goal.el, k);
-      readPose.dist = lerp(readPose.dist, goal.dist, k);
-      readPose.tgt.lerp(goal.tgt, k);
+      if (hop && hop.to !== s.focus) {
+        // a new sheet was asked for while the camera is on (or still travelling to) another one: start a fresh hop from where it is
+        hop = { from: { ...readPose, tgt: readPose.tgt.clone() }, to: s.focus, t: 0 };
+      }
+      if (hop) {
+        // sheet to sheet: one direct, time-based glide; halfway the camera tilts down toward the table so more of the room shows, then it lands on the sheet
+        hop.t = Math.min(1, hop.t + dt / (reduceMotion ? 0.2 : HOP.seconds));
+        const u = easeInOut(hop.t);
+        const arc = Math.sin(Math.PI * u);
+        readPose.az = lerp(hop.from.az, goal.az, u);
+        readPose.el = lerp(hop.from.el, goal.el, u) - toRad(HOP.dipDeg) * arc;
+        readPose.dist = lerp(hop.from.dist, goal.dist, u) * (1 + HOP.pullBack * arc);
+        readPose.tgt.copy(hop.from.tgt).lerp(goal.tgt, u);
+        if (hop.t >= 1) hop = null;
+      } else {
+        const k = reduceMotion ? 1 : 1 - Math.exp(-6 * dt);
+        readPose.az = lerp(readPose.az, goal.az, k);
+        readPose.el = lerp(readPose.el, goal.el, k);
+        readPose.dist = lerp(readPose.dist, goal.dist, k);
+        readPose.tgt.lerp(goal.tgt, k);
+      }
     }
     if (s.r !== s.rt) {
       const step = dt / (reduceMotion ? 0.2 : 0.9);
@@ -336,6 +359,10 @@ export async function createWorld(canvas: HTMLCanvasElement, events: WorldEvents
 
   const api: World = {
     focusPanel: focusOn,
+    setCovered(panel: PanelId | null): void {
+      card.setCovered(panel);
+      wake();
+    },
     panelLayer(panel) {
       root.updateMatrixWorld(true);
       camera.updateMatrixWorld(true);
