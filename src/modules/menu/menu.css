@@ -184,7 +184,7 @@
 .loading {
   position: fixed;
   inset: 0;
-  background: var(--color-scene-floor);
+  background: var(--color-scene-floor) center / cover no-repeat;
 }
 
 .loading__retry {

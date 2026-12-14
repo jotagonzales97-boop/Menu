@@ -1,5 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
+import { assets } from '@/config/assets';
 import { S } from '@/config/strings';
 import type { Access } from '@/core/geo';
 import { Gate } from './Gate';
@@ -38,7 +39,7 @@ export function MenuModule() {
 
   return (
     <>
-      <div class="loading">
+      <div class="loading" style={{ backgroundImage: `url(${assets.gate.table})` }}>
         {stage.value === 'failed' && (
           <div class="loading__retry">
             <p>{S.stage.unavailable}</p>

@@ -21,6 +21,7 @@ import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandBeans from '../assets/brand/beans.webp';
 import brandMarble from '../assets/brand/marble.webp';
+import gateTable from '../assets/gate/table.webp';
 import paymentQr from '../assets/payment/qr.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
 import photoEspresso from '../assets/product/espresso.webp';
@@ -52,6 +53,8 @@ export const assets = {
   brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop, marble: brandMarble },
   /** Payment QR image. This one is a SAMPLE picture: replace src/assets/payment/qr.webp with the cafe's real QR (empty string = not configured). */
   payment: { qr: paymentQr as string },
+  /** A photo of the table as the 3D stage first shows it: backdrop of the welcome screen while the stage loads. */
+  gate: { table: gateTable as string },
   product: {
     placeholder: productPlaceholder,
     /** Menu photos by the key used in `image` of src/content/menu.json (transparent cut-outs from the owner's menu). */

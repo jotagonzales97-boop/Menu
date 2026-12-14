@@ -40,7 +40,7 @@ export function Gate({ lang, busy, ready, onLang, onEnter }: { lang: string; bus
   };
 
   return (
-    <div class="gate" data-leaving={leaving.value ? '' : undefined} role="dialog" aria-modal="true" aria-label={S.gate.title}>
+    <div class="gate" style={{ backgroundImage: `url(${assets.gate.table})` }} data-leaving={leaving.value ? '' : undefined} role="dialog" aria-modal="true" aria-label={S.gate.title}>
       <div class="gate__card">
         <img class="gate__logo" src={assets.brand.logo} alt={S.app.name} />
         <h1 class="gate__title">{S.gate.title}</h1>
