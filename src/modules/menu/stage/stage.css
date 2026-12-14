@@ -988,7 +988,6 @@
   margin: 0;
   overflow: hidden;
   border-radius: var(--radius-sm);
-  background: var(--color-placeholder);
   transform-origin: 50% 100%;
   will-change: transform, opacity;
 }
