@@ -1,9 +1,8 @@
 import * as THREE from 'three';
 import { productImage } from '@/config/assets';
 import { stage } from '@/config/stage';
-import { ink, paperSettings } from './paper';
+import { paperSettings } from './paper';
 
-const P = stage.paper;
 const SC = stage.card.showcase;
 
 /** Loads a product picture; resolves null when it fails so the showcase just skips it. */
@@ -67,13 +66,8 @@ export function createShowcase(): Showcase {
       c.save();
       c.translate(cx, cy);
       c.rotate(((i % 3) - 1) * SC.tilt);
-      c.fillStyle = P.white;
-      ink.rr(c, -size / 2, -size / 2, size, size, size * 0.07);
-      c.fill();
-      c.strokeStyle = P.edge;
-      c.lineWidth = Math.max(2, size * 0.02);
-      c.stroke();
-      const inner = size * 0.86;
+      // the product is printed alone, cut out: no card behind it
+      const inner = size * 0.98;
       const k = Math.min(inner / img.naturalWidth, inner / img.naturalHeight);
       c.drawImage(img, (-img.naturalWidth * k) / 2, (-img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
       c.restore();
