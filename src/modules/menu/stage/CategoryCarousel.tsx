@@ -106,13 +106,13 @@ export function CategoryCarousel({
       const cent: number[][] = [];
       for (let i = 0; i < n; i++) {
         const d = meas.children[i] as HTMLElement;
-        const dr = d.getBoundingClientRect();
+        // layout sizes (offset*), never getBoundingClientRect: the sheet is bent by a perspective matrix, which would distort the measures
         const cs: number[] = [];
         for (let k = 0; k < d.children.length; k++) {
-          const r = d.children[k]!.getBoundingClientRect();
-          cs.push(r.left - dr.left + r.width / 2);
+          const r = d.children[k] as HTMLElement;
+          cs.push(r.offsetLeft + r.offsetWidth / 2);
         }
-        widths.push(dr.width);
+        widths.push(d.offsetWidth);
         cent.push(cs);
       }
       const total = widths.reduce((a, w) => a + w + gap, 0);

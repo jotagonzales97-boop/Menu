@@ -42,6 +42,9 @@ import photoStrawberryBase from '../assets/product/strawberrybase.webp';
 import photoStrawberryIce from '../assets/product/strawberryice.webp';
 import photoStrawberryMilk from '../assets/product/strawberrymilk.webp';
 import stageChalkButton from '../assets/stage/chalk-button.webp';
+import stageSheetIndex from '@/assets/stage/sheet-index.webp';
+import stageSheetCentre from '@/assets/stage/sheet-centre.webp';
+import stageSheetOrder from '@/assets/stage/sheet-order.webp';
 
 export const assets = {
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
@@ -54,7 +57,7 @@ export const assets = {
     photos: { espresso: photoEspresso, latte: photoLatte, capuchino: photoCapuchino, moquita: photoMoquita, affogato: photoAffogato, matcha: photoMatcha, icedlatte: photoIcedLatte, coldbrew: photoColdBrew, frappe: photoFrappe, frappeoreo: photoFrappeOreo, frutosrojos: photoFrutosRojos, smoothieverde: photoSmoothieVerde, esfirra: photoEsfirra, esfirra2: photoEsfirra2, panini: photoPanini, strawberrymatcha: photoStrawberryMatcha, strawberrybase: photoStrawberryBase, strawberryice: photoStrawberryIce, strawberrymilk: photoStrawberryMilk } as Record<string, string>,
   },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
-  stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, backrest: stageBackrest, cushion: stageCushion, seatDiff: stageSeatDiff, backdrop: stageBackdrop, chalkboard: stageChalkboard, chalkButton: stageChalkButton },
+  stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, backrest: stageBackrest, cushion: stageCushion, seatDiff: stageSeatDiff, backdrop: stageBackdrop, chalkboard: stageChalkboard, chalkButton: stageChalkButton, sheetIndex: stageSheetIndex, sheetCentre: stageSheetCentre, sheetOrder: stageSheetOrder },
 } as const;
 
 /** Picture for a menu product: a bundled photo key, a full URL, or the placeholder when empty. */

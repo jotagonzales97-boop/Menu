@@ -4,7 +4,7 @@ import { stage } from '@/config/stage';
 import { S } from '@/config/strings';
 import { toRad, window01 } from '@/core/orbit';
 import type { MenuData } from '@/core/menu/types';
-import { createMenuSheet, type OrderSummary, type PanelId, type SheetHit } from './menuSheet';
+import { createMenuSheet, type LayerRegion, type OrderSummary, type PanelId, type SheetHit } from './menuSheet';
 import { ink, leafRing, paintCover, rng, sheet } from './paper';
 import { createShowcase } from './showcase';
 
@@ -33,8 +33,10 @@ export interface Card {
   tap(ray: THREE.Raycaster, focus: PanelId | null): SheetHit | 'card';
   /** Green halo around a panel ("touch here"), or none; `pulse` animates it. */
   setGuide(panel: PanelId | null): void;
-  /** The sheet whose real content is on screen; the other sheets show their preview. */
-  setCovered(panel: PanelId | null): void;
+  /** True once the real HTML layers are on the sheets; before that they show their preview. */
+  setCovered(on: boolean): void;
+  /** The part of a sheet its HTML layer covers (where the preview is painted). */
+  setLayerRegion(panel: PanelId, region: LayerRegion): void;
   pulse(ms: number): void;
   selectedId(): string;
   orderCount(): number;
@@ -58,6 +60,8 @@ export interface CoverArt {
   backdrop: HTMLImageElement | null;
   /** Marble paper of the cover frame and the menu sheets. */
   marble: HTMLImageElement | null;
+  /** What each sheet looks like with an empty order (a photo of the real HTML sheet), shown while the card unfolds. */
+  sheets: Record<PanelId, HTMLImageElement | null>;
 }
 
 const loadImage = (src: string): Promise<HTMLImageElement | null> =>
@@ -69,13 +73,16 @@ const loadImage = (src: string): Promise<HTMLImageElement | null> =>
   });
 
 export async function loadCoverArt(): Promise<CoverArt> {
-  const [logo, beans, backdrop, marble] = await Promise.all([
+  const [logo, beans, backdrop, marble, sIndex, sCentre, sOrder] = await Promise.all([
     loadImage(assets.brand.logo),
     loadImage(assets.brand.beans),
     loadImage(assets.brand.backdrop),
     loadImage(assets.brand.marble),
+    loadImage(assets.stage.sheetIndex),
+    loadImage(assets.stage.sheetCentre),
+    loadImage(assets.stage.sheetOrder),
   ]);
-  return { logo, beans, backdrop, marble };
+  return { logo, beans, backdrop, marble, sheets: { index: sIndex, centre: sCentre, order: sOrder } };
 }
 
 /** A picture as a paper sheet of the given size (card units). */
@@ -383,7 +390,7 @@ export function createCard(art: CoverArt): Card {
   hinge.add(leaf);
   root.add(hinge);
 
-  const menuSheet = createMenuSheet(art.marble);
+  const menuSheet = createMenuSheet(art.marble, art.sheets);
   root.add(menuSheet.group);
 
   const hit = new THREE.Mesh(new THREE.BoxGeometry(W, H, 1.6), new THREE.MeshBasicMaterial({ visible: false }));
@@ -403,7 +410,8 @@ export function createCard(art: CoverArt): Card {
     showProducts: (keys) => void showcase.set(keys),
     adjust: (id, delta) => menuSheet.adjust(id, delta),
     setGuide: (id) => menuSheet.setGuide(id),
-    setCovered: (id) => menuSheet.setCovered(id),
+    setCovered: (on) => menuSheet.setCovered(on),
+    setLayerRegion: (panel, region) => menuSheet.setLayerRegion(panel, region),
     pulse: (ms) => menuSheet.pulse(ms),
     selectedId: () => menuSheet.selectedId(),
     orderCount: () => menuSheet.orderCount(),

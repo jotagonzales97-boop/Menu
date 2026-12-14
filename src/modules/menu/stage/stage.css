@@ -186,13 +186,11 @@
   top: 0;
   transform-origin: 0 0;
   z-index: 2;
-  opacity: 0;
+  /* every sheet shows its real content all the time; only the one the camera is on takes taps */
   pointer-events: none;
-  transition: opacity 320ms var(--motion-ease);
 }
 
 .stage__panel[data-on] {
-  opacity: 1;
   pointer-events: auto;
 }
 

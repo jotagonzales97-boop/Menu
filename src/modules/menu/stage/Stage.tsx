@@ -28,6 +28,8 @@ const BackIcon = () => (
  * The 3D table with the pop-up card. The heavy part (three.js + the scene) is a separate chunk
  * that loads after the first paint; until it is ready the caller keeps showing the still image.
  */
+const PANELS = ['index', 'centre', 'order'] as const;
+
 export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
@@ -37,7 +39,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const glow = useSignal<PanelId | null>(null);
   const count = useSignal(0);
   const order = useSignal<OrderSummary | null>(null);
-  const rect = useSignal<{ w: number; h: number; matrix: string } | null>(null);
+  const mats = useSignal<Partial<Record<PanelId, string>>>({});
   const settled = useSignal<PanelId | null>(null);
   const orderGlow = useSignal(false);
   const customs = useSignal<Customs>(emptyCustoms);
@@ -102,44 +104,43 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     return () => clearTimeout(t);
   }, [ready.value]);
 
-  // a layer of HTML sits exactly on the sheet the camera is looking at, and shows once the camera has stopped
+  // the three sheets carry their real HTML from the moment the card is open (never repainted or swapped when the camera moves between them);
+  // each one follows the camera every frame, and only the one the camera has landed on takes taps
   useEffect(() => {
-    const id = focus.value;
-    if (!id || !isOpen) {
-      rect.value = null;
+    const w = world.current;
+    if (state.value !== 'open' || !w) {
+      mats.value = {};
       settled.value = null;
+      w?.setCovered(false);
       return;
     }
     settled.value = null;
-    rect.value = null;
     let raf = 0;
     let still = 0;
     let prev = '';
     const tick = (): void => {
-      const r = world.current?.panelLayer(id) ?? null;
-      const key = r ? `${r.w},${r.h},${r.matrix}` : '';
+      const next: Partial<Record<PanelId, string>> = {};
+      for (const id of PANELS) {
+        const m = w.panelMatrix(id);
+        if (m) next[id] = m;
+      }
+      const key = PANELS.map((id) => next[id]).join('|');
       if (key !== prev) {
         prev = key;
         still = 0;
-        rect.value = r;
+        mats.value = next;
       } else still++;
-      if (still > 10) settled.value = id;
+      if (still > 10 && focus.value) settled.value = focus.value;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // the photo of each sheet underneath goes once the real layers are on them
+    const cover = setTimeout(() => w.setCovered(true), 160);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(cover);
+    };
   }, [focus.value, state.value]);
-
-  // the sheet shows a painted preview of its content while it unfolds or the camera travels; once the real layer is fully in, the preview underneath goes
-  useEffect(() => {
-    const id = settled.value;
-    if (!id) {
-      world.current?.setCovered(null);
-      return;
-    }
-    const t = setTimeout(() => world.current?.setCovered(id), 360);
-    return () => clearTimeout(t);
-  }, [settled.value]);
 
   /** A little copy of the product flies from the + that was tapped to the View cart button of the bar, which then glows. */
   function flyToOrder(id: string, source: HTMLElement): void {
@@ -318,13 +319,20 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
               {action.label}
             </button>
           </nav>
-          {rect.value && sum && focus.value && (
-            <div class="stage__panel" data-on={settled.value === focus.value ? '' : undefined} style={{ width: `${rect.value.w}px`, height: `${rect.value.h}px`, transform: rect.value.matrix }}>
-              {focus.value === 'index' && <MenuPanel summary={sum} onChange={change} onFly={flyToOrder} />}
-              {focus.value === 'centre' && <CartPanel summary={sum} ctl={cart} />}
-              {focus.value === 'order' && <PayPanel summary={sum} customs={customs.value} note={orderNote.value} method={method.value} onMethod={(m) => (method.value = m)} />}
-            </div>
-          )}
+          {state.value === 'open' &&
+            sum &&
+            PANELS.map((id) => {
+              const m = mats.value[id];
+              const box = world.current?.panelBox(id);
+              if (!m || !box) return null;
+              return (
+                <div key={id} class="stage__panel" data-on={settled.value === id ? '' : undefined} style={{ width: `${box.w}px`, height: `${box.h}px`, transform: m }}>
+                  {id === 'index' && <MenuPanel summary={sum} onChange={change} onFly={flyToOrder} />}
+                  {id === 'centre' && <CartPanel summary={sum} ctl={cart} />}
+                  {id === 'order' && <PayPanel summary={sum} customs={customs.value} note={orderNote.value} method={method.value} onMethod={(mm) => (method.value = mm)} />}
+                </div>
+              );
+            })}
         </>
       )}
       {invoice.value && <Invoice receipt={invoice.value} onDone={newOrder} />}
