@@ -22,6 +22,7 @@ export interface Textures {
   tableNor: THREE.Texture;
   mapDiff: THREE.Texture;
   backrest: THREE.Texture;
+  cushion: THREE.Texture;
   seatDiff: THREE.Texture;
   backdrop: THREE.Texture;
 }
@@ -36,7 +37,7 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     t.anisotropy = anisotropy;
     return t;
   };
-  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, seatDiff, backdrop] = await Promise.all([
+  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, cushion, seatDiff, backdrop] = await Promise.all([
     load(a.floorDiff, true),
     load(a.floorNor, false),
     load(a.wallDiff, true),
@@ -45,10 +46,11 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     load(a.tableNor, false),
     load(a.mapDiff, true),
     load(a.backrest, true),
+    load(a.cushion, true),
     load(a.seatDiff, true),
     load(a.backdrop, true),
   ]);
-  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, seatDiff, backdrop };
+  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, cushion, seatDiff, backdrop };
 }
 
 /** A tiled copy of a texture: `size` metres per repeat over a surface of `w` x `h` metres. */
@@ -297,7 +299,6 @@ function buildBanquette(root: THREE.Group, tx: Textures): void {
   cream.sheen = 0.7;
   // flat parts (no shading colours): the cream plinth and its piping
   const creamFlat = new THREE.MeshPhysicalMaterial({ color: C.seat, map: tx.seatDiff, roughness: 0.55, sheen: 0.7, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xffffff) });
-  const button = plain(C.seatButton, 0.6);
   const foot = plain(C.foot, 0.3, 0.55);
   const seatDepth = b.seatX1 - b.seatX0;
 
@@ -313,39 +314,57 @@ function buildBanquette(root: THREE.Group, tx: Textures): void {
     dcyl(root, 0.03, 0.012, fx, fy, 0.006, foot, 16);
   }
 
-  // tufted seat cushion: square cells (as in the real one) crown between pinched seams, a button at every crossing
-  const cols = 3;
-  const rows = Math.round(len / (seatDepth / cols));
-  const th = b.seatTop - 0.4;
-  const seat = padMesh(root, pad(seatDepth + 0.004, th, len - 0.004, { n: 8, segs: [cols * 6, 3, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.009, tile: b.tile.seat }), cream, (b.seatX0 + b.seatX1) / 2, cy, 0.4 + th / 2);
+  // seat: a soft body (hidden under the photos but giving the sides their volume) topped by the cafe's own
+  // photographed tufted cushions, as many as fit along the banquette
+  const cu = b.cushions;
+  const th = b.seatTop - 0.4 - 0.004;
+  const seat = padMesh(root, pad(seatDepth - 0.012, th, len - 0.012, { n: 8, segs: [6, 3, 6], bulge: 0, lip: 0, tile: b.tile.seat }), cream, (b.seatX0 + b.seatX1) / 2, cy, 0.4 + th / 2);
   seat.rotation.y = Math.PI;
-  for (let i = 1; i < cols; i++) {
-    for (let j = 1; j < rows; j++) {
-      const bm = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 6), button);
-      bm.scale.y = 0.5;
-      bm.position.copy(d(b.seatX0 + (seatDepth * i) / cols, b.y0 + 0.005 + ((len - 0.01) * j) / rows, b.seatTop - 0.003));
-      root.add(bm);
-    }
+  const top = new THREE.MeshStandardMaterial({ map: tx.cushion, emissive: 0xffffff, emissiveMap: tx.cushion, emissiveIntensity: cu.selfLit, roughness: 0.9, metalness: 0, alphaTest: 0.5 });
+  const cw = (len - cu.gap * (cu.count - 1)) / cu.count;
+  const topGeo = new THREE.PlaneGeometry(cw, seatDepth);
+  for (let i = 0; i < cu.count; i++) {
+    const m = new THREE.Mesh(topGeo, top);
+    m.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'YXZ'); // lies flat, the top of the photo toward the back
+    m.position.copy(d((b.seatX0 + b.seatX1) / 2, b.y0 + cw * (i + 0.5) + cu.gap * i, b.seatTop - 0.002 + i * 0.0006)); // neighbours overlap a little at their rounded corners
+    m.receiveShadow = true;
+    root.add(m);
   }
 
   // back: the cafe's own cut-out photo of the seven channels, standing on the seat and leaning away from the table.
-  // Behind the photo a stack of darker copies gives it thickness, so its edge never looks like a cut-out from the side.
+  // Behind the photo sits a soft slab, so its edge never looks like a cut-out from the side.
   const bk = b.back;
   const pivot = new THREE.Group();
   pivot.position.copy(d(b.seatX1 + bk.nudge, cy, b.seatTop - bk.sink));
   pivot.rotation.z = b.lean;
-  const lit = (tint: number, self: number): THREE.MeshStandardMaterial =>
-    new THREE.MeshStandardMaterial({ color: tint, map: tx.backrest, emissive: tint, emissiveMap: tx.backrest, emissiveIntensity: self, roughness: 0.95, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide });
-  const face = lit(0xffffff, bk.selfLit);
-  const body = lit(C.backBody, bk.selfLit);
-  const plane = new THREE.PlaneGeometry(len, bk.height);
-  for (let i = 0; i <= bk.layers; i++) {
-    const m = new THREE.Mesh(plane, i === 0 ? face : body);
-    m.rotation.y = Math.PI / 2; // its width runs along the banquette and it faces the table
-    m.position.set(-(i * bk.thickness) / bk.layers, bk.height / 2, 0);
-    m.castShadow = i === 0;
-    pivot.add(m);
-  }
+  const face = new THREE.MeshStandardMaterial({ map: tx.backrest, emissive: 0xffffff, emissiveMap: tx.backrest, emissiveIntensity: bk.selfLit, roughness: 0.95, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide });
+  const photo = new THREE.Mesh(new THREE.PlaneGeometry(len, bk.height), face);
+  photo.rotation.y = Math.PI / 2; // its width runs along the banquette and it faces the table
+  photo.position.y = bk.height / 2;
+  photo.castShadow = true;
+  pivot.add(photo);
+  // a soft slab right behind the photo: from the sides and from above the back has real thickness
+  const hw = len / 2 - bk.inset;
+  const y0 = -bk.sink - 0.05; // runs down into the plinth behind the seat, so nothing hovers
+  const y1 = bk.height - bk.inset * 2;
+  const r = bk.radius;
+  const outline = new THREE.Shape();
+  outline.moveTo(-hw + r, y0);
+  outline.lineTo(hw - r, y0);
+  outline.absarc(hw - r, y0 + r, r, -Math.PI / 2, 0, false);
+  outline.lineTo(hw, y1 - r);
+  outline.absarc(hw - r, y1 - r, r, 0, Math.PI / 2, false);
+  outline.lineTo(-hw + r, y1);
+  outline.absarc(-hw + r, y1 - r, r, Math.PI / 2, Math.PI, false);
+  outline.lineTo(-hw, y0 + r);
+  outline.absarc(-hw + r, y0 + r, r, Math.PI, Math.PI * 1.5, false);
+  const slabGeo = new THREE.ExtrudeGeometry(outline, { depth: bk.thickness, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 12 });
+  slabGeo.translate(0, 0, -bk.thickness - 0.014);
+  const slab = new THREE.Mesh(slabGeo, new THREE.MeshPhysicalMaterial({ color: C.backBody, roughness: 0.9, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color(C.backSheen) }));
+  slab.rotation.y = Math.PI / 2;
+  slab.castShadow = true;
+  slab.receiveShadow = true;
+  pivot.add(slab);
   root.add(pivot);
 }
 

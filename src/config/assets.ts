@@ -13,6 +13,7 @@ import stageTableDiff from '../assets/stage/table-diff.webp';
 import stageTableNor from '../assets/stage/table-nor.webp';
 import stageMapDiff from '../assets/stage/map-diff.webp';
 import stageBackrest from '../assets/stage/backrest.webp';
+import stageCushion from '../assets/stage/cushion.webp';
 import stageSeatDiff from '../assets/stage/seat-diff.webp';
 import stageBackdrop from '../assets/stage/backdrop.webp';
 import stageChalkboard from '../assets/stage/chalkboard.webp';
@@ -48,7 +49,7 @@ export const assets = {
     photos: { espresso: photoEspresso, latte: photoLatte, capuchino: photoCapuchino, moquita: photoMoquita, affogato: photoAffogato, matcha: photoMatcha, icedlatte: photoIcedLatte, coldbrew: photoColdBrew, frappe: photoFrappe, frappeoreo: photoFrappeOreo, frutosrojos: photoFrutosRojos, smoothieverde: photoSmoothieVerde, esfirra: photoEsfirra, esfirra2: photoEsfirra2, panini: photoPanini } as Record<string, string>,
   },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
-  stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, backrest: stageBackrest, seatDiff: stageSeatDiff, backdrop: stageBackdrop, chalkboard: stageChalkboard },
+  stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, backrest: stageBackrest, cushion: stageCushion, seatDiff: stageSeatDiff, backdrop: stageBackdrop, chalkboard: stageChalkboard },
 } as const;
 
 /** Picture for a menu product: a bundled photo key, a full URL, or the placeholder when empty. */
