@@ -158,8 +158,21 @@ export const stage = {
     plants: { w: 4.9, h: 3.36, top: 7, lift: 0.65 },
     /** The menu panels in card units: the three sheets are `sheetDepth` long and unfold toward the visitor from the standing page (`centreDepth` from the card front); the index opens to the left and the order to the right. */
     panels: { centreDepth: 6.4, sheetDepth: 15, sideDepth: 15, indexWidth: 8, orderWidth: 8, pxPerUnit: 180 },
-    /** The standing page shows the photos of the cart as paper prints: canvas size, the box they fill (canvas px), how much of each cell the print takes, and a small tilt (rad). */
-    showcase: { canvasW: 1200, canvasH: 840, area: { x: 100, y: 40, w: 1000, h: 760 }, fill: 0.97, tilt: 0.05 },
+    /**
+     * The standing page shows the cart's products standing on the table of the backdrop picture, cut out.
+     * Canvas size; `base` = where the feet rest (share of the canvas height), `maxH` = tallest a product may be
+     * (same share); one row for up to `oneRowMax` products, else a back and a front row; `side` = free margin
+     * at both sides (share of the width); `shadow` = contact shadow under each product.
+     */
+    showcase: {
+      canvasW: 1200,
+      canvasH: 840,
+      oneRowMax: 3,
+      oneRow: { base: 0.88, maxH: 0.66 },
+      twoRows: { back: 0.72, front: 0.95, maxH: 0.44 },
+      side: 0.06,
+      shadow: 'rgba(22, 10, 6, 0.5)',
+    },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */
