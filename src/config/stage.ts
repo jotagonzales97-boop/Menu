@@ -19,14 +19,6 @@ export const stage = {
     floorTint: [2.3, 1.7, 1.15] as Tint,
     tableTint: [0.95, 0.5, 0.24] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
-    /** The banquette: sage velvet back (its sheen is the lighter green), cream tufted seat, chrome feet. */
-    velvet: 0xeaf0ec,
-    /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
-    shade: { mid: '#ffffff', edge: '#aaaaaa', foot: '#b8b8b8', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#a2a2a2', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.22)', tuftLight: 'rgba(255,255,255,0.2)', tuftDark: 'rgba(0,0,0,0.2)' },
-    velvetSheen: 0xc4cc9c,
-    seat: 0xd3cfc3,
-    seatButton: 0xa59d8c,
-    foot: 0xe4e4e8,
     bauble: 0xc8453b,
     /** Sugar jar (black ceramic, bamboo lid, steel spoon) and napkin holder. */
     jar: 0x131315,
@@ -87,21 +79,17 @@ export const stage = {
   },
 
   banquette: {
-    sideX: 0.46, // outer face of the back
+    /** The backrest is a cut-out photo of the cafe's sofa (7 channels), `y0` to `y1` long and `height` tall (the photo's own proportions). */
     y0: 0.05,
     y1: 1.65,
-    seatX0: -0.26, // seat front
-    seatX1: 0.2, // seat back / start of the channelled back
-    /** Channels of the back: about 15 cm each, like the real ones (the seat cells are the same width). */
-    rolls: 11,
-    /** Shape of one channel (see `tube` in room.ts). */
-    tube: { n: 3.2, crown: 0.22, taper: 0.8, flare: 0.12, flareAt: 0.16, cap: 0.17, capN: 2.5, corner: 0.09, foot: 0.08 },
-    seatTop: 0.47,
-    backTop: 1.0,
+    height: 0.58,
+    /** Design x of the foot of the back, and the height it starts at. */
+    backX: 0.42,
+    footZ: 0.45,
     /** How far the back leans away from the table (radians). */
     lean: 0.17,
-    /** Metres of upholstery per repeat of the photo-made velvet and seat textures (made from the cafe's own sofa photos). */
-    tile: { velvet: 0.3, seat: 0.3 },
+    /** How much of the photographed light the cloth keeps on its own (the rest comes from the room's lights). */
+    selfLit: 0.7,
   },
 
   /**
