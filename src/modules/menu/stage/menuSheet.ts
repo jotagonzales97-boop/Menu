@@ -267,7 +267,8 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
       const fl = smooth(p, 0.62, 0.78);
       const r = smooth(p, 0.78, 0.89);
       const l = smooth(p, 0.89, 1);
-      centre.pivot.visible = p > 0.6;
+      // the part on the card is the card's own page from the start; the flap only shows once the cover is up
+      if (centre.flap) centre.flap.visible = p > 0.6;
       if (centre.flap) {
         centre.flap.rotation.x = -Math.PI * (1 - fl);
         centre.flap.position.z = 0.03 * (1 - fl);
