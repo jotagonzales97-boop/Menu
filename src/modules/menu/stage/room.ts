@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { assets } from '@/config/assets';
 import { stage, type Tint } from '@/config/stage';
 import { S } from '@/config/strings';
@@ -21,6 +22,7 @@ export interface Textures {
   tableNor: THREE.Texture;
   mapDiff: THREE.Texture;
   backrest: THREE.Texture;
+  seatDiff: THREE.Texture;
   backdrop: THREE.Texture;
 }
 
@@ -34,7 +36,7 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     t.anisotropy = anisotropy;
     return t;
   };
-  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, backdrop] = await Promise.all([
+  const [floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, seatDiff, backdrop] = await Promise.all([
     load(a.floorDiff, true),
     load(a.floorNor, false),
     load(a.wallDiff, true),
@@ -43,9 +45,10 @@ export async function loadTextures(anisotropy: number): Promise<Textures> {
     load(a.tableNor, false),
     load(a.mapDiff, true),
     load(a.backrest, true),
+    load(a.seatDiff, true),
     load(a.backdrop, true),
   ]);
-  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, backdrop };
+  return { floorDiff, floorNor, wallDiff, wallNor, tableDiff, tableNor, mapDiff, backrest, seatDiff, backdrop };
 }
 
 /** A tiled copy of a texture: `size` metres per repeat over a surface of `w` x `h` metres. */
@@ -176,33 +179,173 @@ function buildPillars(root: THREE.Group): void {
 
 // ---------------------------------------------------------------------------- furniture
 
+interface PadOptions {
+  /** Squareness of the outline (2 = ellipse, large = box). */
+  n: number;
+  segs: readonly [number, number, number];
+  /** How far the front (+x) face domes outward, and how far the foot of the front rolls forward. */
+  bulge: number;
+  lip: number;
+  /** Tufting: cells across (x) and along (z); `puff` is the height of each cell's crown, 0 = plain pad. */
+  cells?: readonly [number, number];
+  puff?: number;
+  /** Metres of fabric per repeat of the texture. */
+  tile: number;
+}
+
 /**
- * The banquette is only its backrest: a cut-out photo of the cafe's own sofa (seven upholstered channels), hung
- * where the back stands and leaning away from the table like the real one. The seat is not drawn. The photo
- * keeps its own light, so a light that is mostly self-lit shows the cloth as photographed, with just a little
- * of the room's light and shadow on top.
+ * Texture coordinates by box projection: every vertex takes the plane its face looks along (so the cloth
+ * keeps its scale on all faces), in metres divided by `tile`.
  */
+function projectUV(geo: THREE.BufferGeometry, tile: number): void {
+  const pos = geo.getAttribute('position');
+  const nor = geo.getAttribute('normal');
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const ax = Math.abs(nor.getX(i));
+    const ay = Math.abs(nor.getY(i));
+    const az = Math.abs(nor.getZ(i));
+    const [u, v] = ax >= ay && ax >= az ? [pos.getZ(i), pos.getY(i)] : ay >= az ? [pos.getX(i), pos.getZ(i)] : [pos.getX(i), pos.getY(i)];
+    uv.set([u / tile, v / tile], i * 2);
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+/**
+ * A soft padded block: a subdivided box pulled into a rounded "squircle", with a domed front, a lip at the
+ * foot, optional tufting (cells that crown between pinched seams) and darker vertex colours where the
+ * fabric folds. Local axes: x toward the viewer (front), y up, z along the banquette.
+ * Faces keep their own vertices (so the cloth can be projected per face); normals are smoothed across them.
+ */
+function pad(sx: number, sy: number, sz: number, o: PadOptions): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(2, 2, 2, o.segs[0], o.segs[1], o.segs[2]);
+  const pos = g.getAttribute('position');
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+    const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
+    const k = m / Math.pow(Math.pow(Math.abs(x), o.n) + Math.pow(Math.abs(y), o.n) + Math.pow(Math.abs(z), o.n), 1 / o.n);
+    x *= k;
+    y *= k;
+    z *= k;
+    let shade = 1 - 0.22 * Math.pow(Math.abs(z), 5) - 0.08 * Math.pow(Math.max(0, -y), 2);
+    if (o.cells && o.puff) {
+      // crown between seams on the top face; fades out down the sides
+      const fx = ((x + 1) / 2) * o.cells[0];
+      const fz = ((z + 1) / 2) * o.cells[1];
+      const crown = Math.pow(Math.sin(Math.PI * (fx - Math.floor(fx))) * Math.sin(Math.PI * (fz - Math.floor(fz))), 0.4);
+      const top = Math.max(0, (y - 0.4) / 0.6);
+      y += (o.puff / (sy / 2)) * crown * top;
+      shade -= 0.24 * (1 - crown) * top;
+    }
+    const front = Math.max(0, x);
+    x += front * (o.bulge / (sx / 2)) * (1 - z * z) * (1 - y * y * 0.8) + front * (o.lip / (sx / 2)) * Math.pow(Math.max(0, -y), 2);
+    pos.setXYZ(i, (x * sx) / 2, (y * sy) / 2, (z * sz) / 2);
+    col.set([shade, shade, shade], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // smooth normals: computed on a welded copy, then handed back to the per-face vertices that share a spot
+  const welded = new THREE.BufferGeometry();
+  welded.setAttribute('position', pos.clone());
+  welded.setIndex(g.getIndex());
+  const merged = mergeVertices(welded, 1e-4);
+  merged.computeVertexNormals();
+  const mp = merged.getAttribute('position');
+  const mn = merged.getAttribute('normal');
+  const key = (px: number, py: number, pz: number): string => `${Math.round(px * 1e4)}|${Math.round(py * 1e4)}|${Math.round(pz * 1e4)}`;
+  const at = new Map<string, number>();
+  for (let j = 0; j < mp.count; j++) at.set(key(mp.getX(j), mp.getY(j), mp.getZ(j)), j);
+  const normals = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const j = at.get(key(pos.getX(i), pos.getY(i), pos.getZ(i)));
+    if (j !== undefined) normals.set([mn.getX(j), mn.getY(j), mn.getZ(j)], i * 3);
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  projectUV(g, o.tile);
+  return g;
+}
+
+const padMesh = (parent: THREE.Object3D, geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.copy(d(x, y, z));
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+};
+
 function buildBanquette(root: THREE.Group, tx: Textures): void {
   const b = stage.banquette;
-  const mat = new THREE.MeshStandardMaterial({
-    map: tx.backrest,
-    emissive: 0xffffff,
-    emissiveMap: tx.backrest,
-    emissiveIntensity: b.selfLit,
-    roughness: 0.95,
-    metalness: 0,
-    alphaTest: 0.5,
-    side: THREE.DoubleSide,
-  });
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(b.y1 - b.y0, b.height), mat);
-  panel.rotation.y = Math.PI / 2; // its width runs along the banquette and it faces the table
-  panel.position.y = b.height / 2;
-  panel.castShadow = true;
-  // the pivot sits at the foot of the back so the lean tilts the top away from the table
+  const len = b.y1 - b.y0;
+  const cy = (b.y0 + b.y1) / 2;
+  // the cloth comes from photos of the cafe's own sofa: sage velvet and cream linen
+  const fabric = (color: number, map: THREE.Texture, sheen: number, rough: number, bump: number) =>
+    new THREE.MeshPhysicalMaterial({
+      color,
+      map,
+      vertexColors: true,
+      roughness: rough,
+      sheen: 1,
+      sheenRoughness: 0.35,
+      sheenColor: new THREE.Color(sheen),
+      bumpMap: map,
+      bumpScale: bump,
+    });
+  const cream = fabric(C.seat, tx.seatDiff, 0xffffff, 0.55, 0.25);
+  cream.sheen = 0.7;
+  // flat parts (no shading colours): the cream plinth and its piping
+  const creamFlat = new THREE.MeshPhysicalMaterial({ color: C.seat, map: tx.seatDiff, roughness: 0.55, sheen: 0.7, sheenRoughness: 0.4, sheenColor: new THREE.Color(0xffffff) });
+  const button = plain(C.seatButton, 0.6);
+  const foot = plain(C.foot, 0.3, 0.55);
+  const seatDepth = b.seatX1 - b.seatX0;
+
+  // cream plinth: a real box with soft edges, piped where the seat meets it, on short chrome feet
+  const plinth = dbox(root, b.sideX - b.seatX0, len, 0.36, (b.seatX0 + b.sideX) / 2, cy, 0.23, creamFlat, 0.016);
+  plinth.geometry = plinth.geometry.clone();
+  projectUV(plinth.geometry, b.tile.seat);
+  const piping = dbox(root, seatDepth + 0.006, len + 0.006, 0.01, (b.seatX0 + b.seatX1) / 2, cy, 0.4, creamFlat, 0.004);
+  piping.geometry = piping.geometry.clone();
+  projectUV(piping.geometry, b.tile.seat);
+  for (const fx of [b.seatX0 + 0.07, b.sideX - 0.07]) for (const fy of [b.y0 + 0.08, b.y1 - 0.08]) {
+    dcyl(root, 0.024, 0.05, fx, fy, 0.025, foot, 16);
+    dcyl(root, 0.03, 0.012, fx, fy, 0.006, foot, 16);
+  }
+
+  // tufted seat cushion: square cells (as in the real one) crown between pinched seams, a button at every crossing
+  const cols = 3;
+  const rows = Math.round(len / (seatDepth / cols));
+  const th = b.seatTop - 0.4;
+  const seat = padMesh(root, pad(seatDepth + 0.004, th, len - 0.004, { n: 8, segs: [cols * 6, 3, rows * 6], bulge: 0, lip: 0, cells: [cols, rows], puff: 0.009, tile: b.tile.seat }), cream, (b.seatX0 + b.seatX1) / 2, cy, 0.4 + th / 2);
+  seat.rotation.y = Math.PI;
+  for (let i = 1; i < cols; i++) {
+    for (let j = 1; j < rows; j++) {
+      const bm = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 6), button);
+      bm.scale.y = 0.5;
+      bm.position.copy(d(b.seatX0 + (seatDepth * i) / cols, b.y0 + 0.005 + ((len - 0.01) * j) / rows, b.seatTop - 0.003));
+      root.add(bm);
+    }
+  }
+
+  // back: the cafe's own cut-out photo of the seven channels, standing on the seat and leaning away from the table.
+  // Behind the photo a stack of darker copies gives it thickness, so its edge never looks like a cut-out from the side.
+  const bk = b.back;
   const pivot = new THREE.Group();
-  pivot.position.copy(d(b.backX, (b.y0 + b.y1) / 2, b.footZ));
+  pivot.position.copy(d(b.seatX1 + bk.nudge, cy, b.seatTop - bk.sink));
   pivot.rotation.z = b.lean;
-  pivot.add(panel);
+  const lit = (tint: number, self: number): THREE.MeshStandardMaterial =>
+    new THREE.MeshStandardMaterial({ color: tint, map: tx.backrest, emissive: tint, emissiveMap: tx.backrest, emissiveIntensity: self, roughness: 0.95, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide });
+  const face = lit(0xffffff, bk.selfLit);
+  const body = lit(C.backBody, bk.selfLit);
+  const plane = new THREE.PlaneGeometry(len, bk.height);
+  for (let i = 0; i <= bk.layers; i++) {
+    const m = new THREE.Mesh(plane, i === 0 ? face : body);
+    m.rotation.y = Math.PI / 2; // its width runs along the banquette and it faces the table
+    m.position.set(-(i * bk.thickness) / bk.layers, bk.height / 2, 0);
+    m.castShadow = i === 0;
+    pivot.add(m);
+  }
   root.add(pivot);
 }
 

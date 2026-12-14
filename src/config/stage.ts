@@ -19,6 +19,13 @@ export const stage = {
     floorTint: [2.3, 1.7, 1.15] as Tint,
     tableTint: [0.95, 0.5, 0.24] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
+    /** The banquette: cream tufted seat, chrome feet; the dark copies that give the photographed back its thickness. */
+    backBody: 0x6f7358,
+    /** Greys that shade the velvet (multiplied with its colour): puffy centre, pinched seams, darker foot. */
+    shade: { mid: '#ffffff', edge: '#aaaaaa', foot: '#b8b8b8', seam: '#9a9a9a', fuzz: '#d4d4d4', seatSeam: '#a2a2a2', seatMid: '#ffffff', clear: 'rgba(0,0,0,0)', footShade: 'rgba(0,0,0,0.22)', tuftLight: 'rgba(255,255,255,0.2)', tuftDark: 'rgba(0,0,0,0.2)' },
+    seat: 0xd3cfc3,
+    seatButton: 0xa59d8c,
+    foot: 0xe4e4e8,
     bauble: 0xc8453b,
     /** Sugar jar (black ceramic, bamboo lid, steel spoon) and napkin holder. */
     jar: 0x131315,
@@ -79,17 +86,23 @@ export const stage = {
   },
 
   banquette: {
-    /** The backrest is a cut-out photo of the cafe's sofa (7 channels), `y0` to `y1` long and `height` tall (the photo's own proportions). */
+    sideX: 0.46, // outer face of the back
     y0: 0.05,
     y1: 1.65,
-    height: 0.58,
-    /** Design x of the foot of the back, and the height it starts at. */
-    backX: 0.42,
-    footZ: 0.45,
+    seatX0: -0.26, // seat front
+    seatX1: 0.2, // seat back / start of the channelled back
+    seatTop: 0.47,
     /** How far the back leans away from the table (radians). */
     lean: 0.17,
-    /** How much of the photographed light the cloth keeps on its own (the rest comes from the room's lights). */
-    selfLit: 0.7,
+    /** Metres of upholstery per repeat of the photo-made seat texture (made from the cafe's own sofa photos). */
+    tile: { seat: 0.3 },
+    /**
+     * The back is a cut-out photo of the cafe's sofa (7 channels), as long as the banquette and `height` tall
+     * (the photo's own proportions). It stands `nudge` behind the seat edge (negative = over the seat), sunk `sink`
+     * into the seat, with `layers` darker copies spread over `thickness` metres behind it. `selfLit` is how much
+     * of the photographed light it keeps on its own.
+     */
+    back: { height: 0.58, nudge: -0.02, sink: 0.04, layers: 8, thickness: 0.07, selfLit: 0.7 },
   },
 
   /**
