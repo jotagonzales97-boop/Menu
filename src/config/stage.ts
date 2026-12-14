@@ -17,7 +17,7 @@ export const stage = {
     wallTint: [1.1, 1.14, 1.22] as Tint,
     ceilingTint: [1.1, 1.1, 1.15] as Tint,
     floorTint: [2.3, 1.7, 1.15] as Tint,
-    tableTint: [0.95, 0.5, 0.24] as Tint,
+    tableTint: [0.56, 0.34, 0.19] as Tint,
     mapWoodTint: [0.42, 0.26, 0.17] as Tint,
     /** The banquette: cream tufted seat, chrome feet; the slab behind the photographed back. */
     backBody: 0x7a8456,
