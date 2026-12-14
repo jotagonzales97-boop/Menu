@@ -1083,8 +1083,9 @@
 /* suggested combos: a cover-flow strip (tilt and depth are set from the scroll position) */
 .cb {
   position: relative;
-  margin: 0 -14px 12px;
-  padding: 6px 0 14px;
+  /* room under the cards for the + buttons that hang from them (and their shadow), so the strip never cuts them */
+  margin: 0 -14px -6px;
+  padding: 6px 0 34px;
   overflow-x: auto;
   overflow-y: hidden;
   perspective: 620px;
@@ -1092,6 +1093,7 @@
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   cursor: grab;
 }
 
@@ -1106,6 +1108,8 @@
   width: max-content;
   min-width: 100%;
   transform-style: preserve-3d;
+  /* the track lies in the same depth plane as the middle card: with perspective the tap could land on it instead of on the button */
+  pointer-events: none;
 }
 
 .cb__card {
@@ -1123,6 +1127,7 @@
   scroll-snap-align: center;
   text-align: center;
   will-change: transform;
+  pointer-events: auto;
 }
 
 .cb__img {
@@ -1168,13 +1173,23 @@
   font-family: inherit;
   font-size: 22px;
   line-height: 1;
+  /* a tap is a tap: no double-tap wait, no grey flash, and a bigger touch area than the drawn button */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 55%, transparent),
     0 3px 0 var(--color-cta-strong),
     0 7px 12px var(--color-shadow);
 }
 
-.cb__add:active {
+.cb__add::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.cb__add:active,
+.cb__add[data-press] {
   transform: translateY(2px);
 }
 

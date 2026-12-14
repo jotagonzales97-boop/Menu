@@ -26,17 +26,18 @@ export function ComboCarousel({ items, onAdd }: { items: ComboItem[]; onAdd: (id
     const el = box.current;
     if (!el) return;
     const cards = [...el.querySelectorAll<HTMLElement>('.cb__card')];
+    const dims = cards.map((c) => c.querySelector<HTMLElement>('.cb__dim'));
     let raf = 0;
     const paint = (): void => {
       raf = 0;
       const mid = el.scrollLeft + el.clientWidth / 2;
-      for (const c of cards) {
+      for (const [i, c] of cards.entries()) {
         const d = (c.offsetLeft + c.offsetWidth / 2 - mid) / c.offsetWidth;
         const a = Math.min(1, Math.abs(d));
         const far = Math.min(Math.abs(d), 3);
         c.style.transform = `translateZ(${-far * DEPTH}px) rotateY(${Math.max(-1, Math.min(1, -d)) * ROTATE}deg) scale(${1 - a * 0.08})`;
         c.style.zIndex = String(10 - Math.round(far * 3));
-        const dim = c.querySelector<HTMLElement>('.cb__dim');
+        const dim = dims[i];
         if (dim) dim.style.opacity = String(Math.min(0.28, far * 0.14));
       }
     };
@@ -86,7 +87,16 @@ export function ComboCarousel({ items, onAdd }: { items: ComboItem[]; onAdd: (id
             <img class="cb__img" src={it.img} alt="" draggable={false} />
             <h4 class="cb__name">{it.name}</h4>
             <p class="cb__price">{it.price}</p>
-            <button type="button" class="cb__add" aria-label={it.addLabel} onClick={() => onAdd(it.id)}>
+            <button
+              type="button"
+              class="cb__add"
+              aria-label={it.addLabel}
+              onPointerDown={(e) => e.currentTarget.setAttribute('data-press', '')}
+              onPointerUp={(e) => e.currentTarget.removeAttribute('data-press')}
+              onPointerCancel={(e) => e.currentTarget.removeAttribute('data-press')}
+              onPointerLeave={(e) => e.currentTarget.removeAttribute('data-press')}
+              onClick={() => onAdd(it.id)}
+            >
               +
             </button>
             <span class="cb__dim" aria-hidden="true" />

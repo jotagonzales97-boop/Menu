@@ -274,11 +274,12 @@ export function createMenuSheet(marble: HTMLImageElement | null = null, shots: R
     setMenu,
     clearOrder(): void {
       st.order = emptyOrder;
-      refresh();
+      // the sheets only look at the order through their photo; once the real HTML is on them, repainting three big canvases per tap is wasted work
+      if (!covered) refresh();
     },
     adjust(id: string, delta: number): void {
       st.order = changeQty(st.order, id, delta);
-      refresh();
+      if (!covered) refresh();
     },
     tap,
     setCovered(on: boolean): void {
