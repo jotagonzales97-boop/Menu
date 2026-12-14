@@ -5,9 +5,12 @@ export type Order = ReadonlyMap<string, number>;
 
 export const emptyOrder: Order = new Map();
 export const MAX_QTY = 20;
+/** Most units in one order (a whole table is far below this). */
+export const MAX_ITEMS = 40;
 
-/** New order with the quantity of one product changed by `delta` (never below 0 or above MAX_QTY). */
+/** New order with the quantity of one product changed by `delta` (never below 0, above MAX_QTY, or past MAX_ITEMS in total). */
 export function changeQty(order: Order, productId: string, delta: number): Order {
+  if (delta > 0 && orderCount(order) >= MAX_ITEMS) return order;
   const next = new Map(order);
   const qty = Math.min(MAX_QTY, Math.max(0, (order.get(productId) ?? 0) + delta));
   if (qty === 0) next.delete(productId);

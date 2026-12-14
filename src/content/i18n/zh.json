@@ -1,0 +1,298 @@
+{
+ "categories": {
+  "calientes": "热饮",
+  "frias": "冷饮",
+  "batidos": "冰沙与思慕雪",
+  "tes": "茶与花草茶",
+  "salados": "咸味小食",
+  "postres": "甜点"
+ },
+ "products": {
+  "espresso": {
+   "name": "意式浓缩",
+   "description": "浓缩了咖啡的全部力量：香气浓郁、口感醇厚、带有金色油脂。"
+  },
+  "ristretto": {
+   "name": "特浓咖啡",
+   "description": "更短更浓缩的意式浓缩，风味浓烈。"
+  },
+  "lungo": {
+   "name": "长萃咖啡",
+   "description": "加长的意式浓缩，更柔和，分量更多。"
+  },
+  "cortado": {
+   "name": "科塔多",
+   "description": "意式浓缩加少许热牛奶。"
+  },
+  "macchiato": {
+   "name": "玛奇朵",
+   "description": "意式浓缩点缀一勺奶泡。"
+  },
+  "americano": {
+   "name": "美式咖啡",
+   "description": "意式浓缩加热水：顺滑芳香。"
+  },
+  "capuccino": {
+   "name": "卡布奇诺",
+   "description": "意式浓缩、绵密牛奶和细腻奶泡的完美融合。"
+  },
+  "latte": {
+   "name": "拿铁",
+   "description": "意式浓缩加大量蒸奶：顺滑温暖。"
+  },
+  "chai-latte": {
+   "name": "印度茶拿铁",
+   "description": "香料茶配蒸奶和绵密奶泡。"
+  },
+  "menta-latte": {
+   "name": "薄荷拿铁",
+   "description": "带一丝清新薄荷味的拿铁。"
+  },
+  "caramel-latte": {
+   "name": "焦糖拿铁",
+   "description": "加焦糖酱的甜拿铁。"
+  },
+  "vainilla-latte": {
+   "name": "香草拿铁",
+   "description": "带香草香气的顺滑拿铁。"
+  },
+  "amaretto-latte": {
+   "name": "杏仁酒拿铁",
+   "description": "带杏仁酒甜甜杏仁味的拿铁。"
+  },
+  "moquita": {
+   "name": "Moquita",
+   "description": "意式浓缩、巧克力和牛奶：带可可香的甜味。"
+  },
+  "flat-white": {
+   "name": "馥芮白",
+   "description": "双份意式浓缩配细腻奶泡：浓郁顺滑。"
+  },
+  "matcha-latte": {
+   "name": "抹茶拿铁",
+   "description": "抹茶加蒸奶。"
+  },
+  "chocolatte": {
+   "name": "巧克力拿铁",
+   "description": "加牛奶的浓稠热巧克力。"
+  },
+  "chocolatte-after8": {
+   "name": "巧克力拿铁 After8",
+   "description": "带一丝薄荷味的热巧克力。"
+  },
+  "iced-americano": {
+   "name": "冰美式",
+   "description": "意式浓缩加冰和冷水。"
+  },
+  "iced-latte": {
+   "name": "冰拿铁",
+   "description": "意式浓缩加冷牛奶和冰块。"
+  },
+  "iced-chai-latte": {
+   "name": "冰印度茶拿铁",
+   "description": "香料印度茶加冷牛奶和冰块。"
+  },
+  "iced-menta-latte": {
+   "name": "冰薄荷拿铁",
+   "description": "带一丝薄荷味的冰拿铁。"
+  },
+  "iced-caramel-latte": {
+   "name": "冰焦糖拿铁",
+   "description": "加焦糖酱的冰拿铁。"
+  },
+  "iced-vanilla-latte": {
+   "name": "冰香草拿铁",
+   "description": "带香草香气的冰拿铁。"
+  },
+  "cold-brew": {
+   "name": "冷萃咖啡",
+   "description": "冷萃数小时的咖啡：顺滑、干净、不慌不忙。"
+  },
+  "cold-brew-latte": {
+   "name": "冷萃拿铁",
+   "description": "冷萃咖啡加少许牛奶。"
+  },
+  "orange-cold-brew": {
+   "name": "橙汁冷萃",
+   "description": "冷萃咖啡加橙汁和冰块。"
+  },
+  "iced-macchiato": {
+   "name": "冰玛奇朵",
+   "description": "冷牛奶和冰块点缀意式浓缩。"
+  },
+  "iced-chai-macchiato": {
+   "name": "冰印度茶玛奇朵",
+   "description": "加印度茶的冰玛奇朵。"
+  },
+  "iced-menta-macchiato": {
+   "name": "冰薄荷玛奇朵",
+   "description": "加薄荷的冰玛奇朵。"
+  },
+  "iced-caramel-macchiato": {
+   "name": "冰焦糖玛奇朵",
+   "description": "加焦糖的冰玛奇朵。"
+  },
+  "iced-vanilla-macchiato": {
+   "name": "冰香草玛奇朵",
+   "description": "加香草的冰玛奇朵。"
+  },
+  "iced-amaretto-macchiato": {
+   "name": "冰杏仁酒玛奇朵",
+   "description": "加杏仁酒的冰玛奇朵。"
+  },
+  "affogato": {
+   "name": "阿芙佳朵",
+   "description": "香草冰淇淋“淹没”在热意式浓缩中。"
+  },
+  "iced-matcha-latte": {
+   "name": "冰抹茶拿铁",
+   "description": "抹茶加冷牛奶和冰块。"
+  },
+  "strawberry-matcha": {
+   "name": "草莓抹茶",
+   "description": "抹茶加冷牛奶和冰块，底层是自制草莓酱。"
+  },
+  "iced-strawberry-latte": {
+   "name": "冰草莓拿铁",
+   "description": "加草莓的冰拿铁。"
+  },
+  "frappe-espresso": {
+   "name": "意式浓缩冰沙",
+   "description": "意式浓缩与冰块打成冰沙：绵密清爽。"
+  },
+  "frappe-de-oreo": {
+   "name": "奥利奥冰沙",
+   "description": "加奥利奥饼干的绵密冰沙。"
+  },
+  "frappe-de-chocolatte": {
+   "name": "巧克力冰沙",
+   "description": "绵密的巧克力冰沙。"
+  },
+  "smoothie-frutos-rojos": {
+   "name": "红莓思慕雪",
+   "description": "天然红莓思慕雪。"
+  },
+  "smoothie-tropical": {
+   "name": "热带水果思慕雪",
+   "description": "热带水果思慕雪。"
+  },
+  "smoothie-de-manzana": {
+   "name": "苹果思慕雪",
+   "description": "清爽的苹果思慕雪。"
+  },
+  "frutos-de-temporada": {
+   "name": "时令水果奶昔",
+   "description": "用时令水果制成的奶昔。"
+  },
+  "te-clasico": {
+   "name": "经典红茶",
+   "description": "热饮花草茶。"
+  },
+  "te-con-leche": {
+   "name": "奶茶",
+   "description": "热饮花草茶。"
+  },
+  "te-manzanilla": {
+   "name": "洋甘菊茶",
+   "description": "热饮花草茶。"
+  },
+  "te-verde": {
+   "name": "绿茶",
+   "description": "热饮花草茶。"
+  },
+  "trimate": {
+   "name": "Trimate",
+   "description": "热饮花草茶。"
+  },
+  "te-de-coca": {
+   "name": "古柯茶",
+   "description": "热饮花草茶。"
+  },
+  "te-de-pina": {
+   "name": "菠萝茶",
+   "description": "热饮花草茶。"
+  },
+  "te-de-manzana": {
+   "name": "苹果茶",
+   "description": "热饮花草茶。"
+  },
+  "te-de-durazno": {
+   "name": "桃子茶",
+   "description": "热饮花草茶。"
+  },
+  "esfirra-de-pollo": {
+   "name": "鸡肉埃斯菲哈",
+   "description": "烘烤面皮包裹鲜嫩的香料鸡肉。"
+  },
+  "esfirra-de-carne": {
+   "name": "肉馅埃斯菲哈",
+   "description": "烘烤面皮包裹香料肉馅。"
+  },
+  "esfirra-de-pizza": {
+   "name": "披萨埃斯菲哈",
+   "description": "披萨风味馅料的埃斯菲哈。"
+  },
+  "esfirra-vegetariana": {
+   "name": "素食埃斯菲哈",
+   "description": "清爽多彩，内馅是蔬菜。"
+  },
+  "panini-clasico": {
+   "name": "经典帕尼尼",
+   "description": "压烤面包夹火腿和奶酪，配薯片。"
+  },
+  "panini-de-pollo": {
+   "name": "鸡肉帕尼尼",
+   "description": "压烤鸡肉帕尼尼，配薯片。"
+  },
+  "panini-italiano": {
+   "name": "意式帕尼尼",
+   "description": "地中海风味的压烤面包，配薯片。"
+  },
+  "torta-de-zanahoria": {
+   "name": "胡萝卜蛋糕",
+   "description": "自家制作。"
+  },
+  "torta-de-chocolate": {
+   "name": "巧克力蛋糕",
+   "description": "自家制作。"
+  },
+  "torta-red-velvet": {
+   "name": "红丝绒蛋糕",
+   "description": "自家制作。"
+  },
+  "brownie": {
+   "name": "布朗尼",
+   "description": "自家制作。"
+  },
+  "cupcake-de-oreo": {
+   "name": "奥利奥纸杯蛋糕",
+   "description": "自家制作。"
+  },
+  "cupcake-de-manzana": {
+   "name": "苹果纸杯蛋糕",
+   "description": "自家制作。"
+  },
+  "queque-de-banana": {
+   "name": "香蕉蛋糕",
+   "description": "自家制作。"
+  }
+ },
+ "extras": {
+  "Espresso extra": "加一份浓缩",
+  "Leche de soja": "豆奶",
+  "Leche deslactosada": "无乳糖牛奶",
+  "Mermelada de frutilla (home made)": "自制草莓酱",
+  "Hielo": "冰块",
+  "Leche": "牛奶",
+  "Matcha": "抹茶"
+ },
+ "parts": {
+  "Espresso extra": "加一份浓缩",
+  "Leche de soja": "豆奶",
+  "Leche deslactosada": "无乳糖牛奶",
+  "Mermelada de frutilla (home made)": "自制草莓酱",
+  "Hielo": "冰块",
+  "Leche": "牛奶",
+  "Matcha": "抹茶"
+ }
+}

@@ -1,0 +1,298 @@
+{
+ "categories": {
+  "calientes": "Boissons chaudes",
+  "frias": "Boissons froides",
+  "batidos": "Frappés et smoothies",
+  "tes": "Thés et infusions",
+  "salados": "Salés",
+  "postres": "Desserts"
+ },
+ "products": {
+  "espresso": {
+   "name": "Espresso",
+   "description": "Toute la force du café : arôme profond, corps intense et crème dorée."
+  },
+  "ristretto": {
+   "name": "Ristretto",
+   "description": "Un espresso plus court et plus concentré, au goût intense."
+  },
+  "lungo": {
+   "name": "Lungo",
+   "description": "Un espresso allongé, plus doux et plus généreux."
+  },
+  "cortado": {
+   "name": "Cortado",
+   "description": "Espresso adouci d’un peu de lait chaud."
+  },
+  "macchiato": {
+   "name": "Macchiato",
+   "description": "Espresso taché d’une cuillère de mousse de lait."
+  },
+  "americano": {
+   "name": "Americano",
+   "description": "Espresso allongé d’eau chaude : doux et aromatique."
+  },
+  "capuccino": {
+   "name": "Cappuccino",
+   "description": "Espresso, lait onctueux et mousse légère en parfaite harmonie."
+  },
+  "latte": {
+   "name": "Latte",
+   "description": "Espresso avec beaucoup de lait chaud mousseux : doux et réconfortant."
+  },
+  "chai-latte": {
+   "name": "Chai latte",
+   "description": "Thé épicé avec du lait chaud et une mousse crémeuse."
+  },
+  "menta-latte": {
+   "name": "Latte à la menthe",
+   "description": "Latte avec une touche fraîche de menthe."
+  },
+  "caramel-latte": {
+   "name": "Latte caramel",
+   "description": "Latte sucré avec sauce caramel."
+  },
+  "vainilla-latte": {
+   "name": "Latte vanille",
+   "description": "Latte doux à l’arôme de vanille."
+  },
+  "amaretto-latte": {
+   "name": "Latte amaretto",
+   "description": "Latte au goût doux d’amande de l’amaretto."
+  },
+  "moquita": {
+   "name": "Moquita",
+   "description": "Espresso, chocolat et lait : de la douceur aux notes de cacao."
+  },
+  "flat-white": {
+   "name": "Flat white",
+   "description": "Double espresso avec du lait texturé : intense et crémeux."
+  },
+  "matcha-latte": {
+   "name": "Latte matcha",
+   "description": "Thé matcha avec du lait chaud."
+  },
+  "chocolatte": {
+   "name": "Chocolatte",
+   "description": "Chocolat chaud onctueux au lait."
+  },
+  "chocolatte-after8": {
+   "name": "Chocolatte After8",
+   "description": "Chocolat chaud avec une touche de menthe."
+  },
+  "iced-americano": {
+   "name": "Americano glacé",
+   "description": "Espresso sur glace avec de l’eau froide."
+  },
+  "iced-latte": {
+   "name": "Latte glacé",
+   "description": "Espresso avec du lait froid et des glaçons."
+  },
+  "iced-chai-latte": {
+   "name": "Chai latte glacé",
+   "description": "Chai épicé avec du lait froid et des glaçons."
+  },
+  "iced-menta-latte": {
+   "name": "Latte glacé à la menthe",
+   "description": "Latte froid avec une touche de menthe."
+  },
+  "iced-caramel-latte": {
+   "name": "Latte caramel glacé",
+   "description": "Latte froid avec sauce caramel."
+  },
+  "iced-vanilla-latte": {
+   "name": "Latte vanille glacé",
+   "description": "Latte froid à l’arôme de vanille."
+  },
+  "cold-brew": {
+   "name": "Cold brew",
+   "description": "Café infusé à froid pendant des heures : doux, net et sans hâte."
+  },
+  "cold-brew-latte": {
+   "name": "Cold brew latte",
+   "description": "Cold brew avec un peu de lait."
+  },
+  "orange-cold-brew": {
+   "name": "Cold brew à l’orange",
+   "description": "Cold brew avec du jus d’orange et des glaçons."
+  },
+  "iced-macchiato": {
+   "name": "Macchiato glacé",
+   "description": "Lait froid et glaçons tachés d’espresso."
+  },
+  "iced-chai-macchiato": {
+   "name": "Chai macchiato glacé",
+   "description": "Macchiato froid au chai."
+  },
+  "iced-menta-macchiato": {
+   "name": "Macchiato glacé à la menthe",
+   "description": "Macchiato froid à la menthe."
+  },
+  "iced-caramel-macchiato": {
+   "name": "Macchiato caramel glacé",
+   "description": "Macchiato froid au caramel."
+  },
+  "iced-vanilla-macchiato": {
+   "name": "Macchiato vanille glacé",
+   "description": "Macchiato froid à la vanille."
+  },
+  "iced-amaretto-macchiato": {
+   "name": "Macchiato amaretto glacé",
+   "description": "Macchiato froid à l’amaretto."
+  },
+  "affogato": {
+   "name": "Affogato",
+   "description": "Glace à la vanille « noyée » dans un espresso chaud."
+  },
+  "iced-matcha-latte": {
+   "name": "Latte matcha glacé",
+   "description": "Thé matcha avec du lait froid et des glaçons."
+  },
+  "strawberry-matcha": {
+   "name": "Matcha fraise",
+   "description": "Matcha avec du lait froid et des glaçons sur une confiture de fraise maison."
+  },
+  "iced-strawberry-latte": {
+   "name": "Latte fraise glacé",
+   "description": "Latte froid à la fraise."
+  },
+  "frappe-espresso": {
+   "name": "Frappé espresso",
+   "description": "Espresso mixé avec de la glace : crémeux et rafraîchissant."
+  },
+  "frappe-de-oreo": {
+   "name": "Frappé Oreo",
+   "description": "Frappé onctueux aux biscuits Oreo."
+  },
+  "frappe-de-chocolatte": {
+   "name": "Frappé chocolat",
+   "description": "Frappé onctueux au chocolat."
+  },
+  "smoothie-frutos-rojos": {
+   "name": "Smoothie fruits rouges",
+   "description": "Smoothie naturel aux fruits rouges."
+  },
+  "smoothie-tropical": {
+   "name": "Smoothie tropical",
+   "description": "Smoothie aux fruits tropicaux."
+  },
+  "smoothie-de-manzana": {
+   "name": "Smoothie pomme",
+   "description": "Smoothie frais à la pomme."
+  },
+  "frutos-de-temporada": {
+   "name": "Shake aux fruits de saison",
+   "description": "Un shake aux fruits de la saison."
+  },
+  "te-clasico": {
+   "name": "Thé classique",
+   "description": "Infusion chaude."
+  },
+  "te-con-leche": {
+   "name": "Thé au lait",
+   "description": "Infusion chaude."
+  },
+  "te-manzanilla": {
+   "name": "Camomille",
+   "description": "Infusion chaude."
+  },
+  "te-verde": {
+   "name": "Thé vert",
+   "description": "Infusion chaude."
+  },
+  "trimate": {
+   "name": "Trimate",
+   "description": "Infusion chaude."
+  },
+  "te-de-coca": {
+   "name": "Infusion de coca",
+   "description": "Infusion chaude."
+  },
+  "te-de-pina": {
+   "name": "Thé à l’ananas",
+   "description": "Infusion chaude."
+  },
+  "te-de-manzana": {
+   "name": "Thé à la pomme",
+   "description": "Infusion chaude."
+  },
+  "te-de-durazno": {
+   "name": "Thé à la pêche",
+   "description": "Infusion chaude."
+  },
+  "esfirra-de-pollo": {
+   "name": "Esfiha au poulet",
+   "description": "Pâte cuite au four garnie de poulet tendre et épicé."
+  },
+  "esfirra-de-carne": {
+   "name": "Esfiha à la viande",
+   "description": "Pâte cuite au four garnie de viande épicée."
+  },
+  "esfirra-de-pizza": {
+   "name": "Esfiha pizza",
+   "description": "Esfiha garnie façon pizza."
+  },
+  "esfirra-vegetariana": {
+   "name": "Esfiha végétarienne",
+   "description": "Légère et colorée, garnie de légumes."
+  },
+  "panini-clasico": {
+   "name": "Panini classique",
+   "description": "Pain pressé au jambon et au fromage, servi avec des chips."
+  },
+  "panini-de-pollo": {
+   "name": "Panini au poulet",
+   "description": "Panini pressé au poulet, servi avec des chips."
+  },
+  "panini-italiano": {
+   "name": "Panini italien",
+   "description": "Saveurs de la Méditerranée dans un pain pressé, avec des chips."
+  },
+  "torta-de-zanahoria": {
+   "name": "Gâteau aux carottes",
+   "description": "Fait maison."
+  },
+  "torta-de-chocolate": {
+   "name": "Gâteau au chocolat",
+   "description": "Fait maison."
+  },
+  "torta-red-velvet": {
+   "name": "Gâteau red velvet",
+   "description": "Fait maison."
+  },
+  "brownie": {
+   "name": "Brownie",
+   "description": "Fait maison."
+  },
+  "cupcake-de-oreo": {
+   "name": "Cupcake Oreo",
+   "description": "Fait maison."
+  },
+  "cupcake-de-manzana": {
+   "name": "Cupcake à la pomme",
+   "description": "Fait maison."
+  },
+  "queque-de-banana": {
+   "name": "Gâteau à la banane",
+   "description": "Fait maison."
+  }
+ },
+ "extras": {
+  "Espresso extra": "Espresso supplémentaire",
+  "Leche de soja": "Lait de soja",
+  "Leche deslactosada": "Lait sans lactose",
+  "Mermelada de frutilla (home made)": "Confiture de fraise maison",
+  "Hielo": "Glaçons",
+  "Leche": "Lait",
+  "Matcha": "Matcha"
+ },
+ "parts": {
+  "Espresso extra": "Espresso supplémentaire",
+  "Leche de soja": "Lait de soja",
+  "Leche deslactosada": "Lait sans lactose",
+  "Mermelada de frutilla (home made)": "Confiture de fraise maison",
+  "Hielo": "Glaçons",
+  "Leche": "Lait",
+  "Matcha": "Matcha"
+ }
+}

@@ -1,0 +1,298 @@
+{
+ "categories": {
+  "calientes": "Hot drinks",
+  "frias": "Cold drinks",
+  "batidos": "Frappés and smoothies",
+  "tes": "Teas and infusions",
+  "salados": "Savoury",
+  "postres": "Desserts"
+ },
+ "products": {
+  "espresso": {
+   "name": "Espresso",
+   "description": "All the strength of coffee in one shot: deep aroma, intense body and golden crema."
+  },
+  "ristretto": {
+   "name": "Ristretto",
+   "description": "A shorter, more concentrated espresso with an intense flavour."
+  },
+  "lungo": {
+   "name": "Lungo",
+   "description": "A longer espresso: milder, with more volume."
+  },
+  "cortado": {
+   "name": "Cortado",
+   "description": "Espresso cut with a touch of hot milk."
+  },
+  "macchiato": {
+   "name": "Macchiato",
+   "description": "Espresso marked with a spoonful of milk foam."
+  },
+  "americano": {
+   "name": "Americano",
+   "description": "Espresso lengthened with hot water: smooth and aromatic."
+  },
+  "capuccino": {
+   "name": "Cappuccino",
+   "description": "Espresso, creamy milk and soft foam in perfect harmony."
+  },
+  "latte": {
+   "name": "Latte",
+   "description": "Espresso with plenty of steamed milk: smooth and comforting."
+  },
+  "chai-latte": {
+   "name": "Chai Latte",
+   "description": "Spiced tea with steamed milk and creamy foam."
+  },
+  "menta-latte": {
+   "name": "Mint Latte",
+   "description": "Latte with a fresh touch of mint."
+  },
+  "caramel-latte": {
+   "name": "Caramel Latte",
+   "description": "Sweet latte with caramel sauce."
+  },
+  "vainilla-latte": {
+   "name": "Vanilla Latte",
+   "description": "Smooth latte with a vanilla aroma."
+  },
+  "amaretto-latte": {
+   "name": "Amaretto Latte",
+   "description": "Latte with the sweet almond flavour of amaretto."
+  },
+  "moquita": {
+   "name": "Moquita",
+   "description": "Espresso, chocolate and milk: sweetness with notes of cocoa."
+  },
+  "flat-white": {
+   "name": "Flat White",
+   "description": "Double espresso with textured milk: intense and creamy."
+  },
+  "matcha-latte": {
+   "name": "Matcha Latte",
+   "description": "Matcha tea with steamed milk."
+  },
+  "chocolatte": {
+   "name": "Chocolatte",
+   "description": "Creamy hot chocolate with milk."
+  },
+  "chocolatte-after8": {
+   "name": "Chocolatte After8",
+   "description": "Hot chocolate with a touch of mint."
+  },
+  "iced-americano": {
+   "name": "Iced Americano",
+   "description": "Espresso over ice and cold water."
+  },
+  "iced-latte": {
+   "name": "Iced Latte",
+   "description": "Espresso with cold milk and ice."
+  },
+  "iced-chai-latte": {
+   "name": "Iced Chai Latte",
+   "description": "Spiced chai with cold milk and ice."
+  },
+  "iced-menta-latte": {
+   "name": "Iced Mint Latte",
+   "description": "Cold latte with a touch of mint."
+  },
+  "iced-caramel-latte": {
+   "name": "Iced Caramel Latte",
+   "description": "Cold latte with caramel sauce."
+  },
+  "iced-vanilla-latte": {
+   "name": "Iced Vanilla Latte",
+   "description": "Cold latte with a vanilla aroma."
+  },
+  "cold-brew": {
+   "name": "Cold Brew",
+   "description": "Coffee cold-brewed for hours: smooth, clean and unhurried."
+  },
+  "cold-brew-latte": {
+   "name": "Cold Brew Latte",
+   "description": "Cold brew with a touch of milk."
+  },
+  "orange-cold-brew": {
+   "name": "Orange Cold Brew",
+   "description": "Cold brew with orange juice and ice."
+  },
+  "iced-macchiato": {
+   "name": "Iced Macchiato",
+   "description": "Cold milk and ice marked with espresso."
+  },
+  "iced-chai-macchiato": {
+   "name": "Iced Chai Macchiato",
+   "description": "Cold macchiato with chai."
+  },
+  "iced-menta-macchiato": {
+   "name": "Iced Mint Macchiato",
+   "description": "Cold macchiato with mint."
+  },
+  "iced-caramel-macchiato": {
+   "name": "Iced Caramel Macchiato",
+   "description": "Cold macchiato with caramel."
+  },
+  "iced-vanilla-macchiato": {
+   "name": "Iced Vanilla Macchiato",
+   "description": "Cold macchiato with vanilla."
+  },
+  "iced-amaretto-macchiato": {
+   "name": "Iced Amaretto Macchiato",
+   "description": "Cold macchiato with amaretto."
+  },
+  "affogato": {
+   "name": "Affogato",
+   "description": "Vanilla ice cream “drowned” in hot espresso."
+  },
+  "iced-matcha-latte": {
+   "name": "Iced Matcha Latte",
+   "description": "Matcha tea with cold milk and ice."
+  },
+  "strawberry-matcha": {
+   "name": "Strawberry Matcha",
+   "description": "Matcha with cold milk and ice over homemade strawberry jam."
+  },
+  "iced-strawberry-latte": {
+   "name": "Iced Strawberry Latte",
+   "description": "Cold latte with strawberry."
+  },
+  "frappe-espresso": {
+   "name": "Espresso Frappé",
+   "description": "Espresso blended with ice: creamy and refreshing."
+  },
+  "frappe-de-oreo": {
+   "name": "Oreo Frappé",
+   "description": "Creamy frappé with Oreo cookies."
+  },
+  "frappe-de-chocolatte": {
+   "name": "Chocolate Frappé",
+   "description": "Creamy chocolate frappé."
+  },
+  "smoothie-frutos-rojos": {
+   "name": "Red Berry Smoothie",
+   "description": "Natural red berry smoothie."
+  },
+  "smoothie-tropical": {
+   "name": "Tropical Smoothie",
+   "description": "Tropical fruit smoothie."
+  },
+  "smoothie-de-manzana": {
+   "name": "Apple Smoothie",
+   "description": "Fresh apple smoothie."
+  },
+  "frutos-de-temporada": {
+   "name": "Seasonal Fruit Shake",
+   "description": "A shake made with the fruits of the season."
+  },
+  "te-clasico": {
+   "name": "Classic Tea",
+   "description": "Hot infusion."
+  },
+  "te-con-leche": {
+   "name": "Tea with Milk",
+   "description": "Hot infusion."
+  },
+  "te-manzanilla": {
+   "name": "Chamomile Tea",
+   "description": "Hot infusion."
+  },
+  "te-verde": {
+   "name": "Green Tea",
+   "description": "Hot infusion."
+  },
+  "trimate": {
+   "name": "Trimate",
+   "description": "Hot infusion."
+  },
+  "te-de-coca": {
+   "name": "Coca Tea",
+   "description": "Hot infusion."
+  },
+  "te-de-pina": {
+   "name": "Pineapple Tea",
+   "description": "Hot infusion."
+  },
+  "te-de-manzana": {
+   "name": "Apple Tea",
+   "description": "Hot infusion."
+  },
+  "te-de-durazno": {
+   "name": "Peach Tea",
+   "description": "Hot infusion."
+  },
+  "esfirra-de-pollo": {
+   "name": "Chicken Esfiha",
+   "description": "Baked dough filled with tender, spiced chicken."
+  },
+  "esfirra-de-carne": {
+   "name": "Meat Esfiha",
+   "description": "Baked dough filled with spiced meat."
+  },
+  "esfirra-de-pizza": {
+   "name": "Pizza Esfiha",
+   "description": "Esfiha with a pizza-style filling."
+  },
+  "esfirra-vegetariana": {
+   "name": "Vegetarian Esfiha",
+   "description": "Light and colourful, filled with vegetables."
+  },
+  "panini-clasico": {
+   "name": "Classic Panini",
+   "description": "Pressed bread with ham and cheese, served with chips."
+  },
+  "panini-de-pollo": {
+   "name": "Chicken Panini",
+   "description": "Pressed panini with chicken, served with chips."
+  },
+  "panini-italiano": {
+   "name": "Italian Panini",
+   "description": "Flavours of the Mediterranean in pressed bread, with chips."
+  },
+  "torta-de-zanahoria": {
+   "name": "Carrot Cake",
+   "description": "Homemade."
+  },
+  "torta-de-chocolate": {
+   "name": "Chocolate Cake",
+   "description": "Homemade."
+  },
+  "torta-red-velvet": {
+   "name": "Red Velvet Cake",
+   "description": "Homemade."
+  },
+  "brownie": {
+   "name": "Brownie",
+   "description": "Homemade."
+  },
+  "cupcake-de-oreo": {
+   "name": "Oreo Cupcake",
+   "description": "Homemade."
+  },
+  "cupcake-de-manzana": {
+   "name": "Apple Cupcake",
+   "description": "Homemade."
+  },
+  "queque-de-banana": {
+   "name": "Banana Cake",
+   "description": "Homemade."
+  }
+ },
+ "extras": {
+  "Espresso extra": "Extra espresso",
+  "Leche de soja": "Soy milk",
+  "Leche deslactosada": "Lactose-free milk",
+  "Mermelada de frutilla (home made)": "Homemade strawberry jam",
+  "Hielo": "Ice",
+  "Leche": "Milk",
+  "Matcha": "Matcha"
+ },
+ "parts": {
+  "Espresso extra": "Extra espresso",
+  "Leche de soja": "Soy milk",
+  "Leche deslactosada": "Lactose-free milk",
+  "Mermelada de frutilla (home made)": "Homemade strawberry jam",
+  "Hielo": "Ice",
+  "Leche": "Milk",
+  "Matcha": "Matcha"
+ }
+}

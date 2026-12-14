@@ -14,7 +14,7 @@ export function Invoice({ receipt: r, onDone }: { receipt: Receipt; onDone: () =
       <div class="invoice__sheet">
         <h2 class="invoice__title">{S.stage.invoice.title}</h2>
         <p class="invoice__meta">
-          {S.stage.invoice.number} {r.number} · {new Date(r.issuedAt).toLocaleString('es')}
+          {S.stage.invoice.number} {r.number} · {new Date(r.issuedAt).toLocaleString(S.locale)}
         </p>
         <ul class="invoice__lines">
           {r.lines.map((l) => (

@@ -1,9 +1,11 @@
 /**
  * All user-facing text. Spanish lives ONLY here (and in src/content for menu data).
- * To add a language later (e.g. the Spanish school), add `en.ts` with the same
- * shape (`Strings`) and select it in ./index.ts.
+ * Every other language is a file with the same shape (`Strings`), listed in ./index.ts and in
+ * `appConfig.languages`; it is loaded only when the visitor picks it.
  */
 export const es = {
+  /** BCP 47 tag for dates and numbers. */
+  locale: 'es',
   app: {
     name: 'Me Gusta Café',
     loading: 'Cargando…',
@@ -21,6 +23,24 @@ export const es = {
   },
   /** How a currency code is written for customers. */
   currencySymbols: { BOB: 'Bs' } as Record<string, string>,
+  /** The welcome screen shown while the 3D table loads: language, location, enter. */
+  gate: {
+    title: 'Bienvenido',
+    subtitle: 'Elige tu idioma y activa tu ubicación para entrar al menú.',
+    language: 'Idioma',
+    location: 'Ubicación',
+    locationWhy: 'Solo se puede pedir dentro de la cafetería o la escuela. Tu ubicación se queda en tu teléfono: no se guarda ni se envía.',
+    allow: 'Permitir ubicación',
+    checking: 'Comprobando dónde estás…',
+    allowed: 'Todo listo: podrás hacer pedidos.',
+    outside: 'Estás fuera de la zona de pedidos: podrás ver el menú, pero no pedir.',
+    denied: 'Sin ubicación podrás ver el menú, pero no pedir. Puedes activarla en los ajustes del navegador.',
+    unavailable: 'No pudimos saber dónde estás: podrás ver el menú, pero no pedir.',
+    retry: 'Probar de nuevo',
+    enter: 'Entrar al menú',
+    preparing: 'Preparando la mesa…',
+    needLocation: 'Primero responde a la ubicación',
+  },
   stage: {
     canvasLabel: 'Tarjeta del menú sobre la mesa de la cafetería.',
     openCard: 'Abrir la tarjeta',
@@ -33,7 +53,7 @@ export const es = {
       search: 'Buscar en el menú',
       noResults: 'No encontramos nada con esa búsqueda',
       in: (n: number) => (n === 1 ? '1 producto' : `${n} productos`),
-      unit: (n: number) => (n === 1 ? 'producto' : 'productos'),
+      unit: (n: number): string => (n === 1 ? 'producto' : 'productos'),
       less: 'Quitar uno',
       more: 'Agregar uno',
       soldOut: 'Agotado',
@@ -48,6 +68,7 @@ export const es = {
       done: 'Listo',
       back: 'Volver',
       pickHint: 'Toca + para elegir',
+      browseOnly: 'Solo puedes ver el menú',
     },
     cart: {
       title: 'Carrito',
@@ -86,6 +107,16 @@ export const es = {
       total: 'Total',
       notes: 'Notas',
     },
+    /** Messages when an order cannot be placed (outside the area, too many orders, too big). */
+    notice: {
+      outside: 'Solo se puede pedir dentro de la cafetería o la escuela.',
+      denied: 'Activa la ubicación para poder pedir.',
+      unavailable: 'No pudimos comprobar tu ubicación. Inténtalo de nuevo.',
+      cooldown: (s: number) => `Acabas de hacer un pedido. Espera ${s} s para hacer otro.`,
+      hourly: (m: number) => `Hiciste varios pedidos seguidos. Podrás pedir de nuevo en ${m} min.`,
+      full: (n: number) => `Un pedido puede tener hasta ${n} productos.`,
+      ok: 'Entendido',
+    },
     invoice: {
       title: 'Factura',
       number: 'N.º',
@@ -102,6 +133,6 @@ export const es = {
       tagVerse: 'Romanos 14:11 / Filipenses 2:10-11',
     },
   },
-} as const;
+};
 
 export type Strings = typeof es;

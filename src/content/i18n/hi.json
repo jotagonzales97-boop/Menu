@@ -1,0 +1,298 @@
+{
+ "categories": {
+  "calientes": "गरम पेय",
+  "frias": "ठंडे पेय",
+  "batidos": "फ्रैपे और स्मूदी",
+  "tes": "चाय और काढ़े",
+  "salados": "नमकीन",
+  "postres": "मिठाइयाँ"
+ },
+ "products": {
+  "espresso": {
+   "name": "एस्प्रेसो",
+   "description": "कॉफ़ी की पूरी ताकत: गहरी खुशबू, गाढ़ा स्वाद और सुनहरी क्रीमा।"
+  },
+  "ristretto": {
+   "name": "रिस्ट्रेटो",
+   "description": "छोटा और ज़्यादा गाढ़ा एस्प्रेसो, तीखे स्वाद वाला।"
+  },
+  "lungo": {
+   "name": "लुंगो",
+   "description": "लंबा एस्प्रेसो: ज़्यादा हल्का और मात्रा में अधिक।"
+  },
+  "cortado": {
+   "name": "कॉर्टाडो",
+   "description": "एस्प्रेसो में थोड़ा गरम दूध।"
+  },
+  "macchiato": {
+   "name": "मैकियाटो",
+   "description": "एस्प्रेसो पर एक चम्मच दूध का झाग।"
+  },
+  "americano": {
+   "name": "अमेरिकानो",
+   "description": "एस्प्रेसो में गरम पानी: मुलायम और खुशबूदार।"
+  },
+  "capuccino": {
+   "name": "कैपुचीनो",
+   "description": "एस्प्रेसो, मलाईदार दूध और हल्के झाग का बेहतरीन मेल।"
+  },
+  "latte": {
+   "name": "लाते",
+   "description": "एस्प्रेसो में भरपूर भाप वाला दूध: मुलायम और सुकून देने वाला।"
+  },
+  "chai-latte": {
+   "name": "चाय लाते",
+   "description": "मसालेदार चाय, भाप वाला दूध और मलाईदार झाग के साथ।"
+  },
+  "menta-latte": {
+   "name": "मिंट लाते",
+   "description": "पुदीने की ताज़गी वाला लाते।"
+  },
+  "caramel-latte": {
+   "name": "कैरेमल लाते",
+   "description": "कैरेमल सॉस वाला मीठा लाते।"
+  },
+  "vainilla-latte": {
+   "name": "वनीला लाते",
+   "description": "वनीला की खुशबू वाला मुलायम लाते।"
+  },
+  "amaretto-latte": {
+   "name": "अमारेत्तो लाते",
+   "description": "अमारेत्तो के मीठे बादाम स्वाद वाला लाते।"
+  },
+  "moquita": {
+   "name": "मोकीता",
+   "description": "एस्प्रेसो, चॉकलेट और दूध: कोको की खुशबू वाली मिठास।"
+  },
+  "flat-white": {
+   "name": "फ्लैट व्हाइट",
+   "description": "डबल एस्प्रेसो और झागदार दूध: गाढ़ा और मलाईदार।"
+  },
+  "matcha-latte": {
+   "name": "माचा लाते",
+   "description": "माचा चाय और भाप वाला दूध।"
+  },
+  "chocolatte": {
+   "name": "चॉकलेट लाते",
+   "description": "दूध वाली मलाईदार गरम चॉकलेट।"
+  },
+  "chocolatte-after8": {
+   "name": "चॉकलेट लाते आफ्टर8",
+   "description": "पुदीने की हल्की खुशबू वाली गरम चॉकलेट।"
+  },
+  "iced-americano": {
+   "name": "आइस्ड अमेरिकानो",
+   "description": "बर्फ और ठंडे पानी पर एस्प्रेसो।"
+  },
+  "iced-latte": {
+   "name": "आइस्ड लाते",
+   "description": "ठंडे दूध और बर्फ के साथ एस्प्रेसो।"
+  },
+  "iced-chai-latte": {
+   "name": "आइस्ड चाय लाते",
+   "description": "ठंडे दूध और बर्फ के साथ मसाला चाय।"
+  },
+  "iced-menta-latte": {
+   "name": "आइस्ड मिंट लाते",
+   "description": "पुदीने की हल्की खुशबू वाला ठंडा लाते।"
+  },
+  "iced-caramel-latte": {
+   "name": "आइस्ड कैरेमल लाते",
+   "description": "कैरेमल सॉस वाला ठंडा लाते।"
+  },
+  "iced-vanilla-latte": {
+   "name": "आइस्ड वनीला लाते",
+   "description": "वनीला की खुशबू वाला ठंडा लाते।"
+  },
+  "cold-brew": {
+   "name": "कोल्ड ब्रू",
+   "description": "घंटों ठंडे पानी में बनी कॉफ़ी: मुलायम, साफ़ और इत्मीनान भरी।"
+  },
+  "cold-brew-latte": {
+   "name": "कोल्ड ब्रू लाते",
+   "description": "थोड़े दूध के साथ कोल्ड ब्रू।"
+  },
+  "orange-cold-brew": {
+   "name": "ऑरेंज कोल्ड ब्रू",
+   "description": "संतरे के रस और बर्फ के साथ कोल्ड ब्रू।"
+  },
+  "iced-macchiato": {
+   "name": "आइस्ड मैकियाटो",
+   "description": "ठंडे दूध और बर्फ पर एस्प्रेसो की धार।"
+  },
+  "iced-chai-macchiato": {
+   "name": "आइस्ड चाय मैकियाटो",
+   "description": "चाय वाला ठंडा मैकियाटो।"
+  },
+  "iced-menta-macchiato": {
+   "name": "आइस्ड मिंट मैकियाटो",
+   "description": "पुदीने वाला ठंडा मैकियाटो।"
+  },
+  "iced-caramel-macchiato": {
+   "name": "आइस्ड कैरेमल मैकियाटो",
+   "description": "कैरेमल वाला ठंडा मैकियाटो।"
+  },
+  "iced-vanilla-macchiato": {
+   "name": "आइस्ड वनीला मैकियाटो",
+   "description": "वनीला वाला ठंडा मैकियाटो।"
+  },
+  "iced-amaretto-macchiato": {
+   "name": "आइस्ड अमारेत्तो मैकियाटो",
+   "description": "अमारेत्तो वाला ठंडा मैकियाटो।"
+  },
+  "affogato": {
+   "name": "अफोगाटो",
+   "description": "गरम एस्प्रेसो में डूबी वनीला आइसक्रीम।"
+  },
+  "iced-matcha-latte": {
+   "name": "आइस्ड माचा लाते",
+   "description": "ठंडे दूध और बर्फ के साथ माचा चाय।"
+  },
+  "strawberry-matcha": {
+   "name": "स्ट्रॉबेरी माचा",
+   "description": "घर के बने स्ट्रॉबेरी जैम पर ठंडा दूध, बर्फ और माचा।"
+  },
+  "iced-strawberry-latte": {
+   "name": "आइस्ड स्ट्रॉबेरी लाते",
+   "description": "स्ट्रॉबेरी वाला ठंडा लाते।"
+  },
+  "frappe-espresso": {
+   "name": "एस्प्रेसो फ्रैपे",
+   "description": "बर्फ के साथ ब्लेंड किया एस्प्रेसो: मलाईदार और ताज़ा।"
+  },
+  "frappe-de-oreo": {
+   "name": "ओरियो फ्रैपे",
+   "description": "ओरियो बिस्किट वाला मलाईदार फ्रैपे।"
+  },
+  "frappe-de-chocolatte": {
+   "name": "चॉकलेट फ्रैपे",
+   "description": "मलाईदार चॉकलेट फ्रैपे।"
+  },
+  "smoothie-frutos-rojos": {
+   "name": "रेड बेरी स्मूदी",
+   "description": "प्राकृतिक रेड बेरी स्मूदी।"
+  },
+  "smoothie-tropical": {
+   "name": "ट्रॉपिकल स्मूदी",
+   "description": "ट्रॉपिकल फलों की स्मूदी।"
+  },
+  "smoothie-de-manzana": {
+   "name": "सेब की स्मूदी",
+   "description": "ताज़ी सेब की स्मूदी।"
+  },
+  "frutos-de-temporada": {
+   "name": "मौसमी फलों का शेक",
+   "description": "मौसमी फलों से बना शेक।"
+  },
+  "te-clasico": {
+   "name": "क्लासिक चाय",
+   "description": "गरम काढ़ा।"
+  },
+  "te-con-leche": {
+   "name": "दूध वाली चाय",
+   "description": "गरम काढ़ा।"
+  },
+  "te-manzanilla": {
+   "name": "कैमोमाइल चाय",
+   "description": "गरम काढ़ा।"
+  },
+  "te-verde": {
+   "name": "ग्रीन टी",
+   "description": "गरम काढ़ा।"
+  },
+  "trimate": {
+   "name": "ट्रिमेट",
+   "description": "गरम काढ़ा।"
+  },
+  "te-de-coca": {
+   "name": "कोका चाय",
+   "description": "गरम काढ़ा।"
+  },
+  "te-de-pina": {
+   "name": "अनानास की चाय",
+   "description": "गरम काढ़ा।"
+  },
+  "te-de-manzana": {
+   "name": "सेब की चाय",
+   "description": "गरम काढ़ा।"
+  },
+  "te-de-durazno": {
+   "name": "आड़ू की चाय",
+   "description": "गरम काढ़ा।"
+  },
+  "esfirra-de-pollo": {
+   "name": "चिकन एस्फिहा",
+   "description": "नरम, मसालेदार चिकन भरा बेक किया आटा।"
+  },
+  "esfirra-de-carne": {
+   "name": "मीट एस्फिहा",
+   "description": "मसालेदार मांस भरा बेक किया आटा।"
+  },
+  "esfirra-de-pizza": {
+   "name": "पिज़्ज़ा एस्फिहा",
+   "description": "पिज़्ज़ा स्टाइल भराई वाली एस्फिहा।"
+  },
+  "esfirra-vegetariana": {
+   "name": "शाकाहारी एस्फिहा",
+   "description": "हल्की और रंगीन, सब्ज़ियों की भराई के साथ।"
+  },
+  "panini-clasico": {
+   "name": "क्लासिक पानिनी",
+   "description": "हैम और चीज़ वाली दबाई हुई ब्रेड, चिप्स के साथ।"
+  },
+  "panini-de-pollo": {
+   "name": "चिकन पानिनी",
+   "description": "चिकन वाली पानिनी, चिप्स के साथ।"
+  },
+  "panini-italiano": {
+   "name": "इटैलियन पानिनी",
+   "description": "दबाई हुई ब्रेड में भूमध्यसागर का स्वाद, चिप्स के साथ।"
+  },
+  "torta-de-zanahoria": {
+   "name": "गाजर का केक",
+   "description": "घर का बना।"
+  },
+  "torta-de-chocolate": {
+   "name": "चॉकलेट केक",
+   "description": "घर का बना।"
+  },
+  "torta-red-velvet": {
+   "name": "रेड वेल्वेट केक",
+   "description": "घर का बना।"
+  },
+  "brownie": {
+   "name": "ब्राउनी",
+   "description": "घर का बना।"
+  },
+  "cupcake-de-oreo": {
+   "name": "ओरियो कपकेक",
+   "description": "घर का बना।"
+  },
+  "cupcake-de-manzana": {
+   "name": "सेब कपकेक",
+   "description": "घर का बना।"
+  },
+  "queque-de-banana": {
+   "name": "केले का केक",
+   "description": "घर का बना।"
+  }
+ },
+ "extras": {
+  "Espresso extra": "एक्स्ट्रा एस्प्रेसो",
+  "Leche de soja": "सोया दूध",
+  "Leche deslactosada": "लैक्टोज़-मुक्त दूध",
+  "Mermelada de frutilla (home made)": "घर का बना स्ट्रॉबेरी जैम",
+  "Hielo": "बर्फ",
+  "Leche": "दूध",
+  "Matcha": "माचा"
+ },
+ "parts": {
+  "Espresso extra": "एक्स्ट्रा एस्प्रेसो",
+  "Leche de soja": "सोया दूध",
+  "Leche deslactosada": "लैक्टोज़-मुक्त दूध",
+  "Mermelada de frutilla (home made)": "घर का बना स्ट्रॉबेरी जैम",
+  "Hielo": "बर्फ",
+  "Leche": "दूध",
+  "Matcha": "माचा"
+ }
+}

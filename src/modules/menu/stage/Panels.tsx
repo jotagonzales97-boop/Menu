@@ -1,12 +1,13 @@
 import type { ComponentChildren } from 'preact';
 import { useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
+import { appConfig } from '@/config/app';
 import { assets, productImage } from '@/config/assets';
 import { comboLimit, comboPairs } from '@/config/combos';
 import { S } from '@/config/strings';
 import { cartTotal, customOf, extraLines, lineTotal, MAX_EXTRA, withoutLines, type Customs } from '@/core/menu/custom';
 import { suggestCombos } from '@/core/menu/combos';
-import { MAX_QTY } from '@/core/menu/order';
+import { MAX_ITEMS, MAX_QTY, orderCount } from '@/core/menu/order';
 import type { PayMethod } from '@/core/menu/receipt';
 import type { MenuData, Product } from '@/core/menu/types';
 import { money as formatMoney } from '@/shared/money';
@@ -36,12 +37,12 @@ function Stepper({ value, canLess, canMore, onLess, onMore, lessLabel, moreLabel
   );
 }
 
-function Qty({ p, qty, onChange, onPlus }: { p: Product; qty: number; onChange: Change; onPlus?: (el: HTMLElement) => void }) {
+function Qty({ p, qty, full, onChange, onPlus }: { p: Product; qty: number; full: boolean; onChange: Change; onPlus?: (el: HTMLElement) => void }) {
   return (
     <Stepper
       value={qty}
       canLess={qty > 0}
-      canMore={p.available && qty < MAX_QTY}
+      canMore={p.available && qty < MAX_QTY && !full}
       lessLabel={S.stage.menu.less}
       moreLabel={S.stage.menu.more}
       onLess={() => onChange(p.id, -1)}
@@ -78,8 +79,9 @@ const MethodIcon = ({ id }: { id: PayMethod }) => (
 );
 
 /** The menu: title, search, small category carousel, and one long list that scrolls. */
-export function MenuPanel({ summary, onChange, onFly }: { summary: OrderSummary; onChange: Change; onFly: (id: string, el: HTMLElement) => void }) {
+export function MenuPanel({ summary, canOrder, onChange, onFly }: { summary: OrderSummary; canOrder: boolean; onChange: Change; onFly: (id: string, el: HTMLElement) => void }) {
   const { menu, order } = summary;
+  const full = orderCount(order) >= MAX_ITEMS;
   const query = useSignal('');
   const active = useSignal('');
   const list = useRef<HTMLDivElement>(null);
@@ -147,7 +149,7 @@ export function MenuPanel({ summary, onChange, onFly }: { summary: OrderSummary;
                   </div>
                   <div class="mp__buy">
                     <strong>{p.available ? formatMoney(p.price, menu.currency) : S.stage.menu.soldOut}</strong>
-                    <Qty p={p} qty={qty} onChange={onChange} onPlus={(el) => onFly(p.id, el)} />
+                    {canOrder && <Qty p={p} qty={qty} full={full} onChange={onChange} onPlus={(el) => onFly(p.id, el)} />}
                   </div>
                 </article>
               );
@@ -240,7 +242,7 @@ function Notes({ label, hint, value, onInput }: { label: string; hint: string; v
   return (
     <label class="box notes">
       <span class="box__title">{label}</span>
-      <textarea rows={3} maxLength={240} placeholder={hint} value={value} onInput={(e) => onInput(e.currentTarget.value)} />
+      <textarea rows={3} maxLength={appConfig.orderLimits.maxNoteChars} placeholder={hint} value={value} onInput={(e) => onInput(e.currentTarget.value)} />
     </label>
   );
 }
@@ -286,7 +288,7 @@ export function CartPanel({ summary, ctl }: { summary: OrderSummary; ctl: CartCt
                   </div>
                   <strong class="ct__price">{p.available ? money(lineTotal(p, qty, custom)) : S.stage.menu.soldOut}</strong>
                   <div class="ct__tools">
-                    <Qty p={p} qty={qty} onChange={ctl.change} />
+                    <Qty p={p} qty={qty} full={orderCount(order) >= MAX_ITEMS} onChange={ctl.change} />
                     <button type="button" class="pill" onClick={() => ctl.edit(p.id)}>
                       <PencilIcon />
                       {S.stage.cart.edit}

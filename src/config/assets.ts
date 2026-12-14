@@ -21,6 +21,7 @@ import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandBeans from '../assets/brand/beans.webp';
 import brandMarble from '../assets/brand/marble.webp';
+import paymentQr from '../assets/payment/qr.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
 import photoEspresso from '../assets/product/espresso.webp';
 import photoLatte from '../assets/product/latte.webp';
@@ -49,8 +50,8 @@ import stageSheetOrder from '@/assets/stage/sheet-order.webp';
 export const assets = {
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
   brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop, marble: brandMarble },
-  /** Payment QR image (a real one goes here when the cafe has it); empty = not configured yet. */
-  payment: { qr: '' as string },
+  /** Payment QR image. This one is a SAMPLE picture: replace src/assets/payment/qr.webp with the cafe's real QR (empty string = not configured). */
+  payment: { qr: paymentQr as string },
   product: {
     placeholder: productPlaceholder,
     /** Menu photos by the key used in `image` of src/content/menu.json (transparent cut-outs from the owner's menu). */

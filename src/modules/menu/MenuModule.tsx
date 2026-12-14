@@ -1,19 +1,40 @@
 import { useEffect } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { S } from '@/config/strings';
+import type { Access } from '@/core/geo';
+import { Gate } from './Gate';
 import { Stage, type StageStatus } from './stage/Stage';
-import { refreshMenuOnce } from './state';
+import { access, chooseLanguage, lang, refreshMenuOnce, startLanguage } from './state';
 import './menu.css';
 
 /**
- * Digital menu. A plain floor-coloured screen shows while the 3D stage (a pop-up card on the
- * table) loads, so no picture flashes first. If 3D cannot start even after retries, the same plain
- * screen offers a retry button.
+ * Digital menu. A welcome screen (language, location, Enter) covers a plain floor-coloured screen while
+ * the 3D stage (a pop-up card on the table) loads; "Enter the menu" opens the table and starts its
+ * animation. If 3D cannot start even after retries, the plain screen offers a retry button.
  */
 export function MenuModule() {
   const stage = useSignal<StageStatus | 'loading'>('loading');
+  const switching = useSignal(true);
+  const entered = useSignal(false);
+  const code = lang.value;
 
-  useEffect(refreshMenuOnce, []);
+  useEffect(() => {
+    refreshMenuOnce();
+    void chooseLanguage(startLanguage()).then(() => (switching.value = false));
+  }, []);
+
+  /** A new language rebuilds the table (its painted words change), so the 3D starts over behind the welcome screen. */
+  const pick = (next: string): void => {
+    if (next === lang.value || switching.value) return;
+    switching.value = true;
+    stage.value = 'loading';
+    void chooseLanguage(next).then(() => (switching.value = false));
+  };
+
+  const enter = (a: Access): void => {
+    access.value = a;
+    entered.value = true;
+  };
 
   return (
     <>
@@ -27,7 +48,8 @@ export function MenuModule() {
           </div>
         )}
       </div>
-      {stage.value !== 'failed' && <Stage onStatus={(s) => (stage.value = s)} />}
+      {code && stage.value !== 'failed' && <Stage key={code} onStatus={(s) => (stage.value = s)} started={entered.value} canOrder={access.value === 'allowed'} />}
+      {code && !entered.value && <Gate lang={code} busy={switching.value} ready={stage.value === 'ready'} onLang={pick} onEnter={enter} />}
     </>
   );
 }

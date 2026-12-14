@@ -1,4 +1,5 @@
 import { cartTotal, customOf, emptyCustoms, extraLines, lineTotal, type Customs, type ExtraLine } from './custom';
+import { cleanNote } from './guard';
 import type { Cents, MenuData } from './types';
 import type { Order } from './order';
 
@@ -37,13 +38,13 @@ export function receiptNumber(now: number): string {
  * The invoice of an order: only available products are billed, in menu order, and the total
  * always equals the sum of the lines (so it matches what the visitor saw).
  */
-export function buildReceipt(menu: MenuData, order: Order, method: PayMethod, now: number, customs: Customs = emptyCustoms, note = ''): Receipt {
+export function buildReceipt(menu: MenuData, order: Order, method: PayMethod, now: number, customs: Customs = emptyCustoms, note = '', noteMax = 200): Receipt {
   const lines: ReceiptLine[] = [];
   for (const p of menu.products) {
     const qty = order.get(p.id);
     if (!qty || !p.available) continue;
     const custom = customOf(customs, p.id);
-    lines.push({ id: p.id, name: p.name, qty, unit: p.price, extras: extraLines(p, custom), note: custom.note.trim(), total: lineTotal(p, qty, custom) });
+    lines.push({ id: p.id, name: p.name, qty, unit: p.price, extras: extraLines(p, custom), note: cleanNote(custom.note, noteMax), total: lineTotal(p, qty, custom) });
   }
   return {
     number: receiptNumber(now),
@@ -51,7 +52,7 @@ export function buildReceipt(menu: MenuData, order: Order, method: PayMethod, no
     method,
     currency: menu.currency,
     lines,
-    note: note.trim(),
+    note: cleanNote(note, noteMax),
     total: cartTotal(menu, order, customs),
   };
 }

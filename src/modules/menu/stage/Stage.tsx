@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
+import { appConfig } from '@/config/app';
 import { assets, productImage } from '@/config/assets';
 import { S } from '@/config/strings';
 import { buildLevel, cartTotal, changeExtra, customOf, dropCustom, emptyCustoms, levelImage, setNote, toggleLayer, type Customs } from '@/core/menu/custom';
-import { orderCount } from '@/core/menu/order';
+import { checkPlace, recordPlace } from '@/core/menu/guard';
+import { MAX_ITEMS, orderCount } from '@/core/menu/order';
 import { buildReceipt, type PayMethod, type Receipt } from '@/core/menu/receipt';
+import { checkAccess } from '@/shared/place';
 import { money as formatMoney } from '@/shared/money';
 import { menu } from '../state';
 import { Invoice } from './Invoice';
@@ -30,7 +33,27 @@ const BackIcon = () => (
  */
 const PANELS = ['index', 'centre', 'order'] as const;
 
-export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
+const ordersKey = `${appConfig.storagePrefix}orders`;
+
+/** When this phone placed its recent orders (ms), kept so a reload does not reset the brakes. */
+function orderHistory(): number[] {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(ordersKey) ?? '[]');
+    return Array.isArray(raw) ? raw.filter((t): t is number => typeof t === 'number' && Number.isFinite(t)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOrderHistory(h: number[]): void {
+  try {
+    localStorage.setItem(ordersKey, JSON.stringify(h));
+  } catch {
+    /* private mode: the brakes still work for this visit */
+  }
+}
+
+export function Stage({ onStatus, started, canOrder }: { onStatus: (s: StageStatus) => void; started: boolean; canOrder: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<World | null>(null);
   const ready = useSignal(false);
@@ -49,6 +72,8 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
   const reveal = useSignal<number | null>(null);
   const method = useSignal<PayMethod | null>(null);
   const invoice = useSignal<Receipt | null>(null);
+  const notice = useSignal<string | null>(null);
+  const paying = useSignal(false);
   const fly = useRef<HTMLDivElement>(null);
   const glowTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -97,12 +122,12 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     };
   }, []);
 
-  // the visitor lands on the table for a moment, then the card opens by itself and the camera takes over
+  // once the visitor has entered the menu they land on the table for a moment, then the card opens by itself and the camera takes over
   useEffect(() => {
-    if (!ready.value) return;
+    if (!ready.value || !started) return;
     const t = setTimeout(() => world.current?.setOpen(true), 2200);
     return () => clearTimeout(t);
-  }, [ready.value]);
+  }, [ready.value, started]);
 
   // the three sheets carry their real HTML from the moment the card is open (never repainted or swapped when the camera moves between them);
   // each one follows the camera every frame, and only the one the camera has landed on takes taps
@@ -253,10 +278,33 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
     more: () => world.current?.focusPanel('index'),
   };
 
-  const pay = (): void => {
+  const pay = async (): Promise<void> => {
     const s = order.value;
-    if (!s?.menu || !method.value || orderCount(s.order) === 0) return;
-    invoice.value = buildReceipt(s.menu, s.order, method.value, Date.now(), customs.value, orderNote.value);
+    if (paying.value || !s?.menu || !method.value || orderCount(s.order) === 0) return;
+    paying.value = true;
+    try {
+      // the position is read again now (not the one from the welcome screen): ordering is for people who are there
+      const where = await checkAccess();
+      if (where !== 'allowed') {
+        notice.value = S.stage.notice[where];
+        return;
+      }
+      if (orderCount(s.order) > MAX_ITEMS) {
+        notice.value = S.stage.notice.full(MAX_ITEMS);
+        return;
+      }
+      const now = Date.now();
+      const history = orderHistory();
+      const turn = checkPlace(history, now, appConfig.orderLimits);
+      if (!turn.ok) {
+        notice.value = turn.reason === 'cooldown' ? S.stage.notice.cooldown(turn.waitSec) : S.stage.notice.hourly(Math.ceil(turn.waitSec / 60));
+        return;
+      }
+      invoice.value = buildReceipt(s.menu, s.order, method.value, now, customs.value, orderNote.value, appConfig.orderLimits.maxNoteChars);
+      saveOrderHistory(recordPlace(history, now));
+    } finally {
+      paying.value = false;
+    }
   };
 
   const newOrder = (): void => {
@@ -282,7 +330,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
         ? editing.value
           ? { label: S.stage.bar.done, off: false, run: () => (editing.value = null), nav: 'done' }
           : { label: S.stage.bar.goPay, off: empty, run: () => world.current?.focusPanel('order'), nav: 'pay' }
-        : { label: S.stage.bar.pay, off: empty || !method.value, run: pay, nav: 'confirm' };
+        : { label: S.stage.bar.pay, off: empty || !method.value || paying.value, run: () => void pay(), nav: 'confirm' };
   const small = step === 'menu' ? S.stage.menu.in(count.value) : step === 'cart' ? S.stage.bar.subtotal : S.stage.bar.total;
 
   return (
@@ -299,7 +347,7 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
             )}
             <div class="stage__sum">
               {step === 'menu' && empty ? (
-                <span class="stage__hint">{S.stage.bar.pickHint}</span>
+                <span class="stage__hint">{canOrder ? S.stage.bar.pickHint : S.stage.bar.browseOnly}</span>
               ) : (
                 <>
                   <strong>{price}</strong>
@@ -327,13 +375,23 @@ export function Stage({ onStatus }: { onStatus: (s: StageStatus) => void }) {
               if (!m || !box) return null;
               return (
                 <div key={id} class="stage__panel" data-on={settled.value === id ? '' : undefined} style={{ width: `${box.w}px`, height: `${box.h}px`, transform: m }}>
-                  {id === 'index' && <MenuPanel summary={sum} onChange={change} onFly={flyToOrder} />}
+                  {id === 'index' && <MenuPanel summary={sum} canOrder={canOrder} onChange={change} onFly={flyToOrder} />}
                   {id === 'centre' && <CartPanel summary={sum} ctl={cart} />}
                   {id === 'order' && <PayPanel summary={sum} customs={customs.value} note={orderNote.value} method={method.value} onMethod={(mm) => (method.value = mm)} />}
                 </div>
               );
             })}
         </>
+      )}
+      {notice.value && (
+        <div class="stage__notice" role="alertdialog" aria-modal="true" aria-label={notice.value}>
+          <div class="stage__notice-box">
+            <p>{notice.value}</p>
+            <button type="button" class="stage__cta" onClick={() => (notice.value = null)}>
+              {S.stage.notice.ok}
+            </button>
+          </div>
+        </div>
       )}
       {invoice.value && <Invoice receipt={invoice.value} onDone={newOrder} />}
     </div>

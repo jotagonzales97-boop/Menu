@@ -46,3 +46,11 @@ src/content/  business data (menu.json). Spanish allowed here.
 - Skills: `new-module` (add a feature module), `restyle` (change look and feel).
 - Business content is placeholder until the owner provides it (`src/content/menu.json`).
 - Menu entry = a real-time 3D stage (`src/modules/menu/stage/`, three.js): the cafe table from the Blender layout (`config/stage.ts`, same design coordinates as `tools/blender/build_cafe.py`) with the "New baby" pop-up card, a look-around camera and a different angle when the card opens. Every layer of the card is painted with canvas code (`paper.ts`), no image files. It loads lazily after the first paint; the Blender render (`config/scene.ts` hotspot) stays as poster and as fallback when WebGL fails. three.js has its own chunk and budget (`engine` in `scripts/check-budget.mjs`).
+
+## Welcome screen, languages and ordering area
+
+- On entry a welcome screen (`modules/menu/Gate.tsx`) covers the loading 3D table: language (es, en, fr, zh, hi), location permission, then "Enter the menu", which starts the card animation. Picking another language rebuilds the table (its painted words change).
+- Languages: `appConfig.languages` + one file per language in `src/config/strings/` (same shape as `es.ts`, loaded lazily) + menu words in `src/content/i18n/<code>.json` (keys are the Spanish names of `menu.json`, applied by `core/menu/localize.ts`). To add a language: a strings file, an i18n json, a loader line in `config/strings/index.ts` and `app/services.ts`, and an entry in `appConfig.languages`.
+- Ordering area: `appConfig.orderArea.zones` (circles for the cafe and the school). Empty = open from anywhere. Outside the area, or without location, the menu is browse-only; the position is read again when paying (`shared/place.ts`, `core/geo.ts`).
+- Order brakes (client side only, there is no server): `appConfig.orderLimits` (`core/menu/guard.ts`): items per order, note length, cooldown between orders, orders per hour.
+- Payment QR: `src/assets/payment/qr.webp` is a SAMPLE picture; replace it with the cafe's real QR.

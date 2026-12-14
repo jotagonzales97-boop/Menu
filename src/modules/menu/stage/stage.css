@@ -1232,3 +1232,33 @@
     0 2px 0 var(--color-cta-strong),
     0 4px 8px var(--color-shadow);
 }
+
+/* A message over the stage when an order cannot be placed (outside the area, too many orders). */
+.stage__notice {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: var(--color-scrim);
+}
+
+.stage__notice-box {
+  width: min(100%, 360px);
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  box-shadow: 0 12px 40px var(--color-shadow);
+  font-family: var(--font-body);
+}
+
+.stage__notice-box p {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
