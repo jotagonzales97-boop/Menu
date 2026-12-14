@@ -97,7 +97,7 @@ export const stage = {
     /** Metres of upholstery per repeat of the photo-made seat texture (made from the cafe's own sofa photos). */
     tile: { seat: 0.3 },
     /** The seat is topped by `count` photographed tufted cushions with `gap` metres between them (negative = they overlap at the rounded corners); `selfLit` as for the back. */
-    cushions: { count: 2, gap: -0.06, selfLit: 0.55 },
+    cushions: { count: 1, gap: 0, selfLit: 0.55 },
     /**
      * The back is a cut-out photo of the cafe's sofa (7 channels), as long as the banquette and `height` tall
      * (the photo's own proportions). It stands `nudge` behind the seat edge (negative = over the seat), sunk `sink`
