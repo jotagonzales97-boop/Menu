@@ -307,13 +307,12 @@ export function CartPanel({ summary, ctl }: { summary: OrderSummary; ctl: CartCt
   );
 }
 
-/** Editing one product: its photo is the background and the extras you add pile up on it. */
+/** Editing one product: its photo is the one standing on the card above, so the sheet itself shows only the options. */
 function EditView({ p, summary, ctl }: { p: Product; summary: OrderSummary; ctl: CartCtl }) {
   const menu = summary.menu;
   if (!menu) return null;
   const qty = summary.order.get(p.id) ?? 0;
   const custom = customOf(ctl.customs, p.id);
-  const extras = extraLines(p, custom);
   const money = (c: number): string => formatMoney(c, menu.currency);
   return (
     <section class="pn ed" aria-label={p.name}>
@@ -321,21 +320,6 @@ function EditView({ p, summary, ctl }: { p: Product; summary: OrderSummary; ctl:
         <ChevronIcon />
         {S.stage.edit.back}
       </button>
-      <div class="ed__photo">
-        <img src={productImage(p.image)} alt="" />
-        <div class="ed__heap" aria-hidden="true">
-          {extras.map((e, i) => (
-            <span key={`${e.name}-${e.qty}`} class="ed__bubble" data-slot={i % 6}>
-              <b>{e.name}</b>
-              <span class="ed__dots">
-                {Array.from({ length: e.qty }, (_, k) => (
-                  <i key={k} />
-                ))}
-              </span>
-            </span>
-          ))}
-        </div>
-      </div>
       <div class="ed__body">
         <header class="ed__head">
           <h2 class="ed__name">{p.name}</h2>

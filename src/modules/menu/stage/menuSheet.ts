@@ -29,7 +29,7 @@ interface Panel {
   tex: THREE.CanvasTexture;
   /** Every mesh that shows the canvas (a hinged panel has two), for taps. */
   faces: THREE.Mesh[];
-  mats: THREE.MeshStandardMaterial[];
+  mats: THREE.MeshBasicMaterial[];
   /** The hinged far part of the sheet, when it has one. */
   flap: THREE.Group | null;
   pivot: THREE.Group;
@@ -110,8 +110,8 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = paperSettings.anisotropy;
-    const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.62 });
-    const backMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.BackSide });
+    const faceMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+    const backMat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.BackSide });
     const faces: THREE.Mesh[] = [];
     /** A piece of the sheet: depth `len`, centred `cy` from the sheet's middle, showing the matching part of the canvas. */
     const piece = (len: number, cy: number, parent: THREE.Object3D, mat: THREE.Material, z: number): THREE.Mesh => {
@@ -137,13 +137,14 @@ export function createMenuSheet(marble: HTMLImageElement | null = null): MenuShe
       flap = new THREE.Group();
       flap.position.y = d / 2 - fold; // the hinge: the card's front edge
       const farLen = d - fold;
-      const faceB = piece(farLen, -farLen / 2 + 0, flap, faceMat, 0.012);
-      // the flap's own centre is below the hinge: remap its UVs to the lower part of the canvas
-      const uvB = faceB.geometry.getAttribute('uv');
-      for (let i = 0; i < uvB.count; i++) uvB.setY(i, uvB.getY(i) > 0.5 ? farLen / d : 0);
+      const faceB = piece(farLen, -farLen / 2, flap, faceMat, 0.012);
       const backB = piece(farLen, -farLen / 2, flap, backMat, 0);
-      const uvK = backB.geometry.getAttribute('uv');
-      for (let i = 0; i < uvK.count; i++) uvK.setY(i, uvK.getY(i) > 0.5 ? farLen / d : 0);
+      // the flap shows the lower part of the canvas: from its bottom edge (v = 0) up to the hinge
+      for (const m of [faceB, backB]) {
+        const uv = m.geometry.getAttribute('uv');
+        const pos = m.geometry.getAttribute('position');
+        for (let i = 0; i < uv.count; i++) uv.setY(i, pos.getY(i) > 0 ? farLen / d : 0);
+      }
       for (const m of [faceB, backB]) {
         m.receiveShadow = true;
         m.castShadow = true;

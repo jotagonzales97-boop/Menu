@@ -159,7 +159,7 @@ export const stage = {
     /** The menu panels in card units: the three sheets are `sheetDepth` long and unfold toward the visitor from the standing page (`centreDepth` from the card front); the index opens to the left and the order to the right. */
     panels: { centreDepth: 6.4, sheetDepth: 15, sideDepth: 15, indexWidth: 8, orderWidth: 8, pxPerUnit: 180 },
     /** The standing page shows the photos of the cart as paper prints: canvas size, the box they fill (canvas px), how much of each cell the print takes, and a small tilt (rad). */
-    showcase: { canvasW: 1200, canvasH: 840, area: { x: 150, y: 90, w: 900, h: 620 }, fill: 0.92, tilt: 0.05 },
+    showcase: { canvasW: 1200, canvasH: 840, area: { x: 100, y: 40, w: 1000, h: 760 }, fill: 0.97, tilt: 0.05 },
   },
 
   /** Camera: a person standing at the aisle side of the table, looking toward the banquette. */
@@ -232,7 +232,7 @@ export const stage = {
     /** Menu panels: coffee-brown ink and margins, green bands, the logo's colours. */
     panelInk: '#3b2314',
     panelMuted: '#6a4a30',
-    panelMargin: '#8F4300',
+    panelMargin: '#4A2C17',
     panelBand: '#489860',
     panelBandText: '#fbf3e2',
     panelRow: '#fffaf0',
