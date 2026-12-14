@@ -308,6 +308,9 @@
   margin: 0 -6px;
   padding: 0 6px 20px;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  transform: translateZ(0);
 }
 
 .mp__section {
@@ -321,6 +324,8 @@
 }
 
 .mp__row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 112px;
   display: grid;
   grid-template-columns: 84px 1fr;
   gap: 8px 14px;
@@ -339,7 +344,6 @@
   height: 84px;
   object-fit: contain;
   border-radius: var(--radius-md);
-  background: var(--color-placeholder);
 }
 
 .mp__txt {
@@ -506,6 +510,9 @@
   margin: 8px -6px 0;
   padding: 0 6px 24px;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  transform: translateZ(0);
 }
 
 .ct__lines {
@@ -601,7 +608,6 @@
   margin: 6px 0 10px;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: var(--color-placeholder);
 }
 
 .ed__photo > img {
@@ -701,6 +707,10 @@
   overflow-y: auto;
   margin: 0 -6px;
   padding: 0 6px 20px;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  transform: translateZ(0);
 }
 
 .ed__head {
