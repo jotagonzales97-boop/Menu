@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bevelLight, edgeDistance } from '@/core/relief/bevel';
+import { bevelLight, cutColumn, edgeDistance } from '@/core/relief/bevel';
 
 // a 9x9 picture with a 7x7 square in the middle
 const size = 9;
@@ -16,6 +16,11 @@ describe('bevel', () => {
     expect(at(d, 0, 0)).toBe(0);
     expect(at(d, 1, 4)).toBe(1);
     expect(at(d, 4, 4)).toBe(4);
+  });
+
+  it('cuts a shape by how much of it is wanted, not by its width', () => {
+    expect(cutColumn(square, size, size, 0, size, 0.5)).toBe(4);
+    expect(cutColumn(square, size, size, 0, size, 1)).toBe(7);
   });
 
   it('lights the rim facing the lamp and shades the opposite one', () => {

@@ -31,10 +31,10 @@ export const site = {
   facts: {
     label: 'Sucre y nosotros en cifras',
     items: [
-      { value: '4.9', unit: '★★★★★', label: 'Calificación en Google' },
-      { value: '750+', unit: '', label: 'Viajeros felices' },
-      { value: 'UNESCO', unit: '', label: 'Patrimonio Mundial desde 1991' },
-      { value: '20+', unit: 'años', label: 'Enseñando español' },
+      { value: '4.9', score: 4.9, unit: '★★★★★', label: 'Calificación en Google' },
+      { value: '750+', score: 5, unit: '', label: 'Viajeros felices' },
+      { value: 'UNESCO', score: 5, unit: '', label: 'Patrimonio Mundial desde 1991' },
+      { value: '20+', score: 5, unit: 'años', label: 'Enseñando español' },
     ],
   },
   inn: {

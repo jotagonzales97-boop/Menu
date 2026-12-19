@@ -18,6 +18,18 @@ export function edgeDistance(alpha: ArrayLike<number>, w: number, h: number): Fl
   return d;
 }
 
+/** The column, from x0 to x1, that leaves `share` of the shape found between them on its left. */
+export function cutColumn(alpha: ArrayLike<number>, w: number, h: number, x0: number, x1: number, share: number): number {
+  const columns: number[] = [];
+  for (let x = x0; x < x1; x++) {
+    let sum = 0;
+    for (let y = 0; y < h; y++) sum += alpha[y * w + x] ?? 0;
+    columns.push(sum);
+  }
+  let left = columns.reduce((a, b) => a + b, 0) * share;
+  return x0 + columns.findIndex((c) => (left -= c) <= 0);
+}
+
 /**
  * Light on each pixel, from -1 (turned away) to 1 (facing the lamp); the flat top of the shape is 0.
  * `radius` is the width of the rounded rim and (lx, ly) points towards the lamp, y growing downwards.

@@ -46,13 +46,13 @@ function Facts() {
     <section class="hm-proof" aria-label={s.label}>
       <dl class="hm-wrap hm-proof__slab">
         {s.items.map((f) => (
-          <div key={f.label}>
+          <div key={f.label} tabIndex={0}>
             <dt>
               <span class="hm-sr">
                 {f.value} {f.unit}
               </span>
               <Relief text={f.value} cls="hm-relief" />
-              {f.unit && <Relief text={f.unit} cls={`hm-relief hm-relief--unit${f.unit.startsWith('\u2605') ? ' hm-relief--stars' : ''}`} />}
+              {f.unit && <Relief text={f.unit} cls={`hm-relief hm-relief--unit${f.unit.startsWith('\u2605') ? ' hm-relief--stars' : ''}`} last={f.unit.startsWith('\u2605') ? f.score % 1 : 1} />}
             </dt>
             <dd>{f.label}</dd>
           </div>

@@ -1,20 +1,32 @@
 import { relief as R } from '@/config/relief';
-import { bevelLight } from '@/core/relief/bevel';
+import { bevelLight, cutColumn } from '@/core/relief/bevel';
 import { useEffect, useRef } from 'preact/hooks';
 
 /** Writes `text` on the canvas as thick letters with a rounded face, casting a shadow on what is behind. */
-function carve(canvas: HTMLCanvasElement, text: string, room: number) {
+function carve(canvas: HTMLCanvasElement, text: string, room: number, last: number) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const css = getComputedStyle(canvas);
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
   const font = (px: number) => `${px}px ${css.fontFamily}`;
   let size = parseFloat(css.fontSize) * ratio;
+  const letters = [...text];
+  /** Where each letter starts, and last of all where the word ends. */
+  const places = (pen: CanvasRenderingContext2D) => {
+    const at = [0];
+    for (const l of letters) at.push(at[at.length - 1]! + pen.measureText(l).width + size * R.tracking);
+    at[at.length - 1]! -= size * R.tracking;
+    return at;
+  };
+  const write = (pen: CanvasRenderingContext2D, x: number, y: number) => {
+    const at = places(pen);
+    letters.forEach((l, i) => pen.fillText(l, x + at[i]!, y));
+  };
   ctx.font = font(size);
   // shrinks until it fits its column, shadow included
-  size = Math.min(size, (size * room * ratio) / (ctx.measureText(text).width + size * 0.6));
+  size = Math.min(size, (size * room * ratio) / (places(ctx)[letters.length]! + size * 0.6));
   ctx.font = font(size);
-  const width = Math.ceil(ctx.measureText(text).width + size * 0.6);
+  const width = Math.ceil(places(ctx)[letters.length]! + size * 0.6);
   const height = Math.ceil(size * 1.5);
   const left = Math.round(size * 0.3);
   const base = Math.round(size * 1.05);
@@ -30,7 +42,17 @@ function carve(canvas: HTMLCanvasElement, text: string, room: number) {
   const pen = face.getContext('2d', { willReadFrequently: true })!;
   pen.font = font(size);
   pen.fillStyle = css.color;
-  pen.fillText(text, left, base);
+  write(pen, left, base);
+  // the last letter may be only partly earned: the rest of it goes pale
+  if (last < 1) {
+    const at = places(pen);
+    const from = Math.floor(left + at[letters.length - 1]!);
+    const cut = cutColumn(pen.getImageData(0, 0, width, height).data.filter((_, i) => i % 4 === 3), width, height, from, width, last);
+    pen.globalCompositeOperation = 'source-atop';
+    pen.fillStyle = css.borderTopColor;
+    pen.fillRect(cut, 0, width - cut, height);
+    pen.globalCompositeOperation = 'source-over';
+  }
   const image = pen.getImageData(0, 0, width, height);
   const px = image.data;
   const alpha = new Uint8ClampedArray(width * height);
@@ -61,7 +83,7 @@ function carve(canvas: HTMLCanvasElement, text: string, room: number) {
     ctx.shadowOffsetX = width * 2 + s.x * size;
     ctx.shadowOffsetY = s.y * size;
     ctx.shadowBlur = s.blur * size;
-    ctx.fillText(text, left - width * 2, base);
+    write(ctx, left - width * 2, base);
   }
   ctx.shadowColor = 'transparent';
   const slant = -R.light.x / R.light.y;
@@ -69,7 +91,7 @@ function carve(canvas: HTMLCanvasElement, text: string, room: number) {
   ctx.drawImage(face, 0, 0);
 }
 
-export function Relief({ text, cls }: { text: string; cls: string }) {
+export function Relief({ text, cls, last = 1 }: { text: string; cls: string; /** How much of the last letter is coloured, 0 to 1. */ last?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
@@ -79,7 +101,7 @@ export function Relief({ text, cls }: { text: string; cls: string }) {
     const draw = () => {
       if (!alive || !column.clientWidth) return;
       width = column.clientWidth;
-      carve(canvas, text, width);
+      carve(canvas, text, width, last);
     };
     // the headline font must be there before the letters are measured
     void document.fonts.load(`40px ${getComputedStyle(canvas).fontFamily}`).then(draw, draw);
@@ -89,6 +111,6 @@ export function Relief({ text, cls }: { text: string; cls: string }) {
       alive = false;
       watch.disconnect();
     };
-  }, [text]);
+  }, [text, last]);
   return <canvas ref={ref} class={cls} aria-hidden="true" />;
 }

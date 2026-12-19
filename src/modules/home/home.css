@@ -362,8 +362,37 @@
   text-align: center;
 }
 
-.hm-proof__slab > div + div {
-  border-left: 1px solid var(--color-brand-hairline);
+/* small at rest; the one under the pointer, or touched, comes out of the slab at full size */
+.hm-proof__slab > div {
+  position: relative;
+  margin-block: -40px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  outline: none;
+  transform: scale(0.66);
+  transition:
+    transform 0.28s var(--motion-ease),
+    box-shadow 0.28s ease;
+}
+
+.hm-proof__slab > div:hover,
+.hm-proof__slab > div:focus {
+  z-index: 1;
+  background: var(--color-brand-white);
+  box-shadow:
+    0 0 10px var(--color-brand-hairline),
+    0 22px 44px -10px var(--color-brand-shade-soft);
+  transform: scale(1.04);
+}
+
+.hm-proof__slab > div:focus-visible {
+  outline: 2px solid var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-proof__slab > div {
+    transition: none;
+  }
 }
 
 .hm-proof__slab dt {
@@ -381,6 +410,8 @@
   font-size: clamp(64px, 9vw, 116px);
   color: var(--color-brand);
   outline-color: var(--color-brand-shade);
+  /* what is left of a star not fully earned */
+  border-top-color: var(--color-brand-muted-on-dark);
 }
 
 .hm-relief--unit {
@@ -389,15 +420,14 @@
   text-transform: uppercase;
 }
 
-/* the headline font draws its star as an asterisk */
 .hm-relief--stars {
-  font-family: var(--font-text);
-  font-size: clamp(30px, 3vw, 42px);
+  margin-top: -0.45em;
+  font-size: clamp(80px, 8vw, 104px);
 }
 
 .hm .hm-proof__slab dd {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -426,16 +456,12 @@
     padding-block: var(--space-md);
   }
 
-  .hm-proof__slab > div:nth-child(3) {
-    border-left: 0;
-  }
-
-  .hm-proof__slab > div:nth-child(n + 3) {
-    border-top: 1px solid var(--color-brand-hairline);
-  }
-
   .hm-proof__slab dt {
     min-height: 120px;
+  }
+
+  .hm-proof__slab > div {
+    margin-block: -28px;
   }
 
   .hm-relief {
@@ -447,11 +473,11 @@
   }
 
   .hm-relief--stars {
-    font-size: 26px;
+    font-size: 72px;
   }
 
   .hm .hm-proof__slab dd {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .hm .hm-hero__cols {
