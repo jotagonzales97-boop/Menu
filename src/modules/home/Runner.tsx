@@ -30,7 +30,7 @@ export function Runner({ entered }: { entered: boolean }) {
 
     /** Reads where the logo cell and her spot are, and lays the hops between them. */
     const measure = () => {
-      const logo = page.querySelector<SVGElement>('.hm-header .hm-lettering');
+      const logo = page.querySelector<HTMLElement>('.hm-header .hm-lettering');
       const spot = page.querySelector<HTMLElement>('.hm-stage');
       if (!logo || !spot || !stage) return;
       const origin = page.getBoundingClientRect();
@@ -39,11 +39,9 @@ export function Runner({ entered }: { entered: boolean }) {
       side = b.width;
       el.style.width = el.style.height = `${side}px`;
       stage.resize(side);
-      // she sets off beside the name, as tall as it: on its left, or on its right where the screen leaves no room
-      const left = a.left - origin.left - a.height * 0.95;
-      const beside = left > a.height * 0.5 ? left : a.right - origin.left + a.height * 0.95;
+      // she sets off from her cell, the left sixth of the logo; the drawing fills it as it fills `cell` model units
       const small = a.height / ((roam.cell / roam.view) * side);
-      const start: Spot = { x: beside, y: a.bottom - origin.top - a.height * 0.12, scale: small };
+      const start: Spot = { x: a.left - origin.left + a.width * 0.095, y: a.bottom - origin.top - a.height * 0.14, scale: small };
       const end: Spot = { x: b.left - origin.left + b.width / 2, y: b.top - origin.top + b.height * roam.floor, scale: 1 };
       const path = origin.width < roam.narrowBelow ? roam.path.narrow : roam.path.wide;
       spots = [start, ...path.map(([x, k]) => ({ x: x! * origin.width, y: start.y + k! * (end.y - start.y), scale: small + k! * (1 - small) })), end];
@@ -62,6 +60,8 @@ export function Runner({ entered }: { entered: boolean }) {
         page.classList.add('hm--landed');
       }
       stage!.draw(still ? { ...s, stretch: 1, bob: 0 } : s);
+      // from the first drawing on she is the one on the canvas, not the picture in the cell
+      page.classList.add('hm--out');
       el.style.transform = `translate(${s.x - (side * s.scale) / 2}px, ${s.y - side * floor * s.scale}px) scale(${s.scale})`;
       if (!still && visible) frame = requestAnimationFrame(tick);
     };
@@ -102,7 +102,7 @@ export function Runner({ entered }: { entered: boolean }) {
       over = true;
       cancelAnimationFrame(frame);
       watch.disconnect();
-      page.classList.remove('hm--landed');
+      page.classList.remove('hm--out', 'hm--landed');
       window.removeEventListener('resize', onResize);
       stage?.dispose();
     };

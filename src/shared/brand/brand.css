@@ -63,11 +63,26 @@
   background: var(--color-brand-black);
 }
 
-/* as tall and as wide as the name is inside the whole logo */
 .hm-lettering {
+  position: relative;
   display: block;
-  width: clamp(150px, 16.4vw, 205px);
+  width: clamp(180px, 20vw, 250px);
   color: var(--color-brand-black);
+}
+
+.hm-lettering svg {
+  display: block;
+  width: 100%;
+}
+
+/* her picture, cut to her cell */
+.hm-lettering i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: no-repeat center / contain;
+  -webkit-mask: no-repeat center / contain;
+  clip-path: inset(11% 83% 11% 2%);
 }
 
 .hm-mark--footer {

@@ -72,6 +72,11 @@
   animation: hm-reel-in ease-out;
 }
 
+/* while she is out, her cell in the header logo is empty */
+.hm--out .hm-header .hm-lettering i {
+  visibility: hidden;
+}
+
 /* her shadow, once she is on the ground */
 .hm-stage::after {
   content: '';
