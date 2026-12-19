@@ -59,6 +59,10 @@
   aspect-ratio: 760 / 147;
 }
 
+.hm-header .hm-mark {
+  background: var(--color-brand-black);
+}
+
 .hm-mark--footer {
   width: 220px;
   aspect-ratio: 760 / 147;
@@ -66,6 +70,7 @@
 }
 
 .hm-mark--badge {
+  background: var(--color-brand);
   width: 34px;
   aspect-ratio: 260 / 228;
 }
@@ -85,6 +90,7 @@
   width: min(1200px, 100% - 40px);
   margin-inline: auto;
   padding-block: var(--space-md);
+  color: var(--color-brand-text);
   font-size: 14px;
   font-weight: 500;
 }
@@ -99,27 +105,18 @@
 }
 
 .hm .hm-nav__side a:hover {
-  color: var(--color-brand-blush);
+  color: var(--color-brand);
 }
 
-/* ---- hero ---- */
+/* ---- hero: white, so the intro's last flash opens straight onto it ---- */
 .hm-hero {
   position: relative;
   display: flex;
   align-items: center;
   min-height: max(640px, 92vh);
   padding-block: 110px 40px;
-  background-position: center;
-  background-size: cover;
-}
-
-.hm-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--color-brand-shade), var(--color-brand-shade-soft)),
-    linear-gradient(transparent 55%, var(--color-brand-black));
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
 }
 
 .hm .hm-hero__kicker {
@@ -172,6 +169,15 @@
   border-color: var(--color-brand-muted-on-dark);
 }
 
+.hm-hero .hm-btn--ghost {
+  border-color: var(--color-brand-black);
+}
+
+.hm-hero .hm-facts dd,
+.hm-hero .hm-badge small {
+  color: var(--color-brand-muted);
+}
+
 .hm .hm-btn--black {
   background: var(--color-brand-black);
   color: var(--color-brand-white);
@@ -208,7 +214,7 @@
   align-items: center;
   gap: var(--space-md);
   padding: 10px 16px;
-  background: var(--color-brand-shade);
+  background: var(--color-brand-paper);
   border: 1px solid var(--color-brand-hairline);
 }
 

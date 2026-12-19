@@ -33,7 +33,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Precache the whole shell: after the first visit the menu works offline.
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,webp,avif,woff2}'], navigateFallback: '/index.html' },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,webp,avif,woff2,bin}'], navigateFallback: '/index.html' },
       manifest: {
         name: es.app.name,
         short_name: es.app.name,

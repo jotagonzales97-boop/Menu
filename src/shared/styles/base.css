@@ -52,3 +52,10 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* the home page opens on the black of its intro, without a flash of the loading note */
+.notice--home {
+  min-height: 100vh;
+  background: var(--color-brand-black);
+  color: var(--color-brand-black);
+}

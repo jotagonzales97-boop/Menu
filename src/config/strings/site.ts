@@ -5,6 +5,7 @@
 export const site = {
   title: 'Me Gusta Sucre',
   brand: 'Me Gusta Sucre',
+  intro: { skip: 'Saltar la intro' },
   nav: {
     label: 'Principal',
     left: [

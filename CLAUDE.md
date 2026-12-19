@@ -47,6 +47,11 @@ src/content/  business data (menu.json). Spanish allowed here.
 - Business content is placeholder until the owner provides it (`src/content/menu.json`).
 - Menu entry = a real-time 3D stage (`src/modules/menu/stage/`, three.js): the cafe table from the Blender layout (`config/stage.ts`, same design coordinates as `tools/blender/build_cafe.py`) with the "New baby" pop-up card, a look-around camera and a different angle when the card opens. Every layer of the card is painted with canvas code (`paper.ts`), no image files. It loads lazily after the first paint; the Blender render (`config/scene.ts` hotspot) stays as poster and as fallback when WebGL fails. three.js has its own chunk and budget (`engine` in `scripts/check-budget.mjs`).
 
+## Home page intro
+
+- `modules/home/intro/`: once per visit, black screen, the brand container extruded in three.js (letters as polygons in `config/intro.ts`) and the chinchilla hopping out into the lens; tap or key skips. Motion is pure math in `core/intro/choreography.ts` (timings and path in `config/intro.ts`).
+- The mascot is `src/assets/intro/chinchilla.bin`, written by `design/chinchilla/web.py` from the Blender file (`design/` is local, not in git).
+
 ## Welcome screen, languages and ordering area
 
 - On entry a welcome screen (`modules/menu/Gate.tsx`) covers the loading 3D table: language (es, en, fr, zh, hi), location permission, then "Enter the menu", which starts the card animation. Picking another language rebuilds the table (its painted words change).

@@ -5,6 +5,7 @@ import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-400-italic.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-700.css';
+import { Intro } from './intro/Intro';
 import './home.css';
 
 /** The headline font comes from the asset list, so it is registered here and not with a path in the CSS. */
@@ -46,7 +47,7 @@ function Header() {
 function Hero() {
   const h = T.hero;
   return (
-    <section class="hm-hero" style={{ backgroundImage: `url(${assets.site.hero})` }}>
+    <section class="hm-hero">
       <div class="hm-wrap">
         <p class="hm-hero__kicker">{h.kicker}</p>
         <h1 class="hm-hero__title">
@@ -310,6 +311,7 @@ export function HomeModule() {
 
   return (
     <div class="hm">
+      <Intro />
       <Header />
       <main>
         <Hero />

@@ -21,7 +21,6 @@ import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandBeans from '../assets/brand/beans.webp';
 import brandMarble from '../assets/brand/marble.webp';
-import siteHero from '../assets/site/hero.webp';
 import siteRoom from '../assets/site/room.webp';
 import sitePlaza from '../assets/site/plaza.webp';
 import siteDinosaurs from '../assets/site/dinosaurs.webp';
@@ -33,6 +32,7 @@ import siteLogo from '../assets/site/logo.webp';
 import siteIsotype from '../assets/site/isotype.webp';
 import siteHeadline from '../assets/site/headline.woff2';
 import gateTable from '../assets/gate/table.webp';
+import introMascot from '../assets/intro/chinchilla.bin?url';
 import paymentQr from '../assets/payment/qr.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
 import photoEspresso from '../assets/product/espresso.webp';
@@ -73,8 +73,10 @@ export const assets = {
   },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
   stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, backrest: stageBackrest, cushion: stageCushion, seatDiff: stageSeatDiff, backdrop: stageBackdrop, chalkboard: stageChalkboard, chalkButton: stageChalkButton, sheetIndex: stageSheetIndex, sheetCentre: stageSheetCentre, sheetOrder: stageSheetOrder },
+  /** The mascot of the home page intro (light 3D model, made by design/chinchilla/web.py). */
+  intro: { mascot: introMascot as string },
   /** Home page: photos cut from the current site, logo marks and headline font from the brand manual. */
-  site: { hero: siteHero, room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, street: siteStreet, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
+  site: { room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, street: siteStreet, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
 } as const;
 
 /** Picture for a menu product: a bundled photo key, a full URL, or the placeholder when empty. */

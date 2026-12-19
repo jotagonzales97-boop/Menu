@@ -27,6 +27,6 @@ export function App() {
       </main>
     );
   }
-  if (!view || view.id !== mod.id) return <main class="notice">{S.app.loading}</main>;
+  if (!view || view.id !== mod.id) return <main class={`notice notice--${mod.id}`}>{S.app.loading}</main>;
   return <view.Comp />;
 }
