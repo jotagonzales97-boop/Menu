@@ -30,11 +30,15 @@ export const roam = {
     period: 0.46,
     blend: 0.35,
     /** The logo pose sits upright: running, the whole body tips forward until the back lies almost level. */
-    climb: 40,
-    bob: 0.22,
-    stretch: 0.18,
+    climb: 52,
+    bob: 0.08,
+    stretch: 0.36,
+    /** How much of that stretch each bone takes by moving away from the one before it. */
+    spine: [['pecho', 1.3], ['cabeza', 0.7], ['cola_1', 0.25], ['cola_2', 0.4], ['cola_3', 0.4]] as [string, number][],
+    /** How much of the limbs' growth goes into their thickness. */
+    girth: 0.15,
     /** How much longer her legs get as she throws them out. */
-    limbs: 0.45,
+    limbs: 0.75,
     ears: -30,
     poses: [
       { pitch: 8, chest: 16, hips: -10, front: -16, hind: -34, tail: -16 },
@@ -46,7 +50,8 @@ export const roam = {
   /** Picture: model units that fit the square canvas, and height of the logo drawing's cell in those units. */
   view: 3.5,
   cell: 2.5,
-  rim: 10,
+  /** How far down her spot the floor under her paws is, as a share of its side. */
+  floor: 0.94,
   poses: intro.poses,
   middle: intro.middle,
   contacts: intro.contacts,

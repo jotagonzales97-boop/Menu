@@ -20,7 +20,7 @@ export const site = {
     ],
   },
   hero: {
-    kicker: 'Bolivia · Patrimonio de la Humanidad',
+    kicker: 'Sucre, Bolivia',
     title: 'Descubre Sucre,',
     accent: 'la ciudad blanca',
     lead: 'Calles coloniales, miradores y huellas de dinosaurios. Quédate con nosotros, aprende español y disfruta un buen café.',

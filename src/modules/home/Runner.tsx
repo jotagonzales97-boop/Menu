@@ -44,7 +44,7 @@ export function Runner({ entered }: { entered: boolean }) {
       const beside = left > a.height * 0.5 ? left : a.right - origin.left + a.height * 0.95;
       const small = a.height / ((roam.cell / roam.view) * side);
       const start: Spot = { x: beside, y: a.bottom - origin.top - a.height * 0.12, scale: small };
-      const end: Spot = { x: b.left - origin.left + b.width / 2, y: b.top - origin.top + b.height * 0.8, scale: 1 };
+      const end: Spot = { x: b.left - origin.left + b.width / 2, y: b.top - origin.top + b.height * roam.floor, scale: 1 };
       const path = origin.width < roam.narrowBelow ? roam.path.narrow : roam.path.wide;
       spots = [start, ...path.map(([x, k]) => ({ x: x! * origin.width, y: start.y + k! * (end.y - start.y), scale: small + k! * (1 - small) })), end];
     };
@@ -57,7 +57,10 @@ export function Runner({ entered }: { entered: boolean }) {
       last = now;
       if (travelled || still) elapsed = Math.max(elapsed, arrival(roam, spots) + 1);
       const s = roamAt(roam, spots, elapsed);
-      if (elapsed >= arrival(roam, spots)) travelled = true;
+      if (elapsed >= arrival(roam, spots)) {
+        travelled = true;
+        page.classList.add('hm--landed');
+      }
       stage!.draw(still ? { ...s, stretch: 1, bob: 0 } : s);
       el.style.transform = `translate(${s.x - (side * s.scale) / 2}px, ${s.y - side * floor * s.scale}px) scale(${s.scale})`;
       if (!still && visible) frame = requestAnimationFrame(tick);
@@ -99,6 +102,7 @@ export function Runner({ entered }: { entered: boolean }) {
       over = true;
       cancelAnimationFrame(frame);
       watch.disconnect();
+      page.classList.remove('hm--landed');
       window.removeEventListener('resize', onResize);
       stage?.dispose();
     };

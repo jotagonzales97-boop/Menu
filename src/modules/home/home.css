@@ -49,6 +49,8 @@
   position: absolute;
   inset: -10% -20%;
   pointer-events: none;
+  /* pale, so that her black lines read over any photo */
+  opacity: 0.62;
   mask-image: radial-gradient(closest-side, var(--color-brand-black) 52%, transparent);
   -webkit-mask-image: radial-gradient(closest-side, var(--color-brand-black) 52%, transparent);
 }
@@ -68,6 +70,23 @@
   z-index: 1;
   opacity: 1;
   animation: hm-reel-in ease-out;
+}
+
+/* her shadow, once she is on the ground */
+.hm-stage::after {
+  content: '';
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 90%;
+  height: 8%;
+  background: radial-gradient(closest-side, var(--color-brand-shade-soft), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.hm--landed .hm-stage::after {
+  opacity: 1;
 }
 
 @keyframes hm-reel-in {

@@ -72,7 +72,7 @@ const morph = () =>
             cover = max(cover, texture2D(map, v + texel * halo * vec2(cos(a), sin(a))).a);
           }
         }
-        gl_FragColor = vec4(vec3(invert ? max(cover - w, 0.0) : w), cover);
+        gl_FragColor = invert ? vec4(vec3(0.0), w) : vec4(vec3(w), cover);
       }`,
     depthTest: false,
     depthWrite: false,
@@ -99,7 +99,7 @@ export function dress(figure: Figure, camera: THREE.Camera, root: THREE.Object3D
 
 /**
  * Draws the mascot apart and lays it, tidied, over whatever is on screen. `rim` is the width of the border
- * around the body in logo drawing pixels; `invert` turns white-on-black into black-on-white.
+ * around the body in logo drawing pixels; `invert` keeps only the strokes, black, with nothing behind them.
  */
 export function createPainter(renderer: THREE.WebGLRenderer, rim: number, invert: boolean) {
   const targets = [new THREE.WebGLRenderTarget(1, 1, { samples: 4 }), new THREE.WebGLRenderTarget(1, 1), new THREE.WebGLRenderTarget(1, 1)];

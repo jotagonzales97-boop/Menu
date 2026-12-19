@@ -1,4 +1,4 @@
-/** The three.js side of the mascot on the home page: black strokes on white, in a square canvas of its own. */
+/** The three.js side of the mascot on the home page: black strokes on a clear ground, in a square canvas of its own. */
 import * as THREE from 'three';
 import { roam } from '@/config/roam';
 import { theme } from '@/config/theme/tokens';
@@ -30,14 +30,16 @@ export function createRunner(canvas: HTMLCanvasElement, model: Model): RunnerSta
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 100);
   const distance = roam.view / 2 / Math.tan((FOV / 2) * RAD);
-  // drawn white on black and turned over by the painter, so the strokes end up black on a white body
+  // drawn white on black: the painter keeps the strokes, in black, and lets the page through everywhere else
   const figure = mascot(model, theme.color.brandWhite, theme.color.brandBlack);
   const tilt = new THREE.Group().add(figure.body);
   const root = new THREE.Group().add(tilt);
   tilt.position.y = roam.middle;
   figure.body.position.y = -roam.middle;
   const scene = new THREE.Scene().add(root);
-  const painter = createPainter(renderer, roam.rim, true);
+  const painter = createPainter(renderer, 0, true);
+  // where each bone rests, to lengthen the body by moving them apart
+  const rest = new Map([...figure.bones].map(([name, bone]) => [name, bone.position.clone()]));
 
   return {
     resize(side) {
@@ -45,10 +47,11 @@ export function createRunner(canvas: HTMLCanvasElement, model: Model): RunnerSta
       painter.resize();
     },
     draw({ pose, yaw, elevation, stretch, bob, ears, limbs }) {
+      for (const [name, share] of roam.run.spine) figure.bones.get(name)?.position.copy(rest.get(name)!).multiplyScalar(1 + (stretch - 1) * share);
       root.position.y = stand(roam, model.bones, pose) + bob;
       root.rotation.y = yaw * RAD;
       tilt.rotation.z = pose.pitch * RAD;
-      tilt.scale.set(stretch, 2 - (1 + stretch) / 2, 1);
+      tilt.scale.set(1, 2 - (1 + stretch) / 2, 1);
       const turns: [string, number][] = [
         ['cadera', pose.hips],
         ['pecho', pose.chest],
@@ -64,10 +67,10 @@ export function createRunner(canvas: HTMLCanvasElement, model: Model): RunnerSta
         ['oreja_R', ears],
       ];
       for (const [name, z] of turns) figure.bones.get(name)?.rotation.set(0, 0, z * RAD);
-      for (const name of ['pata_L', 'pata_R', 'brazo_L', 'brazo_R']) figure.bones.get(name)?.scale.setScalar(limbs);
+      for (const name of ['pata_L', 'pata_R', 'brazo_L', 'brazo_R']) figure.bones.get(name)?.scale.set(limbs, 1 + (limbs - 1) * roam.run.girth, 1);
       camera.position.set(0, EYE_LINE + Math.sin(elevation * RAD) * distance, Math.cos(elevation * RAD) * distance);
       camera.lookAt(0, EYE_LINE, 0);
-      // on white a bare paw would read as a hole in the drawing: the near arm keeps its lines
+      // a bare paw would read as a hole in the drawing: the near arm keeps its lines
       const profile = dress(figure, camera, root, yaw * RAD, true);
       renderer.setRenderTarget(null);
       renderer.clear();
