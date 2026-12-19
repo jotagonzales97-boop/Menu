@@ -156,10 +156,11 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  /* nothing is painted over the picture: the "press me" lives outside it, a ledge under the key and a halo around it */
+  /* nothing is painted over the picture: only light and shadow around it say "press me" */
   box-shadow:
-    0 5px 0 var(--color-brand-deep),
-    0 10px 16px var(--color-brand-shade-soft);
+    0 -2px 10px var(--color-brand-gloss),
+    0 0 8px var(--color-brand-shade-soft),
+    0 8px 16px -2px var(--color-brand-shade-soft);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease;
@@ -184,59 +185,21 @@
   color: var(--color-brand-white);
 }
 
-/* the halo: it only spreads outwards, and breathes on the main actions */
-.hm-btn::after {
-  content: '';
-  position: absolute;
-  inset: -4px -28px;
-  border-radius: 2px;
-  box-shadow: 0 0 16px 3px var(--color-brand);
-  opacity: 0.3;
-  pointer-events: none;
-  transition: opacity 0.18s ease;
-}
-
-.hm-btn--ghost::after {
-  inset: -8px -37px;
-}
-
-.hm-btn--black::after {
-  inset: -12px;
-}
-
-/* on black a red halo is lost around the white keys */
-.hm .hm-section--dark .hm-btn--ghost::after {
-  box-shadow: 0 0 16px 3px var(--color-brand-blush);
-}
-
-.hm-btn--brand::after {
-  animation: hm-beckon 2.2s ease-in-out infinite;
-}
-
-@keyframes hm-beckon {
-  50% {
-    opacity: 0.85;
-  }
-}
-
+/* under the pointer it comes up: more light above, a longer shadow below */
 .hm .hm-btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow:
-    0 7px 0 var(--color-brand-deep),
-    0 14px 20px var(--color-brand-shade-soft);
+    0 -4px 16px var(--color-brand-gloss),
+    0 0 12px var(--color-brand-shade-soft),
+    0 16px 26px -4px var(--color-brand-shade-soft);
 }
 
-.hm-btn:hover::after {
-  opacity: 1;
-  animation: none;
-}
-
-/* pressed: the key sinks into its ledge */
+/* pressed: it goes down and the shadow closes in */
 .hm .hm-btn:active {
-  transform: translateY(4px);
+  transform: translateY(1px);
   box-shadow:
-    0 1px 0 var(--color-brand-deep),
-    0 3px 6px var(--color-brand-shade-soft);
+    0 0 4px var(--color-brand-shade-soft),
+    0 2px 5px var(--color-brand-shade-soft);
 }
 
 .hm-btn:focus-visible {
@@ -244,11 +207,17 @@
   outline-offset: 6px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hm-btn--brand::after {
-    animation: none;
-    opacity: 0.6;
-  }
+/* on black a shadow is lost: there the light does the work */
+.hm .hm-section--dark .hm-btn {
+  box-shadow:
+    0 0 14px var(--color-brand-gloss),
+    0 10px 20px var(--color-brand-shade);
+}
+
+.hm .hm-section--dark .hm-btn:hover {
+  box-shadow:
+    0 0 24px var(--color-brand-gloss),
+    0 16px 28px var(--color-brand-shade);
 }
 
 /* ---- sections ---- */
@@ -412,14 +381,14 @@
     background: none;
     color: var(--color-brand-white);
     box-shadow:
-      0 4px 0 var(--color-brand-deep),
-      0 0 14px 2px var(--color-brand-ghost);
+      0 0 8px var(--color-brand-gloss),
+      0 6px 12px -2px var(--color-brand-shade-soft);
     cursor: pointer;
   }
 
   .hm-nav__menu:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--color-brand-deep);
+    transform: translateY(1px);
+    box-shadow: 0 1px 4px var(--color-brand-shade-soft);
   }
 
   .hm-nav__menu i,
