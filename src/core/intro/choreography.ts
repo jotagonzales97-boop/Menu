@@ -6,7 +6,7 @@
  * an arched back. Flights are ballistic (height follows from how long they last); on the ground the body rests
  * on whichever paw is lowest, so it neither floats nor sinks; the head stays level and the tail follows late.
  *
- * She only ever hops: it is the camera that comes to meet her at the end.
+ * She only ever hops, always the way she faces: it is the camera that comes to meet her at the end.
  *
  * The mascot faces -x at yaw 0. Settings are in degrees, the frame is in radians. Around z, positive lowers the
  * nose, curls the back, swings a paw down and back, and lifts the tail; around y, positive turns to the viewer.
@@ -43,8 +43,8 @@ export interface IntroConfig {
   hops: readonly { from: number; to: number; at: readonly number[]; yaw: number }[];
   /** Share of the flying speed the body keeps while the paws are on the ground, and how far it rolls on when it stops. */
   momentum: { stance: number; settle: number };
-  /** The camera closes in from `from` until it meets her at `to`, `near` units away and `phi` degrees above. */
-  finale: { from: number; to: number; near: number; phi: number; flash: number; fade: number; end: number };
+  /** The camera closes in from `from` until it is `near` units from her eye at `to`, seen from `theta` / `phi`. */
+  finale: { from: number; to: number; theta: number; near: number; phi: number; flash: number; fade: number; end: number };
 }
 
 export interface Bone {
@@ -188,10 +188,11 @@ function placed(cfg: IntroConfig, bones: readonly Bone[], pose: Pose, name: stri
 const stand = (cfg: IntroConfig, bones: readonly Bone[], pose: Pose): number => -Math.min(...cfg.contacts.map((c) => placed(cfg, bones, pose, c.bone, c.x, c.y)[1]));
 
 /**
- * The operator: follows the keys, then closes in on her as she keeps coming. The dolly shrinks the distance by a
- * steady ratio, which looks like a constant approach, and only at the very end does it centre on her eye.
+ * The operator: follows the keys, then dollies to the place where they will meet, so she is seen crossing the
+ * screen towards it (a camera that tracked her would leave her hopping on the spot). The distance shrinks by a
+ * steady ratio, and only at the very end does it hold her eye.
  */
-function camera(cfg: IntroConfig, t: number, aspect: number, spot: [number, number], eye: Vec3): Frame['camera'] {
+function camera(cfg: IntroConfig, t: number, aspect: number, spot: [number, number], meet: Vec3, eye: Vec3): Frame['camera'] {
   const { keys, fov, portraitZoom } = cfg.camera;
   const { finale } = cfg;
   const along = (value: (k: (typeof keys)[number]) => number): number =>
@@ -200,13 +201,13 @@ function camera(cfg: IntroConfig, t: number, aspect: number, spot: [number, numb
       t,
     );
   const run = clamp((t - finale.from) / (finale.to - finale.from));
-  const follow = smooth(run * 1.7);
-  const close = smooth((run - 0.55) / 0.45);
-  const theta = along((k) => k.theta) * RAD;
+  const follow = smooth(run * 1.5);
+  const close = smooth((run - 0.7) / 0.3);
+  const theta = mix(along((k) => k.theta), finale.theta, smooth(run)) * RAD;
   const phi = mix(along((k) => k.phi), finale.phi, smooth(run)) * RAD;
-  // her track, not her bounce: a camera that hopped along would hide the hops
-  const chest: Vec3 = [spot[0], 1.1, spot[1]];
-  const target = [0, 1, 2].map((i) => mix(mix(along((k) => k.at[i]!), chest[i]!, follow), eye[i]!, close)) as Vec3;
+  // between where she is (her track, not her bounce) and the meeting place: she stays in sight and gains on it
+  const aim = [spot[0], 1.1, spot[1]].map((v, i) => mix(v, meet[i]!, 0.45));
+  const target = [0, 1, 2].map((i) => mix(mix(along((k) => k.at[i]!), aim[i]!, follow), eye[i]!, close)) as Vec3;
   // the container stays whole while it matters; for the approach a narrow screen comes closer
   const zoom = aspect < 1 ? mix(1, portraitZoom, smooth(t - keys[3]!.t)) : 1;
   const far = Math.max((along((k) => k.fit[0]!) * zoom) / aspect, along((k) => k.fit[1]!)) / 2 / Math.tan((fov / 2) * RAD);
@@ -217,9 +218,9 @@ function camera(cfg: IntroConfig, t: number, aspect: number, spot: [number, numb
   };
 }
 
-export function frameAt(cfg: IntroConfig, t: number, aspect: number, bones: readonly Bone[]): Frame {
-  const { hops, finale, gravity } = cfg;
-  const keys = timeline(cfg);
+/** Where the body and its eye are (the eye of the side the camera sees). */
+function body(cfg: IntroConfig, keys: [number, Pose][], t: number, bones: readonly Bone[]) {
+  const { hops, gravity } = cfg;
   const pose = poseAt(keys, t);
   const yaw =
     curve(
@@ -244,14 +245,21 @@ export function frameAt(cfg: IntroConfig, t: number, aspect: number, bones: read
   }
   const position: Vec3 = [spot[0], rise, spot[1]];
 
-  const eyeBone = bones.find((b) => b.name === 'ojo_R')!;
-  const [ex, ey] = placed(cfg, bones, pose, 'ojo_R', eyeBone.head[0]!, eyeBone.head[1]!);
+  const eyeBone = bones.find((b) => b.name === 'ojo_L')!;
+  const [ex, ey] = placed(cfg, bones, pose, 'ojo_L', eyeBone.head[0]!, eyeBone.head[1]!);
   const eye = turnY([ex, ey, eyeBone.head[2]!], yaw).map((v, i) => v + position[i]!) as Vec3;
-  const view = camera(cfg, t, aspect, spot, eye);
+  return { pose, yaw, position, height, air, eye };
+}
+
+export function frameAt(cfg: IntroConfig, t: number, aspect: number, bones: readonly Bone[]): Frame {
+  const { finale } = cfg;
+  const keys = timeline(cfg);
+  const { pose, yaw, position, height, air, eye } = body(cfg, keys, t, bones);
+  const view = camera(cfg, t, aspect, track(cfg, t), body(cfg, keys, finale.to, bones).eye, eye);
 
   // a small shake as she bumps into it
   const after = t - finale.to + 0.05;
-  const jolt = after > 0 ? Math.exp(-after * 14) * Math.sin(after * 90) * 0.02 : 0;
+  const jolt = after > 0 ? Math.exp(-after * 14) * Math.sin(after * 90) * 0.006 : 0;
   const shaken: Frame['camera'] = { target: [view.target[0] + jolt, view.target[1] - jolt * 0.6, view.target[2]], position: view.position };
 
   const look = curve(cfg.look, t);

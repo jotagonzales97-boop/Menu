@@ -220,7 +220,7 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
       const distance = Math.max(camera.position.distanceTo(tilt.getWorldPosition(local)), 0.5);
       const pixelsPerUnit = size.y / (2 * distance * Math.tan(THREE.MathUtils.degToRad(intro.camera.fov / 2)));
       tidy(profile ? 0 : pixelsPerUnit * DRAWING_PX);
-      figure.bones.get('ojo_R')!.getWorldPosition(local).project(camera);
+      figure.bones.get('ojo_L')!.getWorldPosition(local).project(camera);
       // kept on screen as she passes the lens; from the middle if the eye ends up behind it
       const ahead = local.z < 1;
       const on = (v: number) => THREE.MathUtils.clamp((v + 1) / 2, 0, 1);

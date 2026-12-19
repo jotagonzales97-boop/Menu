@@ -74,9 +74,9 @@ export const intro = {
     keys: [
       { t: 0, theta: 0, phi: 0, at: [6.61, 1.1, -0.6], fit: [17.2, 4] },
       { t: 1.2, theta: 5, phi: 3, at: [6.61, 1.1, -0.6], fit: [16.8, 4] },
-      { t: 2.3, theta: 21, phi: 19, at: [5.6, 0.8, 0], fit: [17.5, 6] },
-      { t: 3.4, theta: 27, phi: 21, at: [4.4, 0.6, 1.8], fit: [16, 7] },
-      { t: 4.6, theta: 26, phi: 16, at: [3, 0.8, 3.4], fit: [12, 6] },
+      { t: 2.3, theta: 21, phi: 19, at: [5, 0.8, 0], fit: [17.5, 6] },
+      { t: 3.4, theta: 27, phi: 21, at: [3, 0.6, 1.8], fit: [16, 7] },
+      { t: 4.6, theta: 26, phi: 16, at: [0.6, 0.8, 3.4], fit: [12, 6] },
     ],
   },
   /** World units per second squared: the flights are as high as their length of time allows. */
@@ -100,7 +100,7 @@ export const intro = {
     land: { pitch: 26, chest: 8, hips: -4, front: 36, hind: -40, tail: 12 },
     gathered: { pitch: 8, chest: 17, hips: -6, front: 14, hind: -14, tail: 18 },
   },
-  /** The head: first to the viewer, then it leads the body round; it looks at the lens before the last run. */
+  /** The head: it turns to where she is about to go, the body follows and from there on she looks ahead. */
   look: [
     [0, 0],
     [0.7, 0],
@@ -108,30 +108,23 @@ export const intro = {
     [1.35, 34],
     [1.62, 46],
     [2.05, 0],
-    [3.42, 0],
-    [3.62, 26],
-    [3.84, 26],
-    [4.0, 0],
   ],
-  sniffs: [
-    [1.08, 1.42],
-    [3.56, 3.92],
-  ],
+  sniffs: [[1.08, 1.42]],
   /**
    * Hops: leaves the ground at `from`, lands at `to`; ground point [x, z] and body heading (degrees).
-   * The heading keeps the logo's side towards the camera (three quarters): she is never seen head on.
-   * The first one hops out of the container and turns; two bounds, a stop to look, then a steady run.
+   * Every hop goes the way she faces (never on the spot), across the screen and towards the lens, in three
+   * quarters: she is never seen head on. The first one turns out of the container, then a steady run.
    */
   hops: [
-    { from: 1.65, to: 2.05, at: [0.1, 1.1], yaw: 73 },
-    { from: 2.52, to: 2.83, at: [0.3, 2.3], yaw: 73 },
-    { from: 2.97, to: 3.28, at: [0.5, 3.5], yaw: 73 },
-    { from: 3.96, to: 4.27, at: [0.7, 4.65], yaw: 73 },
-    { from: 4.41, to: 4.72, at: [0.9, 5.9], yaw: 73 },
-    { from: 4.86, to: 5.17, at: [1.1, 7.15], yaw: 73 },
-    { from: 5.31, to: 5.62, at: [1.3, 8.4], yaw: 73 },
+    { from: 1.65, to: 2.05, at: [-0.75, 0.85], yaw: 60 },
+    { from: 2.45, to: 2.76, at: [-1.45, 2.06], yaw: 60 },
+    { from: 2.9, to: 3.21, at: [-2.15, 3.27], yaw: 60 },
+    { from: 3.35, to: 3.66, at: [-2.85, 4.48], yaw: 60 },
+    { from: 3.8, to: 4.11, at: [-3.55, 5.69], yaw: 60 },
+    { from: 4.25, to: 4.56, at: [-4.25, 6.9], yaw: 60 },
+    { from: 4.7, to: 5.01, at: [-4.95, 8.11], yaw: 60 },
   ],
   momentum: { stance: 0.75, settle: 0.18 },
-  /** No dive: she keeps hopping and the camera comes to her; white spreads from her eye and the page shows through. */
-  finale: { from: 4.1, to: 5.56, near: 2.3, phi: 7, flash: 5.34, fade: 5.9, end: 6.5 },
+  /** No dive: she keeps hopping, the camera comes to her and goes into her eye, whose white becomes the page. */
+  finale: { from: 3.5, to: 5.4, theta: 48, near: 0.6, phi: 5, flash: 5.2, fade: 5.75, end: 6.35 },
 };

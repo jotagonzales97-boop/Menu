@@ -68,6 +68,16 @@ describe('intro choreography', () => {
     }
   });
 
+  it('hops the way she faces, never on the spot', () => {
+    for (const hop of intro.hops) {
+      const [a, b] = [at(hop.from), at(hop.to)];
+      const gone = [b.position[0] - a.position[0], b.position[2] - a.position[2]] as const;
+      expect(Math.hypot(...gone)).toBeGreaterThan(0.7);
+      const [fx, , fz] = turnY([-1, 0, 0], b.yaw);
+      expect((gone[0] * fx + gone[1] * fz) / Math.hypot(...gone)).toBeGreaterThan(0.85);
+    }
+  });
+
   it('ends with the camera up to her eye, all white, then gone', () => {
     const f = at(intro.finale.to);
     const gap = Math.hypot(...f.camera.position.map((v, i) => v - f.camera.target[i]!));
