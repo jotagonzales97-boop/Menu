@@ -114,50 +114,101 @@
   align-items: center;
 }
 
-.hm-inn__photo {
-  position: relative;
-}
-
-.hm .hm-inn__photo img {
+.hm .hm-inn__photo {
   aspect-ratio: 192 / 137;
+  border-radius: var(--radius-lg);
 }
 
-.hm-inn__photo figcaption {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  padding: 10px 22px;
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
-  font-size: 14px;
+.hm-inn__actions {
+  margin-top: var(--space-lg);
 }
 
-.hm-inn__photo small {
+/* four boxes, each with a picture tucked behind its front; only the picture moves */
+.hm .hm-pockets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+
+.hm-pocket {
+  position: relative;
   display: block;
-  color: var(--color-brand-muted);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.hm-inn__photo strong {
-  font-size: 30px;
-}
-
-.hm .hm-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-block: var(--space-lg);
-}
-
-.hm-tags li {
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-black);
+  width: 100%;
+  height: 230px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--color-brand-white);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* the back of the box */
+.hm-pocket::before {
+  content: '';
+  position: absolute;
+  inset: 34% 0 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-blush);
+}
+
+.hm .hm-pocket img {
+  position: absolute;
+  top: 22%;
+  left: 15%;
+  width: 70%;
+  height: 56%;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateY(14%);
+  transition: transform 0.35s var(--motion-ease);
+}
+
+/* the front, which hides the lower part of what is inside */
+.hm-pocket > span {
+  position: absolute;
+  inset: 62% 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: var(--space-sm);
+  border-top: 4px solid var(--color-brand);
+  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-lg) var(--radius-lg);
+  background: var(--color-brand-black);
+  box-shadow: 0 -8px 14px -6px var(--color-brand-shade-soft);
+}
+
+.hm-pocket strong {
+  font-size: 16px;
+}
+
+.hm-pocket small {
+  color: var(--color-brand-muted-on-dark);
   font-size: 12px;
-  font-weight: 500;
+  line-height: 1.4;
+}
+
+.hm .hm-pocket.is-up img,
+.hm .hm-pocket:focus-visible img {
+  transform: translateY(-24%) scale(1.08);
+}
+
+@media (hover: hover) {
+  .hm .hm-pocket:hover img {
+    transform: translateY(-24%) scale(1.08);
+  }
+}
+
+.hm-pocket:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm .hm-pocket img {
+    transition: none;
+  }
 }
 
 /* ---- cards ---- */
@@ -473,6 +524,15 @@
 
   .hm-stage {
     width: min(280px, 80%);
+  }
+
+  .hm .hm-pockets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .hm-pocket {
+    height: 200px;
   }
 
   .hm .hm-inn,

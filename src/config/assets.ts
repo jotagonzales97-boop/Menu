@@ -56,6 +56,9 @@ import guideMaragua from '../assets/guide/maragua.webp';
 import guidePotosi from '../assets/guide/potosi.webp';
 import guideWindow from '../assets/guide/window.webp';
 import guideFlags from '../assets/guide/flags.webp';
+import innWifi from '../assets/inn/wifi.svg';
+import innHistoric from '../assets/inn/historic.svg';
+import innWhatsapp from '../assets/inn/whatsapp.svg';
 import buttonRed from '../assets/buttons/red.webp';
 import buttonWhite from '../assets/buttons/white.webp';
 import buttonBlack from '../assets/buttons/black.webp';
@@ -109,6 +112,8 @@ export const assets = {
   sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
   /** City guide: its own views of Sucre plus small cuts from the capture of the current site (swap in the originals). */
   guide: { welcome: sucreFelipe, panorama: siteRecoleta, coffee: guideCoffee, street: siteStreet, church: sucreArcos, plaza: sucrePlaza, libertad: sucreLibertad, recoleta: sucreArcos, dinosaurs: sucreHuellas, tarabuco: guideTarabuco, maragua: guideMaragua, potosi: guidePotosi, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, school: siteSchool },
+  /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
+  inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp },
   /** Brand pages: the pictures the buttons are made of (ends kept, middle stretched; see shared/brand). */
   buttons: { red: buttonRed, white: buttonWhite, black: buttonBlack },
   /** Lodging page: photos cut from the capture of the current site (small: swap in the originals). */

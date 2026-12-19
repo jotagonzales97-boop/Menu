@@ -62,6 +62,22 @@ function Facts() {
   );
 }
 
+/** A box with something tucked inside: it peeks out, and comes up when pointed at or touched. */
+function Perk({ picture, name, note }: (typeof T.inn.perks)[number]) {
+  const [up, setUp] = useState(false);
+  return (
+    <li>
+      <button type="button" class={`hm-pocket${up ? ' is-up' : ''}`} aria-pressed={up} onClick={() => setUp(!up)} onBlur={() => setUp(false)}>
+        <img src={assets.inn[picture]} alt="" loading="lazy" />
+        <span>
+          <strong>{name}</strong>
+          <small>{note}</small>
+        </span>
+      </button>
+    </li>
+  );
+}
+
 function Inn() {
   const s = T.inn;
   return (
@@ -70,25 +86,14 @@ function Inn() {
         <span class="hm-index" aria-hidden="true">
           {s.index}
         </span>
-        <figure class="hm-inn__photo">
-          <img src={assets.site.room} alt={s.photo} loading="lazy" />
-          <figcaption>
-            <small>{s.from}</small>
-            <strong>{s.price}</strong> {s.unit}
-          </figcaption>
-        </figure>
+        <img class="hm-inn__photo" src={assets.site.room} alt={s.photo} loading="lazy" />
         <div>
           <p class="hm-kicker">{s.kicker}</p>
           <h2 class="hm-title">
             <Title a={s.title} b={s.accent} />
           </h2>
           <p class="hm-text">{s.text}</p>
-          <ul class="hm-tags">
-            {s.tags.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-          <div class="hm-actions">
+          <div class="hm-actions hm-inn__actions">
             <a class="hm-btn hm-btn--brand" href="/lodging">
               {s.primary}
             </a>
@@ -98,6 +103,11 @@ function Inn() {
           </div>
         </div>
       </div>
+      <ul class="hm-wrap hm-pockets">
+        {s.perks.map((k) => (
+          <Perk key={k.name} {...k} />
+        ))}
+      </ul>
     </section>
   );
 }
