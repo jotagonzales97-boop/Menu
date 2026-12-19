@@ -156,10 +156,13 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  filter: drop-shadow(0 6px 8px var(--color-brand-shade-soft));
+  /* nothing is painted over the picture: the "press me" lives outside it, a ledge under the key and a halo around it */
+  box-shadow:
+    0 5px 0 var(--color-brand-deep),
+    0 10px 16px var(--color-brand-shade-soft);
   transition:
     transform 0.18s ease,
-    filter 0.18s ease;
+    box-shadow 0.18s ease;
 }
 
 .hm .hm-btn--brand {
@@ -181,43 +184,59 @@
   color: var(--color-brand-white);
 }
 
-/* light from above, shade below, and a flash that crosses it under the pointer */
+/* the halo: it only spreads outwards, and breathes on the main actions */
 .hm-btn::after {
   content: '';
   position: absolute;
   inset: -4px -28px;
-  background:
-    linear-gradient(105deg, transparent 40%, var(--color-brand-gloss) 50%, transparent 60%) 150% 0 / 250% 100% no-repeat,
-    linear-gradient(var(--color-brand-gloss), transparent 45%, transparent 70%, var(--color-brand-shade-soft));
+  border-radius: 2px;
+  box-shadow: 0 0 16px 3px var(--color-brand);
+  opacity: 0.3;
   pointer-events: none;
+  transition: opacity 0.18s ease;
 }
 
 .hm-btn--ghost::after {
   inset: -8px -37px;
-  opacity: 0.45;
 }
 
 .hm-btn--black::after {
   inset: -12px;
-  border-radius: var(--radius-sm);
-  opacity: 0.6;
+}
+
+/* on black a red halo is lost around the white keys */
+.hm .hm-section--dark .hm-btn--ghost::after {
+  box-shadow: 0 0 16px 3px var(--color-brand-blush);
+}
+
+.hm-btn--brand::after {
+  animation: hm-beckon 2.2s ease-in-out infinite;
+}
+
+@keyframes hm-beckon {
+  50% {
+    opacity: 0.85;
+  }
 }
 
 .hm .hm-btn:hover {
   transform: translateY(-2px);
-  filter: drop-shadow(0 10px 12px var(--color-brand-shade-soft)) brightness(1.06);
+  box-shadow:
+    0 7px 0 var(--color-brand-deep),
+    0 14px 20px var(--color-brand-shade-soft);
 }
 
 .hm-btn:hover::after {
-  background-position:
-    -50% 0,
-    0 0;
-  transition: background-position 0.6s ease;
+  opacity: 1;
+  animation: none;
 }
 
+/* pressed: the key sinks into its ledge */
 .hm .hm-btn:active {
-  transform: translateY(1px);
-  filter: drop-shadow(0 2px 3px var(--color-brand-shade-soft));
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 var(--color-brand-deep),
+    0 3px 6px var(--color-brand-shade-soft);
 }
 
 .hm-btn:focus-visible {
@@ -225,9 +244,11 @@
   outline-offset: 6px;
 }
 
-/* on black a shadow is lost: a soft light lifts them instead */
-.hm .hm-section--dark .hm-btn {
-  filter: drop-shadow(0 4px 14px var(--color-brand-ghost));
+@media (prefers-reduced-motion: reduce) {
+  .hm-btn--brand::after {
+    animation: none;
+    opacity: 0.6;
+  }
 }
 
 /* ---- sections ---- */
@@ -390,12 +411,15 @@
     border-image-slice: 37 fill;
     background: none;
     color: var(--color-brand-white);
-    filter: drop-shadow(0 4px 6px var(--color-brand-shade-soft));
+    box-shadow:
+      0 4px 0 var(--color-brand-deep),
+      0 0 14px 2px var(--color-brand-ghost);
     cursor: pointer;
   }
 
   .hm-nav__menu:active {
-    transform: translateY(1px);
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--color-brand-deep);
   }
 
   .hm-nav__menu i,
