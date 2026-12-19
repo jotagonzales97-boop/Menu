@@ -62,6 +62,8 @@ export const theme = {
     /** Darkening over the photos so text stays readable. */
     brandShadeSoft: 'rgba(0, 0, 0, 0.3)',
     brandShade: 'rgba(0, 0, 0, 0.72)',
+    /** Light falling on the top of the buttons, and the flash that crosses them. */
+    brandGloss: 'rgba(255, 255, 255, 0.28)',
     brandWatermark: 'rgba(214, 26, 22, 0.08)',
     brandGhost: 'rgba(255, 220, 220, 0.2)',
     /** Lodging page: the cards that lead to the coffee shop (green) and the school (wine). */

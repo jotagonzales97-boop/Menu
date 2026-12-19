@@ -113,13 +113,7 @@
 }
 
 .lg button.hm-btn {
-  border-width: 0;
-  cursor: pointer;
   font-family: var(--font-text);
-}
-
-.lg button.hm-btn--brand {
-  color: var(--color-brand-white);
 }
 
 /* ---- comfort ---- */
@@ -407,16 +401,6 @@
 .lg .lg-cross--school em,
 .lg .lg-cross--school .hm-kicker {
   color: var(--color-brand-school-ink);
-}
-
-.lg .lg-cross--cafe .hm-btn {
-  background: var(--color-brand-cafe-ink);
-  color: var(--color-brand-black);
-}
-
-.lg .lg-cross--school .hm-btn {
-  background: var(--color-brand-school-ink);
-  color: var(--color-brand-black);
 }
 
 /* ---- booking ---- */

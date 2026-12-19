@@ -200,7 +200,7 @@ function Gallery() {
                 </h3>
                 <p>{c.text}</p>
               </div>
-              <a class="hm-btn" href={c.href}>
+              <a class="hm-btn hm-btn--ghost" href={c.href}>
                 {c.link}
               </a>
             </article>

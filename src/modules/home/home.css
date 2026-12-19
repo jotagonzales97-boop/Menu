@@ -33,10 +33,6 @@
   font-size: 17px;
 }
 
-.hm-hero .hm-btn--ghost {
-  border-color: var(--color-brand-black);
-}
-
 /* her spot; the photos spill around it and fade into the page, with no edge */
 .hm-stage {
   position: relative;
