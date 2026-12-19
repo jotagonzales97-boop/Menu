@@ -30,7 +30,7 @@ export function Runner({ entered }: { entered: boolean }) {
 
     /** Reads where the logo cell and her spot are, and lays the hops between them. */
     const measure = () => {
-      const logo = page.querySelector<HTMLElement>('.hm-header .hm-mark--logo');
+      const logo = page.querySelector<SVGElement>('.hm-header .hm-lettering');
       const spot = page.querySelector<HTMLElement>('.hm-stage');
       if (!logo || !spot || !stage) return;
       const origin = page.getBoundingClientRect();
@@ -39,9 +39,11 @@ export function Runner({ entered }: { entered: boolean }) {
       side = b.width;
       el.style.width = el.style.height = `${side}px`;
       stage.resize(side);
-      // her cell is the left sixth of the logo; the drawing fills it as it fills `cell` model units
+      // she sets off beside the name, as tall as it: on its left, or on its right where the screen leaves no room
+      const left = a.left - origin.left - a.height * 0.95;
+      const beside = left > a.height * 0.5 ? left : a.right - origin.left + a.height * 0.95;
       const small = a.height / ((roam.cell / roam.view) * side);
-      const start: Spot = { x: a.left - origin.left + a.width * 0.088, y: a.bottom - origin.top - a.height * 0.12, scale: small };
+      const start: Spot = { x: beside, y: a.bottom - origin.top - a.height * 0.12, scale: small };
       const end: Spot = { x: b.left - origin.left + b.width / 2, y: b.top - origin.top + b.height * 0.8, scale: 1 };
       const path = origin.width < roam.narrowBelow ? roam.path.narrow : roam.path.wide;
       spots = [start, ...path.map(([x, k]) => ({ x: x! * origin.width, y: start.y + k! * (end.y - start.y), scale: small + k! * (1 - small) })), end];
@@ -58,7 +60,6 @@ export function Runner({ entered }: { entered: boolean }) {
       if (elapsed >= arrival(roam, spots)) travelled = true;
       stage!.draw(still ? { ...s, stretch: 1, bob: 0 } : s);
       el.style.transform = `translate(${s.x - (side * s.scale) / 2}px, ${s.y - side * floor * s.scale}px) scale(${s.scale})`;
-      page.classList.add('hm--out');
       if (!still && visible) frame = requestAnimationFrame(tick);
     };
     const run = () => {
@@ -91,7 +92,7 @@ export function Runner({ entered }: { entered: boolean }) {
         if (spot) watch.observe(spot);
         run();
       })
-      // without WebGL the logo simply keeps its mascot
+      // without WebGL the page simply goes without her
       .catch(() => undefined);
 
     return () => {
@@ -99,7 +100,6 @@ export function Runner({ entered }: { entered: boolean }) {
       cancelAnimationFrame(frame);
       watch.disconnect();
       window.removeEventListener('resize', onResize);
-      page.classList.remove('hm--out');
       stage?.dispose();
     };
   }, [entered]);

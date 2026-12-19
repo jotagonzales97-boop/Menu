@@ -41,6 +41,15 @@ import siteStreet from '../assets/site/street.webp';
 import siteLogo from '../assets/site/logo.webp';
 import siteIsotype from '../assets/site/isotype.webp';
 import siteHeadline from '../assets/site/headline.woff2';
+import sucrePlaza from '../assets/sucre/plaza.webp';
+import sucreLibertad from '../assets/sucre/libertad.webp';
+import sucreArcos from '../assets/sucre/arcos.webp';
+import sucreCatedral from '../assets/sucre/catedral.webp';
+import sucreFelipe from '../assets/sucre/felipe.webp';
+import sucreGlorieta from '../assets/sucre/glorieta.webp';
+import sucreHuellas from '../assets/sucre/huellas.webp';
+import sucreTorre from '../assets/sucre/torre.webp';
+import sucreMuseo from '../assets/sucre/museo.webp';
 import gateTable from '../assets/gate/table.webp';
 import introMascot from '../assets/intro/chinchilla.bin?url';
 import paymentQr from '../assets/payment/qr.webp';
@@ -87,6 +96,8 @@ export const assets = {
   intro: { mascot: introMascot as string },
   /** Home page: photos cut from the current site, logo marks and headline font from the brand manual. */
   site: { room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, street: siteStreet, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
+  /** Home page: views of Sucre that pass behind the running mascot. */
+  sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
   /** Lodging page: photos cut from the capture of the current site (small: swap in the originals). */
   lodging: { hero: lodgingHero, sign: lodgingSign, private: lodgingPrivate, sharedbath: lodgingSharedbath, family: lodgingFamily, dorm: lodgingDorm, roof: lodgingRoof, hall: lodgingHall, living: lodgingLiving, terrace: lodgingTerrace, room: siteRoom, cafe: siteCafe, school: siteSchool },
 } as const;

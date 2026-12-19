@@ -6,6 +6,7 @@ import '@fontsource/inter/latin-400-italic.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-700.css';
 import './brand.css';
+import { Lettering } from './Lettering';
 
 /** The headline font comes from the asset list, so it is registered here and not with a path in the CSS. */
 const headline = new FontFace('MGS Headline', `url(${assets.site.headlineFont})`, { display: 'swap' });
@@ -33,7 +34,7 @@ export function usePageTitle(title: string): void {
 }
 
 /** On a phone the links wait behind a button, so the first screen is the page and not a list of links. */
-export function Header({ current }: { current?: string }) {
+export function Header({ current, plain }: { current?: string; /** The logo without its mascot, who is out on the page. */ plain?: boolean }) {
   const [open, setOpen] = useState(false);
   const links = (items: readonly { label: string; href: string }[]) =>
     items.map((l) => (
@@ -49,7 +50,7 @@ export function Header({ current }: { current?: string }) {
         </button>
         <div class="hm-nav__side">{links(T.nav.left)}</div>
         <a class="hm-nav__logo" href="/">
-          <Mark src={assets.site.logo} cls="hm-mark--logo" />
+          {plain ? <Lettering cls="hm-lettering" /> : <Mark src={assets.site.logo} cls="hm-mark--logo" />}
         </a>
         <div class="hm-nav__side hm-nav__side--right">{links(T.nav.right)}</div>
       </nav>

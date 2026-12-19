@@ -63,4 +63,4 @@ src/content/  business data (menu.json). Spanish allowed here.
 ## Brand pages
 
 - `modules/home` and `modules/lodging` (`/lodging`) share the header, footer and base styles in `shared/brand/`. Rooms and rates: `config/lodging.ts`; price math: `core/lodging/quote.ts`. Booking is a WhatsApp link (no server). Links between brand pages do not reload (`app/router.ts`).
-- After the intro the mascot leaves the header logo, hops to the spot beside the headline and gallops there (`modules/home/Runner.tsx`, motion in `core/mascot/roam.ts`, path and postures in `config/roam.ts`). The intro and the runner draw her with `modules/home/mascot.ts`.
+- After the intro the mascot leaves the header logo (on the home page only the name in its container, `shared/brand/Lettering.tsx`), in front of the photos of `modules/home/Reel.tsx`, hops to the spot beside the headline and gallops there (`modules/home/Runner.tsx`, motion in `core/mascot/roam.ts`, path and postures in `config/roam.ts`). The intro and the runner draw her with `modules/home/mascot.ts`.

@@ -3,13 +3,14 @@ import { site as T } from '@/config/strings/site';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
+import { Reel } from './Reel';
 import { Runner } from './Runner';
 import './home.css';
 
 type Photo = Exclude<keyof typeof assets.site, 'headlineFont'>;
 
-/** What the place is, one button, and beside it the spot where the mascot runs (photos will go behind her). */
-function Hero() {
+/** What the place is, one button, and beside it the mascot running in front of views of the city. */
+function Hero({ entered }: { entered: boolean }) {
   const h = T.hero;
   return (
     <section class="hm-hero">
@@ -29,7 +30,9 @@ function Hero() {
             </a>
           </div>
         </div>
-        <div class="hm-stage" aria-hidden="true" />
+        <div class="hm-stage" aria-hidden="true">
+          {entered && <Reel />}
+        </div>
       </div>
     </section>
   );
@@ -213,9 +216,9 @@ export function HomeModule() {
     <div class="hm">
       <Intro onDone={() => setEntered(true)} />
       <Runner entered={entered} />
-      <Header />
+      <Header plain />
       <main>
-        <Hero />
+        <Hero entered={entered} />
         <Inn />
         <Sights />
         <Reviews />

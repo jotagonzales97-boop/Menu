@@ -63,6 +63,13 @@
   background: var(--color-brand-black);
 }
 
+/* as tall and as wide as the name is inside the whole logo */
+.hm-lettering {
+  display: block;
+  width: clamp(150px, 16.4vw, 205px);
+  color: var(--color-brand-black);
+}
+
 .hm-mark--footer {
   width: 220px;
   aspect-ratio: 760 / 147;
@@ -350,6 +357,10 @@
 
   .hm .hm-header .hm-nav--open .hm-mark {
     background: var(--color-brand-white);
+  }
+
+  .hm-nav--open .hm-lettering {
+    color: var(--color-brand-white);
   }
 
   .hm .hm-footer__cols {
