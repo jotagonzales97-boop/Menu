@@ -27,6 +27,16 @@ export const site = {
     primary: 'Reserva tu Estadía',
     secondary: 'Conoce el café',
   },
+  /** The four facts written in relief under the first screen. Check the figures before publishing. */
+  facts: {
+    label: 'Sucre y nosotros en cifras',
+    items: [
+      { value: '4.9', unit: '★★★★★', label: 'Calificación en Google' },
+      { value: '750+', unit: '', label: 'Viajeros felices' },
+      { value: 'UNESCO', unit: '', label: 'Patrimonio Mundial desde 1991' },
+      { value: '20+', unit: 'años', label: 'Enseñando español' },
+    ],
+  },
   inn: {
     index: '01',
     kicker: 'Me Gusta Sucre Inn',
@@ -61,10 +71,6 @@ export const site = {
     kicker: 'Los viajeros aman Sucre',
     title: 'Lo que',
     accent: 'dicen de nosotros',
-    stats: [
-      { value: '4.9', label: 'Calificación media' },
-      { value: '750+', label: 'Viajeros felices' },
-    ],
     source: 'Google Maps',
     stars: '★★★★★',
     items: [

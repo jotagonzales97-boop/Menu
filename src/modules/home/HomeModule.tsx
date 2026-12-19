@@ -4,6 +4,7 @@ import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
 import { Reel } from './Reel';
+import { Relief } from './Relief';
 import { Runner } from './Runner';
 import './home.css';
 
@@ -34,6 +35,29 @@ function Hero({ entered }: { entered: boolean }) {
           {entered && <Reel />}
         </div>
       </div>
+    </section>
+  );
+}
+
+/** The figures that matter, big and in relief on a thick white slab. */
+function Facts() {
+  const s = T.facts;
+  return (
+    <section class="hm-proof" aria-label={s.label}>
+      <dl class="hm-wrap hm-proof__slab">
+        {s.items.map((f) => (
+          <div key={f.label}>
+            <dt>
+              <span class="hm-sr">
+                {f.value} {f.unit}
+              </span>
+              <Relief text={f.value} cls="hm-relief" />
+              {f.unit && <Relief text={f.unit} cls={`hm-relief hm-relief--unit${f.unit.startsWith('\u2605') ? ' hm-relief--stars' : ''}`} />}
+            </dt>
+            <dd>{f.label}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -136,14 +160,6 @@ function Reviews() {
               <Title a={s.title} b={s.accent} />
             </h2>
           </div>
-          <dl class="hm-facts hm-facts--small">
-            {s.stats.map((f) => (
-              <div key={f.label}>
-                <dt>{f.value}</dt>
-                <dd>{f.label}</dd>
-              </div>
-            ))}
-          </dl>
         </header>
       </div>
       <div class="hm-strip">
@@ -219,6 +235,7 @@ export function HomeModule() {
       <Header plain />
       <main>
         <Hero entered={entered} />
+        <Facts />
         <Inn />
         <Sights />
         <Reviews />

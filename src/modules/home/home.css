@@ -106,27 +106,6 @@
   transform-origin: 0 0;
 }
 
-.hm .hm-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-lg) var(--space-xl);
-  margin-top: var(--space-xl);
-}
-
-.hm-facts dt {
-  color: var(--color-brand);
-  font-family: var(--font-headline);
-  font-size: 40px;
-  line-height: 1.1;
-}
-
-.hm-facts dd {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 /* ---- lodging ---- */
 .hm .hm-inn {
   display: grid;
@@ -274,10 +253,6 @@
   gap: var(--space-lg);
 }
 
-.hm .hm-facts--small {
-  text-align: right;
-}
-
 .hm-strip {
   position: relative;
   display: flex;
@@ -357,10 +332,126 @@
   filter: brightness(0.62);
 }
 
+/* ---- the facts: a thick white slab, apart from the first screen ---- */
+.hm-proof {
+  /* covers the hairline of black page that shows between sections of fractional height */
+  position: relative;
+  margin-block: -1px;
+  padding-block: 72px 96px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.hm .hm-proof__slab {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-block: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-white);
+  box-shadow:
+    0 2px 6px var(--color-brand-hairline),
+    0 24px 48px -12px var(--color-brand-shade-soft);
+}
+
+.hm-proof__slab > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-md) var(--space-sm);
+  text-align: center;
+}
+
+.hm-proof__slab > div + div {
+  border-left: 1px solid var(--color-brand-hairline);
+}
+
+.hm-proof__slab dt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 170px;
+}
+
+/* what Relief.tsx reads: size, font, colour of the letters and colour of their shadow */
+.hm-relief {
+  font-family: var(--font-headline);
+  font-size: clamp(64px, 9vw, 116px);
+  color: var(--color-brand);
+  outline-color: var(--color-brand-shade);
+}
+
+.hm-relief--unit {
+  margin-top: -0.55em;
+  font-size: clamp(34px, 4vw, 52px);
+  text-transform: uppercase;
+}
+
+/* the headline font draws its star as an asterisk */
+.hm-relief--stars {
+  font-family: var(--font-text);
+  font-size: clamp(30px, 3vw, 42px);
+}
+
+.hm .hm-proof__slab dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* ---- phones and tablets ---- */
 @media (max-width: 860px) {
   .hm-hero {
     padding-block: 96px 32px;
+  }
+
+  .hm-proof {
+    padding-block: 48px 64px;
+  }
+
+  .hm .hm-proof__slab {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: var(--space-md);
+  }
+
+  .hm-proof__slab > div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .hm-proof__slab > div:nth-child(n + 3) {
+    border-top: 1px solid var(--color-brand-hairline);
+  }
+
+  .hm-proof__slab dt {
+    min-height: 120px;
+  }
+
+  .hm-relief {
+    font-size: 72px;
+  }
+
+  .hm-relief--unit {
+    font-size: 34px;
+  }
+
+  .hm-relief--stars {
+    font-size: 26px;
+  }
+
+  .hm .hm-proof__slab dd {
+    font-size: 12px;
   }
 
   .hm .hm-hero__cols {
@@ -379,7 +470,4 @@
     grid-template-columns: 1fr;
   }
 
-  .hm .hm-facts--small {
-    text-align: left;
-  }
 }
