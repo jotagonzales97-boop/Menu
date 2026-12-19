@@ -70,7 +70,7 @@ function Perk({ picture, name, note }: (typeof T.inn.perks)[number]) {
     <li>
       <button type="button" class={`hm-pocket${up ? ' is-up' : ''}`} aria-pressed={up} onClick={() => setUp(!up)} onBlur={() => setUp(false)}>
         <img src={assets.inn[picture]} alt="" loading="lazy" />
-        <span>
+        <span style={{ backgroundImage: `url(${assets.inn.weave})` }}>
           <strong>{name}</strong>
           <small>{note}</small>
         </span>
