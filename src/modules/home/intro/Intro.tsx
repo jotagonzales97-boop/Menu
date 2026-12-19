@@ -56,7 +56,7 @@ export function Intro() {
           // under the white the black goes away, so the page comes through the white and not through black
           box.current!.classList.toggle('intro--white', look.flash >= 1);
           box.current!.style.opacity = String(look.opacity);
-          if (t >= intro.leap.end) close();
+          if (t >= intro.finale.end) close();
           else frame = requestAnimationFrame(tick);
         };
         frame = requestAnimationFrame(tick);

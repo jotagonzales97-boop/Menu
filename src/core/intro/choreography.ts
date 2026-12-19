@@ -6,6 +6,8 @@
  * an arched back. Flights are ballistic (height follows from how long they last); on the ground the body rests
  * on whichever paw is lowest, so it neither floats nor sinks; the head stays level and the tail follows late.
  *
+ * She only ever hops: it is the camera that comes to meet her at the end.
+ *
  * The mascot faces -x at yaw 0. Settings are in degrees, the frame is in radians. Around z, positive lowers the
  * nose, curls the back, swings a paw down and back, and lifts the tail; around y, positive turns to the viewer.
  */
@@ -33,13 +35,16 @@ export interface IntroConfig {
   middle: number;
   /** Points that can touch the floor: the bone that carries each one and its resting place (x, y). */
   contacts: readonly { bone: string; x: number; y: number }[];
-  poses: Record<'sit' | 'gather' | 'push' | 'stretch' | 'reach' | 'land' | 'gathered' | 'windup' | 'launch' | 'soar' | 'strike', Pose>;
+  poses: Record<'sit' | 'gather' | 'push' | 'stretch' | 'reach' | 'land' | 'gathered', Pose>;
   /** Where the head is turned over time: [second, degrees]. */
   look: readonly (readonly number[])[];
   /** Spans in which it sniffs the air. */
   sniffs: readonly (readonly number[])[];
   hops: readonly { from: number; to: number; at: readonly number[]; yaw: number }[];
-  leap: { from: number; to: number; height: number; yaw: number; flash: number; fade: number; end: number };
+  /** Share of the flying speed the body keeps while the paws are on the ground, and how far it rolls on when it stops. */
+  momentum: { stance: number; settle: number };
+  /** The camera closes in from `from` until it meets her at `to`, `near` units away and `phi` degrees above. */
+  finale: { from: number; to: number; near: number; phi: number; flash: number; fade: number; end: number };
 }
 
 export interface Bone {
@@ -97,7 +102,7 @@ export function curve(points: readonly (readonly number[])[], x: number): number
 }
 
 /** The postures over the whole intro, in time order. */
-function timeline({ poses, hops, leap }: IntroConfig): [number, Pose][] {
+function timeline({ poses, hops }: IntroConfig): [number, Pose][] {
   const keys: [number, Pose][] = [[0, poses.sit]];
   const add = (t: number, pose: Pose): void => {
     if (t > keys[keys.length - 1]![0] + 0.01) keys.push([t, pose]);
@@ -117,12 +122,6 @@ function timeline({ poses, hops, leap }: IntroConfig): [number, Pose][] {
       add(hop.to + 0.32, poses.sit);
     }
   });
-  const air = leap.to - leap.from;
-  add(leap.from - 0.46, poses.sit);
-  add(leap.from - 0.14, poses.windup);
-  add(leap.from, poses.launch);
-  add(leap.from + air * 0.45, poses.soar);
-  add(leap.to, poses.strike);
   return keys;
 }
 
@@ -133,6 +132,37 @@ function poseAt(keys: [number, Pose][], t: number): Pose {
       t,
     );
   return { pitch: part('pitch'), chest: part('chest'), hips: part('hips'), front: part('front'), hind: part('hind'), tail: part('tail') };
+}
+
+/**
+ * Where the feet are over the floor. In the air it travels at a steady speed; on the ground it keeps part of
+ * it (a quick bound) or rolls to a stop (a pause), so it never halts dead between hops.
+ */
+function track({ hops, momentum }: IntroConfig, t: number): [number, number] {
+  let spot: [number, number] = [0, 0];
+  for (let i = 0; i < hops.length; i++) {
+    const hop = hops[i]!;
+    const before = hops[i - 1];
+    let start = spot;
+    if (before) {
+      const gap = hop.from - before.to;
+      const from = hops[i - 2]?.at ?? [0, 0];
+      const length = Math.hypot(before.at[0]! - from[0]!, before.at[1]! - from[1]!) || 1;
+      const quick = gap < 0.25;
+      const roll = quick ? (length / (before.to - before.from)) * gap * momentum.stance : momentum.settle;
+      start = [spot[0] + ((hop.at[0]! - spot[0]) / Math.hypot(hop.at[0]! - spot[0], hop.at[1]! - spot[1])) * roll, spot[1] + ((hop.at[1]! - spot[1]) / Math.hypot(hop.at[0]! - spot[0], hop.at[1]! - spot[1])) * roll];
+      if (t <= hop.from) {
+        const k = quick ? clamp((t - before.to) / gap) : 1 - (1 - clamp((t - before.to) / 0.3)) ** 2;
+        return [mix(spot[0], start[0], k), mix(spot[1], start[1], k)];
+      }
+    } else if (t <= hop.from) return spot;
+    if (t < hop.to) {
+      const u = (t - hop.from) / (hop.to - hop.from);
+      return [mix(start[0], hop.at[0]!, u), mix(start[1], hop.at[1]!, u)];
+    }
+    spot = [hop.at[0]!, hop.at[1]!];
+  }
+  return spot;
 }
 
 /** Turns a model-space point by the mascot's heading. */
@@ -157,19 +187,30 @@ function placed(cfg: IntroConfig, bones: readonly Bone[], pose: Pose, name: stri
 /** How far the body has to be raised for its lowest point to touch the floor. */
 const stand = (cfg: IntroConfig, bones: readonly Bone[], pose: Pose): number => -Math.min(...cfg.contacts.map((c) => placed(cfg, bones, pose, c.bone, c.x, c.y)[1]));
 
-function camera(cfg: IntroConfig, t: number, aspect: number): Frame['camera'] {
+/**
+ * The operator: follows the keys, then closes in on her as she keeps coming. The dolly shrinks the distance by a
+ * steady ratio, which looks like a constant approach, and only at the very end does it centre on her eye.
+ */
+function camera(cfg: IntroConfig, t: number, aspect: number, spot: [number, number], eye: Vec3): Frame['camera'] {
   const { keys, fov, portraitZoom } = cfg.camera;
+  const { finale } = cfg;
   const along = (value: (k: (typeof keys)[number]) => number): number =>
     curve(
       keys.map((k) => [k.t, value(k)]),
       t,
     );
+  const run = clamp((t - finale.from) / (finale.to - finale.from));
+  const follow = smooth(run * 1.7);
+  const close = smooth((run - 0.55) / 0.45);
   const theta = along((k) => k.theta) * RAD;
-  const phi = along((k) => k.phi) * RAD;
-  const target: Vec3 = [along((k) => k.at[0]!), along((k) => k.at[1]!), along((k) => k.at[2]!)];
+  const phi = mix(along((k) => k.phi), finale.phi, smooth(run)) * RAD;
+  // her track, not her bounce: a camera that hopped along would hide the hops
+  const chest: Vec3 = [spot[0], 1.1, spot[1]];
+  const target = [0, 1, 2].map((i) => mix(mix(along((k) => k.at[i]!), chest[i]!, follow), eye[i]!, close)) as Vec3;
   // the container stays whole while it matters; for the approach a narrow screen comes closer
   const zoom = aspect < 1 ? mix(1, portraitZoom, smooth(t - keys[3]!.t)) : 1;
-  const distance = Math.max((along((k) => k.fit[0]!) * zoom) / aspect, along((k) => k.fit[1]!)) / 2 / Math.tan((fov / 2) * RAD);
+  const far = Math.max((along((k) => k.fit[0]!) * zoom) / aspect, along((k) => k.fit[1]!)) / 2 / Math.tan((fov / 2) * RAD);
+  const distance = far * (finale.near / far) ** (run ** 2);
   return {
     target,
     position: [target[0] + Math.sin(theta) * Math.cos(phi) * distance, target[1] + Math.sin(phi) * distance, target[2] + Math.cos(theta) * Math.cos(phi) * distance],
@@ -177,65 +218,41 @@ function camera(cfg: IntroConfig, t: number, aspect: number): Frame['camera'] {
 }
 
 export function frameAt(cfg: IntroConfig, t: number, aspect: number, bones: readonly Bone[]): Frame {
-  const { hops, leap, gravity } = cfg;
+  const { hops, finale, gravity } = cfg;
   const keys = timeline(cfg);
   const pose = poseAt(keys, t);
-  const view = camera(cfg, Math.min(t, leap.from), aspect);
   const yaw =
     curve(
       [
         [hops[0]!.from - 0.06, 0],
         [hops[0]!.to - 0.05, hops[0]!.yaw],
-        [leap.from - 0.3, hops[0]!.yaw],
-        [leap.from + 0.25, leap.yaw],
       ],
       t,
     ) * RAD;
 
-  // feet on the ground
-  let spot: [number, number] = [0, 0];
-  let position: Vec3 = [0, stand(cfg, bones, pose), 0];
+  // feet on the ground, or on a ballistic arc between two places where they touch it
+  const spot = track(cfg, t);
+  let rise = stand(cfg, bones, pose);
   let height = 0;
   let air = false;
-  for (const hop of hops) {
-    const u = (t - hop.from) / (hop.to - hop.from);
-    if (u <= 0) break;
-    if (u < 1) {
-      const rise = (gravity * (hop.to - hop.from) ** 2) / 8;
-      height = 4 * rise * u * (1 - u);
-      const low = stand(cfg, bones, poseAt(keys, hop.from));
-      const high = stand(cfg, bones, poseAt(keys, hop.to));
-      spot = [mix(spot[0], hop.at[0]!, u), mix(spot[1], hop.at[1]!, u)];
-      position[1] = mix(low, high, u) + height;
-      air = true;
-      break;
-    }
-    spot = [hop.at[0]!, hop.at[1]!];
-  }
-  position = [spot[0], position[1], spot[1]];
-
-  // the last leap goes into the lens: the eye on the camera's side is what hits it
-  const out = clamp((t - leap.from) / (leap.to - leap.from));
-  if (out > 0) {
+  const flying = hops.find((hop) => t > hop.from && t < hop.to);
+  if (flying) {
+    const u = (t - flying.from) / (flying.to - flying.from);
+    height = 4 * ((gravity * (flying.to - flying.from) ** 2) / 8) * u * (1 - u);
+    rise = mix(stand(cfg, bones, poseAt(keys, flying.from)), stand(cfg, bones, poseAt(keys, flying.to)), u) + height;
     air = true;
-    const from = [spot[0], stand(cfg, bones, poseAt(keys, leap.from)), spot[1]];
-    const away = [0, 1, 2].map((i) => view.target[i]! - view.position[i]!);
-    const length = Math.hypot(...away) || 1;
-    const eyeBone = bones.find((b) => b.name === 'ojo_R')!;
-    const [ex, ey] = placed(cfg, bones, poseAt(keys, leap.to), 'ojo_R', eyeBone.head[0]!, eyeBone.head[1]!);
-    const offset = turnY([ex, ey, eyeBone.head[2]!], leap.yaw * RAD);
-    const hit = [0, 1, 2].map((i) => view.position[i]! + (away[i]! / length) * 0.14 - offset[i]!);
-    height = 4 * leap.height * out * (1 - out) + (hit[1]! - from[1]!) * out;
-    position = [mix(from[0]!, hit[0]!, out), mix(from[1]!, hit[1]!, out) + 4 * leap.height * out * (1 - out), mix(from[2]!, hit[2]!, out)];
   }
+  const position: Vec3 = [spot[0], rise, spot[1]];
 
-  // the camera flinches as she comes and shakes at the blow
-  const flinch = smooth((t - leap.to + 0.16) / 0.16);
-  const jolt = t > leap.to - 0.04 ? Math.exp(-(t - leap.to) * 14) * Math.sin((t - leap.to) * 95) * 0.05 : 0;
-  const shaken: Frame['camera'] = {
-    target: [view.target[0] + jolt, view.target[1] - jolt * 0.6, view.target[2]],
-    position: [0, 1, 2].map((i) => view.position[i]! + (view.position[i]! - view.target[i]!) * 0.012 * flinch) as Vec3,
-  };
+  const eyeBone = bones.find((b) => b.name === 'ojo_R')!;
+  const [ex, ey] = placed(cfg, bones, pose, 'ojo_R', eyeBone.head[0]!, eyeBone.head[1]!);
+  const eye = turnY([ex, ey, eyeBone.head[2]!], yaw).map((v, i) => v + position[i]!) as Vec3;
+  const view = camera(cfg, t, aspect, spot, eye);
+
+  // a small shake as she bumps into it
+  const after = t - finale.to + 0.05;
+  const jolt = after > 0 ? Math.exp(-after * 14) * Math.sin(after * 90) * 0.02 : 0;
+  const shaken: Frame['camera'] = { target: [view.target[0] + jolt, view.target[1] - jolt * 0.6, view.target[2]], position: view.position };
 
   const look = curve(cfg.look, t);
   const sniff = cfg.sniffs.reduce((sum, [a, b]) => (t > a! && t < b! ? sum + Math.sin(((t - a!) / (b! - a!)) * Math.PI) * Math.sin((t - a!) * Math.PI * 14) : sum), 0);
@@ -265,7 +282,7 @@ export function frameAt(cfg: IntroConfig, t: number, aspect: number, bones: read
     height,
     bones: Object.fromEntries(Object.entries(turns).map(([name, [y, z]]) => [name, [y * RAD, z * RAD]])),
     camera: shaken,
-    flash: clamp((t - leap.flash) / (leap.to + 0.06 - leap.flash)),
-    opacity: 1 - smooth((t - leap.fade) / (leap.end - leap.fade)),
+    flash: clamp((t - finale.flash) / (finale.to - finale.flash)),
+    opacity: 1 - smooth((t - finale.fade) / (finale.end - finale.fade)),
   };
 }

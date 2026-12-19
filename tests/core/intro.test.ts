@@ -40,7 +40,7 @@ describe('intro choreography', () => {
 
   it('bounds without sinking, teleporting or stopping dead', () => {
     let last = at(0);
-    for (let t = 0.01; t < intro.leap.from; t += 0.01) {
+    for (let t = 0.01; t < intro.finale.to; t += 0.01) {
       const f = at(t);
       expect(f.height).toBeGreaterThanOrEqual(0);
       expect(f.position[1]).toBeGreaterThan(-0.3);
@@ -62,12 +62,17 @@ describe('intro choreography', () => {
     expect([curve(points, 1), curve(points, 1.5), curve(points, 9)]).toEqual([1, 1, 3]);
   });
 
-  it('ends with the eye against the lens, all white, then gone', () => {
-    const f = at(intro.leap.to);
-    const eye = bones.find((b) => b.name === 'ojo_R')!.head;
-    const near = turnY([eye[0], eye[1], eye[2]], f.yaw).map((v, i) => v + f.position[i]!);
-    expect(Math.hypot(...near.map((v, i) => v - f.camera.position[i]!))).toBeLessThan(1);
-    expect(at(intro.leap.to + 0.1).flash).toBe(1);
-    expect(at(intro.leap.end).opacity).toBe(0);
+  it('never leaves the floor except in a hop: no dive at the camera', () => {
+    for (let t = 0; t < intro.finale.to; t += 0.01) {
+      if (!intro.hops.some((h) => t > h.from && t < h.to)) expect(at(t).height).toBe(0);
+    }
+  });
+
+  it('ends with the camera up to her eye, all white, then gone', () => {
+    const f = at(intro.finale.to);
+    const gap = Math.hypot(...f.camera.position.map((v, i) => v - f.camera.target[i]!));
+    expect(gap).toBeCloseTo(intro.finale.near, 1);
+    expect(f.flash).toBe(1);
+    expect(at(intro.finale.end).opacity).toBe(0);
   });
 });
