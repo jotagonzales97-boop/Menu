@@ -124,6 +124,37 @@
   border-radius: var(--radius-lg);
 }
 
+/* the photo starts covered by two plain leaves, the colour of the page, that slide off to the sides */
+.hm-inn__leaf {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: calc(50% + 1px);
+  background: var(--color-brand-paper);
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
+}
+
+/* while still closed, not even the rounded edge of the photo shows through */
+.hm-inn__scene:not(:has(.is-open)) .hm-inn__photo {
+  opacity: 0;
+}
+
+.hm-inn__leaf--left {
+  left: -1px;
+}
+
+.hm-inn__leaf--right {
+  right: -1px;
+}
+
+.hm-inn__leaf--left.is-open {
+  transform: translateX(-101%);
+}
+
+.hm-inn__leaf--right.is-open {
+  transform: translateX(101%);
+}
+
 /* the mascot asleep on the photo: only her lines, with a little light around them so they read */
 .hm-sleeper {
   position: absolute;
@@ -194,6 +225,10 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-sleeper.is-asleep canvas {
     animation: none;
+  }
+
+  .hm-inn__leaf {
+    transition: none;
   }
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { assets } from '@/config/assets';
 import { sleep } from '@/config/sleep';
 import { site as T } from '@/config/strings/site';
@@ -11,12 +11,14 @@ import type { RunnerStage } from './runner-scene';
 let slept = false;
 
 /**
- * The mascot over the lodging photo. It waits until the photo is on screen; once she sleeps nothing is drawn
- * again: her breathing and the Zs are CSS.
+ * The lodging photo opening and the mascot over it. Once the photo is on screen two plain leaves slide apart
+ * to show it, and only then she walks in; once she sleeps nothing is drawn again: her breathing and the Zs
+ * are CSS.
  */
 export function Sleeper() {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [open, setOpen] = useState(slept);
 
   useEffect(() => {
     const el = box.current!;
@@ -32,6 +34,8 @@ export function Sleeper() {
     let elapsed = 0;
     let last = 0;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // she does not set off until the photo is fully shown
+    let shown = slept || still;
 
     const measure = () => {
       const { clientWidth: width, clientHeight: height } = scene;
@@ -58,7 +62,7 @@ export function Sleeper() {
     const run = () => {
       cancelAnimationFrame(frame);
       last = 0;
-      if (stage && spots.length) frame = requestAnimationFrame(tick);
+      if (shown && stage && spots.length) frame = requestAnimationFrame(tick);
     };
 
     const load = () => {
@@ -78,13 +82,23 @@ export function Sleeper() {
     const watch = new IntersectionObserver(
       ([entry]) => {
         visible = entry!.isIntersecting;
-        if (!visible) cancelAnimationFrame(frame);
-        else if (!loading) load();
+        if (!visible) {
+          cancelAnimationFrame(frame);
+          return;
+        }
+        setOpen(true);
+        if (!loading) load();
         else run();
       },
       { threshold: 0.5 },
     );
     watch.observe(scene);
+    const opened = (e: TransitionEvent) => {
+      if (shown || !(e.target as Element).classList.contains('hm-inn__leaf')) return;
+      shown = true;
+      if (visible) run();
+    };
+    scene.addEventListener('transitionend', opened);
     const resize = new ResizeObserver(() => {
       measure();
       run();
@@ -95,17 +109,23 @@ export function Sleeper() {
       over = true;
       cancelAnimationFrame(frame);
       watch.disconnect();
+      scene.removeEventListener('transitionend', opened);
       resize.disconnect();
       stage?.dispose();
     };
   }, []);
 
   return (
-    <div class="hm-sleeper" ref={box} aria-hidden="true">
-      <canvas ref={canvas} width="0" height="0" />
-      {[0, 1, 2].map((i) => (
-        <span key={i}>{T.inn.snore}</span>
+    <>
+      {['left', 'right'].map((side) => (
+        <div key={side} class={`hm-inn__leaf hm-inn__leaf--${side}${open ? ' is-open' : ''}`} aria-hidden="true" />
       ))}
-    </div>
+      <div class="hm-sleeper" ref={box} aria-hidden="true">
+        <canvas ref={canvas} width="0" height="0" />
+        {[0, 1, 2].map((i) => (
+          <span key={i}>{T.inn.snore}</span>
+        ))}
+      </div>
+    </>
   );
 }
