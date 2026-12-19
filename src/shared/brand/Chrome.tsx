@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { assets } from '@/config/assets';
 import { site as T } from '@/config/strings/site';
 import '@fontsource/inter/latin-400.css';
@@ -32,7 +32,9 @@ export function usePageTitle(title: string): void {
   }, [title]);
 }
 
+/** On a phone the links wait behind a button, so the first screen is the page and not a list of links. */
 export function Header({ current }: { current?: string }) {
+  const [open, setOpen] = useState(false);
   const links = (items: readonly { label: string; href: string }[]) =>
     items.map((l) => (
       <a key={l.label} href={l.href} aria-current={l.href === current ? 'page' : undefined}>
@@ -41,7 +43,10 @@ export function Header({ current }: { current?: string }) {
     ));
   return (
     <header class="hm-header">
-      <nav class="hm-nav" aria-label={T.nav.label}>
+      <nav class={`hm-nav${open ? ' hm-nav--open' : ''}`} aria-label={T.nav.label} onClick={(e) => (e.target as Element).closest('a') && setOpen(false)}>
+        <button type="button" class="hm-nav__menu" aria-expanded={open} aria-label={T.nav.menu} onClick={() => setOpen(!open)}>
+          <i />
+        </button>
         <div class="hm-nav__side">{links(T.nav.left)}</div>
         <a class="hm-nav__logo" href="/">
           <Mark src={assets.site.logo} cls="hm-mark--logo" />

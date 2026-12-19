@@ -1,35 +1,35 @@
 /* Home page of the brand, on top of shared/brand/brand.css. Only tokens here. */
 /* ---- hero: white, so the intro's last flash opens straight onto it ---- */
-.hm-hero {
+.hm {
   position: relative;
+}
+
+.hm-hero {
   display: flex;
   align-items: center;
-  min-height: max(640px, 92vh);
+  min-height: max(560px, 100svh);
   padding-block: 110px 40px;
   background: var(--color-brand-white);
   color: var(--color-brand-text);
 }
 
-.hm .hm-hero__kicker {
-  color: var(--color-brand);
-  font-size: clamp(20px, 2.4vw, 28px);
-  font-style: italic;
+.hm .hm-hero__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+  align-items: center;
 }
 
 .hm .hm-hero__title {
   font-family: var(--font-headline);
-  font-size: clamp(60px, 10vw, 118px);
+  font-size: clamp(44px, 6vw, 80px);
   font-weight: 400;
-  line-height: 1.04;
-}
-
-.hm .hm-hero__title em {
-  display: block;
+  line-height: 1.1;
 }
 
 .hm .hm-hero__lead {
-  max-width: 520px;
-  margin-block: var(--space-lg);
+  max-width: 420px;
+  margin-block: var(--space-md) var(--space-lg);
   font-size: 17px;
 }
 
@@ -37,9 +37,38 @@
   border-color: var(--color-brand-black);
 }
 
-.hm-hero .hm-facts dd,
-.hm-hero .hm-badge small {
-  color: var(--color-brand-muted);
+/* the round spot where the mascot ends up running; photos will go behind her */
+.hm-stage {
+  justify-self: center;
+  width: min(440px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-brand-blush);
+}
+
+/* she flies over the page, from the logo to her spot */
+.hm-runner {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* while she is out, her cell in the header logo is empty */
+.hm--out .hm-header .hm-nav__logo {
+  position: relative;
+}
+
+.hm--out .hm-header .hm-nav:not(.hm-nav--open) .hm-nav__logo::after {
+  content: '';
+  position: absolute;
+  top: 7%;
+  bottom: 7%;
+  left: 1.2%;
+  width: 15.2%;
+  background: var(--color-brand-white);
 }
 
 .hm .hm-facts {
@@ -49,83 +78,18 @@
   margin-top: var(--space-xl);
 }
 
-.hm-facts dt,
-.hm-numbers dt {
+.hm-facts dt {
   color: var(--color-brand);
   font-family: var(--font-headline);
   font-size: 40px;
   line-height: 1.1;
 }
 
-.hm-facts dd,
-.hm-numbers dd {
+.hm-facts dd {
   color: var(--color-brand-muted-on-dark);
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.hm-badge {
-  position: absolute;
-  right: 20px;
-  bottom: 28px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: 10px 16px;
-  background: var(--color-brand-paper);
-  border: 1px solid var(--color-brand-hairline);
-}
-
-.hm-badge strong,
-.hm-badge small {
-  display: block;
-  font-size: 13px;
-}
-
-.hm-badge small {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 11px;
-}
-
-/* ---- red ribbon and numbers ---- */
-.hm-ribbon {
-  overflow: hidden;
-  background: var(--color-brand);
-}
-
-.hm .hm-ribbon ul {
-  display: flex;
-  width: max-content;
-  animation: hm-slide 40s linear infinite;
-}
-
-.hm-ribbon li {
-  padding: 10px var(--space-xl);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-@keyframes hm-slide {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.hm .hm-numbers {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  width: min(1100px, 100% - 40px);
-  margin-inline: auto;
-  padding-block: var(--space-xl);
-  text-align: center;
-}
-
-.hm-numbers div + div {
-  border-left: 1px solid var(--color-brand-hairline);
 }
 
 /* ---- lodging ---- */
@@ -361,8 +325,16 @@
 /* ---- phones and tablets ---- */
 @media (max-width: 860px) {
   .hm-hero {
-    min-height: 100vh;
-    padding-block: 150px 100px;
+    padding-block: 96px 32px;
+  }
+
+  .hm .hm-hero__cols {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .hm-stage {
+    width: min(280px, 80%);
   }
 
   .hm .hm-inn,
@@ -370,15 +342,6 @@
   .hm-grid--3,
   .hm-grid--2 {
     grid-template-columns: 1fr;
-  }
-
-  .hm .hm-numbers {
-    grid-template-columns: repeat(2, 1fr);
-    row-gap: var(--space-lg);
-  }
-
-  .hm-numbers div:nth-child(3) {
-    border-left: 0;
   }
 
   .hm .hm-facts--small {

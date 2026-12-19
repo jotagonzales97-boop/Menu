@@ -175,7 +175,7 @@ const spin = (x: number, y: number, cx: number, cy: number, degrees: number): [n
 };
 
 /** Where a resting point ends up in a posture: carried by its bone, its bone's parents and the body tilt. */
-function placed(cfg: IntroConfig, bones: readonly Bone[], pose: Pose, name: string, x: number, y: number): [number, number] {
+function placed(cfg: Pick<IntroConfig, 'middle'>, bones: readonly Bone[], pose: Pose, name: string, x: number, y: number): [number, number] {
   const angle: Record<string, number> = { pecho: pose.chest, cadera: pose.hips, pata_L: pose.hind, pata_R: pose.hind, brazo_L: pose.front, brazo_R: pose.front };
   let point: [number, number] = [x, y];
   for (let bone = bones.find((b) => b.name === name || b.name === `${name}_L`); bone; bone = bones[bone.parent]) {
@@ -185,7 +185,7 @@ function placed(cfg: IntroConfig, bones: readonly Bone[], pose: Pose, name: stri
 }
 
 /** How far the body has to be raised for its lowest point to touch the floor. */
-const stand = (cfg: IntroConfig, bones: readonly Bone[], pose: Pose): number => -Math.min(...cfg.contacts.map((c) => placed(cfg, bones, pose, c.bone, c.x, c.y)[1]));
+export const stand = (cfg: Pick<IntroConfig, 'contacts' | 'middle'>, bones: readonly Bone[], pose: Pose): number => -Math.min(...cfg.contacts.map((c) => placed(cfg, bones, pose, c.bone, c.x, c.y)[1]));
 
 /**
  * The operator: follows the keys, then dollies to the place where they will meet, so she is seen crossing the

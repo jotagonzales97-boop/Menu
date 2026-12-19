@@ -1,62 +1,37 @@
 import { assets } from '@/config/assets';
 import { site as T } from '@/config/strings/site';
-import { Footer, Header, Mark, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
+import { Runner } from './Runner';
 import './home.css';
 
 type Photo = Exclude<keyof typeof assets.site, 'headlineFont'>;
 
+/** What the place is, one button, and beside it the spot where the mascot runs (photos will go behind her). */
 function Hero() {
   const h = T.hero;
   return (
     <section class="hm-hero">
-      <div class="hm-wrap">
-        <p class="hm-hero__kicker">{h.kicker}</p>
-        <h1 class="hm-hero__title">
-          {h.title}
-          <em>{h.accent}</em>
-        </h1>
-        <p class="hm-hero__lead">{h.lead}</p>
-        <div class="hm-actions">
-          <a class="hm-btn hm-btn--brand" href="/lodging">
-            {h.primary}
-          </a>
-          <a class="hm-btn hm-btn--ghost" href="#atracciones">
-            {h.secondary}
-          </a>
+      <div class="hm-wrap hm-hero__cols">
+        <div>
+          <p class="hm-kicker">{h.kicker}</p>
+          <h1 class="hm-hero__title">
+            {h.title} <em>{h.accent}</em>
+          </h1>
+          <p class="hm-hero__lead">{h.lead}</p>
+          <div class="hm-actions">
+            <a class="hm-btn hm-btn--brand" href="/lodging">
+              {h.primary}
+            </a>
+            <a class="hm-btn hm-btn--ghost" href="/menu">
+              {h.secondary}
+            </a>
+          </div>
         </div>
-        <dl class="hm-facts">
-          {h.facts.map((f) => (
-            <div key={f.label}>
-              <dt>{f.value}</dt>
-              <dd>{f.label}</dd>
-            </div>
-          ))}
-        </dl>
+        <div class="hm-stage" aria-hidden="true" />
       </div>
-      <aside class="hm-badge">
-        <span>
-          <strong>{h.badge.place}</strong>
-          <small>{h.badge.note}</small>
-        </span>
-        <Mark src={assets.site.isotype} cls="hm-mark--badge" />
-      </aside>
     </section>
-  );
-}
-
-function Ribbon() {
-  // the list twice: the strip slides half its width and starts over without a seam
-  return (
-    <div class="hm-ribbon">
-      <ul>
-        {[...T.ribbon, ...T.ribbon].map((r, i) => (
-          <li key={i} aria-hidden={i >= T.ribbon.length}>
-            {r}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 
@@ -232,22 +207,15 @@ function More() {
  */
 export function HomeModule() {
   usePageTitle(T.title);
+  const [entered, setEntered] = useState(false);
 
   return (
     <div class="hm">
-      <Intro />
+      <Intro onDone={() => setEntered(true)} />
+      <Runner entered={entered} />
       <Header />
       <main>
         <Hero />
-        <Ribbon />
-        <dl class="hm-numbers">
-          {T.numbers.map((n) => (
-            <div key={n.label}>
-              <dt>{n.value}</dt>
-              <dd>{n.label}</dd>
-            </div>
-          ))}
-        </dl>
         <Inn />
         <Sights />
         <Reviews />

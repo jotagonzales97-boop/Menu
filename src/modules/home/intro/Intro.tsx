@@ -16,7 +16,7 @@ let played = false;
  * The entrance: black screen, the brand container, the mascot hopping out into the camera and the page behind.
  * A tap (or a key) skips it, and any failure to load or draw simply goes to the page.
  */
-export function Intro() {
+export function Intro({ onDone }: { onDone: () => void }) {
   const [open, setOpen] = useState(!played);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -71,6 +71,10 @@ export function Intro() {
       document.documentElement.classList.remove('intro-on');
       stage?.dispose();
     };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) onDone();
   }, [open]);
 
   if (!open) return null;

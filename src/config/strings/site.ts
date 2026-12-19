@@ -8,6 +8,7 @@ export const site = {
   intro: { skip: 'Saltar la intro' },
   nav: {
     label: 'Principal',
+    menu: 'Menú',
     left: [
       { label: 'Clases de Español', href: '/#experiencias' },
       { label: 'Café', href: '/menu' },
@@ -19,27 +20,13 @@ export const site = {
     ],
   },
   hero: {
-    kicker: 'La Ciudad Blanca',
-    title: 'Tu base en',
+    kicker: 'Sucre, Bolivia',
+    title: 'Duerme, aprende y saborea',
     accent: 'Sucre',
-    lead: 'Conocemos cada adoquín de esta ciudad — y construimos un lugar donde puedes pertenecer a ella de verdad. Hostal, café y clases de español, en el corazón de la Ciudad Blanca de Bolivia.',
+    lead: 'Hostal, escuela de español y café en el centro histórico.',
     primary: 'Reserva tu Estadía',
-    secondary: 'Guía de la Ciudad',
-    facts: [
-      { value: '2810M', label: 'Altitud' },
-      { value: '1809', label: 'Independencia' },
-      { value: 'UNESCO', label: 'Patrimonio de la humanidad' },
-      { value: '22°C', label: 'Clima promedio' },
-    ],
-    badge: { place: 'Sucre, Bolivia', note: 'UNESCO Heritage' },
+    secondary: 'Conoce el café',
   },
-  ribbon: ['Ciudad Blanca de Bolivia', 'Patrimonio Mundial UNESCO desde 1991', 'Capital Constitucional de Bolivia', 'Huellas de dinosaurios · Cal Orcko'],
-  numbers: [
-    { value: '4.9★', label: 'Calificación en Google' },
-    { value: '750+', label: 'Viajeros satisfechos' },
-    { value: 'UNESCO', label: 'Patrimonio mundial 1991' },
-    { value: '20+', label: 'Escuela de español' },
-  ],
   inn: {
     index: '01',
     kicker: 'Me Gusta Sucre Inn',
