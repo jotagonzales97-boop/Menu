@@ -144,4 +144,4 @@ fb.setupOS2(sTypoAscender=900,sTypoDescender=-150,usWinAscent=920,usWinDescent=1
 fb.setupPost()
 fb.font.flavor='woff2'
 fb.save(os.path.join(HERE,'..','..','src','assets','site','headline.woff2'))
-import os; print(os.path.getsize('headline.woff2'), len(order))
+import os; print(os.path.getsize(os.path.join(HERE,'..','..','src','assets','site','headline.woff2')), len(order))
