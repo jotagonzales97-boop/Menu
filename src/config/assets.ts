@@ -21,6 +21,17 @@ import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandBeans from '../assets/brand/beans.webp';
 import brandMarble from '../assets/brand/marble.webp';
+import siteHero from '../assets/site/hero.webp';
+import siteRoom from '../assets/site/room.webp';
+import sitePlaza from '../assets/site/plaza.webp';
+import siteDinosaurs from '../assets/site/dinosaurs.webp';
+import siteRecoleta from '../assets/site/recoleta.webp';
+import siteSchool from '../assets/site/school.webp';
+import siteCafe from '../assets/site/cafe.webp';
+import siteStreet from '../assets/site/street.webp';
+import siteLogo from '../assets/site/logo.webp';
+import siteIsotype from '../assets/site/isotype.webp';
+import siteHeadline from '../assets/site/headline.woff2';
 import gateTable from '../assets/gate/table.webp';
 import paymentQr from '../assets/payment/qr.webp';
 import productPlaceholder from '../assets/product/product-placeholder.svg';
@@ -62,6 +73,8 @@ export const assets = {
   },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
   stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, backrest: stageBackrest, cushion: stageCushion, seatDiff: stageSeatDiff, backdrop: stageBackdrop, chalkboard: stageChalkboard, chalkButton: stageChalkButton, sheetIndex: stageSheetIndex, sheetCentre: stageSheetCentre, sheetOrder: stageSheetOrder },
+  /** Home page: photos cut from the current site, logo marks and headline font from the brand manual. */
+  site: { hero: siteHero, room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, street: siteStreet, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
 } as const;
 
 /** Picture for a menu product: a bundled photo key, a full URL, or the placeholder when empty. */

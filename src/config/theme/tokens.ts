@@ -47,6 +47,23 @@ export const theme = {
     /** Chalk on the blackboard footer bar: icons (active) and quieter icons. */
     chalk: '#F3EEE0',
     chalkSoft: '#B8B2A2',
+    /** Home page, from the brand manual: intense red, jet black and powder pink, plus the neutrals around them. */
+    brand: '#D61A16',
+    brandDeep: '#A9120F',
+    brandBlack: '#050505',
+    brandCard: '#171717',
+    brandBlush: '#FFDCDC',
+    brandWhite: '#FFFFFF',
+    brandPaper: '#FDFBFB',
+    brandText: '#1A1A1A',
+    brandMuted: '#6B6B6B',
+    brandMutedOnDark: '#A8A8A8',
+    brandHairline: 'rgba(128, 128, 128, 0.24)',
+    /** Darkening over the photos so text stays readable. */
+    brandShadeSoft: 'rgba(0, 0, 0, 0.3)',
+    brandShade: 'rgba(0, 0, 0, 0.72)',
+    brandWatermark: 'rgba(214, 26, 22, 0.08)',
+    brandGhost: 'rgba(255, 220, 220, 0.2)',
   },
   font: {
     body: "'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -54,6 +71,9 @@ export const theme = {
     heading: "'Poppins', 'Lato', system-ui, sans-serif",
     /** Handwritten feel for titles; swap for a self-hosted woff2 later. */
     display: "'Segoe Script', 'Snell Roundhand', 'Brush Script MT', cursive",
+    /** Brand manual: Aztec Beat for headlines (completed in the same style), Inter for everything else. */
+    headline: "'MGS Headline', 'Inter', system-ui, sans-serif",
+    text: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   },
   radius: { sm: '8px', md: '14px', lg: '22px', pill: '999px' },
   space: { xs: '4px', sm: '8px', md: '16px', lg: '24px', xl: '40px' },
