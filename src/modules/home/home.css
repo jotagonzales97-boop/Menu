@@ -236,134 +236,139 @@
   margin-top: var(--space-lg);
 }
 
-/* what the stay comes with: one thick white slab, its name on a black tab, a black tile for each picture */
-.hm-perks {
-  position: relative;
-  margin-top: 64px;
-  padding: 44px var(--space-md) var(--space-lg);
-  border-radius: var(--radius-lg);
-  background: var(--color-brand-white);
-  box-shadow:
-    0 2px 6px var(--color-brand-hairline),
-    0 24px 48px -12px var(--color-brand-shade-soft);
+/* what the stay comes with: four small boxes, each with its picture tucked inside */
+.hm .hm-pockets__title {
+  margin-top: var(--space-xl);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.hm .hm-perks__title {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  padding: 10px var(--space-lg);
-  border-bottom: 3px solid var(--color-brand);
-  border-radius: var(--radius-sm);
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-  font-family: var(--font-headline);
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 1.2;
-  white-space: nowrap;
-  letter-spacing: 0.06em;
-  transform: translate(-50%, -50%);
-}
-
-.hm .hm-perks ul {
+.hm .hm-pockets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  row-gap: var(--space-lg);
+  grid-template-columns: repeat(4, minmax(0, 190px));
+  justify-content: center;
+  gap: var(--space-lg) var(--space-md);
+  margin-top: var(--space-sm);
 }
 
-.hm-perks li + li {
-  border-left: 1px solid var(--color-brand-hairline);
-}
-
-.hm-perk {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
+.hm-pocket {
+  position: relative;
+  display: block;
   width: 100%;
-  padding: var(--space-xs) var(--space-md);
+  height: 164px;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--color-brand-text);
   font: inherit;
-  text-align: left;
   cursor: pointer;
+  transition: transform 0.3s var(--motion-ease);
 }
 
-.hm-perk__art {
-  display: grid;
-  flex: 0 0 76px;
-  place-items: center;
-  height: 76px;
-  border-radius: var(--radius-md);
-  background: var(--color-brand-black);
-  box-shadow: 0 10px 18px -8px var(--color-brand-shade-soft);
+/* the inside of the box: its back wall, lifted off the page */
+.hm-pocket::before {
+  content: '';
+  position: absolute;
+  inset: 40px 0 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-white);
+  box-shadow:
+    0 0 0 1px var(--color-brand-hairline),
+    0 18px 28px -14px var(--color-brand-shade-soft);
 }
 
-.hm .hm-perk img {
-  width: 54px;
-  height: 54px;
+.hm .hm-pocket img {
+  position: absolute;
+  top: 24px;
+  left: 18%;
+  width: 64%;
+  height: 66px;
   object-fit: contain;
   transition: transform 0.35s var(--motion-ease);
 }
 
-.hm-perk__text {
+/* the front, which hides the lower part of what is inside, sewn with a red thread */
+.hm-pocket > span {
+  position: absolute;
+  inset: 86px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
 }
 
-.hm-perk strong {
-  font-size: 16px;
-  line-height: 1.25;
+/* its mouth: a row of red woven teeth */
+.hm-pocket > span::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 7px;
+  background: conic-gradient(from 135deg at 50% 0, var(--color-brand) 90deg, transparent 0) center top / 14px 7px repeat-x;
 }
 
-.hm-perk small {
-  color: var(--color-brand-muted);
-  font-size: 13px;
-  line-height: 1.35;
+.hm-pocket > span::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed var(--color-brand);
+  border-radius: var(--radius-md);
+  pointer-events: none;
 }
 
-/* touched or under the pointer, the picture comes out of its tile */
-.hm .hm-perk.is-up img,
-.hm .hm-perk:focus-visible img {
-  transform: translateY(-16px) scale(1.3);
+.hm-pocket strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+/* a tick: it is something you get */
+.hm-pocket strong::before {
+  content: '\2713  ';
+  color: var(--color-brand);
+}
+
+.hm-pocket small {
+  color: var(--color-brand-muted-on-dark);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+/* touched or under the pointer the box comes forward and what is inside rises */
+.hm .hm-pocket.is-up,
+.hm .hm-pocket:focus-visible {
+  transform: translateY(-5px);
+}
+
+.hm .hm-pocket.is-up img,
+.hm .hm-pocket:focus-visible img {
+  transform: translateY(-24px) scale(1.14);
 }
 
 @media (hover: hover) {
-  .hm .hm-perk:hover img {
-    transform: translateY(-16px) scale(1.3);
+  .hm .hm-pocket:hover {
+    transform: translateY(-5px);
+  }
+
+  .hm .hm-pocket:hover img {
+    transform: translateY(-24px) scale(1.14);
   }
 }
 
-.hm-perk:focus-visible {
+.hm-pocket:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 4px;
 }
 
-@media (max-width: 1000px) {
-  .hm .hm-perks ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .hm-perks li:nth-child(3) {
-    border-left: 0;
-  }
-}
-
-@media (max-width: 560px) {
-  .hm .hm-perks ul {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-md);
-  }
-
-  .hm-perks li + li {
-    border-left: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .hm .hm-perk img {
+  .hm .hm-pocket,
+  .hm .hm-pocket img {
     transition: none;
   }
 }
@@ -684,8 +689,8 @@
   }
 
   .hm .hm-pockets {
-    grid-template-columns: repeat(2, minmax(0, 168px));
-    gap: var(--space-sm) var(--space-md);
+    grid-template-columns: repeat(2, minmax(0, 180px));
+    gap: var(--space-md);
   }
 
   .hm .hm-inn,
