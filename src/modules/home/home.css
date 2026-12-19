@@ -236,106 +236,134 @@
   margin-top: var(--space-lg);
 }
 
-/* what the stay comes with: four small boxes, each with its picture tucked inside; only the picture moves */
-.hm .hm-pockets__title {
-  margin-top: var(--space-xl);
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.hm .hm-pockets {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 168px));
-  justify-content: center;
-  gap: var(--space-md);
-  margin-top: var(--space-sm);
-}
-
-.hm-pocket {
+/* what the stay comes with: one thick white slab, its name on a black tab, a black tile for each picture */
+.hm-perks {
   position: relative;
-  display: block;
+  margin-top: 64px;
+  padding: 44px var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-white);
+  box-shadow:
+    0 2px 6px var(--color-brand-hairline),
+    0 24px 48px -12px var(--color-brand-shade-soft);
+}
+
+.hm .hm-perks__title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  padding: 10px var(--space-lg);
+  border-bottom: 3px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+  font-family: var(--font-headline);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: 0.06em;
+  transform: translate(-50%, -50%);
+}
+
+.hm .hm-perks ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: var(--space-lg);
+}
+
+.hm-perks li + li {
+  border-left: 1px solid var(--color-brand-hairline);
+}
+
+.hm-perk {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
   width: 100%;
-  height: 132px;
-  padding: 0;
+  padding: var(--space-xs) var(--space-md);
   border: 0;
   background: none;
   color: var(--color-brand-text);
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-/* the inside of the box */
-.hm-pocket::before {
-  content: '';
-  position: absolute;
-  inset: 36px 0 0;
-  border: 1px solid var(--color-brand-hairline);
+.hm-perk__art {
+  display: grid;
+  flex: 0 0 76px;
+  place-items: center;
+  height: 76px;
   border-radius: var(--radius-md);
-  background: var(--color-brand-white);
+  background: var(--color-brand-black);
+  box-shadow: 0 10px 18px -8px var(--color-brand-shade-soft);
 }
 
-.hm .hm-pocket img {
-  position: absolute;
-  top: 26px;
-  left: 20%;
-  width: 60%;
-  height: 56px;
+.hm .hm-perk img {
+  width: 54px;
+  height: 54px;
   object-fit: contain;
   transition: transform 0.35s var(--motion-ease);
 }
 
-/* the front, which hides the lower part of what is inside */
-.hm-pocket > span {
-  position: absolute;
-  inset: 72px 0 0;
+.hm-perk__text {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding-inline: var(--space-xs);
-  border-top: 3px solid var(--color-brand);
-  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-md) var(--radius-md);
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-  box-shadow: 0 8px 16px -8px var(--color-brand-shade-soft);
+  gap: 4px;
 }
 
-.hm-pocket strong {
+.hm-perk strong {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.hm-perk small {
+  color: var(--color-brand-muted);
   font-size: 13px;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
-/* a tick: it is something you get */
-.hm-pocket strong::before {
-  content: '\2713  ';
-  color: var(--color-brand);
-}
-
-.hm-pocket small {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 11px;
-  line-height: 1.3;
-}
-
-.hm .hm-pocket.is-up img,
-.hm .hm-pocket:focus-visible img {
-  transform: translateY(-22px) scale(1.12);
+/* touched or under the pointer, the picture comes out of its tile */
+.hm .hm-perk.is-up img,
+.hm .hm-perk:focus-visible img {
+  transform: translateY(-16px) scale(1.3);
 }
 
 @media (hover: hover) {
-  .hm .hm-pocket:hover img {
-    transform: translateY(-22px) scale(1.12);
+  .hm .hm-perk:hover img {
+    transform: translateY(-16px) scale(1.3);
   }
 }
 
-.hm-pocket:focus-visible {
+.hm-perk:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 4px;
 }
 
+@media (max-width: 1000px) {
+  .hm .hm-perks ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hm-perks li:nth-child(3) {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .hm .hm-perks ul {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-md);
+  }
+
+  .hm-perks li + li {
+    border-left: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hm .hm-pocket img {
+  .hm .hm-perk img {
     transition: none;
   }
 }

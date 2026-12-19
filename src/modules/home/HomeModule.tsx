@@ -68,9 +68,11 @@ function Perk({ picture, name, note }: (typeof T.inn.perks)[number]) {
   const [up, setUp] = useState(false);
   return (
     <li>
-      <button type="button" class={`hm-pocket${up ? ' is-up' : ''}`} aria-pressed={up} onClick={() => setUp(!up)} onBlur={() => setUp(false)}>
-        <img src={assets.inn[picture]} alt="" loading="lazy" />
-        <span>
+      <button type="button" class={`hm-perk${up ? ' is-up' : ''}`} aria-pressed={up} onClick={() => setUp(!up)} onBlur={() => setUp(false)}>
+        <span class="hm-perk__art">
+          <img src={assets.inn[picture]} alt="" loading="lazy" />
+        </span>
+        <span class="hm-perk__text">
           <strong>{name}</strong>
           <small>{note}</small>
         </span>
@@ -107,12 +109,16 @@ function Inn() {
           </div>
         </div>
       </div>
-      <h3 class="hm-wrap hm-pockets__title">{s.perksTitle}</h3>
-      <ul class="hm-wrap hm-pockets">
-        {s.perks.map((k) => (
-          <Perk key={k.name} {...k} />
-        ))}
-      </ul>
+      <div class="hm-wrap">
+        <div class="hm-perks">
+          <h3 class="hm-perks__title">{s.perksTitle}</h3>
+          <ul>
+            {s.perks.map((k) => (
+              <Perk key={k.name} {...k} />
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }
