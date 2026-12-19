@@ -236,7 +236,7 @@
   margin-top: var(--space-lg);
 }
 
-/* what the stay comes with: four small boxes, each with its picture tucked inside */
+/* what the stay comes with: four small boxes, each with its picture tucked inside; only the picture moves */
 .hm .hm-pockets__title {
   margin-top: var(--space-xl);
   font-size: 12px;
@@ -247,9 +247,9 @@
 
 .hm .hm-pockets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 190px));
+  grid-template-columns: repeat(4, minmax(0, 168px));
   justify-content: center;
-  gap: var(--space-lg) var(--space-md);
+  gap: var(--space-md);
   margin-top: var(--space-sm);
 }
 
@@ -257,74 +257,52 @@
   position: relative;
   display: block;
   width: 100%;
-  height: 164px;
+  height: 132px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--color-brand-text);
   font: inherit;
   cursor: pointer;
-  transition: transform 0.3s var(--motion-ease);
 }
 
-/* the inside of the box: its back wall, lifted off the page */
+/* the inside of the box */
 .hm-pocket::before {
   content: '';
   position: absolute;
-  inset: 40px 0 0;
-  border-radius: var(--radius-lg);
+  inset: 36px 0 0;
+  border: 1px solid var(--color-brand-hairline);
+  border-radius: var(--radius-md);
   background: var(--color-brand-white);
-  box-shadow:
-    0 0 0 1px var(--color-brand-hairline),
-    0 18px 28px -14px var(--color-brand-shade-soft);
 }
 
 .hm .hm-pocket img {
   position: absolute;
-  top: 24px;
-  left: 18%;
-  width: 64%;
-  height: 66px;
+  top: 26px;
+  left: 20%;
+  width: 60%;
+  height: 56px;
   object-fit: contain;
   transition: transform 0.35s var(--motion-ease);
 }
 
-/* the front, which hides the lower part of what is inside, sewn with a red thread */
+/* the front, which hides the lower part of what is inside */
 .hm-pocket > span {
   position: absolute;
-  inset: 86px 0 0;
+  inset: 72px 0 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
-  padding: var(--space-xs) var(--space-sm);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding-inline: var(--space-xs);
+  border-top: 3px solid var(--color-brand);
+  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-md) var(--radius-md);
   background: var(--color-brand-black);
   color: var(--color-brand-white);
-}
-
-/* its mouth: a row of red woven teeth */
-.hm-pocket > span::before {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  left: 0;
-  height: 7px;
-  background: conic-gradient(from 135deg at 50% 0, var(--color-brand) 90deg, transparent 0) center top / 14px 7px repeat-x;
-}
-
-.hm-pocket > span::after {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px dashed var(--color-brand);
-  border-radius: var(--radius-md);
-  pointer-events: none;
+  box-shadow: 0 8px 16px -8px var(--color-brand-shade-soft);
 }
 
 .hm-pocket strong {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.3;
 }
 
@@ -340,24 +318,14 @@
   line-height: 1.3;
 }
 
-/* touched or under the pointer the box comes forward and what is inside rises */
-.hm .hm-pocket.is-up,
-.hm .hm-pocket:focus-visible {
-  transform: translateY(-5px);
-}
-
 .hm .hm-pocket.is-up img,
 .hm .hm-pocket:focus-visible img {
-  transform: translateY(-24px) scale(1.14);
+  transform: translateY(-22px) scale(1.12);
 }
 
 @media (hover: hover) {
-  .hm .hm-pocket:hover {
-    transform: translateY(-5px);
-  }
-
   .hm .hm-pocket:hover img {
-    transform: translateY(-24px) scale(1.14);
+    transform: translateY(-22px) scale(1.12);
   }
 }
 
@@ -367,7 +335,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hm .hm-pocket,
   .hm .hm-pocket img {
     transition: none;
   }
@@ -689,8 +656,8 @@
   }
 
   .hm .hm-pockets {
-    grid-template-columns: repeat(2, minmax(0, 180px));
-    gap: var(--space-md);
+    grid-template-columns: repeat(2, minmax(0, 168px));
+    gap: var(--space-sm) var(--space-md);
   }
 
   .hm .hm-inn,
