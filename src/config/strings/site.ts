@@ -43,6 +43,7 @@ export const site = {
     title: 'Tu casa en',
     accent: 'Sucre',
     text: 'A dos cuadras de la Plaza 25 de Mayo, en el corazón del centro histórico declarado Patrimonio UNESCO. Desayuno con descuento exclusivo en Me Gusta Café, a 5 min caminando. Pequeño por diseño, personal por elección.',
+    perksTitle: 'Beneficios de tu estadía',
     perks: [
       { picture: 'breakfast', name: 'Desayuno', note: 'Con descuento en Me Gusta Café' },
       { picture: 'wifi', name: 'WiFi gratis', note: 'En todo el hostal' },

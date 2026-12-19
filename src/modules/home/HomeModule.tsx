@@ -107,6 +107,7 @@ function Inn() {
           </div>
         </div>
       </div>
+      <h3 class="hm-wrap hm-pockets__title">{s.perksTitle}</h3>
       <ul class="hm-wrap hm-pockets">
         {s.perks.map((k) => (
           <Perk key={k.name} {...k} />

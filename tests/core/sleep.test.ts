@@ -17,7 +17,8 @@ describe('the mascot going to sleep', () => {
     expect(end.asleep).toBe(true);
     expect(end.state.x).toBe(200);
     expect(end.state.y).toBe(300);
-    expect(end.state.yaw).toBeCloseTo(sleep.yaw);
+    // the same side she hopped in with: she does not turn round to lie down
+    expect(end.state.yaw).toBe(sleepAt(sleep, spots, 1).state.yaw);
     expect(end.state.pose).toEqual(sleep.pose);
     expect(end.face).toEqual({ head: sleep.head, lids: sleep.lids });
   });

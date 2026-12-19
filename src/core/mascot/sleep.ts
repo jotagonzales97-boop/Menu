@@ -7,7 +7,6 @@ export interface SleepConfig {
   settle: number;
   doze: number;
   pose: Pose;
-  yaw: number;
   head: number;
   lids: number;
   ears: number;
@@ -45,7 +44,6 @@ export function sleepAt(cfg: SleepConfig, spots: readonly Spot[], t: number): Sl
       x: last.x,
       y: last.y,
       pose,
-      yaw: mix(from.yaw, cfg.yaw, curl),
       stretch: mix(1, cfg.stretch, curl),
       ears: mix(0, cfg.ears, curl),
       limbs: mix(1, cfg.limbs, curl),

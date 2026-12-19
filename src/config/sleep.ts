@@ -1,5 +1,5 @@
 /**
- * The mascot asleep on the lodging photo of the home page: she hops in from the left, turns in the middle,
+ * The mascot asleep on the lodging photo of the home page: she hops in from the left and, without turning round,
  * curls up and dozes off. Angles in degrees, times in seconds, places as shares of the photo.
  */
 import { roam } from './roam';
@@ -15,13 +15,12 @@ export const sleep = {
   /** How long curling up takes, and then closing her eyes. */
   settle: 0.9,
   doze: 0.7,
-  /** The curled posture: a round back, the head hung over the paws, three quarters towards the viewer. */
+  /** The curled posture: a round back, the head hung over the paws. She keeps the view she hops with. */
   pose: { pitch: 22, chest: 24, hips: -8, front: 22, hind: -12, tail: 4 },
-  yaw: 22,
-  head: 16,
+  head: 40,
   /** How open the eyes stay: slits. */
   lids: 0.26,
-  ears: -6,
+  ears: -38,
   limbs: 0.8,
   stretch: 0.9,
 };
