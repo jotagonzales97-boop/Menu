@@ -1,12 +1,25 @@
 /**
  * The motion of the intro as plain numbers: where the mascot and the camera are at any second.
- * Gait of a chinchilla: it bounds. The strong hind legs push, the body stretches nose-up with the tail
- * streaming behind, the front paws take the landing and the hind legs swing in under a low crouch.
  *
- * The mascot faces -x at yaw 0. Angles are radians; bone angles turn around the model's own axes
- * (z: positive lowers the head, y: turns the head towards the viewer).
+ * Gait of a chinchilla (a bound): it gathers, the front leaves the ground first, the hind legs drive, the body
+ * stretches with the tail trailing, the front paws take the landing nose-down and the hind legs swing in under
+ * an arched back. Flights are ballistic (height follows from how long they last); on the ground the body rests
+ * on whichever paw is lowest, so it neither floats nor sinks; the head stays level and the tail follows late.
+ *
+ * The mascot faces -x at yaw 0. Settings are in degrees, the frame is in radians. Around z, positive lowers the
+ * nose, curls the back, swings a paw down and back, and lifts the tail; around y, positive turns to the viewer.
  */
 export type Vec3 = [number, number, number];
+
+/** One posture: nose tilt, upper back, hips, front paws, hind paws and tail. */
+export interface Pose {
+  pitch: number;
+  chest: number;
+  hips: number;
+  front: number;
+  hind: number;
+  tail: number;
+}
 
 /** What the motion needs from the settings (config/intro.ts). */
 export interface IntroConfig {
@@ -15,21 +28,36 @@ export interface IntroConfig {
     portraitZoom: number;
     keys: readonly { t: number; theta: number; phi: number; at: readonly number[]; fit: readonly number[] }[];
   };
-  look: { start: number; end: number; yaw: number };
-  hops: readonly { from: number; to: number; at: readonly number[]; height: number; yaw: number }[];
-  leap: { from: number; to: number; height: number; flash: number; fade: number; end: number };
+  gravity: number;
+  /** Height the body tilts around. */
+  middle: number;
+  /** Points that can touch the floor: the bone that carries each one and its resting place (x, y). */
+  contacts: readonly { bone: string; x: number; y: number }[];
+  poses: Record<'sit' | 'gather' | 'push' | 'stretch' | 'reach' | 'land' | 'gathered' | 'windup' | 'launch' | 'soar' | 'strike', Pose>;
+  /** Where the head is turned over time: [second, degrees]. */
+  look: readonly (readonly number[])[];
+  /** Spans in which it sniffs the air. */
+  sniffs: readonly (readonly number[])[];
+  hops: readonly { from: number; to: number; at: readonly number[]; yaw: number }[];
+  leap: { from: number; to: number; height: number; yaw: number; flash: number; fade: number; end: number };
+}
+
+export interface Bone {
+  name: string;
+  parent: number;
+  head: readonly number[];
 }
 
 export interface Frame {
-  /** Feet of the mascot, its heading, nose-up/down tilt and squash (1 = none). */
   position: Vec3;
   yaw: number;
   pitch: number;
-  stretch: Vec3;
+  /** Height of the lowest paw above the floor. */
+  height: number;
   /** Bone name -> [turn around y, turn around z]. */
   bones: Record<string, [number, number]>;
   camera: { position: Vec3; target: Vec3 };
-  /** 0..1: white over everything, and how much of the overlay is left. */
+  /** 0..1: how far the white has spread from the eye, and how much of the overlay is left. */
   flash: number;
   opacity: number;
 }
@@ -41,106 +69,203 @@ const smooth = (v: number): number => {
   return t * t * (3 - 2 * t);
 };
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-const mix3 = (a: readonly number[], b: readonly number[], t: number): Vec3 => [mix(a[0]!, b[0]!, t), mix(a[1]!, b[1]!, t), mix(a[2]!, b[2]!, t)];
-/** A bump from 0 to 1 and back over [start, start + length]. */
-const pulse = (t: number, start: number, length: number): number => {
-  const u = (t - start) / length;
-  return u > 0 && u < 1 ? Math.sin(Math.PI * u) ** 2 : 0;
-};
+
+/**
+ * Value at `x` of a smooth curve through [x, y] points that never overshoots them (monotone cubic), so a
+ * movement keeps its speed through a key instead of stopping at each one.
+ */
+export function curve(points: readonly (readonly number[])[], x: number): number {
+  const last = points.length - 1;
+  if (x <= points[0]![0]!) return points[0]![1]!;
+  if (x >= points[last]![0]!) return points[last]![1]!;
+  let i = 0;
+  while (x > points[i + 1]![0]!) i++;
+  const slope = (k: number): number => (points[k + 1]![1]! - points[k]![1]!) / (points[k + 1]![0]! - points[k]![0]!);
+  const tangent = (k: number): number => {
+    if (k === 0 || k === last) return 0;
+    const a = slope(k - 1);
+    const b = slope(k);
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  };
+  const [x0, y0] = points[i]! as [number, number];
+  const [x1, y1] = points[i + 1]! as [number, number];
+  const h = x1 - x0;
+  const u = (x - x0) / h;
+  const u2 = u * u;
+  const u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * y0 + (u3 - 2 * u2 + u) * h * tangent(i) + (3 * u2 - 2 * u3) * y1 + (u3 - u2) * h * tangent(i + 1);
+}
+
+/** The postures over the whole intro, in time order. */
+function timeline({ poses, hops, leap }: IntroConfig): [number, Pose][] {
+  const keys: [number, Pose][] = [[0, poses.sit]];
+  const add = (t: number, pose: Pose): void => {
+    if (t > keys[keys.length - 1]![0] + 0.01) keys.push([t, pose]);
+  };
+  hops.forEach((hop, i) => {
+    const air = hop.to - hop.from;
+    add(hop.from - 0.34, poses.sit);
+    add(hop.from - 0.11, poses.gather);
+    add(hop.from, poses.push);
+    add(hop.from + air * 0.3, poses.stretch);
+    add(hop.from + air * 0.74, poses.reach);
+    add(hop.to, poses.land);
+    const next = hops[i + 1];
+    if (next && next.from - hop.to < 0.25) add((hop.to + next.from) / 2, poses.gathered);
+    else {
+      add(hop.to + 0.1, poses.gathered);
+      add(hop.to + 0.32, poses.sit);
+    }
+  });
+  const air = leap.to - leap.from;
+  add(leap.from - 0.46, poses.sit);
+  add(leap.from - 0.14, poses.windup);
+  add(leap.from, poses.launch);
+  add(leap.from + air * 0.45, poses.soar);
+  add(leap.to, poses.strike);
+  return keys;
+}
+
+function poseAt(keys: [number, Pose][], t: number): Pose {
+  const part = (name: keyof Pose): number =>
+    curve(
+      keys.map(([at, pose]) => [at, pose[name]]),
+      t,
+    );
+  return { pitch: part('pitch'), chest: part('chest'), hips: part('hips'), front: part('front'), hind: part('hind'), tail: part('tail') };
+}
 
 /** Turns a model-space point by the mascot's heading. */
 export const turnY = ([x, y, z]: Vec3, yaw: number): Vec3 => [x * Math.cos(yaw) + z * Math.sin(yaw), y, z * Math.cos(yaw) - x * Math.sin(yaw)];
 
+const spin = (x: number, y: number, cx: number, cy: number, degrees: number): [number, number] => {
+  const c = Math.cos(degrees * RAD);
+  const s = Math.sin(degrees * RAD);
+  return [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c];
+};
+
+/** Where a resting point ends up in a posture: carried by its bone, its bone's parents and the body tilt. */
+function placed(cfg: IntroConfig, bones: readonly Bone[], pose: Pose, name: string, x: number, y: number): [number, number] {
+  const angle: Record<string, number> = { pecho: pose.chest, cadera: pose.hips, pata_L: pose.hind, pata_R: pose.hind, brazo_L: pose.front, brazo_R: pose.front };
+  let point: [number, number] = [x, y];
+  for (let bone = bones.find((b) => b.name === name || b.name === `${name}_L`); bone; bone = bones[bone.parent]) {
+    point = spin(point[0], point[1], bone.head[0]!, bone.head[1]!, angle[bone.name] ?? 0);
+  }
+  return spin(point[0], point[1], 0, cfg.middle, pose.pitch);
+}
+
+/** How far the body has to be raised for its lowest point to touch the floor. */
+const stand = (cfg: IntroConfig, bones: readonly Bone[], pose: Pose): number => -Math.min(...cfg.contacts.map((c) => placed(cfg, bones, pose, c.bone, c.x, c.y)[1]));
+
 function camera(cfg: IntroConfig, t: number, aspect: number): Frame['camera'] {
   const { keys, fov, portraitZoom } = cfg.camera;
-  let i = 0;
-  while (i < keys.length - 2 && t > keys[i + 1]!.t) i++;
-  const a = keys[i]!;
-  const b = keys[i + 1]!;
-  const k = smooth((t - a.t) / (b.t - a.t));
-  const theta = mix(a.theta, b.theta, k) * RAD;
-  const phi = mix(a.phi, b.phi, k) * RAD;
-  const target = mix3(a.at, b.at, k);
+  const along = (value: (k: (typeof keys)[number]) => number): number =>
+    curve(
+      keys.map((k) => [k.t, value(k)]),
+      t,
+    );
+  const theta = along((k) => k.theta) * RAD;
+  const phi = along((k) => k.phi) * RAD;
+  const target: Vec3 = [along((k) => k.at[0]!), along((k) => k.at[1]!), along((k) => k.at[2]!)];
   // the container stays whole while it matters; for the approach a narrow screen comes closer
-  const zoom = aspect < 1 ? mix(1, portraitZoom, smooth((t - keys[3]!.t) / 1)) : 1;
-  const distance = (Math.max((mix(a.fit[0]!, b.fit[0]!, k) * zoom) / aspect, mix(a.fit[1]!, b.fit[1]!, k)) / 2) / Math.tan((fov / 2) * RAD);
+  const zoom = aspect < 1 ? mix(1, portraitZoom, smooth(t - keys[3]!.t)) : 1;
+  const distance = Math.max((along((k) => k.fit[0]!) * zoom) / aspect, along((k) => k.fit[1]!)) / 2 / Math.tan((fov / 2) * RAD);
   return {
     target,
     position: [target[0] + Math.sin(theta) * Math.cos(phi) * distance, target[1] + Math.sin(phi) * distance, target[2] + Math.cos(theta) * Math.cos(phi) * distance],
   };
 }
 
-/**
- * The frame at second `t`. `eye` is the model-space place of the eye that faces the camera in the last
- * leap: it is what ends up against the lens.
- */
-export function frameAt(cfg: IntroConfig, t: number, aspect: number, eye: Vec3): Frame {
-  const { hops, leap, look } = cfg;
+export function frameAt(cfg: IntroConfig, t: number, aspect: number, bones: readonly Bone[]): Frame {
+  const { hops, leap, gravity } = cfg;
+  const keys = timeline(cfg);
+  const pose = poseAt(keys, t);
   const view = camera(cfg, Math.min(t, leap.from), aspect);
+  const yaw =
+    curve(
+      [
+        [hops[0]!.from - 0.06, 0],
+        [hops[0]!.to - 0.05, hops[0]!.yaw],
+        [leap.from - 0.3, hops[0]!.yaw],
+        [leap.from + 0.25, leap.yaw],
+      ],
+      t,
+    ) * RAD;
 
-  let position: Vec3 = [0, 0, 0];
-  let yaw = 0;
-  let air = -1; // 0..1 while off the ground
-  let crouch = 0;
+  // feet on the ground
+  let spot: [number, number] = [0, 0];
+  let position: Vec3 = [0, stand(cfg, bones, pose), 0];
+  let height = 0;
+  let air = false;
   for (const hop of hops) {
     const u = (t - hop.from) / (hop.to - hop.from);
-    crouch += pulse(t, hop.from - 0.22, 0.26) + 0.7 * pulse(t, hop.to - 0.05, 0.26);
     if (u <= 0) break;
-    const end: Vec3 = [hop.at[0]!, 0, hop.at[1]!];
     if (u < 1) {
-      air = u;
-      position = mix3(position, end, u);
-      position[1] = 4 * hop.height * u * (1 - u);
-      yaw = mix(yaw, hop.yaw * RAD, smooth(u * 1.15));
+      const rise = (gravity * (hop.to - hop.from) ** 2) / 8;
+      height = 4 * rise * u * (1 - u);
+      const low = stand(cfg, bones, poseAt(keys, hop.from));
+      const high = stand(cfg, bones, poseAt(keys, hop.to));
+      spot = [mix(spot[0], hop.at[0]!, u), mix(spot[1], hop.at[1]!, u)];
+      position[1] = mix(low, high, u) + height;
+      air = true;
       break;
     }
-    position = end;
-    yaw = hop.yaw * RAD;
+    spot = [hop.at[0]!, hop.at[1]!];
   }
+  position = [spot[0], position[1], spot[1]];
 
-  crouch += pulse(t, leap.from - 0.3, 0.36);
+  // the last leap goes into the lens: the eye on the camera's side is what hits it
   const out = clamp((t - leap.from) / (leap.to - leap.from));
   if (out > 0) {
-    air = out * 0.8;
-    // the lens: just ahead of the camera, so the eye is what hits it
-    const away = [view.target[0] - view.position[0], view.target[1] - view.position[1], view.target[2] - view.position[2]];
+    air = true;
+    const from = [spot[0], stand(cfg, bones, poseAt(keys, leap.from)), spot[1]];
+    const away = [0, 1, 2].map((i) => view.target[i]! - view.position[i]!);
     const length = Math.hypot(...away) || 1;
-    const offset = turnY(eye, yaw);
-    const hit: Vec3 = [0, 1, 2].map((i) => view.position[i]! + (away[i]! / length) * 0.12 - offset[i]!) as Vec3;
-    const k = out ** 1.8;
-    position = mix3(position, hit, k);
-    position[1] += 4 * leap.height * k * (1 - k);
+    const eyeBone = bones.find((b) => b.name === 'ojo_R')!;
+    const [ex, ey] = placed(cfg, bones, poseAt(keys, leap.to), 'ojo_R', eyeBone.head[0]!, eyeBone.head[1]!);
+    const offset = turnY([ex, ey, eyeBone.head[2]!], leap.yaw * RAD);
+    const hit = [0, 1, 2].map((i) => view.position[i]! + (away[i]! / length) * 0.14 - offset[i]!);
+    height = 4 * leap.height * out * (1 - out) + (hit[1]! - from[1]!) * out;
+    position = [mix(from[0]!, hit[0]!, out), mix(from[1]!, hit[1]!, out) + 4 * leap.height * out * (1 - out), mix(from[2]!, hit[2]!, out)];
   }
 
-  const flying = air < 0 ? 0 : Math.sin(Math.PI * air);
-  const sway = air < 0 ? 0 : Math.sin(2 * Math.PI * air);
-  const breathe = Math.sin(t * 2 * Math.PI * 1.4) * (air < 0 ? 1 : 0);
-  const glance = smooth((t - look.start) / 0.45) * (1 - smooth((t - look.end - 0.5) / 0.45));
-  const lag = air < 0 ? 0 : Math.sin(Math.PI * clamp(air - 0.18)); // the tail trails the body
-  const hind = air < 0 ? -6 * crouch : mix(42, -20, smooth(air)) * flying;
-  const front = air < 0 ? 8 * crouch : -30 * flying;
-
-  const bones: Frame['bones'] = {
-    pecho: [glance * look.yaw * 0.22 * RAD, (4 * crouch - 3 * sway) * RAD],
-    cabeza: [glance * look.yaw * RAD, (9 * crouch - 8 * flying + 1.2 * breathe) * RAD],
-    cadera: [0, (-5 * crouch + 7 * sway) * RAD],
-    cola_1: [0, (14 * lag - 8 * crouch + 2 * breathe) * RAD],
-    cola_2: [0, (10 * lag - 4 * crouch + 3 * Math.sin(t * 5) * (air < 0 ? 1 : 0)) * RAD],
-    cola_3: [0, (20 * lag - 10 * crouch) * RAD],
+  // the camera flinches as she comes and shakes at the blow
+  const flinch = smooth((t - leap.to + 0.16) / 0.16);
+  const jolt = t > leap.to - 0.04 ? Math.exp(-(t - leap.to) * 14) * Math.sin((t - leap.to) * 95) * 0.05 : 0;
+  const shaken: Frame['camera'] = {
+    target: [view.target[0] + jolt, view.target[1] - jolt * 0.6, view.target[2]],
+    position: [0, 1, 2].map((i) => view.position[i]! + (view.position[i]! - view.target[i]!) * 0.012 * flinch) as Vec3,
   };
-  for (const side of ['L', 'R']) {
-    bones[`pata_${side}`] = [0, hind * RAD];
-    bones[`brazo_${side}`] = [0, front * RAD];
-  }
+
+  const look = curve(cfg.look, t);
+  const sniff = cfg.sniffs.reduce((sum, [a, b]) => (t > a! && t < b! ? sum + Math.sin(((t - a!) / (b! - a!)) * Math.PI) * Math.sin((t - a!) * Math.PI * 14) : sum), 0);
+  const breathe = air ? 0 : Math.sin(t * Math.PI * 3);
+  // the tail swings behind the body, each joint a little later
+  const tail = (lag: number): number => poseAt(keys, t - lag).tail;
+  const level = -0.65 * (pose.pitch + pose.chest + pose.hips);
+  const turns: Record<string, [number, number]> = {
+    cadera: [0, pose.hips],
+    pecho: [look * 0.22, pose.chest + 0.6 * breathe],
+    cabeza: [look * 0.78, level + 2.6 * sniff],
+    cola_1: [0, tail(0.02) * 0.7 + 1.5 * breathe],
+    cola_2: [0, tail(0.07) * 0.8],
+    cola_3: [0, tail(0.12) * 1.1],
+  };
+  // the right paws a hair behind the left ones, never in perfect step
+  const other = poseAt(keys, t - 0.018);
+  turns['pata_L'] = [0, pose.hind];
+  turns['pata_R'] = [0, other.hind];
+  turns['brazo_L'] = [0, pose.front];
+  turns['brazo_R'] = [0, other.front];
 
   return {
     position,
     yaw,
-    pitch: -15 * sway * RAD,
-    stretch: [1 + 0.05 * crouch + 0.08 * flying, 1 - 0.13 * crouch + 0.004 * breathe, 1 + 0.05 * crouch],
-    bones,
-    camera: view,
-    flash: smooth((t - leap.flash) / (leap.to - leap.flash)),
+    pitch: pose.pitch * RAD,
+    height,
+    bones: Object.fromEntries(Object.entries(turns).map(([name, [y, z]]) => [name, [y * RAD, z * RAD]])),
+    camera: shaken,
+    flash: clamp((t - leap.flash) / (leap.to + 0.06 - leap.flash)),
     opacity: 1 - smooth((t - leap.fade) / (leap.end - leap.fade)),
   };
 }

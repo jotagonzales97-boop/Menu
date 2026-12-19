@@ -15,8 +15,7 @@ const FILL = 2;
 const DROP = 1.5;
 /** Width of the black rim around the body, same units. */
 const RIM = 14;
-/** Height the body tilts around, and the model units per logo drawing pixel. */
-const MIDDLE = 0.8;
+/** Model units per logo drawing pixel. */
 const DRAWING_PX = 1 / 500;
 
 function container(): THREE.Group {
@@ -65,8 +64,23 @@ function mascot(model: Model) {
     meshes.set(part.name, mesh);
     body.add(mesh);
   }
-  const eye = model.bones.find((b) => b.name === 'ojo_R')?.head ?? [0, 1.5, 0];
-  return { body, meshes, bones: new Map(bones.map((b) => [b.name, b])), eye: eye as Vec3 };
+  return { body, meshes, bones: new Map(bones.map((b) => [b.name, b])) };
+}
+
+/** A soft patch of light on the floor under her: it is what tells how high she is on a black screen. */
+function shadow(): THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> {
+  const side = 64;
+  const data = new Uint8Array(side * side * 4);
+  for (let i = 0; i < side * side; i++) {
+    const r = Math.hypot((i % side) / (side - 1) - 0.5, Math.floor(i / side) / (side - 1) - 0.5) * 2;
+    data.set([255, 255, 255, Math.round(255 * Math.max(0, 1 - r) ** 1.5)], i * 4);
+  }
+  const map = new THREE.DataTexture(data, side, side);
+  map.needsUpdate = true;
+  const material = new THREE.MeshBasicMaterial({ map, color: theme.color.brandMutedOnDark, transparent: true, depthWrite: false });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  mesh.rotation.x = -Math.PI / 2;
+  return mesh;
 }
 
 /**
@@ -102,8 +116,8 @@ const morph = () =>
   });
 
 export interface IntroStage {
-  /** Draws second `t` and tells how white the screen is and how much of the overlay is left. */
-  draw(t: number): { flash: number; opacity: number };
+  /** Draws second `t` and tells how far the white has spread, from where (0..1 of the screen), and how much of the overlay is left. */
+  draw(t: number): { flash: number; opacity: number; x: number; y: number };
   resize(width: number, height: number): void;
   dispose(): void;
 }
@@ -120,8 +134,10 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
   const figure = mascot(model);
   const tilt = new THREE.Group().add(figure.body);
   const root = new THREE.Group().add(tilt);
-  tilt.position.y = MIDDLE;
-  figure.body.position.y = -MIDDLE;
+  tilt.position.y = intro.middle;
+  figure.body.position.y = -intro.middle;
+  const floor = shadow();
+  back.add(floor);
   const front = new THREE.Scene().add(root);
 
   const targets = [new THREE.WebGLRenderTarget(1, 1, { samples: 4 }), new THREE.WebGLRenderTarget(1, 1), new THREE.WebGLRenderTarget(1, 1)];
@@ -169,14 +185,17 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
       for (const t of targets) t.setSize(size.x, size.y);
     },
     draw(t) {
-      const f = frameAt(intro, t, camera.aspect, figure.eye);
+      const f = frameAt(intro, t, camera.aspect, model.bones);
       root.position.set(...f.position);
       root.rotation.y = f.yaw;
       tilt.rotation.z = f.pitch;
-      root.scale.set(...f.stretch);
       for (const [name, [y, z]] of Object.entries(f.bones)) figure.bones.get(name)?.rotation.set(0, y, z, 'YZX');
       camera.position.set(...f.camera.position);
       camera.lookAt(...f.camera.target);
+      const lift = Math.min(1, Math.max(0, f.height / 1.6));
+      floor.position.set(f.position[0] - 0.1 * Math.cos(f.yaw), 0.004, f.position[2] + 0.1 * Math.sin(f.yaw));
+      floor.scale.setScalar(1.1 + 0.5 * lift);
+      floor.material.opacity = 0.42 * (1 - 0.75 * lift);
 
       // Seen from the side it is exactly the logo; turning, what only served the profile goes away.
       const toward: Vec3 = [camera.position.x - root.position.x, 0, camera.position.z - root.position.z];
@@ -201,14 +220,21 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
       const distance = Math.max(camera.position.distanceTo(tilt.getWorldPosition(local)), 0.5);
       const pixelsPerUnit = size.y / (2 * distance * Math.tan(THREE.MathUtils.degToRad(intro.camera.fov / 2)));
       tidy(profile ? 0 : pixelsPerUnit * DRAWING_PX);
-      return { flash: f.flash, opacity: f.opacity };
+      figure.bones.get('ojo_R')!.getWorldPosition(local).project(camera);
+      // kept on screen as she passes the lens; from the middle if the eye ends up behind it
+      const ahead = local.z < 1;
+      const on = (v: number) => THREE.MathUtils.clamp((v + 1) / 2, 0, 1);
+      return { flash: f.flash, opacity: f.opacity, x: ahead ? on(local.x) : 0.5, y: ahead ? on(-local.y) : 0.5 };
     },
     dispose() {
       for (const s of [back, front, screen]) {
         s.traverse((o) => {
           if (o instanceof THREE.Mesh) {
             o.geometry.dispose();
-            for (const m of [o.material].flat()) m.dispose();
+            for (const m of [o.material].flat()) {
+              (m as THREE.MeshBasicMaterial).map?.dispose();
+              m.dispose();
+            }
           }
         });
       }

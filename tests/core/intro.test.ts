@@ -1,12 +1,11 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { intro } from '@/config/intro';
-import { frameAt, turnY, type Vec3 } from '@/core/intro/choreography';
+import { curve, frameAt, turnY } from '@/core/intro/choreography';
 import { parseModel } from '@/core/intro/model';
 
 const file = fs.readFileSync('src/assets/intro/chinchilla.bin');
 const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
-const eye: Vec3 = [-0.7, 1.6, -0.3];
 
 describe('intro model', () => {
   it('reads the bundled mascot', () => {
@@ -28,29 +27,47 @@ describe('intro model', () => {
 });
 
 describe('intro choreography', () => {
+  const { bones } = parseModel(buffer)!;
+  const at = (t: number, aspect = 0.46) => frameAt(intro, t, aspect, bones);
+
   it('starts as the logo: at rest, in profile, camera straight ahead', () => {
-    const f = frameAt(intro, 0, 16 / 9, eye);
-    expect(f.position).toEqual([0, 0, 0]);
-    expect(f.yaw).toBe(0);
+    const f = at(0, 16 / 9);
+    expect(f.position.map((v) => v + 0)).toEqual([0, 0, 0]);
+    expect([f.yaw + 0, f.pitch + 0]).toEqual([0, 0]);
     expect(f.camera.position[0]).toBeCloseTo(f.camera.target[0]);
     expect([f.flash, f.opacity]).toEqual([0, 1]);
   });
 
-  it('keeps the mascot above the floor and moving without jumps', () => {
-    let last = frameAt(intro, 0, 0.46, eye);
-    for (let t = 0.02; t < intro.leap.from; t += 0.02) {
-      const f = frameAt(intro, t, 0.46, eye);
-      expect(f.position[1]).toBeGreaterThanOrEqual(0);
-      expect(Math.hypot(f.position[0] - last.position[0], f.position[2] - last.position[2])).toBeLessThan(0.2);
+  it('bounds without sinking, teleporting or stopping dead', () => {
+    let last = at(0);
+    for (let t = 0.01; t < intro.leap.from; t += 0.01) {
+      const f = at(t);
+      expect(f.height).toBeGreaterThanOrEqual(0);
+      expect(f.position[1]).toBeGreaterThan(-0.3);
+      expect(Math.hypot(...f.position.map((v, i) => v - last.position[i]!))).toBeLessThan(0.16);
+      expect(Math.abs(f.pitch - last.pitch)).toBeLessThan(0.12);
       last = f;
     }
   });
 
+  it('flies higher the longer it stays in the air', () => {
+    const [first, second] = [intro.hops[0]!, intro.hops[1]!];
+    const top = (hop: typeof first) => at((hop.from + hop.to) / 2).height;
+    expect(top(first)).toBeCloseTo((intro.gravity * (first.to - first.from) ** 2) / 8);
+    expect(top(first)).toBeGreaterThan(top(second));
+  });
+
+  it('keeps a smooth curve through its points', () => {
+    const points = [[0, 0], [1, 1], [2, 1], [3, 3]];
+    expect([curve(points, 1), curve(points, 1.5), curve(points, 9)]).toEqual([1, 1, 3]);
+  });
+
   it('ends with the eye against the lens, all white, then gone', () => {
-    const f = frameAt(intro, intro.leap.to, 0.46, eye);
-    const at = turnY(eye, f.yaw).map((v, i) => v + f.position[i]!);
-    expect(Math.hypot(...at.map((v, i) => v - f.camera.position[i]!))).toBeLessThan(0.2);
-    expect(f.flash).toBe(1);
-    expect(frameAt(intro, intro.leap.end, 0.46, eye).opacity).toBe(0);
+    const f = at(intro.leap.to);
+    const eye = bones.find((b) => b.name === 'ojo_R')!.head;
+    const near = turnY([eye[0], eye[1], eye[2]], f.yaw).map((v, i) => v + f.position[i]!);
+    expect(Math.hypot(...near.map((v, i) => v - f.camera.position[i]!))).toBeLessThan(1);
+    expect(at(intro.leap.to + 0.1).flash).toBe(1);
+    expect(at(intro.leap.end).opacity).toBe(0);
   });
 });

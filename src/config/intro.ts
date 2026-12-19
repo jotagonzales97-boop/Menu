@@ -73,24 +73,70 @@ export const intro = {
     /** time (s), orbit angle and elevation (degrees), point looked at, width and height that must fit. */
     keys: [
       { t: 0, theta: 0, phi: 0, at: [6.61, 1.1, -0.6], fit: [17.2, 4] },
-      { t: 1.3, theta: 5, phi: 3, at: [6.61, 1.1, -0.6], fit: [17, 4] },
-      { t: 2.9, theta: 22, phi: 20, at: [5.6, 0.8, 0], fit: [17.5, 6] },
-      { t: 4.3, theta: 27, phi: 21, at: [5, 0.6, 1.2], fit: [17, 7] },
-      { t: 5.45, theta: 25, phi: 16, at: [1.4, 0.9, 5], fit: [7.5, 4.6] },
+      { t: 1.2, theta: 5, phi: 3, at: [6.61, 1.1, -0.6], fit: [16.8, 4] },
+      { t: 2.3, theta: 21, phi: 19, at: [5.6, 0.8, 0], fit: [17.5, 6] },
+      { t: 3.4, theta: 27, phi: 21, at: [4.6, 0.6, 1.6], fit: [16, 7] },
+      { t: 4.3, theta: 26, phi: 17, at: [2.1, 0.8, 4.2], fit: [9, 5.4] },
+      { t: 4.95, theta: 25, phi: 14, at: [1.3, 0.9, 5], fit: [6.6, 4.3] },
     ],
   },
-  /** When the head turns to the viewer (seconds) and how far (degrees). */
-  look: { start: 0.9, end: 1.7, yaw: 38 },
+  /** World units per second squared: the flights are as high as their length of time allows. */
+  gravity: 62,
+  /** Height the body tilts around. */
+  middle: 0.8,
+  /** What can touch the floor: hind heel and toe, front paw and the root of the tail (model x, y). */
+  contacts: [
+    { bone: 'cadera', x: 0, y: 0 },
+    { bone: 'pata', x: -0.72, y: 0.03 },
+    { bone: 'brazo', x: -0.94, y: 0.63 },
+    { bone: 'cadera', x: 0.38, y: 0.03 },
+  ],
+  /** The postures of a bound, in degrees (see core/intro/choreography.ts for the signs). */
+  poses: {
+    sit: { pitch: 0, chest: 0, hips: 0, front: 0, hind: 0, tail: 0 },
+    gather: { pitch: 8, chest: 14, hips: -3, front: 14, hind: -6, tail: 9 },
+    push: { pitch: -24, chest: -8, hips: 4, front: -28, hind: 48, tail: -10 },
+    stretch: { pitch: -9, chest: -12, hips: 5, front: -38, hind: 55, tail: -22 },
+    reach: { pitch: 18, chest: -3, hips: 0, front: 8, hind: -20, tail: -10 },
+    land: { pitch: 26, chest: 8, hips: -4, front: 36, hind: -40, tail: 12 },
+    gathered: { pitch: 8, chest: 17, hips: -6, front: 14, hind: -14, tail: 18 },
+    windup: { pitch: 11, chest: 21, hips: -9, front: 22, hind: -16, tail: 24 },
+    launch: { pitch: -34, chest: -10, hips: 5, front: -26, hind: 58, tail: -12 },
+    soar: { pitch: -14, chest: -14, hips: 5, front: -52, hind: 56, tail: -28 },
+    strike: { pitch: 3, chest: -6, hips: 0, front: -62, hind: 24, tail: -6 },
+  },
+  /** The head: first to the viewer, then it leads the body round; it looks at the lens before the last leap. */
+  look: [
+    [0, 0],
+    [0.7, 0],
+    [1.05, 34],
+    [1.35, 34],
+    [1.62, 46],
+    [2.05, 0],
+    [3.42, 0],
+    [3.62, 26],
+    [3.84, 26],
+    [4.0, 0],
+    [4.5, 0],
+    [4.72, 30],
+    [4.95, 24],
+    [5.3, 0],
+  ],
+  sniffs: [
+    [1.08, 1.42],
+    [3.56, 3.92],
+  ],
   /**
-   * Jumps: leaves the ground at `from`, lands at `to`; ground point [x, z], height and body heading (degrees).
+   * Jumps: leaves the ground at `from`, lands at `to`; ground point [x, z] and body heading (degrees).
    * The heading keeps the logo's side towards the camera (three quarters): she is never seen head on.
+   * The first one hops out of the container and turns; two quick bounds, a stop to look, one more.
    */
   hops: [
-    { from: 2.2, to: 2.82, at: [0.1, 1.5], height: 1.05, yaw: 73 },
-    { from: 3.14, to: 3.66, at: [0.3, 2.9], height: 0.6, yaw: 73 },
-    { from: 3.94, to: 4.46, at: [0.5, 4.1], height: 0.6, yaw: 73 },
-    { from: 4.72, to: 5.22, at: [0.8, 5.3], height: 0.55, yaw: 73 },
+    { from: 1.65, to: 2.05, at: [0.1, 1.1], yaw: 73 },
+    { from: 2.52, to: 2.84, at: [0.35, 2.4], yaw: 73 },
+    { from: 2.98, to: 3.3, at: [0.55, 3.7], yaw: 73 },
+    { from: 4.04, to: 4.36, at: [0.75, 5], yaw: 73 },
   ],
-  /** The last leap goes into the lens: white on screen, then the page shows through. */
-  leap: { from: 5.62, to: 6.3, height: 0.5, flash: 6.08, fade: 6.45, end: 7.05 },
+  /** The last leap goes into the lens: white spreads from the eye, then the page shows through. */
+  leap: { from: 4.95, to: 5.45, height: 0.75, yaw: 62, flash: 5.29, fade: 5.8, end: 6.4 },
 };

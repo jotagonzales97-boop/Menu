@@ -6,6 +6,9 @@ import { parseModel } from '@/core/intro/model';
 import type { IntroStage } from './scene';
 import './intro.css';
 
+/** Side of the white square before it grows (intro.css). */
+const FLASH_PX = 48;
+
 /** Once per visit: coming back to the home page inside the site does not play it again. */
 let played = false;
 
@@ -45,7 +48,11 @@ export function Intro() {
           start ||= now;
           const t = (now - start) / 1000;
           const look = stage!.draw(t);
-          flash.current!.style.opacity = String(look.flash);
+          // the white is the square of her eye, growing until it covers the screen
+          const reach = (2.6 * Math.max(window.innerWidth, window.innerHeight)) / FLASH_PX;
+          const white = flash.current!.style;
+          white.opacity = String(Math.min(1, look.flash * 5));
+          white.transform = `translate(${look.x * window.innerWidth}px, ${look.y * window.innerHeight}px) scale(${1 + reach * look.flash ** 2})`;
           // under the white the black goes away, so the page comes through the white and not through black
           box.current!.classList.toggle('intro--white', look.flash >= 1);
           box.current!.style.opacity = String(look.opacity);
