@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
 import { Reel } from './Reel';
 import { Runner } from './Runner';
+import { Sleeper } from './Sleeper';
 import './home.css';
 
 type Photo = Exclude<keyof typeof assets.site, 'headlineFont'>;
@@ -86,7 +87,10 @@ function Inn() {
         <span class="hm-index" aria-hidden="true">
           {s.index}
         </span>
-        <img class="hm-inn__photo" src={assets.site.room} alt={s.photo} loading="lazy" />
+        <div class="hm-inn__scene">
+          <img class="hm-inn__photo" src={assets.site.room} alt={s.photo} loading="lazy" />
+          <Sleeper />
+        </div>
         <div>
           <p class="hm-kicker">{s.kicker}</p>
           <h2 class="hm-title">

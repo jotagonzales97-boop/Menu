@@ -12,8 +12,14 @@ const RAD = Math.PI / 180;
 /** Height the camera looks at: the floor then sits this share of the canvas below its middle. */
 const EYE_LINE = 1.05;
 
+/** What only sleep needs: the head hung further (degrees) and how open the eyes are (1 = as drawn). */
+export interface Face {
+  head: number;
+  lids: number;
+}
+
 export interface RunnerStage {
-  draw(state: Roam): void;
+  draw(state: Roam, face?: Face): void;
   resize(side: number): void;
   dispose(): void;
 }
@@ -46,7 +52,7 @@ export function createRunner(canvas: HTMLCanvasElement, model: Model): RunnerSta
       renderer.setSize(side, side, false);
       painter.resize();
     },
-    draw({ pose, yaw, elevation, stretch, bob, ears, limbs }) {
+    draw({ pose, yaw, elevation, stretch, bob, ears, limbs }, face = { head: 0, lids: 1 }) {
       for (const [name, share] of roam.run.spine) figure.bones.get(name)?.position.copy(rest.get(name)!).multiplyScalar(1 + (stretch - 1) * share);
       root.position.y = stand(roam, model.bones, pose) + bob;
       root.rotation.y = yaw * RAD;
@@ -55,7 +61,7 @@ export function createRunner(canvas: HTMLCanvasElement, model: Model): RunnerSta
       const turns: [string, number][] = [
         ['cadera', pose.hips],
         ['pecho', pose.chest],
-        ['cabeza', -0.65 * (pose.pitch + pose.chest + pose.hips)],
+        ['cabeza', -0.65 * (pose.pitch + pose.chest + pose.hips) + face.head],
         ['cola_1', pose.tail * 0.7],
         ['cola_2', pose.tail * 0.8],
         ['cola_3', pose.tail * 1.1],
@@ -68,6 +74,7 @@ export function createRunner(canvas: HTMLCanvasElement, model: Model): RunnerSta
       ];
       for (const [name, z] of turns) figure.bones.get(name)?.rotation.set(0, 0, z * RAD);
       for (const name of ['pata_L', 'pata_R', 'brazo_L', 'brazo_R']) figure.bones.get(name)?.scale.set(limbs, 1 + (limbs - 1) * roam.run.girth, 1);
+      for (const name of ['ojo_L', 'ojo_R']) figure.bones.get(name)?.scale.set(1, face.lids, 1);
       camera.position.set(0, EYE_LINE + Math.sin(elevation * RAD) * distance, Math.cos(elevation * RAD) * distance);
       camera.lookAt(0, EYE_LINE, 0);
       // a bare paw would read as a hole in the drawing: the near arm keeps its lines

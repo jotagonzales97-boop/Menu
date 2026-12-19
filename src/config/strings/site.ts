@@ -52,6 +52,7 @@ export const site = {
     primary: 'Ver Habitaciones →',
     secondary: 'WhatsApp directo',
     photo: 'Sala del hostal',
+    snore: 'z',
   },
   sights: {
     index: '02',

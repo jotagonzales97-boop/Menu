@@ -116,7 +116,85 @@
 
 .hm .hm-inn__photo {
   aspect-ratio: 192 / 137;
+}
+
+.hm-inn__scene {
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius-lg);
+}
+
+/* the mascot asleep on the photo: only her lines, with a little light around them so they read */
+.hm-sleeper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.hm-sleeper canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 80%;
+  filter: drop-shadow(0 0 2px var(--color-brand-white)) drop-shadow(0 0 5px var(--color-brand-white)) drop-shadow(0 0 12px var(--color-brand-white));
+}
+
+.hm-sleeper.is-asleep canvas {
+  animation: hm-breathe 3.6s ease-in-out infinite;
+}
+
+.hm-sleeper span {
+  position: absolute;
+  left: 26%;
+  top: 26%;
+  color: var(--color-brand-black);
+  font-family: var(--font-headline);
+  font-size: 30px;
+  line-height: 1;
+  text-shadow:
+    0 0 4px var(--color-brand-white),
+    0 0 10px var(--color-brand-white);
+  opacity: 0;
+}
+
+.hm-sleeper.is-asleep span {
+  animation: hm-zzz 3.6s linear infinite;
+}
+
+.hm-sleeper.is-asleep span:nth-of-type(2) {
+  animation-delay: 1.2s;
+}
+
+.hm-sleeper.is-asleep span:nth-of-type(3) {
+  animation-delay: 2.4s;
+}
+
+@keyframes hm-breathe {
+  50% {
+    transform: scale(1.015, 1.035);
+  }
+}
+
+@keyframes hm-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-44px, -76px) scale(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-sleeper.is-asleep canvas {
+    animation: none;
+  }
 }
 
 .hm-inn__actions {
