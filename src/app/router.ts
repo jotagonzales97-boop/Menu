@@ -12,6 +12,29 @@ export function navigate(to: string): void {
   pathname.value = to;
 }
 
+/** Brings the #anchor of the address into view once its page has drawn it; without one, the top. */
+function reveal(hash: string, tries = 60): void {
+  if (!hash) return scrollTo(0, 0);
+  const el = document.getElementById(hash.slice(1));
+  if (el) el.scrollIntoView();
+  else if (tries > 0) requestAnimationFrame(() => reveal(hash, tries - 1));
+}
+
+/**
+ * Links between the brand pages change the page without loading the site again (the intro plays on entering,
+ * not on every move inside). The menu keeps loading from scratch, as it always has.
+ */
+addEventListener('click', (e) => {
+  const a = (e.target as Element).closest?.('a[href]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute('target')) return;
+  const url = new URL(a.getAttribute('href')!, location.href);
+  if (url.origin !== location.origin || url.pathname.startsWith('/menu') || pathname.value.startsWith('/menu')) return;
+  e.preventDefault();
+  if (url.pathname + url.hash !== location.pathname + location.hash) history.pushState(null, '', url.pathname + url.hash);
+  pathname.value = url.pathname;
+  reveal(url.hash);
+});
+
 addEventListener('popstate', () => {
   pathname.value = location.pathname;
 });

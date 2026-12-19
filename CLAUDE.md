@@ -59,3 +59,7 @@ src/content/  business data (menu.json). Spanish allowed here.
 - Ordering area: `appConfig.orderArea.zones` (circles for the cafe and the school). Empty = open from anywhere. Outside the area, or without location, the menu is browse-only; the position is read again when paying (`shared/place.ts`, `core/geo.ts`).
 - Order brakes (client side only, there is no server): `appConfig.orderLimits` (`core/menu/guard.ts`): items per order, note length, cooldown between orders, orders per hour.
 - Payment QR: `src/assets/payment/qr.webp` is a SAMPLE picture; replace it with the cafe's real QR.
+
+## Brand pages
+
+- `modules/home` and `modules/lodging` (`/lodging`) share the header, footer and base styles in `shared/brand/`. Rooms and rates: `config/lodging.ts`; price math: `core/lodging/quote.ts`. Booking is a WhatsApp link (no server). Links between brand pages do not reload (`app/router.ts`).

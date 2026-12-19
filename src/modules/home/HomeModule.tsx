@@ -1,48 +1,10 @@
-import { useEffect } from 'preact/hooks';
 import { assets } from '@/config/assets';
 import { site as T } from '@/config/strings/site';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-400-italic.css';
-import '@fontsource/inter/latin-500.css';
-import '@fontsource/inter/latin-700.css';
+import { Footer, Header, Mark, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Intro } from './intro/Intro';
 import './home.css';
 
-/** The headline font comes from the asset list, so it is registered here and not with a path in the CSS. */
-const headline = new FontFace('MGS Headline', `url(${assets.site.headlineFont})`, { display: 'swap' });
-document.fonts.add(headline);
-void headline.load().catch(() => undefined);
-
 type Photo = Exclude<keyof typeof assets.site, 'headlineFont'>;
-
-/** A logo mark is a transparent picture used as a mask, so each place can paint it with a brand colour. */
-const Mark = ({ src, cls }: { src: string; cls: string }) => <span class={`hm-mark ${cls}`} style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} role="img" aria-label={T.brand} />;
-
-const Title = ({ a, b }: { a: string; b: string }) => (
-  <>
-    {a} <em>{b}</em>
-  </>
-);
-
-function Header() {
-  const links = (items: readonly { label: string; href: string }[]) =>
-    items.map((l) => (
-      <a key={l.label} href={l.href}>
-        {l.label}
-      </a>
-    ));
-  return (
-    <header class="hm-header">
-      <nav class="hm-nav" aria-label={T.nav.label}>
-        <div class="hm-nav__side">{links(T.nav.left)}</div>
-        <a class="hm-nav__logo" href="/">
-          <Mark src={assets.site.logo} cls="hm-mark--logo" />
-        </a>
-        <div class="hm-nav__side hm-nav__side--right">{links(T.nav.right)}</div>
-      </nav>
-    </header>
-  );
-}
 
 function Hero() {
   const h = T.hero;
@@ -56,7 +18,7 @@ function Hero() {
         </h1>
         <p class="hm-hero__lead">{h.lead}</p>
         <div class="hm-actions">
-          <a class="hm-btn hm-btn--brand" href="#hospedaje">
+          <a class="hm-btn hm-btn--brand" href="/lodging">
             {h.primary}
           </a>
           <a class="hm-btn hm-btn--ghost" href="#atracciones">
@@ -125,7 +87,7 @@ function Inn() {
             ))}
           </ul>
           <div class="hm-actions">
-            <a class="hm-btn hm-btn--brand" href="#contacto">
+            <a class="hm-btn hm-btn--brand" href="/lodging">
               {s.primary}
             </a>
             <a class="hm-btn hm-btn--black" href="#contacto">
@@ -264,50 +226,12 @@ function More() {
   );
 }
 
-function Footer() {
-  const f = T.footer;
-  return (
-    <footer class="hm-footer" id="contacto">
-      <div class="hm-wrap hm-footer__cols">
-        <div>
-          <Mark src={assets.site.logo} cls="hm-mark--footer" />
-          <p>{f.about}</p>
-        </div>
-        <div>
-          <h4>{f.explore}</h4>
-          {f.links.map((l) => (
-            <a key={l.label} href={l.href}>
-              {l.label}
-            </a>
-          ))}
-        </div>
-        <div>
-          <h4>{f.find}</h4>
-          {f.places.map((p) => (
-            <address key={p.name}>
-              <strong>{p.name}</strong>
-              <span>{p.address}</span>
-            </address>
-          ))}
-        </div>
-      </div>
-      <p class="hm-footer__rights">{f.rights}</p>
-    </footer>
-  );
-}
-
 /**
  * Home page of the brand: the current site rebuilt (header, hero, lodging, sights, reviews, school and coffee shop,
  * footer) with the colours and type of the brand manual. the coffee link leads to the menu.
  */
 export function HomeModule() {
-  useEffect(() => {
-    const before = document.title;
-    document.title = T.title;
-    return () => {
-      document.title = before;
-    };
-  }, []);
+  usePageTitle(T.title);
 
   return (
     <div class="hm">

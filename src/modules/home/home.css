@@ -1,113 +1,4 @@
-/* Home page of the brand. Only tokens here; values live in src/config/theme. */
-.hm {
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-  font-family: var(--font-text);
-  line-height: 1.6;
-  overflow-x: clip;
-}
-
-.hm h1,
-.hm h2,
-.hm h3,
-.hm h4,
-.hm p,
-.hm figure,
-.hm ul,
-.hm dl,
-.hm dd,
-.hm blockquote {
-  margin: 0;
-  padding: 0;
-}
-
-.hm ul {
-  list-style: none;
-}
-
-.hm a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.hm em {
-  font-style: normal;
-  color: var(--color-brand);
-}
-
-.hm img {
-  display: block;
-  width: 100%;
-  object-fit: cover;
-}
-
-.hm .hm-wrap {
-  position: relative;
-  width: min(1200px, 100% - 40px);
-  margin-inline: auto;
-}
-
-.hm-mark {
-  display: block;
-  background: var(--color-brand-white);
-  mask: no-repeat center / contain;
-  -webkit-mask: no-repeat center / contain;
-}
-
-.hm-mark--logo {
-  width: clamp(180px, 20vw, 250px);
-  aspect-ratio: 760 / 147;
-}
-
-.hm-header .hm-mark {
-  background: var(--color-brand-black);
-}
-
-.hm-mark--footer {
-  width: 220px;
-  aspect-ratio: 760 / 147;
-  background: var(--color-brand);
-}
-
-.hm-mark--badge {
-  background: var(--color-brand);
-  width: 34px;
-  aspect-ratio: 260 / 228;
-}
-
-/* ---- header over the hero ---- */
-.hm-header {
-  position: absolute;
-  z-index: 3;
-  inset: 0 0 auto;
-}
-
-.hm-nav {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--space-md);
-  width: min(1200px, 100% - 40px);
-  margin-inline: auto;
-  padding-block: var(--space-md);
-  color: var(--color-brand-text);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.hm-nav__side {
-  display: flex;
-  gap: var(--space-lg);
-}
-
-.hm-nav__side--right {
-  justify-content: flex-end;
-}
-
-.hm .hm-nav__side a:hover {
-  color: var(--color-brand);
-}
-
+/* Home page of the brand, on top of shared/brand/brand.css. Only tokens here. */
 /* ---- hero: white, so the intro's last flash opens straight onto it ---- */
 .hm-hero {
   position: relative;
@@ -142,33 +33,6 @@
   font-size: 17px;
 }
 
-.hm-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-}
-
-.hm-btn {
-  display: inline-block;
-  padding: 13px 28px;
-  border: 1px solid transparent;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.hm .hm-btn--brand {
-  background: var(--color-brand);
-  color: var(--color-brand-white);
-}
-
-.hm .hm-btn--brand:hover {
-  background: var(--color-brand-deep);
-}
-
-.hm-btn--ghost {
-  border-color: var(--color-brand-muted-on-dark);
-}
-
 .hm-hero .hm-btn--ghost {
   border-color: var(--color-brand-black);
 }
@@ -176,11 +40,6 @@
 .hm-hero .hm-facts dd,
 .hm-hero .hm-badge small {
   color: var(--color-brand-muted);
-}
-
-.hm .hm-btn--black {
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
 }
 
 .hm .hm-facts {
@@ -267,79 +126,6 @@
 
 .hm-numbers div + div {
   border-left: 1px solid var(--color-brand-hairline);
-}
-
-/* ---- sections ---- */
-.hm-section {
-  position: relative;
-  padding-block: 96px;
-}
-
-.hm-section--light {
-  background: var(--color-brand-paper);
-  color: var(--color-brand-text);
-}
-
-.hm-index {
-  position: absolute;
-  top: -72px;
-  left: 0;
-  color: var(--color-brand-ghost);
-  font-family: var(--font-headline);
-  font-size: 96px;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.hm-section--light .hm-index {
-  color: var(--color-brand-watermark);
-}
-
-.hm .hm-kicker {
-  margin-bottom: var(--space-sm);
-  color: var(--color-brand);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
-
-.hm .hm-kicker--muted {
-  color: var(--color-brand-muted);
-}
-
-.hm .hm-title {
-  margin-bottom: var(--space-md);
-  font-family: var(--font-headline);
-  font-size: clamp(38px, 5vw, 56px);
-  font-weight: 400;
-  line-height: 1.15;
-}
-
-.hm .hm-title--stack em {
-  display: block;
-}
-
-.hm .hm-text {
-  color: var(--color-brand-muted);
-  font-size: 15px;
-}
-
-.hm .hm-section--dark .hm-text {
-  color: var(--color-brand-muted-on-dark);
-}
-
-.hm-center {
-  text-align: center;
-}
-
-.hm header.hm-center {
-  max-width: 640px;
-  margin: 0 auto var(--space-xl);
-}
-
-.hm p.hm-center {
-  margin-top: var(--space-xl);
 }
 
 /* ---- lodging ---- */
@@ -572,90 +358,8 @@
   filter: brightness(0.62);
 }
 
-.hm-footer {
-  padding-block: 64px var(--space-lg);
-  color: var(--color-brand-muted-on-dark);
-  font-size: 14px;
-}
-
-.hm .hm-footer__cols {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr;
-  gap: var(--space-xl);
-}
-
-.hm .hm-footer__cols p {
-  max-width: 300px;
-  margin-top: var(--space-md);
-}
-
-.hm .hm-footer h4 {
-  margin-bottom: var(--space-md);
-  color: var(--color-brand-white);
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.hm-footer a {
-  display: block;
-  padding-block: 4px;
-}
-
-.hm .hm-footer a:hover {
-  color: var(--color-brand-blush);
-}
-
-.hm-footer address {
-  margin-bottom: var(--space-md);
-  font-style: normal;
-}
-
-.hm-footer address strong,
-.hm-footer address span {
-  display: block;
-}
-
-.hm-footer address strong {
-  color: var(--color-brand-blush);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.hm-footer address span {
-  color: var(--color-brand-white);
-}
-
-.hm .hm-footer__rights {
-  width: min(1200px, 100% - 40px);
-  margin: var(--space-xl) auto 0;
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-brand-hairline);
-  font-size: 12px;
-  text-align: center;
-}
-
 /* ---- phones and tablets ---- */
 @media (max-width: 860px) {
-  .hm-nav {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: var(--space-sm);
-    font-size: 13px;
-  }
-
-  .hm-nav__logo {
-    order: -1;
-  }
-
-  .hm-nav__side,
-  .hm-nav__side--right {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-xs) var(--space-md);
-  }
-
   .hm-hero {
     min-height: 100vh;
     padding-block: 150px 100px;
@@ -664,8 +368,7 @@
   .hm .hm-inn,
   .hm .hm-split,
   .hm-grid--3,
-  .hm-grid--2,
-  .hm .hm-footer__cols {
+  .hm-grid--2 {
     grid-template-columns: 1fr;
   }
 
@@ -676,10 +379,6 @@
 
   .hm-numbers div:nth-child(3) {
     border-left: 0;
-  }
-
-  .hm-section {
-    padding-block: 80px;
   }
 
   .hm .hm-facts--small {

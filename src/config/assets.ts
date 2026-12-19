@@ -21,6 +21,16 @@ import brandLogo from '../assets/brand/logo.webp';
 import brandBackdrop from '../assets/brand/backdrop.webp';
 import brandBeans from '../assets/brand/beans.webp';
 import brandMarble from '../assets/brand/marble.webp';
+import lodgingHero from '../assets/lodging/hero.webp';
+import lodgingSign from '../assets/lodging/sign.webp';
+import lodgingPrivate from '../assets/lodging/private.webp';
+import lodgingSharedbath from '../assets/lodging/sharedbath.webp';
+import lodgingFamily from '../assets/lodging/family.webp';
+import lodgingDorm from '../assets/lodging/dorm.webp';
+import lodgingRoof from '../assets/lodging/roof.webp';
+import lodgingHall from '../assets/lodging/hall.webp';
+import lodgingLiving from '../assets/lodging/living.webp';
+import lodgingTerrace from '../assets/lodging/terrace.webp';
 import siteRoom from '../assets/site/room.webp';
 import sitePlaza from '../assets/site/plaza.webp';
 import siteDinosaurs from '../assets/site/dinosaurs.webp';
@@ -77,6 +87,8 @@ export const assets = {
   intro: { mascot: introMascot as string },
   /** Home page: photos cut from the current site, logo marks and headline font from the brand manual. */
   site: { room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, street: siteStreet, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
+  /** Lodging page: photos cut from the capture of the current site (small: swap in the originals). */
+  lodging: { hero: lodgingHero, sign: lodgingSign, private: lodgingPrivate, sharedbath: lodgingSharedbath, family: lodgingFamily, dorm: lodgingDorm, roof: lodgingRoof, hall: lodgingHall, living: lodgingLiving, terrace: lodgingTerrace, room: siteRoom, cafe: siteCafe, school: siteSchool },
 } as const;
 
 /** Picture for a menu product: a bundled photo key, a full URL, or the placeholder when empty. */

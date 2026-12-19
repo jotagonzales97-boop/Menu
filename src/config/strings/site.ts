@@ -9,12 +9,12 @@ export const site = {
   nav: {
     label: 'Principal',
     left: [
-      { label: 'Clases de Español', href: '#experiencias' },
+      { label: 'Clases de Español', href: '/#experiencias' },
       { label: 'Café', href: '/menu' },
-      { label: 'Guía de la Ciudad', href: '#atracciones' },
+      { label: 'Guía de la Ciudad', href: '/#atracciones' },
     ],
     right: [
-      { label: 'Hospedaje', href: '#hospedaje' },
+      { label: 'Hospedaje', href: '/lodging' },
       { label: 'Contacto', href: '#contacto' },
     ],
   },
@@ -101,10 +101,10 @@ export const site = {
     about: 'Tu guía local en Sucre — conectamos viajeros con la ciudad más histórica de Bolivia a través del idioma, la gastronomía y experiencias auténticas.',
     explore: 'Explorar',
     links: [
-      { label: 'Guía de la Ciudad', href: '#atracciones' },
+      { label: 'Guía de la Ciudad', href: '/#atracciones' },
       { label: 'Café y Menú', href: '/menu' },
-      { label: 'Hospedaje', href: '#hospedaje' },
-      { label: 'Clases de Español', href: '#experiencias' },
+      { label: 'Hospedaje', href: '/lodging' },
+      { label: 'Clases de Español', href: '/#experiencias' },
       { label: 'Contacto', href: '#contacto' },
     ],
     find: 'Encuéntranos',

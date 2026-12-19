@@ -7,5 +7,6 @@ import type { ModuleDef } from './types';
  */
 export const modules: ModuleDef[] = [
   { id: 'home', path: '/home', load: () => import('@/modules/home') },
+  { id: 'lodging', path: '/lodging', load: () => import('@/modules/lodging') },
   { id: 'menu', path: '/menu', load: () => import('@/modules/menu') },
 ];

@@ -64,6 +64,11 @@ export const theme = {
     brandShade: 'rgba(0, 0, 0, 0.72)',
     brandWatermark: 'rgba(214, 26, 22, 0.08)',
     brandGhost: 'rgba(255, 220, 220, 0.2)',
+    /** Lodging page: the cards that lead to the coffee shop (green) and the school (wine). */
+    brandCafe: '#10240F',
+    brandCafeInk: '#5FB878',
+    brandSchool: '#2A0F18',
+    brandSchoolInk: '#FF4F70',
   },
   font: {
     body: "'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
