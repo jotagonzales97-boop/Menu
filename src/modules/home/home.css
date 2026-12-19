@@ -404,23 +404,17 @@
   min-height: 170px;
 }
 
-/* what Relief.tsx reads: size, font, colour of the letters and colour of their shadow */
-.hm-relief {
-  font-family: var(--font-headline);
+.hm-proof__slab .hm-relief {
   font-size: clamp(64px, 9vw, 116px);
-  color: var(--color-brand);
-  outline-color: var(--color-brand-shade);
-  /* what is left of a star not fully earned */
-  border-top-color: var(--color-brand-muted-on-dark);
 }
 
-.hm-relief--unit {
+.hm-proof__slab .hm-relief--unit {
   margin-top: -0.55em;
   font-size: clamp(34px, 4vw, 52px);
   text-transform: uppercase;
 }
 
-.hm-relief--stars {
+.hm-proof__slab .hm-relief--stars {
   margin-top: -0.45em;
   font-size: clamp(80px, 8vw, 104px);
 }
@@ -431,14 +425,6 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.hm-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 /* ---- phones and tablets ---- */
@@ -464,15 +450,15 @@
     margin-block: -28px;
   }
 
-  .hm-relief {
+  .hm-proof__slab .hm-relief {
     font-size: 72px;
   }
 
-  .hm-relief--unit {
+  .hm-proof__slab .hm-relief--unit {
     font-size: 34px;
   }
 
-  .hm-relief--stars {
+  .hm-proof__slab .hm-relief--stars {
     font-size: 72px;
   }
 

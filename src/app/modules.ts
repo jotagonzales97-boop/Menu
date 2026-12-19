@@ -6,6 +6,7 @@ import type { ModuleDef } from './types';
  * The architecture test fails if a folder under src/modules is not listed.
  */
 export const modules: ModuleDef[] = [
+  { id: 'guide', path: '/guide', load: () => import('@/modules/guide') },
   { id: 'home', path: '/home', load: () => import('@/modules/home') },
   { id: 'lodging', path: '/lodging', load: () => import('@/modules/lodging') },
   { id: 'menu', path: '/menu', load: () => import('@/modules/menu') },

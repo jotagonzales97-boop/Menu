@@ -220,6 +220,24 @@
     0 16px 28px var(--color-brand-shade);
 }
 
+/* ---- words in relief: what Relief.tsx reads (font, colour of the letters and of their shadow) ---- */
+.hm-relief {
+  font-family: var(--font-headline);
+  color: var(--color-brand);
+  outline-color: var(--color-brand-shade);
+  /* what is left of a star not fully earned */
+  border-top-color: var(--color-brand-muted-on-dark);
+}
+
+/* read aloud, not seen */
+.hm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* ---- sections ---- */
 .hm-section {
   position: relative;

@@ -1,0 +1,648 @@
+/* City guide, on top of shared/brand/brand.css. Only tokens here; values live in src/config/theme. */
+.gd .hm-header .hm-nav {
+  color: var(--color-brand-white);
+}
+
+.gd .hm-header .hm-mark {
+  background: var(--color-brand-white);
+}
+
+.gd .hm-nav a[aria-current='page'] {
+  border-bottom: 2px solid var(--color-brand);
+}
+
+.gd h3,
+.gd small {
+  display: block;
+  margin: 0;
+}
+
+.gd .hm-section {
+  scroll-margin-top: 0;
+}
+
+.gd .hm-btn {
+  font-family: inherit;
+}
+
+/* ---- welcome ---- */
+.gd-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: max(560px, 92svh);
+  padding-block: 150px 80px;
+}
+
+.gd .gd-hero > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.gd-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 10%, var(--color-brand-shade));
+}
+
+.gd-hero > div {
+  z-index: 1;
+}
+
+.gd .gd-hero h1 {
+  max-width: 760px;
+  font-family: var(--font-headline);
+  font-size: clamp(40px, 6vw, 76px);
+  font-weight: 400;
+  line-height: 1.12;
+}
+
+.gd .gd-hero h1 em {
+  display: block;
+}
+
+.gd .gd-hero__lead {
+  max-width: 480px;
+  margin-block: var(--space-md) var(--space-lg);
+}
+
+/* ---- the letter ---- */
+.gd-letter {
+  background: var(--color-brand-blush);
+  color: var(--color-brand-text);
+  text-align: center;
+}
+
+.gd .gd-letter > div {
+  max-width: 660px;
+}
+
+.gd .gd-letter__text {
+  text-align: left;
+  font-size: 16px;
+  line-height: 2;
+}
+
+.gd .gd-letter__sign {
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-brand-hairline);
+  text-align: right;
+}
+
+.gd-letter__sign strong {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.gd-letter__sign small {
+  color: var(--color-brand-muted);
+}
+
+/* ---- photos with words on them ---- */
+.gd-chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.gd .gd-shot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  color: var(--color-brand-white);
+}
+
+.gd .gd-shot img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  transition: transform 0.4s var(--motion-ease);
+}
+
+.gd .gd-shot:hover img {
+  transform: scale(1.04);
+}
+
+.gd-shot::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, var(--color-brand-shade));
+}
+
+.gd .gd-shot__words {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  padding: var(--space-lg);
+}
+
+.gd-shot__words strong,
+.gd-shot__words > span {
+  display: block;
+}
+
+.gd .gd-shot__words strong,
+.gd .gd-shot__words h3 {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.gd .gd-shot__words p,
+.gd .gd-shot__words > span {
+  font-size: 13px;
+}
+
+.gd-pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-shade);
+  color: var(--color-brand-white);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gd-shot > .gd-pill {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+}
+
+/* ---- about the city ---- */
+.gd .gd-about,
+.gd .gd-head,
+.gd .gd-food,
+.gd .gd-blog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+}
+
+.gd .gd-about {
+  align-items: center;
+}
+
+.gd .gd-about .hm-text {
+  margin-bottom: var(--space-md);
+}
+
+.gd-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.gd-tags li {
+  padding: 6px 14px;
+  background: var(--color-brand-card);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gd-about__photo {
+  position: relative;
+}
+
+.gd .gd-about__photo img {
+  aspect-ratio: 9 / 8;
+}
+
+.gd-about__photo figcaption {
+  position: absolute;
+  left: -16px;
+  bottom: -20px;
+  max-width: 260px;
+  padding: 14px 20px;
+  background: var(--color-brand);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.gd-about__photo small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- numbers ---- */
+.gd-numbers {
+  padding-block: 64px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  text-align: center;
+}
+
+.gd .gd-numbers__city {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.gd-numbers__city dt {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* room held before the letters are drawn, so that a jump further down lands right */
+  height: clamp(84px, 12vw, 144px);
+}
+
+.gd-numbers__city .hm-relief {
+  font-size: clamp(56px, 8vw, 96px);
+}
+
+.gd .gd-numbers dd {
+  color: var(--color-brand-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gd .gd-numbers__house {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-brand-hairline);
+  color: var(--color-brand-muted);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.gd .gd-numbers__ours {
+  display: flex;
+  justify-content: center;
+  gap: clamp(20px, 8vw, 110px);
+  margin-top: var(--space-md);
+}
+
+.gd-numbers__ours dt {
+  font-size: 44px;
+  line-height: 1.2;
+}
+
+.gd .gd-numbers .gd-numbers__stars {
+  color: var(--color-brand);
+  letter-spacing: 2px;
+}
+
+/* ---- section heads, filters and rows ---- */
+.gd .gd-head {
+  align-items: end;
+  margin-bottom: var(--space-lg);
+}
+
+.gd .gd-filters {
+  margin-bottom: var(--space-lg);
+}
+
+.gd-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.gd-row__track {
+  display: flex;
+  flex: 1;
+  gap: var(--space-lg);
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-block: var(--space-sm) var(--space-md);
+}
+
+.gd-row__track > * {
+  flex: 0 0 calc((100% - 2 * var(--space-lg)) / 3);
+  scroll-snap-align: start;
+}
+
+.gd .gd-shot--tall {
+  aspect-ratio: 3 / 4;
+}
+
+.gd .gd-row__arrow {
+  flex: none;
+  padding: 0;
+  font-size: 22px;
+}
+
+.gd-trip {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-brand-white);
+  border: 1px solid var(--color-brand-hairline);
+}
+
+.gd-trip__photo {
+  position: relative;
+}
+
+.gd .gd-trip__photo img {
+  aspect-ratio: 77 / 50;
+}
+
+.gd-trip__photo > span {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.gd-trip__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+}
+
+.gd-trip__body small {
+  color: var(--color-brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gd .gd-trip__body p {
+  flex: 1;
+  color: var(--color-brand-muted);
+  font-size: 14px;
+}
+
+.gd .gd-trip__body .hm-btn {
+  max-width: 100%;
+  font-size: 12px;
+}
+
+/* ---- food ---- */
+.gd .gd-food {
+  align-items: start;
+}
+
+.gd-food__cafe {
+  position: sticky;
+  top: 20px;
+  background: var(--color-brand-card);
+}
+
+.gd .gd-food__cafe img {
+  aspect-ratio: 107 / 108;
+}
+
+.gd-food__cafe figcaption {
+  padding: var(--space-lg);
+  font-size: 13px;
+}
+
+.gd-food__cafe strong,
+.gd-food__cafe span {
+  display: block;
+}
+
+.gd-food__cafe .hm-btn {
+  margin-top: var(--space-md);
+}
+
+.gd-dish {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--color-brand-hairline);
+}
+
+.gd-dish span {
+  padding: 3px 10px;
+  background: var(--color-brand-card);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gd .gd-dish p {
+  grid-column: 1 / -1;
+  color: var(--color-brand-muted-on-dark);
+  font-size: 14px;
+}
+
+.gd .gd-dish--red h3 {
+  color: var(--color-brand);
+}
+
+.gd-dish--red span {
+  background: var(--color-brand);
+}
+
+.gd-dish--red span,
+.gd-dish--gold span,
+.gd-dish--green span {
+  color: var(--color-brand-white);
+}
+
+.gd .gd-dish--gold h3 {
+  color: var(--color-brand-gold);
+}
+
+.gd .gd-dish--gold span {
+  background: var(--color-brand-gold);
+  color: var(--color-brand-black);
+}
+
+.gd .gd-dish--green h3 {
+  color: var(--color-brand-cafe-ink);
+}
+
+.gd .gd-dish--green span {
+  background: var(--color-brand-cafe);
+  color: var(--color-brand-cafe-ink);
+}
+
+.gd-ingredient {
+  margin-top: var(--space-lg);
+  padding: var(--space-lg);
+  border-left: 3px solid var(--color-brand);
+  background: var(--color-brand-card);
+  font-size: 14px;
+}
+
+.gd-ingredient small {
+  color: var(--color-brand);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---- blog ---- */
+.gd .gd-blog {
+  align-items: start;
+}
+
+.gd .gd-blog__main img {
+  aspect-ratio: 119 / 88;
+  margin-bottom: var(--space-md);
+}
+
+.gd-blog small {
+  color: var(--color-brand);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gd .gd-blog__main h3 {
+  margin-block: var(--space-sm);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
+}
+
+.gd .gd-blog__main p,
+.gd .gd-post p {
+  color: var(--color-brand-muted);
+  font-size: 14px;
+}
+
+.gd-post {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--color-brand-hairline);
+}
+
+.gd-post:first-child {
+  padding-top: 0;
+}
+
+.gd .gd-post img {
+  aspect-ratio: 1;
+}
+
+.gd .gd-post h3 {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* ---- school, inn and coffee shop ---- */
+.gd-visit {
+  padding-bottom: 0;
+}
+
+.gd-school {
+  position: relative;
+  padding-block: 64px;
+}
+
+.gd .gd-school > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0.4;
+}
+
+.gd-school > div > * {
+  max-width: 440px;
+}
+
+.gd .gd-school h3,
+.gd .gd-place h3 {
+  margin-bottom: var(--space-sm);
+  font-size: 26px;
+}
+
+.gd-school small,
+.gd-place small {
+  margin-block: var(--space-md);
+  color: var(--color-brand-muted-on-dark);
+}
+
+.gd .gd-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+  padding-block: 56px 72px;
+}
+
+.gd-place {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.gd .gd-place > p:not(.hm-kicker) {
+  flex: 1;
+  color: var(--color-brand-muted-on-dark);
+  font-size: 14px;
+}
+
+/* ---- phones and tablets ---- */
+@media (max-width: 860px) {
+  .gd .gd-chapters,
+  .gd .gd-about,
+  .gd .gd-head,
+  .gd .gd-food,
+  .gd .gd-blog,
+  .gd .gd-places {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .gd .gd-shot {
+    aspect-ratio: 4 / 3;
+  }
+
+  .gd .gd-shot--tall {
+    aspect-ratio: 3 / 4;
+  }
+
+  .gd-about__photo figcaption {
+    left: 0;
+  }
+
+  .gd .gd-numbers__city {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-lg);
+  }
+
+  .gd-numbers__ours dt {
+    font-size: 32px;
+  }
+
+  .gd .gd-numbers__ours dd {
+    font-size: 10px;
+  }
+
+  .gd-row__track > * {
+    flex-basis: 84%;
+  }
+
+  /* the row slides with the finger */
+  .gd .gd-row__arrow {
+    display: none;
+  }
+
+  .gd-food__cafe {
+    position: static;
+  }
+
+  .gd-numbers__city .hm-relief {
+    font-size: 56px;
+  }
+}

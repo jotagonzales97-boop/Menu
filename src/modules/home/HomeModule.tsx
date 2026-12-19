@@ -1,10 +1,10 @@
 import { assets } from '@/config/assets';
 import { site as T } from '@/config/strings/site';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Relief } from '@/shared/brand/Relief';
 import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
 import { Reel } from './Reel';
-import { Relief } from './Relief';
 import { Runner } from './Runner';
 import './home.css';
 
@@ -127,13 +127,15 @@ function Sights() {
               <div class="hm-card__body">
                 <h3>{c.name}</h3>
                 <p>{c.text}</p>
-                <span class="hm-card__link">{s.explore}</span>
+                <a class="hm-card__link" href="/guide#esencial">
+                  {s.explore}
+                </a>
               </div>
             </article>
           ))}
         </div>
         <p class="hm-center">
-          <a class="hm-btn hm-btn--ghost" href="#atracciones">
+          <a class="hm-btn hm-btn--ghost" href="/guide">
             {s.guide}
           </a>
         </p>

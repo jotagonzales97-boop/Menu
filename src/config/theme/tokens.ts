@@ -69,6 +69,8 @@ export const theme = {
     /** Lodging page: the cards that lead to the coffee shop (green) and the school (wine). */
     brandCafe: '#10240F',
     brandCafeInk: '#5FB878',
+    /** City guide: the chocolate among the dishes. */
+    brandGold: '#C99A2E',
     brandSchool: '#2A0F18',
     brandSchoolInk: '#FF4F70',
   },
