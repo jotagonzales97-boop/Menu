@@ -340,32 +340,99 @@
   }
 }
 
-/* ---- the four doors to the guide: tall panels of one colour, the name standing up ---- */
+/* ---- the four doors to the guide: a scene played by the scroll (useScene.ts sets the --scene-* values) ---- */
+.hm-scene {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-block: 56px var(--space-lg);
+}
+
+.hm-scene__head {
+  position: relative;
+  padding-inline: var(--space-md);
+  text-align: center;
+  opacity: var(--scene-in, 1);
+  translate: 0 calc((1 - var(--scene-up, 1)) * var(--scene-lift, 0px));
+  scale: calc(0.85 + var(--scene-in, 1) * 0.15);
+}
+
+.hm .hm-scene__head .hm-title {
+  font-size: clamp(42px, 5vw, 60px);
+  text-wrap: balance;
+}
+
+.hm-scene__index {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--color-brand-watermark);
+  font-family: var(--font-headline);
+  font-size: 72px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* A woven zigzag that opens under the title. */
+.hm-scene__band {
+  display: block;
+  width: min(280px, 70%);
+  height: 10px;
+  margin: var(--space-md) auto 0;
+  background: conic-gradient(from 135deg at top, transparent, var(--color-brand) 1deg 89deg, transparent 90deg) 0 0 / 20px
+    10px;
+  scale: var(--scene-in, 1) 1;
+}
+
 .hm .hm-doors {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-md);
-  margin-top: var(--space-xl);
 }
 
-/* They come up with the scroll (--scene-rise, set by useRise): each card from below, its words a little after. */
-.hm-guide {
+.hm-guide.is-live {
+  height: 420svh;
+}
+
+.is-live .hm-scene {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding-block: 56px 0;
   overflow: hidden;
 }
 
-.hm-rise > div {
-  opacity: var(--scene-rise, 1);
-  translate: 0 calc((1 - var(--scene-rise, 1)) * 60px);
+.is-live .hm-doors {
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  width: min(1200px, 100% - 40px);
+}
+
+/* each card waits below the screen for its turn */
+.hm-doors li {
+  translate: 0 calc((1 - var(--scene-rise, 1)) * 100svh);
+}
+
+.hm-doors li:nth-child(even) {
+  margin-top: var(--space-xl);
+}
+
+.hm-doors li:focus-within {
+  translate: 0 0;
 }
 
 .hm .hm-door {
   display: flex;
   flex-direction: column;
-  height: 600px;
+  height: 640px;
+  overflow: hidden;
   color: var(--color-brand-white);
-  opacity: calc(0.2 + var(--scene-rise, 1) * 0.8);
-  translate: 0 calc((1 - var(--scene-rise, 1)) * 220px);
   transition: transform 0.3s var(--motion-ease);
+}
+
+.is-live .hm-door {
+  height: 100%;
 }
 
 .hm-door--alma {
@@ -394,78 +461,107 @@
   transform: scale(0.97);
 }
 
+.hm-door__head {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: start;
+  padding: var(--space-md);
+}
+
+.hm-door__head strong {
+  font-family: var(--font-headline);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.hm-door__head > span {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 /* A patch of weaving: red stitches on black, inside a red selvedge. */
 .hm-door__icon {
   box-sizing: content-box;
   width: 56px;
   height: 48px;
-  margin: var(--space-md);
+  margin-bottom: var(--space-xs);
   padding: 5px;
   border: 2px solid var(--color-brand);
-  outline: 4px solid var(--color-brand-black);
-  outline-offset: -6px;
   background: var(--color-brand-black);
   fill: var(--color-brand);
 }
 
-.hm-door__words {
-  display: flex;
+/* The photo has no edge: it melts into the colour of its card, and settles as the card arrives. */
+.hm-door__view {
   flex: 1;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-  opacity: var(--scene-rise, 1);
-  translate: 0 calc((1 - var(--scene-rise, 1)) * 50px);
+  min-height: 0;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to bottom, transparent, var(--color-brand-black) 34%, var(--color-brand-black) 86%, transparent),
+    linear-gradient(to right, transparent, var(--color-brand-black) 14%, var(--color-brand-black) 86%, transparent);
+  mask-composite: intersect;
 }
 
-.hm-door__words > span {
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.hm-door__words strong {
-  font-family: var(--font-headline);
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 1;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-
-.hm-door__photo {
+.hm-door__view img {
   display: block;
   width: 100%;
-  height: 330px;
+  height: 100%;
   object-fit: cover;
+  scale: calc(1.3 - var(--scene-rise, 1) * 0.3);
 }
 
+/* On a phone the cards stack like a deck: each one leaves the name of those under it in sight. */
 @media (max-width: 760px) {
   .hm .hm-doors {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-sm);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hm .hm-door {
-    height: 460px;
+    height: 520px;
+  }
+
+  .is-live .hm-scene {
+    gap: var(--space-md);
+    padding-top: var(--space-xl);
+  }
+
+  .is-live .hm-doors {
+    display: block;
+    position: relative;
+  }
+
+  .is-live .hm-doors li {
+    position: absolute;
+    inset: calc(var(--scene-i) * 62px) 0 0;
+    margin: 0;
+  }
+
+  .is-live .hm-door {
+    box-shadow: 0 -8px 18px var(--color-brand-shade-soft);
+  }
+
+  .hm-door__head {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--space-sm);
+    padding: 11px var(--space-md);
   }
 
   .hm-door__icon {
-    width: 42px;
-    height: 36px;
-    margin: var(--space-sm);
+    width: 32px;
+    height: 28px;
+    margin: 0;
+    padding: 4px;
   }
 
-  .hm-door__words {
-    padding: var(--space-sm);
+  .hm-door__head strong {
+    font-size: 32px;
   }
 
-  .hm-door__photo {
-    height: 230px;
-  }
-
-  .hm-door__words strong {
-    font-size: 30px;
+  .hm-door__head > span {
+    grid-column: 1 / -1;
+    margin-top: var(--space-xs);
   }
 }
 

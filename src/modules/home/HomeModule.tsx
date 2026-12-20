@@ -8,7 +8,7 @@ import { Reel } from './Reel';
 import { Runner } from './Runner';
 import { DoorIcon } from './doors';
 import { Sleeper } from './Sleeper';
-import { useRise } from './useRise';
+import { useScene } from './useScene';
 import './home.css';
 
 type Photo = Exclude<keyof typeof assets.site, 'headlineFont'>;
@@ -119,34 +119,35 @@ function Inn() {
   );
 }
 
-/** The four doors: the title shows first, then each card comes up as the page is scrolled. */
+/** The four doors: the title shows in the middle and goes up, then the cards come one by one. */
 function Guide() {
   const s = T.guide;
-  const ref = useRise<HTMLDivElement>();
+  const ref = useScene<HTMLElement>();
   return (
-    <section class="hm-section hm-section--light hm-guide" id="guia">
-      <div class="hm-wrap" ref={ref}>
-        <span class="hm-index" aria-hidden="true">
-          {s.index}
-        </span>
-        <div class="hm-rise" data-rise="0">
-          <div>
-            <p class="hm-kicker">{s.kicker}</p>
-            <h2 class="hm-title">
-              <Title a={s.title} b={s.accent} />
-            </h2>
-          </div>
-        </div>
-        <ul class="hm-doors">
+    <section class="hm-section--light hm-guide" id="guia" ref={ref}>
+      <div class="hm-scene">
+        <header class="hm-scene__head" data-head>
+          <span class="hm-scene__index" aria-hidden="true">
+            {s.index}
+          </span>
+          <p class="hm-kicker">{s.kicker}</p>
+          <h2 class="hm-title">
+            <Title a={s.title} b={s.accent} />
+          </h2>
+          <span class="hm-scene__band" aria-hidden="true" />
+        </header>
+        <ul class="hm-wrap hm-doors">
           {s.doors.map((d, i) => (
-            <li key={d.id} data-rise={i}>
+            <li key={d.id} data-card style={{ '--scene-i': i }}>
               <a class={`hm-door hm-door--${d.id}`} href={`/guide/${d.id}`}>
-                <DoorIcon id={d.id} />
-                <span class="hm-door__words">
-                  <span>{d.text}</span>
+                <span class="hm-door__head">
+                  <DoorIcon id={d.id} />
                   <strong>{d.name}</strong>
+                  <span>{d.text}</span>
                 </span>
-                <img class="hm-door__photo" src={assets.doors[d.id]} alt="" loading="lazy" />
+                <span class="hm-door__view">
+                  <img src={assets.doors[d.id]} alt="" loading="lazy" />
+                </span>
               </a>
             </li>
           ))}
