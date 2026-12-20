@@ -15,7 +15,7 @@ void headline.load().catch(() => undefined);
 
 /** The button pictures too are named here, from the asset list; how they are cut is in brand.css. */
 const skins = document.createElement('style');
-skins.textContent = `.hm .hm-btn--brand{border-image-source:url(${assets.buttons.red})}.hm .hm-btn--ghost{border-image-source:url(${assets.buttons.white})}.hm .hm-btn--black,.hm .hm-nav__menu{border-image-source:url(${assets.buttons.black})}`;
+skins.textContent = `.hm .hm-btn--brand{border-image-source:url(${assets.buttons.red})}.hm .hm-btn--ghost{border-image-source:url(${assets.buttons.white})}.hm .hm-btn--black,.hm .hm-nav__menu,.hm .gd-search{border-image-source:url(${assets.buttons.black})}`;
 document.head.append(skins);
 
 /** A logo mark is a transparent picture used as a mask, so each place can paint it with a brand colour. */

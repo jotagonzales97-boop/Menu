@@ -64,7 +64,7 @@ function Sheet({ title, close, children }: { title: string; close: () => void; c
     <div class="gd-sheet" role="dialog" aria-modal="true" aria-label={title}>
       <header>
         <h2>{title}</h2>
-        <button type="button" class="gd-icon" aria-label={s.close} onClick={close}>
+        <button type="button" class="hm-btn hm-btn--black gd-icon" aria-label={s.close} onClick={close}>
           <Icon id="skip" />
         </button>
       </header>
@@ -77,7 +77,7 @@ function About() {
   const a = T.about;
   return (
     <div class="gd-info">
-      <img src={assets.guide.towers} alt={a.photo} />
+      <img src={assets.guide.about} alt={a.photo} />
       <p class="hm-kicker">{a.kicker}</p>
       <h3>
         {a.title} <em>{a.accent}</em> {a.after}
@@ -176,14 +176,14 @@ export function Alma() {
   return (
     <div class="hm gd gd-alma">
       <header class="gd-bar">
-        <a class="gd-icon" href="/#guia" aria-label={T.back}>
+        <a class="hm-btn hm-btn--black gd-icon" href="/#guia" aria-label={T.back}>
           <Icon id="back" />
         </a>
         <h1>{s.title}</h1>
-        <button type="button" class="gd-icon" aria-label={s.about} onClick={() => setSheet('about')}>
+        <button type="button" class="hm-btn hm-btn--black gd-icon" aria-label={s.about} onClick={() => setSheet('about')}>
           <Icon id="about" />
         </button>
-        <button type="button" class="gd-icon gd-icon--saved" aria-label={`${s.saved}: ${kept.length}`} onClick={() => setSheet('saved')}>
+        <button type="button" class="hm-btn hm-btn--black gd-icon gd-icon--saved" aria-label={`${s.saved}: ${kept.length}`} onClick={() => setSheet('saved')}>
           <Icon id="heart" />
           {kept.length > 0 && <b key={kept.length}>{kept.length}</b>}
         </button>
@@ -191,7 +191,7 @@ export function Alma() {
 
       <div class="gd-modes" role="group" aria-label={s.modes}>
         {(['places', 'trips'] as const).map((m) => (
-          <button type="button" key={m} aria-pressed={mode === m} onClick={() => change(m)}>
+          <button type="button" key={m} class={`hm-btn ${mode === m ? 'hm-btn--brand' : 'hm-btn--black'}`} aria-pressed={mode === m} onClick={() => change(m)}>
             <Icon id={m} />
             {m === 'places' ? s.placesMode : s.tripsMode}
           </button>
@@ -202,7 +202,7 @@ export function Alma() {
 
       <div class="gd-cats" role="group" aria-label={s.filter}>
         {(mode === 'places' ? s.placeFilters : s.tripFilters).map((f) => (
-          <button type="button" key={f.id} aria-pressed={category === f.id} onClick={() => setCategory(f.id)}>
+          <button type="button" key={f.id} class={`hm-btn ${category === f.id ? 'hm-btn--brand' : 'hm-btn--black'}`} aria-pressed={category === f.id} onClick={() => setCategory(f.id)}>
             {f.label}
           </button>
         ))}
@@ -252,13 +252,13 @@ export function Alma() {
       </div>
 
       <div class="gd-choices">
-        <button type="button" class="gd-choice gd-choice--skip" aria-label={s.skip} disabled={!top} onClick={() => decide(false)}>
+        <button type="button" class="hm-btn hm-btn--black gd-choice" aria-label={s.skip} disabled={!top} onClick={() => decide(false)}>
           <Icon id="skip" />
         </button>
-        <button type="button" class="gd-choice gd-choice--undo" aria-label={s.undo} disabled={!steps.length} onClick={undo}>
+        <button type="button" class="hm-btn hm-btn--black gd-choice gd-choice--undo" aria-label={s.undo} disabled={!steps.length} onClick={undo}>
           <Icon id="undo" />
         </button>
-        <button type="button" class="gd-choice gd-choice--keep" aria-label={s.keep} disabled={!top} onClick={() => decide(true)}>
+        <button type="button" class="hm-btn hm-btn--brand gd-choice" aria-label={s.keep} disabled={!top} onClick={() => decide(true)}>
           <Icon id="keep" />
         </button>
       </div>
@@ -280,7 +280,7 @@ export function Alma() {
                   <strong>{c.name}</strong>
                   {c.tags.length > 0 && <span>{c.tags.join(' \u00b7 ')}</span>}
                   <p>{c.text}</p>
-                  <button type="button" onClick={() => forget(c.name)}>
+                  <button type="button" class="hm-btn hm-btn--black" onClick={() => forget(c.name)}>
                     {s.remove}
                   </button>
                 </div>

@@ -65,6 +65,7 @@ import almaSocapampa from '../assets/alma/socapampa.webp';
 import almaMaragua from '../assets/alma/maragua.webp';
 import almaCascadas from '../assets/alma/cascadas.webp';
 import almaRupestres from '../assets/alma/rupestres.webp';
+import almaAbout from '../assets/alma/about.webp';
 import guideWindow from '../assets/guide/window.webp';
 import guideFlags from '../assets/guide/flags.webp';
 import innWifi from '../assets/inn/wifi.webp';
@@ -123,7 +124,7 @@ export const assets = {
   /** Home page: views of Sucre that pass behind the running mascot. */
   sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
   /** City guide: its own views of Sucre plus small cuts from the capture of the current site (swap in the originals). */
-  guide: { panorama: siteRecoleta, plaza: almaPlaza, libertad: almaLibertad, recoleta: almaRecoleta, maragua: almaMaragua, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, glorieta: almaGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, orcko: almaOrcko, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres },
+  guide: { about: almaAbout, panorama: siteRecoleta, plaza: almaPlaza, libertad: almaLibertad, recoleta: almaRecoleta, maragua: almaMaragua, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, glorieta: almaGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, orcko: almaOrcko, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
   inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp, weave: innWeave },
   /** Brand pages: the pictures the buttons are made of (ends kept, middle stretched; see shared/brand). */
