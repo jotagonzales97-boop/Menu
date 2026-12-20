@@ -77,6 +77,13 @@ import markCocina from '../assets/doors/mark-cocina.webp';
 import markCronicas from '../assets/doors/mark-cronicas.webp';
 import markCarta from '../assets/doors/mark-carta.webp';
 import menuSheet from '../assets/food/sheet.webp';
+import foodChorizo from '../assets/food/chorizo.webp';
+import foodSaltena from '../assets/food/saltena.webp';
+import foodMondongo from '../assets/food/mondongo.webp';
+import foodPicante from '../assets/food/picante.webp';
+import foodChocolate from '../assets/food/chocolate.webp';
+import foodAjenjo from '../assets/food/ajenjo.webp';
+import foodAji from '../assets/food/aji.webp';
 import innWifi from '../assets/inn/wifi.webp';
 import innHistoric from '../assets/inn/historic.webp';
 import innWhatsapp from '../assets/inn/whatsapp.webp';
@@ -140,8 +147,8 @@ export const assets = {
   doorMarks: { alma: markAlma, cocina: markCocina, cronicas: markCronicas, carta: markCarta },
   /** Food page: the woven sheet of the menu (the owner's, lengthened to a phone's shape). */
   menuSheet,
-  /** Food page: the picture of each line. All stand-ins (the table of dishes) until the owner's photos arrive. */
-  food: { chorizo: doorCocina, saltena: doorCocina, mondongo: doorCocina, picante: doorCocina, chocolate: doorCocina, ajenjo: doorCocina, aji: doorCocina },
+  /** Food page: the owner's picture of each line (3:2). */
+  food: { chorizo: foodChorizo, saltena: foodSaltena, mondongo: foodMondongo, picante: foodPicante, chocolate: foodChocolate, ajenjo: foodAjenjo, aji: foodAji },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
   inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp, weave: innWeave },
   /** Brand pages: the pictures the buttons are made of (ends kept, middle stretched; see shared/brand). */

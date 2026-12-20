@@ -534,7 +534,7 @@
   inset: 7% 8% 5.2%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-xs) 2px;
+  padding: var(--space-xs) 9px var(--space-xs) 2px;
   text-align: center;
   scrollbar-width: thin;
 }

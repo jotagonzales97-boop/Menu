@@ -1,5 +1,4 @@
 import { assets } from '@/config/assets';
-import { guide as cfg } from '@/config/guide';
 import { guideText as T } from '@/config/strings/guide';
 import { useState } from 'preact/hooks';
 
@@ -16,7 +15,7 @@ export function Plates() {
         <li key={d.id}>
           <button type="button" class={`gd-plate${open === d.id ? ' is-open' : ''}`} aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? '' : d.id)}>
             <span class="gd-plate__photo">
-              <img src={assets.food[d.id]} alt="" loading="lazy" style={{ objectPosition: cfg.plateFocus[d.id] }} />
+              <img src={assets.food[d.id]} alt="" loading="lazy" />
               <strong>{d.name}</strong>
             </span>
             <span class="gd-plate__fold" aria-hidden={open !== d.id}>
