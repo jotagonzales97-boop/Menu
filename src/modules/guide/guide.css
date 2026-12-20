@@ -74,79 +74,204 @@
   font-weight: 700;
 }
 
-/* ---- chronicles: the cover, then the pages it leads to ---- */
-.gd .gd-cover {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
+/* ---- chronicles: a notebook whose leaves turn (page-flip), one screen, no header ---- */
+.gd.gd-notes {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 100svh;
+  padding: var(--space-sm);
+  overflow: hidden;
+  background: var(--color-brand-black);
+}
+
+.gd .gd-notes__out {
+  align-self: flex-start;
+}
+
+/* as big as the room left by the way out and the controls, in the pages' 3:5 shape */
+.gd-book {
+  width: min(100%, 460px, (100svh - 160px) * 0.6);
+  min-width: 240px;
+}
+
+.gd-page {
+  container-type: size;
+  aspect-ratio: 3 / 5;
+  overflow: hidden;
+  color: var(--color-brand-text);
+}
+
+/* until the engine arrives only the cover shows */
+.gd-book__block:not(.stf__parent) .gd-page ~ .gd-page {
+  display: none;
+}
+
+.gd-page__in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqw;
+  width: 100%;
+  height: 100%;
+  padding: 16cqw 11cqw 12cqw;
+  background-size: 100% 100%;
+  text-align: center;
+}
+
+.gd-page--cover .gd-page__in {
+  justify-content: center;
+  gap: 5cqw;
+  padding: 10cqw;
+  border: 2cqw solid var(--color-brand);
   background: var(--color-brand-black);
   color: var(--color-brand-white);
 }
 
-.gd-cover img {
+.gd .gd-page--cover img {
+  flex: 1;
   width: 100%;
-  height: 100%;
-  max-height: 420px;
+  min-height: 0;
   object-fit: cover;
 }
 
-.gd-cover > div {
-  padding: var(--space-lg);
+.gd .gd-page h1,
+.gd .gd-page h2 {
+  font-family: var(--font-headline);
+  font-size: 11cqw;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
-.gd-cover small,
-.gd-posts small {
-  color: var(--color-brand);
-  font-size: 10px;
+.gd .gd-page--stop h2 {
+  font-family: var(--font-heading);
+  font-size: 6.4cqw;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0;
+}
+
+.gd .gd-page p {
+  font-size: 4.5cqw;
+  line-height: 1.5;
+}
+
+.gd .gd-page p.gd-page__year {
+  color: var(--color-brand);
+  font-family: var(--font-heading);
+  font-size: 9cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gd .gd-page__photo {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 2cqw;
+  background: var(--color-brand-white);
+  box-shadow: 0 2cqw 4cqw var(--color-brand-shade-soft);
+  object-fit: cover;
+}
+
+.gd .gd-chapters {
+  display: grid;
+  grid-auto-rows: 1fr;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.gd .gd-chapters li {
+  min-height: 0;
+}
+
+.gd .gd-chapter {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.gd button.gd-chapter,
+.gd a.gd-chapter {
+  cursor: pointer;
+}
+
+/* the engine leaves a tap alone only when it lands on the link or button itself */
+.gd-chapter > * {
+  pointer-events: none;
+}
+
+.gd .gd-chapter img {
+  flex: none;
+  width: 15cqw;
+  height: 15cqw;
+  object-fit: cover;
+}
+
+.gd-chapter span {
+  display: flex;
+  flex-direction: column;
+}
+
+.gd-chapter strong {
+  font-size: 4cqw;
+  line-height: 1.25;
+}
+
+.gd-chapter small {
+  color: var(--color-brand);
+  font-size: 3.4cqw;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
-.gd .gd-cover h2 {
-  margin-block: var(--space-sm);
-  font-size: clamp(24px, 3vw, 36px);
-  line-height: 1.15;
+.gd div.gd-chapter {
+  opacity: 0.55;
 }
 
-.gd .gd-posts {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-md);
-  margin-top: var(--space-md);
+.gd .gd-page .hm-btn {
+  flex-shrink: 0;
+  min-width: 50cqw;
 }
 
-.gd-posts li > * {
-  display: flex;
-  gap: var(--space-md);
+.gd-notes__thread {
+  width: min(100%, 320px);
+  height: 3px;
+  background: var(--color-brand-hairline);
+}
+
+.gd-notes__thread i {
+  display: block;
   height: 100%;
-  padding: var(--space-md);
-  border: 1px solid var(--color-brand-hairline);
-  background: var(--color-brand-white);
+  background: var(--color-brand);
+  transform-origin: left;
+  transition: transform 0.4s var(--motion-ease);
 }
 
-.gd .gd-posts img {
-  flex: 0 0 96px;
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-}
-
-.gd-posts li span span,
-.gd-posts li > * > span {
+.gd-notes__turn {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  gap: var(--space-md);
 }
 
-.gd-posts li > * > span > span {
-  color: var(--color-brand-muted);
-  font-size: 13px;
+.gd .gd-notes__turn .hm-btn {
+  min-width: 72px;
+  height: 46px;
 }
 
-.gd-posts b {
-  color: var(--color-brand);
-  font-size: 12px;
+.gd .gd-notes__turn .hm-btn:disabled {
+  opacity: 0.4;
 }
 
 /* ---- the soul: one screen, a pile of square cards to drag ---- */
@@ -487,12 +612,6 @@
   font-weight: 700;
 }
 
-@media (max-width: 600px) {
-  .gd .gd-cover {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .gd-card {
     transition: none;
@@ -500,6 +619,10 @@
 
   .gd .gd-icon--saved b {
     animation: none;
+  }
+
+  .gd-notes__thread i {
+    transition: none;
   }
 }
 

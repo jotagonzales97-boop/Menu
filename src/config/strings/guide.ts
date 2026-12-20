@@ -113,6 +113,28 @@ export const guideText = {
     ],
     ingredient: { id: 'aji', tag: 'Ingrediente que lo define', name: 'El Ají de Sucre', text: 'Un chile cultivado en Chuquisaca que hace que cada plato local sea inconfundible. Pídelo por nombre en cualquier mercado: una vez lo pruebas, entiendes la diferencia.' },
   },
+  /** The notebook of the chronicles: its controls and the chronicle that is written. A draft: check the dates. */
+  book: {
+    label: 'Cuaderno de crónicas',
+    open: 'Toca o desliza para abrir',
+    index: 'Índice',
+    prev: 'Página anterior',
+    next: 'Página siguiente',
+    read: 'Leer',
+  },
+  story: {
+    intro: 'La ciudad en orden: desde el barro de sus primeros alfareros hasta los domingos de hoy. Pasa la hoja y camina con nosotros.',
+    stops: [
+      { photo: 'rupestres', year: 'Antes de 1538', name: 'La tierra de los alfareros', text: 'Antes de la ciudad, estos valles ya estaban habitados. Los pueblos charcas y yampara sembraban aquí y dejaron en su cerámica un dibujo fino que todavía se reconoce.' },
+      { photo: 'plaza', year: '1538', name: 'Nace La Plata', text: 'Los españoles fundan la Villa de La Plata, cerca de las minas de Porco y con un clima amable. Alrededor de una plaza se trazan las primeras calles.' },
+      { photo: 'neri', year: '1559', name: 'La Audiencia de Charcas', text: 'La Corona instala aquí su alto tribunal. Desde esta ciudad se decidía sobre un territorio enorme, y llegaron oidores, conventos y campanarios.' },
+      { photo: 'towers', year: '1624', name: 'Ciudad universitaria', text: 'Se funda la Universidad de San Francisco Xavier, una de las más antiguas de América. Desde entonces los estudiantes le ponen voz a la ciudad.' },
+      { photo: 'catedral', year: '1809', name: 'El primer grito', text: 'El 25 de mayo el pueblo de Chuquisaca se levanta contra las autoridades. Las campanas que llamaron esa noche abrieron el camino de la libertad.' },
+      { photo: 'libertad', year: '1825', name: 'Nace Bolivia', text: 'En la Casa de la Libertad se firma el acta de independencia. Más tarde la ciudad toma el nombre de Sucre y queda como capital del país.' },
+      { photo: 'recoleta', year: '1991', name: 'La Ciudad Blanca', text: 'La UNESCO declara a Sucre Patrimonio de la Humanidad. Sus casas encaladas y sus techos de teja se cuidan como un tesoro de todos.' },
+      { photo: 'bolivar', year: 'Hoy', name: 'Domingo en el parque', text: 'Familias en el Parque Bolívar, helados, la pequeña torre Eiffel y saludos en cada esquina. La historia sigue, y se camina despacio.' },
+    ],
+  },
   blog: {
     kicker: 'Las crónicas',
     title: 'El Blog',

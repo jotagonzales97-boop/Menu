@@ -1,5 +1,6 @@
 import { Alma } from './Alma';
-import { Carta, Cocina, Cronicas } from './pages';
+import { Cronicas } from './Cronicas';
+import { Carta, Cocina } from './pages';
 import './guide.css';
 
 const sections = { alma: Alma, cocina: Cocina, cronicas: Cronicas, carta: Carta };
