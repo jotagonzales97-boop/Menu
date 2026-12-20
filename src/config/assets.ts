@@ -137,6 +137,8 @@ export const assets = {
   doors: { alma: doorAlma, cocina: doorCocina, cronicas: doorCronicas, carta: doorCarta },
   /** The woven Jalq'a creature that marks each door. */
   doorMarks: { alma: markAlma, cocina: markCocina, cronicas: markCronicas, carta: markCarta },
+  /** Food page: the picture of each sheet. All stand-ins (the table of dishes) until the owner's photos arrive. */
+  food: { chorizo: doorCocina, saltena: doorCocina, mondongo: doorCocina, picante: doorCocina, chocolate: doorCocina, ajenjo: doorCocina, aji: doorCocina },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
   inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp, weave: innWeave },
   /** Brand pages: the pictures the buttons are made of (ends kept, middle stretched; see shared/brand). */

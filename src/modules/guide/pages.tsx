@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { assets } from '@/config/assets';
 import { guideText as T } from '@/config/strings/guide';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Plates } from './Plates';
 
 function Page({ title, children }: { title: string; children: ComponentChildren }) {
   usePageTitle(title);
@@ -57,32 +58,13 @@ export function Cocina() {
           </div>
           <p class="hm-text">{s.text}</p>
         </header>
-        <div class="hm-wrap gd-food">
-          <figure class="gd-food__cafe">
-            <img src={assets.guide.window} alt={s.photo} />
-            <figcaption>
-              <small>{s.cafe.kicker}</small>
-              <strong>{s.cafe.name}</strong>
-              <span>{s.cafe.hours}</span>
-              <a class="hm-btn hm-btn--brand" href="/menu">
-                {s.cafe.link}
-              </a>
-            </figcaption>
-          </figure>
-          <div>
-            {s.dishes.map((d) => (
-              <article class={`gd-dish${d.tone ? ` gd-dish--${d.tone}` : ''}`} key={d.name}>
-                <h3>{d.name}</h3>
-                <span>{d.tag}</span>
-                <p>{d.text}</p>
-              </article>
-            ))}
-            <aside class="gd-ingredient">
-              <small>{s.ingredient.kicker}</small>
-              <h3>{s.ingredient.name}</h3>
-              <p>{s.ingredient.text}</p>
-            </aside>
-          </div>
+        <Plates />
+        {/* the way to the cafe's own menu, always at hand at the foot of the screen */}
+        <div class="hm-wrap gd-tomenu">
+          <a class="hm-btn hm-btn--brand" href="/menu">
+            {s.menu}
+          </a>
+          <small>{s.where}</small>
         </div>
       </section>
     </Page>

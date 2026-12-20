@@ -12,12 +12,6 @@
 
 /* ---- two columns ---- */
 .gd .gd-head,
-.gd .gd-food {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xl);
-}
-
 .gd-tags {
   display: flex;
   flex-wrap: wrap;
@@ -64,114 +58,8 @@
 }
 
 /* ---- food ---- */
-.gd .gd-food {
-  align-items: start;
-}
-
-.gd-food__cafe {
-  position: sticky;
-  top: 20px;
-  background: var(--color-brand-card);
-}
-
-.gd .gd-food__cafe img {
-  width: 100%;
-  aspect-ratio: 107 / 108;
-  object-fit: cover;
-}
-
-.gd-food__cafe figcaption {
-  padding: var(--space-lg);
-  font-size: 13px;
-}
-
-.gd-food__cafe strong,
-.gd-food__cafe span {
-  display: block;
-}
-
-.gd-food__cafe .hm-btn {
-  margin-top: var(--space-md);
-}
-
-.gd-dish {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: var(--space-sm);
-  padding-block: var(--space-md);
-  border-bottom: 1px solid var(--color-brand-hairline);
-}
-
-.gd-dish span {
-  padding: 3px 10px;
-  background: var(--color-brand-card);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.gd .gd-dish p {
-  grid-column: 1 / -1;
-  color: var(--color-brand-muted-on-dark);
-  font-size: 14px;
-}
-
-.gd .gd-dish--red h3 {
-  color: var(--color-brand);
-}
-
-.gd-dish--red span {
-  background: var(--color-brand);
-}
-
-.gd-dish--red span,
-.gd-dish--gold span,
-.gd-dish--green span {
-  color: var(--color-brand-white);
-}
-
-.gd .gd-dish--gold h3 {
-  color: var(--color-brand-gold);
-}
-
-.gd .gd-dish--gold span {
-  background: var(--color-brand-gold);
-  color: var(--color-brand-black);
-}
-
-.gd .gd-dish--green h3 {
-  color: var(--color-brand-cafe-ink);
-}
-
-.gd .gd-dish--green span {
-  background: var(--color-brand-cafe);
-  color: var(--color-brand-cafe-ink);
-}
-
-.gd-ingredient {
-  margin-top: var(--space-lg);
-  padding: var(--space-lg);
-  border-left: 3px solid var(--color-brand);
-  background: var(--color-brand-card);
-  font-size: 14px;
-}
-
-.gd-ingredient small {
-  color: var(--color-brand);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 @media (max-width: 860px) {
-  .gd-food__cafe {
-    position: static;
-  }
-
   .gd .gd-head,
-  .gd .gd-food,
   .gd .gd-places {
     grid-template-columns: 1fr;
     gap: var(--space-lg);
@@ -613,4 +501,142 @@
   .gd .gd-icon--saved b {
     animation: none;
   }
+}
+
+/* ---- the food, sheet by sheet: a page of a menu with its photo, which moves aside to tell ---- */
+.gd .gd-plates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+}
+
+.gd .gd-plate {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 6px solid var(--color-brand);
+  outline: 3px solid var(--color-brand-black);
+  outline-offset: -9px;
+  background: var(--color-paper);
+  color: var(--color-brand-text);
+  container-type: inline-size;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gd-plate__inner {
+  position: absolute;
+  inset: 16px;
+  display: block;
+  overflow: hidden;
+}
+
+/* closed: the photo takes the whole page; open: it leaves 40% of it, keeping its middle in view */
+.gd-plate__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  transition: transform 0.55s var(--motion-ease);
+}
+
+.gd .gd-plate__photo img {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.55s var(--motion-ease);
+}
+
+.gd-plate__name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-xl) var(--space-md) var(--space-md);
+  background: linear-gradient(transparent, var(--color-brand-shade));
+  color: var(--color-brand-white);
+  font-family: var(--font-headline);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+  transition: opacity 0.3s;
+}
+
+.gd-plate__words {
+  position: absolute;
+  inset: 0 0 0 40%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding-left: var(--space-sm);
+  opacity: 0;
+  transform: translateX(40%);
+  transition:
+    transform 0.55s var(--motion-ease),
+    opacity 0.3s;
+}
+
+.gd-plate__words small {
+  color: var(--color-brand);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.gd-plate__words strong {
+  font-family: var(--font-headline);
+  font-size: min(30px, 8cqw);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.gd-plate__words span {
+  font-size: clamp(11px, 3.8cqw, 14px);
+  line-height: 1.5;
+}
+
+.gd-plate.is-open .gd-plate__photo {
+  transform: translateX(-60%);
+}
+
+.gd .gd-plate.is-open .gd-plate__photo img {
+  transform: translateX(30%);
+}
+
+.gd-plate.is-open .gd-plate__name {
+  opacity: 0;
+}
+
+.gd-plate.is-open .gd-plate__words {
+  opacity: 1;
+  transform: none;
+}
+
+.gd .gd-tomenu {
+  position: sticky;
+  bottom: var(--space-md);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-xl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-plate__photo,
+  .gd .gd-plate__photo img,
+  .gd-plate__name,
+  .gd-plate__words {
+    transition: none;
+  }
+}
+
+.gd-tomenu small {
+  padding: 2px var(--space-sm);
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
 }

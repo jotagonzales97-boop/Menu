@@ -10,6 +10,8 @@ export const guide = {
     title: { appear: 0.35, appearFor: 0.5, leave: 0.1, leaveFor: 0.14 },
     card: { from: 0.24, every: 0.17, takes: 0.17 },
   },
+  /** Food page: which part of its photo each sheet keeps (CSS object-position). */
+  sheetFocus: { chorizo: '10% 40%', saltena: '80% 20%', mondongo: '40% 55%', picante: '55% 90%', chocolate: '20% 70%', ajenjo: '75% 10%', aji: '50% 75%' } as Record<string, string>,
   savedKey: 'megusta.guide.saved',
   swipe: { threshold: 90, tilt: 0.06, outMs: 260 },
 } as const;
