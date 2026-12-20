@@ -174,7 +174,7 @@ export function Alma() {
   const leaning = leaving || (drag !== null && Math.abs(drag) > cfg.swipe.threshold / 2 ? Math.sign(drag) : 0);
 
   return (
-    <div class="hm gd gd-alma">
+    <div class="hm gd gd-alma" style={{ backgroundImage: `url(${assets.deskTable})` }}>
       <header class="gd-bar">
         <a class="hm-btn hm-btn--black gd-icon" href="/#guia" aria-label={T.back}>
           <Icon id="back" />

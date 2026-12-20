@@ -480,7 +480,9 @@
   margin-inline: auto;
   padding: var(--space-sm) var(--space-md) var(--space-md);
   overflow-x: hidden;
-  background: var(--color-brand-paper);
+  background-color: var(--color-brand-black);
+  background-position: center;
+  background-size: cover;
   color: var(--color-brand-text);
 }
 
@@ -831,7 +833,9 @@
   gap: var(--space-sm);
   height: 100svh;
   padding: var(--space-sm);
-  background: var(--color-brand-black);
+  background-color: var(--color-brand-black);
+  background-position: center;
+  background-size: cover;
 }
 
 .gd .gd-carte__out {

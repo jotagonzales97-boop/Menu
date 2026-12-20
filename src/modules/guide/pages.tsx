@@ -32,7 +32,7 @@ export function Cocina() {
   const s = T.food;
   usePageTitle(T.titles.cocina);
   return (
-    <main class="hm gd gd-carte">
+    <main class="hm gd gd-carte" style={{ backgroundImage: `url(${assets.deskTable})` }}>
       <a class="hm-btn hm-btn--black gd-carte__out" href="/#guia">
         {s.exit}
       </a>
