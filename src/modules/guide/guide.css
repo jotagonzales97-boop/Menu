@@ -308,8 +308,9 @@
 
 .gd .gd-icon--saved b {
   position: absolute;
-  top: 2px;
-  right: 0;
+  /* out past the corner of the button (its 12px frame included), clear of the heart */
+  top: -19px;
+  right: -19px;
   min-width: 18px;
   padding-inline: 4px;
   border-radius: var(--radius-pill);
