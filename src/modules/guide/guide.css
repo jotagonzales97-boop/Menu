@@ -86,8 +86,6 @@
   overflow: hidden;
   background:
     radial-gradient(60% 45% at 50% 46%, color-mix(in srgb, var(--color-brand-blush) 34%, transparent), transparent 100%),
-    repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-brand) 9%, transparent) 0 2px, transparent 2px 14px),
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-brand) 9%, transparent) 0 2px, transparent 2px 14px),
     var(--color-brand-black);
 }
 
@@ -191,6 +189,7 @@
 }
 
 .gd .gd-page p.gd-page__kicker {
+  padding-inline: 6cqw;
   color: var(--color-brand);
   font-size: 3.4cqw;
   font-weight: 700;
@@ -208,52 +207,47 @@
   object-fit: cover;
 }
 
-.gd-page__bite {
+/* a photo as a strip across the leaf; the text scrolls under it when it is long */
+.gd .gd-page__photo--banner {
+  flex: none;
+  height: 19cqw;
+}
+
+.gd-page__text {
   display: grid;
-  gap: 2cqw;
-  margin-block: auto;
-  animation: gd-bite 0.35s var(--motion-ease);
+  flex: 1;
+  align-content: start;
+  gap: 2.6cqw;
+  width: 100%;
+  min-height: 0;
+  padding-right: 1.5cqw;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  text-align: left;
+  touch-action: pan-y;
+  /* a soft end hints that there is more below */
+  mask-image: linear-gradient(to bottom, var(--color-brand-black) 90%, transparent);
 }
 
-.gd .gd-page__photo + .gd-page__bite {
-  margin-block: 0;
+.gd .gd-page__text p {
+  font-size: 4cqw;
+  line-height: 1.5;
 }
 
-.gd-page__bite--tip {
-  padding: 4cqw;
+.gd-page__tip {
+  display: grid;
+  gap: 1.6cqw;
+  padding: 3.4cqw;
   border-left: 1.4cqw solid var(--color-brand);
   background: var(--color-brand-white);
-  text-align: left;
 }
 
-.gd-page__bite strong {
+.gd-page__tip strong {
   color: var(--color-brand);
-  font-size: 3.6cqw;
+  font-size: 3.2cqw;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-@keyframes gd-bite {
-  from {
-    opacity: 0;
-    transform: translateY(3cqw);
-  }
-}
-
-.gd-page__dots {
-  display: flex;
-  gap: 2cqw;
-}
-
-.gd-page__dots i {
-  width: 2.2cqw;
-  height: 2.2cqw;
-  background: var(--color-brand-hairline);
-  transform: rotate(45deg);
-}
-
-.gd-page__dots i.is-on {
-  background: var(--color-brand);
 }
 
 .gd .gd-page .hm-btn {
@@ -307,30 +301,33 @@
   line-height: 1.15;
 }
 
-.gd .gd-chapters {
+/* an index: no boxes, only numbers and lines, like the contents of a book */
+.gd .gd-rows {
   display: grid;
-  margin-bottom: 3cqw;
   grid-auto-rows: 1fr;
-  gap: 2cqw;
   flex: 1;
   width: 100%;
   min-height: 0;
 }
 
-.gd .gd-chapters li {
+.gd .gd-rows li {
   min-height: 0;
+  border-bottom: 1px dotted var(--color-brand-hairline);
 }
 
-.gd .gd-chapter {
+.gd .gd-rows li:last-child {
+  border-bottom: 0;
+}
+
+.gd .gd-row {
   display: flex;
   align-items: center;
-  gap: 3cqw;
+  gap: 3.4cqw;
   width: 100%;
   height: 100%;
-  padding: 0 2cqw 0 0;
+  padding: 0;
   border: 0;
-  background: var(--color-brand-white);
-  box-shadow: 0 1cqw 3cqw var(--color-brand-shade-soft);
+  background: none;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -338,34 +335,52 @@
 }
 
 /* the engine leaves a tap alone only when it lands on the button itself */
-.gd-chapter > *,
+.gd-row > *,
 .gd-page__more > * {
   pointer-events: none;
 }
 
-.gd .gd-chapter img {
+.gd-row b {
   flex: none;
-  width: 17cqw;
-  height: 100%;
-  object-fit: cover;
+  min-width: 9cqw;
+  color: var(--color-brand);
+  font-family: var(--font-headline);
+  font-size: 6.4cqw;
+  font-weight: 400;
 }
 
-.gd-chapter span {
+.gd-row span {
   display: flex;
+  flex: 1;
   flex-direction: column;
 }
 
-.gd-chapter strong {
-  font-size: 3.7cqw;
+.gd-row strong {
+  font-size: 4cqw;
   line-height: 1.25;
 }
 
-.gd-chapter small {
+.gd-row small {
   color: var(--color-brand);
   font-size: 2.8cqw;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.gd-row i {
+  color: var(--color-brand);
+  font-size: 5cqw;
+  font-style: normal;
+}
+
+/* ten parts in one leaf: a little smaller */
+.gd-rows--parts .gd-row strong {
+  font-size: 3.4cqw;
+}
+
+.gd-rows--parts .gd-row b {
+  font-size: 5cqw;
 }
 
 .gd-notes__thread {
@@ -745,10 +760,6 @@
 
   .gd-notes__thread i {
     transition: none;
-  }
-
-  .gd-page__bite {
-    animation: none;
   }
 }
 

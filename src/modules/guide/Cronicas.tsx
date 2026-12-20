@@ -4,12 +4,7 @@ import type { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { assets } from '@/config/assets';
 import { chronicles, type Chronicle, type Part } from '@/config/strings/chronicles';
 import { guideText as T } from '@/config/strings/guide';
-import { pieces } from '@/core/guide/pieces';
 import { Title, usePageTitle } from '@/shared/brand/Chrome';
-
-/** Letters a bite of writing may have: with a photo above it, and alone on the leaf. */
-const WITH_PHOTO = 170;
-const ALONE = 300;
 
 const photos: Record<string, string> = { ...assets.guide, ...assets.food };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,41 +18,19 @@ const Leaf = ({ kind, children }: { kind: 'cover' | 'sheet'; children: Component
   </div>
 );
 
-/** A part of a chronicle, told one bite at a time; its boxed note comes last. */
-function Bites({ part, n }: { part: Part; n: number }) {
-  const photo = part.photo ? photos[part.photo] : '';
-  const bites = useMemo(() => pieces(part.text, photo ? WITH_PHOTO : ALONE, ALONE), [part, photo]);
-  const total = bites.length + (part.tip ? 1 : 0);
-  const [at, setAt] = useState(0);
-  const tip = at === bites.length ? part.tip : undefined;
-  return (
-    <>
-      <p class="gd-page__kicker">
-        <b>{String(n).padStart(2, '0')}</b> {part.kicker}
-      </p>
-      <h2>
-        {part.title[0]} <em>{part.title[1]}</em>
-      </h2>
-      {at === 0 && photo && <img class="gd-page__photo" src={photo} alt="" />}
-      <div class={`gd-page__bite${tip ? ' gd-page__bite--tip' : ''}`} key={at}>
-        {tip && <strong>{tip[0]}</strong>}
-        <p>{tip ? tip[1] : bites[at]}</p>
-      </div>
-      {total > 1 && (
-        <>
-          <span class="gd-page__dots" aria-hidden="true">
-            {Array.from({ length: total }, (_, i) => (
-              <i key={i} class={i === at ? 'is-on' : ''} />
-            ))}
-          </span>
-          <button type="button" class="hm-btn hm-btn--black gd-page__more" onClick={() => setAt((at + 1) % total)}>
-            {at + 1 === total ? T.book.again : T.book.more}
-          </button>
-        </>
-      )}
-    </>
-  );
-}
+/** One line of an index: its number, what it is, and where it leads. */
+const Row = ({ n, kind, name, go }: { n: number; kind?: string; name: string; go: () => void }) => (
+  <li>
+    <button type="button" class="gd-row" onClick={go}>
+      <b>{String(n).padStart(2, '0')}</b>
+      <span>
+        {kind && <small>{kind}</small>}
+        <strong>{name}</strong>
+      </span>
+      <i>{'\u2192'}</i>
+    </button>
+  </li>
+);
 
 /** The cover and the index. */
 function shelf(open: (id: string) => void): VNode[] {
@@ -73,25 +46,56 @@ function shelf(open: (id: string) => void): VNode[] {
     </Leaf>,
     <Leaf key="index" kind="sheet">
       <h2>{T.book.index}</h2>
-      <ul class="gd-chapters">
-        {chronicles.map((c) => (
-          <li key={c.id}>
-            <button type="button" class="gd-chapter" onClick={() => open(c.id)}>
-              <img src={photos[c.photo]} alt="" />
-              <span>
-                <small>{c.kind}</small>
-                <strong>{c.name}</strong>
-              </span>
-            </button>
-          </li>
+      <ul class="gd-rows">
+        {chronicles.map((c, i) => (
+          <Row key={c.id} n={i + 1} kind={c.kind} name={c.name} go={() => open(c.id)} />
         ))}
       </ul>
     </Leaf>,
   ];
 }
 
-/** The leaves of one chronicle. */
-function story(c: Chronicle, back: () => void): VNode[] {
+/** Where a chronicle's buttons lead: to a leaf of the same notebook, or back to the shelf. */
+interface Ways {
+  jump: (page: number) => void;
+  shelf: () => void;
+}
+
+/** The leaf where each part's index lives; the parts follow it. */
+const INDEX = 2;
+
+/** One part of a chronicle: all of it on one leaf (the text scrolls when it is long), then the way back to the index. */
+function PartLeaf({ part, n, last, ways }: { part: Part; n: number; last: boolean; ways: Ways }) {
+  const photo = part.photo ? photos[part.photo] : '';
+  return (
+    <>
+      <p class="gd-page__kicker">
+        <b>{String(n).padStart(2, '0')}</b> {part.kicker}
+      </p>
+      <h2>
+        {part.title[0]} <em>{part.title[1]}</em>
+      </h2>
+      {photo && <img class="gd-page__photo gd-page__photo--banner" src={photo} alt="" />}
+      <div class="gd-page__text">
+        {part.text.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+        {part.tip && (
+          <div class="gd-page__tip">
+            <strong>{part.tip[0]}</strong>
+            <p>{part.tip[1]}</p>
+          </div>
+        )}
+      </div>
+      <button type="button" class="hm-btn hm-btn--black gd-page__more" onClick={last ? ways.shelf : () => ways.jump(INDEX)}>
+        {last ? T.book.other : T.book.back}
+      </button>
+    </>
+  );
+}
+
+/** The leaves of one chronicle: its opening, the facts, an index of its parts, the parts, and the invitation. */
+function story(c: Chronicle, ways: Ways): VNode[] {
   return [
     <Leaf key="open" kind="sheet">
       <p class="gd-page__kicker">{c.kind}</p>
@@ -111,9 +115,20 @@ function story(c: Chronicle, back: () => void): VNode[] {
         ))}
       </dl>
     </Leaf>,
+    <Leaf key="parts" kind="sheet">
+      <h2>{c.name}</h2>
+      <ul class="gd-rows gd-rows--parts">
+        {c.parts.map((part, i) => (
+          <Row key={part.kicker} n={i + 1} name={`${part.title[0]} ${part.title[1]}`} go={() => ways.jump(INDEX + 1 + i)} />
+        ))}
+      </ul>
+      <button type="button" class="hm-btn hm-btn--black gd-page__more" onClick={ways.shelf}>
+        {T.book.all}
+      </button>
+    </Leaf>,
     ...c.parts.map((part, i) => (
       <Leaf key={part.kicker} kind="sheet">
-        <Bites part={part} n={i + 1} />
+        <PartLeaf part={part} n={i + 1} last={i === c.parts.length - 1} ways={ways} />
       </Leaf>
     )),
     <Leaf key="end" kind="cover">
@@ -122,7 +137,7 @@ function story(c: Chronicle, back: () => void): VNode[] {
       <a class="hm-btn hm-btn--cafe" href="/menu">
         {T.food.invite.button}
       </a>
-      <button type="button" class="hm-btn hm-btn--black" onClick={back}>
+      <button type="button" class="hm-btn hm-btn--black" onClick={ways.shelf}>
         {T.book.other}
       </button>
     </Leaf>,
@@ -139,7 +154,7 @@ function Book({ leaves, start, engine, onTurn }: { leaves: () => VNode[]; start:
     void import('page-flip/dist/js/page-flip.module.js').then(({ PageFlip }) => {
       const el = block.current;
       if (gone || !el) return;
-      mine = new PageFlip(el, { width: 360, height: 600, size: 'stretch', minWidth: 240, maxWidth: 640, minHeight: 400, maxHeight: 1067, startPage: start, showCover: true, usePortrait: true, maxShadowOpacity: 0.6, flippingTime: 800, mobileScrollSupport: false });
+      mine = new PageFlip(el, { width: 360, height: 600, size: 'stretch', minWidth: 240, maxWidth: 640, minHeight: 400, maxHeight: 1067, startPage: start, showCover: true, usePortrait: true, maxShadowOpacity: 0.6, flippingTime: 800, mobileScrollSupport: true });
       mine.loadFromHTML(el.querySelectorAll<HTMLElement>('.gd-page'));
       mine.on('flip', (e) => onTurn(e.data));
       engine.current = mine;
@@ -165,32 +180,40 @@ function Book({ leaves, start, engine, onTurn }: { leaves: () => VNode[]; start:
   );
 }
 
+/** Where the reader stopped, so leaving and coming back lands on the same leaf. */
+const memory: { id: string | null; page: number } = { id: null, page: 0 };
+
 /** The chronicles: a cover and an index, and behind each line of it a notebook of its own. */
 export function Cronicas() {
   usePageTitle(T.titles.cronicas);
   const engine = useRef<PageFlip | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
-  const [at, setAt] = useState(0);
-  /** Where the shelf opens: its cover on arriving, its index on coming back. */
-  const [start, setStart] = useState(0);
+  const [open, setOpen] = useState(memory.id);
+  const [at, setAt] = useState(memory.page);
+  /** Where the notebook opens. */
+  const [start, setStart] = useState(memory.page);
   const chosen = chronicles.find((c) => c.id === open);
-  const total = chosen ? chosen.parts.length + 3 : 2;
+  const total = chosen ? chosen.parts.length + 4 : 2;
 
-  const show = (id: string | null, page: number) => {
-    setOpen(id);
-    setStart(page);
+  const rest = (page: number) => {
+    memory.page = page;
     setAt(page);
   };
-  const turnTo = (page: number) => {
+  const show = (id: string | null, page: number) => {
+    memory.id = id;
+    setOpen(id);
+    setStart(page);
+    rest(page);
+  };
+  const jump = (page: number) => {
     const b = engine.current;
     if (!b) return;
     if (still()) {
       b.turnToPage(page);
-      setAt(page);
-    } else if (page === at + 1) b.flipNext();
-    else if (page === at - 1) b.flipPrev();
-    else b.flip(page);
+      rest(page);
+    } else b.flip(page);
   };
+  const ways: Ways = { jump, shelf: () => show(null, 1) };
+  const here = () => engine.current?.getCurrentPageIndex() ?? at;
 
   return (
     <main class="hm gd gd-notes">
@@ -204,19 +227,19 @@ export function Cronicas() {
         </p>
       </header>
       <div class="gd-book" aria-label={T.book.label}>
-        {chosen ? <Book key={chosen.id} leaves={() => story(chosen, () => show(null, 1))} start={0} engine={engine} onTurn={setAt} /> : <Book key="shelf" leaves={() => shelf((id) => show(id, 0))} start={start} engine={engine} onTurn={setAt} />}
+        {chosen ? <Book key={chosen.id} leaves={() => story(chosen, ways)} start={start} engine={engine} onTurn={rest} /> : <Book key="shelf" leaves={() => shelf((id) => show(id, 0))} start={start} engine={engine} onTurn={rest} />}
       </div>
       <div class="gd-notes__thread" aria-hidden="true">
         <i style={{ transform: `scaleX(${(at + 1) / total})` }} />
       </div>
       <div class="gd-notes__turn">
-        <button type="button" class="hm-btn hm-btn--black" aria-label={T.book.prev} disabled={at === 0 && !chosen} onClick={() => (at === 0 ? show(null, 1) : turnTo(at - 1))}>
+        <button type="button" class="hm-btn hm-btn--black" aria-label={T.book.prev} disabled={at === 0 && !chosen} onClick={() => (at === 0 ? show(null, 1) : jump(here() - 1))}>
           {'\u2190'}
         </button>
-        <button type="button" class="hm-btn hm-btn--black" disabled={!chosen && at === 1} onClick={() => (chosen ? show(null, 1) : turnTo(1))}>
+        <button type="button" class="hm-btn hm-btn--black" disabled={chosen ? at === INDEX : at === 1} onClick={() => jump(chosen ? INDEX : 1)}>
           {T.book.index}
         </button>
-        <button type="button" class="hm-btn hm-btn--black" aria-label={T.book.next} disabled={at >= total - 1} onClick={() => turnTo(at + 1)}>
+        <button type="button" class="hm-btn hm-btn--black" aria-label={T.book.next} disabled={at >= total - 1} onClick={() => jump(here() + 1)}>
           {'\u2192'}
         </button>
       </div>

@@ -8,6 +8,7 @@ declare module 'page-flip/dist/js/page-flip.module.js' {
     flipPrev(): void;
     flip(page: number): void;
     turnToPage(page: number): void;
+    getCurrentPageIndex(): number;
     getRender(): { render: (time: number) => void };
     destroy(): void;
   }
