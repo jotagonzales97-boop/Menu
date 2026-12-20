@@ -366,6 +366,16 @@
   font-weight: 400;
 }
 
+.gd .gd-row img {
+  flex: none;
+  width: 15cqw;
+  height: 15cqw;
+  padding: 0.8cqw;
+  background: var(--color-brand-white);
+  box-shadow: 0 1cqw 2cqw var(--color-brand-shade-soft);
+  object-fit: cover;
+}
+
 .gd-row span {
   display: flex;
   flex: 1;

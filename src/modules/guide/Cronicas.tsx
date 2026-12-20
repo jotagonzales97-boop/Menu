@@ -19,10 +19,11 @@ const Leaf = ({ kind, art, children }: { kind: 'cover' | 'sheet'; art?: string; 
 );
 
 /** One line of an index: its number, what it is, and where it leads. */
-const Row = ({ n, kind, name, go }: { n: number; kind?: string; name: string; go: () => void }) => (
+const Row = ({ n, kind, name, photo, go }: { n: number; kind?: string; name: string; photo?: string; go: () => void }) => (
   <li>
     <button type="button" class="gd-row" onClick={go}>
       <b>{String(n).padStart(2, '0')}</b>
+      {photo && <img src={photo} alt="" />}
       <span>
         {kind && <small>{kind}</small>}
         <strong>{name}</strong>
@@ -43,7 +44,7 @@ function shelf(open: (id: string) => void): VNode[] {
       <h2>{T.book.index}</h2>
       <ul class="gd-rows">
         {chronicles.map((c, i) => (
-          <Row key={c.id} n={i + 1} kind={c.kind} name={c.name} go={() => open(c.id)} />
+          <Row key={c.id} n={i + 1} kind={c.kind} name={c.name} photo={photos[c.photo]} go={() => open(c.id)} />
         ))}
       </ul>
     </Leaf>,
