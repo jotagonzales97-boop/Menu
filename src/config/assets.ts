@@ -68,6 +68,7 @@ import almaRupestres from '../assets/alma/rupestres.webp';
 import almaAbout from '../assets/alma/about.webp';
 import guideWindow from '../assets/guide/window.webp';
 import guideFlags from '../assets/guide/flags.webp';
+import notebookLeaf from '../assets/guide/notebook.webp';
 import doorAlma from '../assets/doors/alma.webp';
 import doorCocina from '../assets/doors/cocina.webp';
 import doorCronicas from '../assets/doors/cronicas.webp';
@@ -148,8 +149,8 @@ export const assets = {
   doorMarks: { alma: markAlma, cocina: markCocina, cronicas: markCronicas, carta: markCarta },
   /** Food page: the woven sheet of the menu (the owner's, lengthened to a phone's shape). */
   menuSheet,
-  /** City guide: the leaf of the chronicles' notebook (the menu's sheet until it has its own). */
-  notebookPage: menuSheet,
+  /** City guide: the owner's leaf for the chronicles' notebook, spine on the left. */
+  notebookPage: notebookLeaf,
   /** Food page: the owner's picture of each line (3:2). */
   food: { chorizo: foodChorizo, saltena: foodSaltena, mondongo: foodMondongo, picante: foodPicante, chocolate: foodChocolate, ajenjo: foodAjenjo, aji: foodAji },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */

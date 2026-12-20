@@ -74,14 +74,15 @@
   font-weight: 700;
 }
 
-/* ---- chronicles: a notebook on a lamp-lit table, under the woven band ---- */
+/* ---- chronicles: a notebook on a lamp-lit table, the leaf as big as the screen lets it ---- */
 .gd.gd-notes {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-xs);
+  gap: 6px;
   height: 100svh;
+  padding: 8px 0;
   overflow: hidden;
   background:
     radial-gradient(60% 45% at 50% 46%, color-mix(in srgb, var(--color-brand-blush) 34%, transparent), transparent 100%),
@@ -90,22 +91,12 @@
     var(--color-brand-black);
 }
 
-/* the top edge of the woven sheet, as a band across the room */
-.gd-notes__band {
-  flex: none;
-  width: min(100%, 560px);
-  aspect-ratio: 720 / 54;
-  background-size: 100% auto;
-  background-position: top;
-  box-shadow: 0 6px 14px var(--color-brand-shade);
-}
-
 .gd-notes__top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: min(100%, 560px);
-  padding-inline: var(--space-md);
+  width: min(100%, 640px);
+  padding-inline: var(--space-sm);
   color: var(--color-brand-white);
 }
 
@@ -120,13 +111,17 @@
   text-transform: uppercase;
 }
 
+.gd .gd-notes__top .hm-btn {
+  height: 40px;
+}
+
 .gd-notes__top small {
   color: var(--color-brand-muted-on-dark);
 }
 
 /* as big as the room left, in the leaves' 3:5 shape */
 .gd-book {
-  width: min(100% - 28px, 440px, (100svh - 222px) * 0.6);
+  width: min(100% - 8px, 640px, (100svh - 134px) * 0.6);
   min-width: 240px;
   filter: drop-shadow(0 18px 22px var(--color-brand-shade));
 }
@@ -150,7 +145,8 @@
   gap: 3cqw;
   width: 100%;
   height: 100%;
-  padding: 15cqw 11cqw 12cqw;
+  /* clear of the spine and of the woven corners */
+  padding: 14cqw 8cqw 17cqw 16cqw;
   background-color: var(--color-brand-paper);
   background-size: 100% 100%;
   text-align: center;
@@ -313,6 +309,7 @@
 
 .gd .gd-chapters {
   display: grid;
+  margin-bottom: 3cqw;
   grid-auto-rows: 1fr;
   gap: 2cqw;
   flex: 1;
@@ -388,27 +385,15 @@
 .gd-notes__turn {
   display: flex;
   gap: var(--space-md);
-  padding-bottom: var(--space-sm);
 }
 
 .gd .gd-notes__turn .hm-btn {
   min-width: 72px;
-  height: 46px;
+  height: 40px;
 }
 
 .gd .gd-notes__turn .hm-btn:disabled {
   opacity: 0.4;
-}
-
-/* a short phone gives the band's room to the leaf */
-@media (max-height: 700px) {
-  .gd-notes__band {
-    display: none;
-  }
-
-  .gd-book {
-    width: min(100% - 28px, 440px, (100svh - 188px) * 0.6);
-  }
 }
 
 /* ---- the soul: one screen, a pile of square cards to drag ---- */

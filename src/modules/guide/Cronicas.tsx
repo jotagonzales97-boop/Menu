@@ -139,7 +139,7 @@ function Book({ leaves, start, engine, onTurn }: { leaves: () => VNode[]; start:
     void import('page-flip/dist/js/page-flip.module.js').then(({ PageFlip }) => {
       const el = block.current;
       if (gone || !el) return;
-      mine = new PageFlip(el, { width: 360, height: 600, size: 'stretch', minWidth: 240, maxWidth: 440, minHeight: 400, maxHeight: 734, startPage: start, showCover: true, usePortrait: true, maxShadowOpacity: 0.6, flippingTime: 800, mobileScrollSupport: false });
+      mine = new PageFlip(el, { width: 360, height: 600, size: 'stretch', minWidth: 240, maxWidth: 640, minHeight: 400, maxHeight: 1067, startPage: start, showCover: true, usePortrait: true, maxShadowOpacity: 0.6, flippingTime: 800, mobileScrollSupport: false });
       mine.loadFromHTML(el.querySelectorAll<HTMLElement>('.gd-page'));
       mine.on('flip', (e) => onTurn(e.data));
       engine.current = mine;
@@ -194,7 +194,6 @@ export function Cronicas() {
 
   return (
     <main class="hm gd gd-notes">
-      <div class="gd-notes__band" style={{ backgroundImage: `url(${assets.notebookPage})` }} aria-hidden="true" />
       <header class="gd-notes__top">
         <a class="hm-btn hm-btn--black" href="/#guia">
           {T.food.exit}
