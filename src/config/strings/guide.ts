@@ -99,7 +99,6 @@ export const guideText = {
     text: 'Sucre tiene una de las tradiciones gastronómicas más vivas de Bolivia, basada en guisos lentos, masas artesanales y una cultura de especias única en el país.',
     exit: 'Salir',
     menu: 'Me Gusta Sucre · Ver menú',
-    where: 'Bolivar #603 · Lun–Sáb 8am–8pm',
     dishes: [
       { id: 'chorizo', name: 'Chorizo Chuquisaqueño', tag: 'El más icónico de Sucre', text: 'El plato emblema de Sucre. Chorizo de cerdo especiado, asado a las brasas y servido con mote, papas y ají. Pídelo en un puesto cercano al Mercado Central, nunca en un restaurante turístico.' },
       { id: 'saltena', name: 'Salteña', tag: 'Ritual de la mañana', text: 'La masa más querida de Bolivia: una empanada horneada, rellena de carne o pollo en caldo gelatinoso que se licúa al hornear. Las mejores se acaban antes del mediodía.' },

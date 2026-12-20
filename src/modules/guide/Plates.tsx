@@ -3,8 +3,8 @@ import { guideText as T } from '@/config/strings/guide';
 import { useState } from 'preact/hooks';
 
 /**
- * The lines of the food menu. Closed, a line is a small photo and its name; touched, the photo moves
- * to one side and what there is to know comes in on the other. One is open at a time.
+ * The dishes of the food menu as cards: the photo and the name in front; touched, the card turns over
+ * and tells about it. One is turned at a time.
  */
 export function Plates() {
   const s = T.food;
@@ -13,13 +13,13 @@ export function Plates() {
     <ul class="gd-plates">
       {[...s.dishes, s.ingredient].map((d) => (
         <li key={d.id}>
-          <button type="button" class={`gd-plate${open === d.id ? ' is-open' : ''}`} aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? '' : d.id)}>
-            <span class="gd-plate__photo">
-              <img src={assets.food[d.id]} alt="" loading="lazy" />
-              <strong>{d.name}</strong>
-            </span>
-            <span class="gd-plate__fold" aria-hidden={open !== d.id}>
-              <span class="gd-plate__words">
+          <button type="button" class={`gd-plate${open === d.id ? ' is-open' : ''}`} aria-pressed={open === d.id} onClick={() => setOpen(open === d.id ? '' : d.id)}>
+            <span class="gd-plate__turn">
+              <span class="gd-plate__front" aria-hidden={open === d.id}>
+                <img src={assets.food[d.id]} alt="" loading="lazy" />
+                <strong>{d.name}</strong>
+              </span>
+              <span class="gd-plate__back" aria-hidden={open !== d.id}>
                 <strong>{d.name}</strong>
                 <small>{d.tag}</small>
                 <span>{d.text}</span>

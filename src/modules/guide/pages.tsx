@@ -62,7 +62,6 @@ export function Cocina() {
           </h1>
           <p class="gd-carte__intro">{s.text}</p>
           <Plates />
-          <p class="gd-carte__where">{s.where}</p>
         </div>
       </div>
       <a class="hm-btn hm-btn--brand" href="/menu">
