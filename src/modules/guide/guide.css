@@ -161,6 +161,23 @@
   color: var(--color-brand-white);
 }
 
+/* a cover that is a picture: it fills the leaf, the title is in the picture */
+.gd-page--art .gd-page__in {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background-color: var(--color-brand-black);
+  background-size: 100% 100%;
+}
+
+.gd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .gd .gd-page--cover img {
   flex: 1;
   width: 100%;

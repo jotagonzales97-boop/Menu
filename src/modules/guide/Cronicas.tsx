@@ -4,15 +4,15 @@ import type { PageFlip } from 'page-flip/dist/js/page-flip.module.js';
 import { assets } from '@/config/assets';
 import { chronicles, type Chronicle, type Part } from '@/config/strings/chronicles';
 import { guideText as T } from '@/config/strings/guide';
-import { Title, usePageTitle } from '@/shared/brand/Chrome';
+import { usePageTitle } from '@/shared/brand/Chrome';
 
 const photos: Record<string, string> = { ...assets.guide, ...assets.food };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** One leaf. The engine rewrites the style of the outer box, so everything drawn lives in the inner one. */
-const Leaf = ({ kind, children }: { kind: 'cover' | 'sheet'; children: ComponentChildren }) => (
-  <div class={`gd-page gd-page--${kind}`} data-density={kind === 'cover' ? 'hard' : 'soft'}>
-    <div class="gd-page__in" style={kind === 'cover' ? undefined : { backgroundImage: `url(${assets.notebookPage})` }}>
+const Leaf = ({ kind, art, children }: { kind: 'cover' | 'sheet'; art?: string; children?: ComponentChildren }) => (
+  <div class={`gd-page gd-page--${kind}${art ? ' gd-page--art' : ''}`} data-density={kind === 'cover' ? 'hard' : 'soft'}>
+    <div class="gd-page__in" style={kind === 'cover' && !art ? undefined : { backgroundImage: `url(${art ?? assets.notebookPage})` }}>
       {children}
     </div>
   </div>
@@ -36,13 +36,8 @@ const Row = ({ n, kind, name, go }: { n: number; kind?: string; name: string; go
 function shelf(open: (id: string) => void): VNode[] {
   const s = T.blog;
   return [
-    <Leaf key="cover" kind="cover">
-      <p class="hm-kicker">{s.kicker}</p>
-      <h1>
-        <Title a={s.title} b={s.accent} />
-      </h1>
-      <img src={assets.doors.cronicas} alt="" />
-      <p>{T.book.open}</p>
+    <Leaf key="cover" kind="cover" art={assets.notebookCover}>
+      <h1 class="gd-sr">{`${s.title} ${s.accent}`}</h1>
     </Leaf>,
     <Leaf key="index" kind="sheet">
       <h2>{T.book.index}</h2>
