@@ -247,22 +247,29 @@ function Trio() {
       </div>
       <div class="hm-trio__stage">
         {s.items.map((c, i) => (
-          <a
-            key={c.name}
-            data-card
-            class="hm-trio__card"
-            href={c.href}
-            aria-label={open ? c.name : s.open}
-            style={{ '--scene-x': PILE[i]?.x, '--scene-y': PILE[i]?.y, '--scene-r': PILE[i]?.r, '--scene-z': PILE[i]?.z }}
-            onClick={(e) => {
-              if (open) return;
-              e.preventDefault();
-              toggle(true);
-            }}
-          >
-            <img src={assets.site[c.photo satisfies Photo]} alt="" loading="lazy" draggable={false} />
-            <span>{c.name}</span>
-          </a>
+          <div class="hm-trio__item" key={c.name}>
+            <a
+              data-card
+              class="hm-trio__card"
+              href={c.href}
+              aria-label={open ? c.name : s.open}
+              style={{ '--scene-x': PILE[i]?.x, '--scene-y': PILE[i]?.y, '--scene-r': PILE[i]?.r, '--scene-z': PILE[i]?.z }}
+              onClick={(e) => {
+                if (open) return;
+                e.preventDefault();
+                toggle(true);
+              }}
+            >
+              <img src={assets.site[c.photo satisfies Photo]} alt="" loading="lazy" draggable={false} />
+            </a>
+            <div class="hm-trio__info">
+              <h3>{c.name}</h3>
+              <p>{c.text}</p>
+              <a class="hm-btn hm-btn--ghost" href={c.href}>
+                {c.link}
+              </a>
+            </div>
+          </div>
         ))}
       </div>
     </div>

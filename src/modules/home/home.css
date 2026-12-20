@@ -756,7 +756,11 @@
   user-select: none;
 }
 
-.hm-trio__card span {
+.hm-trio__item {
+  display: contents;
+}
+
+.hm-trio__info {
   display: none;
 }
 
@@ -793,13 +797,29 @@
   aspect-ratio: 4 / 3;
 }
 
-.hm-trio.is-open .hm-trio__card span {
-  position: absolute;
-  inset: auto 0 0;
-  display: block;
-  padding: var(--space-xs) var(--space-sm);
-  background: color-mix(in srgb, var(--color-brand-black) 72%, transparent);
-  font-weight: 700;
+.hm-trio.is-open .hm-trio__item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+}
+
+.hm-trio.is-open .hm-trio__info {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: start;
+}
+
+.hm .hm-trio__info h3 {
+  color: var(--color-brand-white);
+  font-family: var(--font-headline);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hm .hm-trio__info p {
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 @media (min-width: 700px) {

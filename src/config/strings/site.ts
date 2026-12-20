@@ -90,9 +90,9 @@ export const site = {
     back: 'Volver',
     open: 'Ver los tres lugares',
     items: [
-      { photo: 'school', name: 'Me Gusta Spanish School', href: '#contacto' },
-      { photo: 'cafe', name: 'Me Gusta Café', href: '/menu' },
-      { photo: 'room', name: 'Me Gusta Sucre Inn', href: '/lodging' },
+      { photo: 'school', name: 'Me Gusta Spanish School', text: 'Nuestros profesores bolivianos no solo corrigen tu gramática: comparten su cultura, su humor y su ciudad. Más de 750 estudiantes de 50+ países han aprendido español aquí.', link: 'Ver Cursos →', href: '#contacto' },
+      { photo: 'cafe', name: 'Me Gusta Café', text: 'Café de origen único boliviano, repostería horneada cada mañana y un patio colonial donde el tiempo se detiene. El café al que volverás cada día de tu estadía.', link: 'Ver el Menú →', href: '/menu' },
+      { photo: 'room', name: 'Me Gusta Sucre Inn', text: 'A dos cuadras de la Plaza 25 de Mayo, en pleno centro histórico. Desayuno con descuento en Me Gusta Café. Pequeño por diseño, personal por elección.', link: 'Ver Habitaciones →', href: '/lodging' },
     ],
   },
   footer: {
