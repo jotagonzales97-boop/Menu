@@ -32,9 +32,9 @@ export const guideText = {
     placeFilters: [
       { id: 'all', label: 'Todos' },
       { id: 'free', label: 'Gratis' },
-      { id: 'museum', label: 'Museos' },
-      { id: 'view', label: 'Miradores' },
+      { id: 'paid', label: 'De pago' },
       { id: 'family', label: 'En familia' },
+      { id: 'night', label: 'Noche' },
     ],
     tripFilters: [
       { id: 'all', label: 'Todas' },
@@ -43,10 +43,17 @@ export const guideText = {
       { id: 'history', label: 'Historia' },
     ],
     places: [
-      { photo: 'plaza', kind: 'Plaza y parque', in: ['free', 'family'], name: 'Plaza 25 de Mayo', text: 'El corazón de la ciudad. Edificios coloniales, bancos a la sombra y la historia presente en cada esquina. El mejor lugar para empezar a caminar.' },
-      { photo: 'libertad', kind: 'Museo', in: ['museum', 'family'], name: 'Casa de la Libertad', text: 'El acta de nacimiento de Bolivia se firmó aquí. Un museo cercano, con una historia profunda y uno de los mejores patios coloniales de Sudamérica.' },
-      { photo: 'recoleta', kind: 'Mirador', in: ['free', 'view'], name: 'Mirador de La Recoleta', text: 'El mejor atardecer de la ciudad. Arcos, plaza empedrada y la vista abierta sobre todos los tejados blancos.' },
-      { photo: 'dinosaurs', kind: 'Único', in: ['museum', 'family'], name: 'Cal Orcko', text: 'Más de 5.000 huellas de dinosaurios en una sola pared de piedra caliza, a pocos minutos del centro.' },
+      { photo: 'libertad', kind: 'Museo', in: ['paid'], name: 'Casa de la Libertad', text: 'El acta de nacimiento de Bolivia se firmó aquí. Un museo cercano, con una historia profunda y uno de los mejores patios coloniales de Sudamérica.' },
+      { photo: 'glorieta', kind: 'Castillo', in: ['paid'], name: 'Castillo de la Glorieta', text: 'Un palacio rosado que mezcla estilos de medio mundo, con una torre que se ve desde lejos. Fue la casa de los príncipes de la Glorieta.' },
+      { photo: 'cretacico', kind: 'Parque', in: ['paid', 'family'], name: 'Parque Cretácico', text: 'Dinosaurios de tamaño real y la mejor vista hacia la pared de huellas. Un paseo que los niños no olvidan.' },
+      { photo: 'bolivar', kind: 'Parque', in: ['free', 'family'], name: 'Parque Bolívar', text: 'Árboles altos, canales y una pequeña torre Eiffel a la que se puede subir. El paseo de domingo de los sucrenses.' },
+      { photo: 'plaza', kind: 'Plaza y parque', in: ['free'], name: 'Plaza 25 de Mayo', text: 'El corazón de la ciudad. Edificios coloniales, bancos a la sombra y la historia presente en cada esquina. El mejor lugar para empezar a caminar.' },
+      { photo: 'recoleta', kind: 'Mirador', in: ['free'], name: 'Mirador de La Recoleta', text: 'El mejor atardecer de la ciudad. Arcos, plaza empedrada y la vista abierta sobre todos los tejados blancos.' },
+      { photo: 'orcko', kind: 'Único', in: ['paid'], name: 'Cal Orcko', text: 'Más de 5.000 huellas de dinosaurios en una sola pared de piedra caliza, a pocos minutos del centro.' },
+      { photo: 'neri', kind: 'Mirador', in: ['paid'], name: 'Terrazas de San Felipe Neri', text: 'Un antiguo convento con techos para caminar entre torres blancas y tejas, con toda la ciudad alrededor.' },
+      { photo: 'cementerio', kind: 'Historia', in: ['family'], name: 'Cementerio General', text: 'Jardines, palmeras altas y mausoleos antiguos. Un lugar tranquilo para conocer las familias que hicieron la ciudad.' },
+      { photo: 'eiffel', kind: 'De noche', in: ['night'], name: 'La torre Eiffel encendida', text: 'La torre del Parque Bolívar, iluminada. Un paseo corto y bonito después de la cena.' },
+      { photo: 'catedral', kind: 'De noche', in: ['night'], name: 'La Catedral de noche', text: 'El campanario iluminado sobre la plaza, cuando los lugareños salen a caminar.' },
     ],
     trips: [
       { photo: 'tarabuco', in: ['culture'], tags: ['65 km · 1,5h', 'Solo domingos'], kind: 'Cultura', name: 'Mercado de Tarabuco', text: 'El mercado indígena más auténtico de la región. Las comunidades Yampara y Jalq’a se reúnen cada domingo para vender textiles y artesanías.' },

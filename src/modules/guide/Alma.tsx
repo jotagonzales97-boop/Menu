@@ -43,7 +43,7 @@ function readSaved(): string[] {
 function Face({ item }: { item: Item }) {
   return (
     <>
-      <img src={assets.guide[item.photo]} alt="" draggable={false} />
+      <img src={assets.guide[item.photo]} alt="" draggable={false} style={{ objectPosition: cfg.focus[item.photo] }} />
       <div class="gd-card__words">
         <span class="gd-card__kind">{item.kind}</span>
         <h2>{item.name}</h2>
