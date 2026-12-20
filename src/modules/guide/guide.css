@@ -519,11 +519,11 @@
   align-self: flex-start;
 }
 
-/* the picture keeps its own shape (720 x 1322), as big as the room left by the two buttons */
+/* the picture keeps its own shape (720 x 1322), as big as the room left by the way out */
 .gd-carte__sheet {
   position: relative;
   flex: none;
-  width: min(100%, (100svh - 140px) * 0.5446);
+  width: min(100%, (100svh - 76px) * 0.5446);
   aspect-ratio: 720 / 1322;
   background-size: 100% 100%;
   color: var(--color-brand-text);
@@ -557,6 +557,11 @@
   gap: var(--space-sm);
   margin-top: var(--space-md);
   padding: var(--space-lg) var(--space-xs) var(--space-md);
+}
+
+.gd .gd-carte__invite .hm-btn {
+  min-width: 190px;
+  font-size: 16px;
 }
 
 .gd .gd-carte__invite h2 {
@@ -624,12 +629,14 @@
 }
 
 .gd-plate__front strong {
-  padding: 10px var(--space-xs) 12px;
+  padding: 12px var(--space-xs) 14px;
   color: var(--color-brand-black);
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--font-headline);
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-wrap: balance;
   text-align: center;
 }
 

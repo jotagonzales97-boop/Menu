@@ -44,7 +44,7 @@ export function Carta() {
   );
 }
 
-/** The food: one sheet of a menu that fills the screen, with only the way out and the way to the cafe's menu. */
+/** The food: one sheet of a menu that fills the screen, with the way out above and, after the last dish, the way to the cafe's menu. */
 export function Cocina() {
   const s = T.food;
   usePageTitle(T.titles.cocina);
@@ -66,15 +66,12 @@ export function Cocina() {
           <aside class="gd-carte__invite">
             <h2>{s.invite.title}</h2>
             <p>{s.invite.text}</p>
-            <a class="hm-btn hm-btn--brand" href="/menu">
+            <a class="hm-btn hm-btn--cafe" href="/menu">
               {s.invite.button}
             </a>
           </aside>
         </div>
       </div>
-      <a class="hm-btn hm-btn--cafe" href="/menu">
-        {s.menu}
-      </a>
     </main>
   );
 }
