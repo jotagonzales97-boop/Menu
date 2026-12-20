@@ -56,9 +56,10 @@ export const guideText = {
       { photo: 'catedral', kind: 'De noche', in: ['night'], name: 'La Catedral de noche', text: 'El campanario iluminado sobre la plaza, cuando los lugareños salen a caminar.' },
     ],
     trips: [
-      { photo: 'tarabuco', in: ['culture'], tags: ['65 km · 1,5h', 'Solo domingos'], kind: 'Cultura', name: 'Mercado de Tarabuco', text: 'El mercado indígena más auténtico de la región. Las comunidades Yampara y Jalq’a se reúnen cada domingo para vender textiles y artesanías.' },
-      { photo: 'maragua', in: ['nature'], tags: ['45 km', 'Caminata'], kind: 'Naturaleza', name: 'Cráter de Maragua', text: 'Un cráter convertido en un exuberante valle, con antiguos caminos incas, comunidades locales y paisajes de otro planeta.' },
-      { photo: 'potosi', in: ['history'], tags: ['160 km · 3h'], kind: 'Historia', name: 'Potosí', text: 'La ciudad que una vez financió un imperio. Visita su Casa de la Moneda, en una de las ciudades más altas del mundo.' },
+      { photo: 'socapampa', in: ['nature'], tags: ['Alrededores de Sucre', 'Excursión de día'], kind: 'Naturaleza y aventura', name: 'Socapampa', text: 'Descubre senderos naturales, cascadas y paisajes verdes escondidos entre las montañas. Una experiencia para quienes disfrutan de caminar y explorar lugares poco conocidos.' },
+      { photo: 'maragua', in: ['nature', 'culture'], tags: ['Aprox. 70–90 km según ruta', 'Día completo', 'Dificultad moderada'], kind: 'Senderismo', name: 'Cráter de Maragua', text: 'Una impresionante formación geológica rodeada de montañas y valles de colores. En la región se encuentran comunidades Jalq’a, senderos prehispánicos, cascadas y formaciones rocosas extraordinarias.' },
+      { photo: 'cascadas', in: ['nature'], tags: ['Alrededores de Sucre', 'Salida de excursión'], kind: 'Senderismo y naturaleza', name: 'Ruta de las 7 Cascadas', text: 'Una experiencia de caminata para descubrir caídas de agua, vegetación y rincones naturales. Es una de las experiencias mencionadas por operadores de trekking locales.' },
+      { photo: 'rupestres', in: ['history', 'culture'], tags: ['Comunidades rurales de Chuquisaca', '1 día, según programa'], kind: 'Arqueología y exploración', name: 'Pinturas rupestres', text: 'Explora antiguas representaciones realizadas sobre superficies rocosas, conoce el patrimonio arqueológico y descubre paisajes naturales fuera de la ciudad.' },
     ],
   },
   letter: {
