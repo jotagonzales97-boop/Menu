@@ -50,7 +50,6 @@ import sucreGlorieta from '../assets/sucre/glorieta.webp';
 import sucreHuellas from '../assets/sucre/huellas.webp';
 import sucreTorre from '../assets/sucre/torre.webp';
 import sucreMuseo from '../assets/sucre/museo.webp';
-import guideCoffee from '../assets/guide/coffee.webp';
 import guideTarabuco from '../assets/guide/tarabuco.webp';
 import guideMaragua from '../assets/guide/maragua.webp';
 import guidePotosi from '../assets/guide/potosi.webp';
@@ -112,7 +111,7 @@ export const assets = {
   /** Home page: views of Sucre that pass behind the running mascot. */
   sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
   /** City guide: its own views of Sucre plus small cuts from the capture of the current site (swap in the originals). */
-  guide: { welcome: sucreFelipe, panorama: siteRecoleta, coffee: guideCoffee, street: siteStreet, church: sucreArcos, plaza: sucrePlaza, libertad: sucreLibertad, recoleta: sucreArcos, dinosaurs: sucreHuellas, tarabuco: guideTarabuco, maragua: guideMaragua, potosi: guidePotosi, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, school: siteSchool },
+  guide: { panorama: siteRecoleta, plaza: sucrePlaza, libertad: sucreLibertad, recoleta: sucreArcos, dinosaurs: sucreHuellas, tarabuco: guideTarabuco, maragua: guideMaragua, potosi: guidePotosi, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
   inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp, weave: innWeave },
   /** Brand pages: the pictures the buttons are made of (ends kept, middle stretched; see shared/brand). */

@@ -12,7 +12,7 @@ export const site = {
     left: [
       { label: 'Clases de Español', href: '/#experiencias' },
       { label: 'Café', href: '/menu' },
-      { label: 'Guía de la Ciudad', href: '/guide' },
+      { label: 'Guía de la Ciudad', href: '/#guia' },
     ],
     right: [
       { label: 'Hospedaje', href: '/lodging' },
@@ -55,19 +55,18 @@ export const site = {
     photo: 'Sala del hostal',
     snore: 'z',
   },
-  sights: {
+  /** The four doors to the city guide, each a page of its own. */
+  guide: {
     index: '02',
-    kicker: 'Imprescindible',
-    title: 'Las mejores',
-    accent: 'Atracciones',
-    text: 'Sucre recompensa a los curiosos. Huellas de dinosaurios de 68 millones de años, conventos sobre un mar de tejados blancos y una plaza que ha albergado la historia durante siglos — todo al alcance.',
-    items: [
-      { photo: 'plaza', tag: 'Centro histórico', name: 'Plaza 25 de Mayo', text: 'El corazón de Sucre. Edificios coloniales rodean esta gran plaza donde se reúnen los lugareños, vive la historia y la Catedral se eleva imponente.' },
-      { photo: 'dinosaurs', tag: 'Único', name: 'Dinosaurios de Cal Orcko', text: 'Hogar de la mayor colección de huellas de dinosaurios del mundo — más de 5.000 rastros de 294 especies en una sola pared de piedra caliza.' },
-      { photo: 'recoleta', tag: 'Mirador', name: 'La Recoleta', text: 'Un convento del siglo XVI encaramado en una colina con vistas panorámicas sobre los tejados blancos de Sucre. El mejor lugar para ver el atardecer.' },
+    kicker: 'Guía de Sucre',
+    title: 'Elige por dónde',
+    accent: 'empezar',
+    doors: [
+      { id: 'alma', name: 'El Alma', text: 'Lugares y excursiones para guardar.' },
+      { id: 'cocina', name: 'La Cocina', text: 'Qué comer y beber en Sucre.' },
+      { id: 'cronicas', name: 'Crónicas', text: 'Sucre a través de nuestros ojos.' },
+      { id: 'carta', name: 'Una carta', text: 'Lo que te escribimos desde casa.' },
     ],
-    explore: 'Explorar →',
-    guide: 'Abrir Guía de la Ciudad',
   },
   reviews: {
     index: '03',
@@ -98,7 +97,7 @@ export const site = {
     about: 'Tu guía local en Sucre — conectamos viajeros con la ciudad más histórica de Bolivia a través del idioma, la gastronomía y experiencias auténticas.',
     explore: 'Explorar',
     links: [
-      { label: 'Guía de la Ciudad', href: '/guide' },
+      { label: 'Guía de la Ciudad', href: '/#guia' },
       { label: 'Café y Menú', href: '/menu' },
       { label: 'Hospedaje', href: '/lodging' },
       { label: 'Clases de Español', href: '/#experiencias' },

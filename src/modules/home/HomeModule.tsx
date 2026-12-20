@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
 import { Reel } from './Reel';
 import { Runner } from './Runner';
+import { DoorArt, DoorIcon } from './doors';
 import { Sleeper } from './Sleeper';
 import './home.css';
 
@@ -117,43 +118,32 @@ function Inn() {
   );
 }
 
-function Sights() {
-  const s = T.sights;
+function Guide() {
+  const s = T.guide;
   return (
-    <section class="hm-section hm-section--dark" id="atracciones">
+    <section class="hm-section hm-section--light" id="guia">
       <div class="hm-wrap">
         <span class="hm-index" aria-hidden="true">
           {s.index}
         </span>
-        <header class="hm-center">
-          <p class="hm-kicker">{s.kicker}</p>
-          <h2 class="hm-title">
-            <Title a={s.title} b={s.accent} />
-          </h2>
-          <p class="hm-text">{s.text}</p>
-        </header>
-        <div class="hm-grid hm-grid--3">
-          {s.items.map((c) => (
-            <article class="hm-card" key={c.name}>
-              <div class="hm-card__photo">
-                <img src={assets.site[c.photo satisfies Photo]} alt={c.name} loading="lazy" />
-                <span>{c.tag}</span>
-              </div>
-              <div class="hm-card__body">
-                <h3>{c.name}</h3>
-                <p>{c.text}</p>
-                <a class="hm-card__link" href="/guide#esencial">
-                  {s.explore}
-                </a>
-              </div>
-            </article>
+        <p class="hm-kicker">{s.kicker}</p>
+        <h2 class="hm-title">
+          <Title a={s.title} b={s.accent} />
+        </h2>
+        <ul class="hm-doors">
+          {s.doors.map((d) => (
+            <li key={d.id}>
+              <a class={`hm-door hm-door--${d.id}`} href={`/guide/${d.id}`}>
+                <DoorIcon id={d.id} />
+                <span class="hm-door__words">
+                  <span>{d.text}</span>
+                  <strong>{d.name}</strong>
+                </span>
+                <DoorArt id={d.id} />
+              </a>
+            </li>
           ))}
-        </div>
-        <p class="hm-center">
-          <a class="hm-btn hm-btn--ghost" href="/guide">
-            {s.guide}
-          </a>
-        </p>
+        </ul>
       </div>
     </section>
   );
@@ -254,7 +244,7 @@ export function HomeModule() {
         <Hero entered={entered} />
         <Facts />
         <Inn />
-        <Sights />
+        <Guide />
         <Reviews />
         <More />
       </main>
