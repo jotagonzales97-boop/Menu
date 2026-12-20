@@ -72,7 +72,7 @@ export function Cocina() {
           </aside>
         </div>
       </div>
-      <a class="hm-btn hm-btn--brand" href="/menu">
+      <a class="hm-btn hm-btn--cafe" href="/menu">
         {s.menu}
       </a>
     </main>

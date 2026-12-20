@@ -172,6 +172,14 @@
   color: var(--color-brand-white);
 }
 
+/* the cafe's own colours: coffee brown and the green of its menu */
+.hm .hm-btn--cafe {
+  border-width: 3px 29px;
+  border-image-slice: 9 89 fill;
+  color: var(--color-on-cta);
+  text-shadow: 0 1px 2px var(--color-brand-shade);
+}
+
 .hm .hm-btn--ghost {
   border-width: 8px 37px;
   border-image-slice: 25 112 fill;
