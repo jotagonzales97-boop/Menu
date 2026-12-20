@@ -551,6 +551,26 @@
   line-height: 1.5;
 }
 
+.gd-carte__invite {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding: var(--space-lg) var(--space-xs) var(--space-md);
+}
+
+.gd .gd-carte__invite h2 {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.gd .gd-carte__invite p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .gd .gd-plates {
   display: grid;
   gap: var(--space-lg);

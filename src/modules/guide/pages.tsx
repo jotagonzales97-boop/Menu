@@ -62,6 +62,14 @@ export function Cocina() {
           </h1>
           <p class="gd-carte__intro">{s.text}</p>
           <Plates />
+          {/* after the last dish, the cafe's own invitation */}
+          <aside class="gd-carte__invite">
+            <h2>{s.invite.title}</h2>
+            <p>{s.invite.text}</p>
+            <a class="hm-btn hm-btn--brand" href="/menu">
+              {s.invite.button}
+            </a>
+          </aside>
         </div>
       </div>
       <a class="hm-btn hm-btn--brand" href="/menu">

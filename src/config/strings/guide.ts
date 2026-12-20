@@ -98,6 +98,11 @@ export const guideText = {
     accent: 'en Sucre',
     text: 'Sucre tiene una de las tradiciones gastronómicas más vivas de Bolivia, basada en guisos lentos, masas artesanales y una cultura de especias única en el país.',
     exit: 'Salir',
+    invite: {
+      title: '¿Quedaste con antojo?',
+      text: 'En Me Gusta Café también te esperamos: café, frappés, esfirras, paninis y tortas. ¿Quieres ver nuestro menú?',
+      button: 'Ver',
+    },
     menu: 'Me Gusta Sucre · Ver menú',
     dishes: [
       { id: 'chorizo', name: 'Chorizo Chuquisaqueño', tag: 'El más icónico de Sucre', text: 'El plato emblema de Sucre. Chorizo de cerdo especiado, asado a las brasas y servido con mote, papas y ají. Pídelo en un puesto cercano al Mercado Central, nunca en un restaurante turístico.' },
