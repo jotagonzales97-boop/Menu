@@ -212,7 +212,7 @@ export function Cronicas() {
   const here = () => engine.current?.getCurrentPageIndex() ?? at;
 
   return (
-    <main class="hm gd gd-notes">
+    <main class="hm gd gd-notes" style={{ backgroundImage: `url(${assets.deskTable})` }}>
       <header class="gd-notes__top">
         <a class="hm-btn hm-btn--black" href="/#guia">
           {T.food.exit}

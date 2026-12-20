@@ -1,46 +1,29 @@
-import type { ComponentChildren } from 'preact';
 import { assets } from '@/config/assets';
 import { guideText as T } from '@/config/strings/guide';
-import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Plates } from './Plates';
 
-function Page({ title, children }: { title: string; children: ComponentChildren }) {
-  usePageTitle(title);
-  return (
-    <div class="hm gd">
-      <Header />
-      <main>
-        {/* a white band under the header, which is written in black */}
-        <div class="gd-back">
-          <p class="hm-wrap">
-            <a href="/#guia">
-              {'\u2190'} {T.back}
-            </a>
-          </p>
-        </div>
-        {children}
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
+/** The letter: an old sheet on the colonial table, with the way out and nothing else. */
 export function Carta() {
   const s = T.letter;
+  usePageTitle(T.titles.carta);
   return (
-    <Page title={T.titles.carta}>
-      <section class="hm-section gd-letter">
-        <div class="hm-wrap">
+    <main class="hm gd gd-desk" style={{ backgroundImage: `url(${assets.deskTable})` }}>
+      <a class="hm-btn hm-btn--black" href="/#guia">
+        {T.food.exit}
+      </a>
+      <div class="gd-letter__sheet" style={{ backgroundImage: `url(${assets.oldPaper})` }}>
+        <div class="gd-letter__scroll">
           <p class="hm-kicker">{s.kicker}</p>
-          <h1 class="hm-title">{s.title}</h1>
+          <h1>{s.title}</h1>
           <p class="gd-letter__text">{s.text}</p>
           <p class="gd-letter__sign">
             <strong>{s.sign}</strong>
             <small>{s.note}</small>
           </p>
         </div>
-      </section>
-    </Page>
+      </div>
+    </main>
   );
 }
 

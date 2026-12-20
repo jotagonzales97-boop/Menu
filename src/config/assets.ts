@@ -70,6 +70,8 @@ import guideWindow from '../assets/guide/window.webp';
 import guideFlags from '../assets/guide/flags.webp';
 import notebookLeaf from '../assets/guide/notebook.webp';
 import notebookCover from '../assets/guide/notebook-cover.webp';
+import oldPaper from '../assets/guide/old-paper.webp';
+import deskTable from '../assets/guide/table.webp';
 import doorAlma from '../assets/doors/alma.webp';
 import doorCocina from '../assets/doors/cocina.webp';
 import doorCronicas from '../assets/doors/cronicas.webp';
@@ -154,6 +156,9 @@ export const assets = {
   notebookPage: notebookLeaf,
   /** City guide: the cover of the chronicles' notebook, title included. */
   notebookCover,
+  /** City guide: a sheet of old paper, and the colonial table the chronicles and the letter lie on. */
+  oldPaper,
+  deskTable,
   /** Food page: the owner's picture of each line (3:2). */
   food: { chorizo: foodChorizo, saltena: foodSaltena, mondongo: foodMondongo, picante: foodPicante, chocolate: foodChocolate, ajenjo: foodAjenjo, aji: foodAji },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */

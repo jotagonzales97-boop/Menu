@@ -1,13 +1,51 @@
 /* City guide pages, on top of shared/brand/brand.css. Only tokens here. */
 /* ---- the letter ---- */
-.gd-letter {
-  background: var(--color-brand-blush);
+/* ---- the letter: old paper on the colonial table ---- */
+.gd.gd-desk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100svh;
+  padding: var(--space-sm);
+  overflow: hidden;
+  background-color: var(--color-brand-black);
+  background-position: center;
+  background-size: cover;
+}
+
+.gd .gd-desk > .hm-btn {
+  align-self: flex-start;
+}
+
+.gd-letter__sheet {
+  position: relative;
+  flex: none;
+  width: min(100%, 520px, (100svh - 92px) * 0.6);
+  aspect-ratio: 971 / 1619;
+  background-size: 100% 100%;
+  container-type: size;
+  filter: drop-shadow(0 14px 18px var(--color-brand-shade));
+}
+
+.gd-letter__scroll {
+  position: absolute;
+  inset: 8% 11% 7%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2cqw;
   color: var(--color-brand-text);
+  scrollbar-width: thin;
   text-align: center;
 }
 
-.gd .gd-letter > div {
-  max-width: 660px;
+.gd .gd-letter__scroll h1 {
+  margin-block: 1cqw 3cqw;
+  font-family: var(--font-headline);
+  font-size: 7cqw;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
 }
 
 /* ---- two columns ---- */
@@ -29,13 +67,13 @@
 
 .gd .gd-letter__text {
   text-align: left;
-  font-size: 16px;
-  line-height: 2;
+  font-size: 3.7cqw;
+  line-height: 1.5;
 }
 
 .gd .gd-letter__sign {
-  margin-top: var(--space-lg);
-  padding-top: var(--space-lg);
+  margin-top: 3cqw;
+  padding-top: 2.5cqw;
   border-top: 1px solid var(--color-brand-hairline);
   text-align: right;
 }
@@ -43,12 +81,13 @@
 .gd-letter__sign strong {
   display: block;
   font-family: var(--font-headline);
-  font-size: 30px;
+  font-size: 6cqw;
   font-weight: 400;
 }
 
 .gd-letter__sign small {
   color: var(--color-brand-muted);
+  font-size: 3.4cqw;
 }
 
 /* ---- section heads, filters and rows ---- */
@@ -66,14 +105,6 @@
   }
 }
 
-.gd-back {
-  padding: 104px 0 var(--space-sm);
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 /* ---- chronicles: a notebook on a lamp-lit table, the leaf as big as the screen lets it ---- */
 .gd.gd-notes {
   display: flex;
@@ -84,12 +115,13 @@
   height: 100svh;
   padding: 8px 0;
   overflow: hidden;
-  background:
-    radial-gradient(60% 45% at 50% 46%, color-mix(in srgb, var(--color-brand-blush) 34%, transparent), transparent 100%),
-    var(--color-brand-black);
+  background-color: var(--color-brand-black);
+  background-position: center;
+  background-size: cover;
 }
 
 .gd-notes__top {
+  text-shadow: 0 1px 4px var(--color-brand-black), 0 0 10px var(--color-brand-black);
   display: flex;
   justify-content: space-between;
   align-items: center;
