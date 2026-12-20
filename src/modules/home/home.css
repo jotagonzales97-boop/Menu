@@ -480,16 +480,12 @@
   line-height: 1.4;
 }
 
-/* A patch of weaving: red stitches on black, inside a red selvedge. */
-.hm-door__icon {
-  box-sizing: content-box;
-  width: 56px;
-  height: 48px;
+/* The woven creature of each door, red on black with its own selvedge. */
+.hm .hm-door__icon {
+  display: block;
+  width: 96px;
+  height: 96px;
   margin-bottom: var(--space-xs);
-  padding: 5px;
-  border: 2px solid var(--color-brand);
-  background: var(--color-brand-black);
-  fill: var(--color-brand);
 }
 
 /* The photo has no edge: it melts into the colour of its card, and settles as the card arrives. */
@@ -545,14 +541,13 @@
     grid-template-columns: auto 1fr;
     align-items: center;
     column-gap: var(--space-sm);
-    padding: 11px var(--space-md);
+    padding: 8px var(--space-md);
   }
 
-  .hm-door__icon {
-    width: 32px;
-    height: 28px;
+  .hm .hm-door__icon {
+    width: 46px;
+    height: 46px;
     margin: 0;
-    padding: 4px;
   }
 
   .hm-door__head strong {

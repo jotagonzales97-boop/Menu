@@ -72,6 +72,10 @@ import doorAlma from '../assets/doors/alma.webp';
 import doorCocina from '../assets/doors/cocina.webp';
 import doorCronicas from '../assets/doors/cronicas.webp';
 import doorCarta from '../assets/doors/carta.webp';
+import markAlma from '../assets/doors/mark-alma.webp';
+import markCocina from '../assets/doors/mark-cocina.webp';
+import markCronicas from '../assets/doors/mark-cronicas.webp';
+import markCarta from '../assets/doors/mark-carta.webp';
 import innWifi from '../assets/inn/wifi.webp';
 import innHistoric from '../assets/inn/historic.webp';
 import innWhatsapp from '../assets/inn/whatsapp.webp';
@@ -131,6 +135,8 @@ export const assets = {
   guide: { about: almaAbout, panorama: siteRecoleta, plaza: almaPlaza, libertad: almaLibertad, recoleta: almaRecoleta, maragua: almaMaragua, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, glorieta: almaGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, orcko: almaOrcko, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres },
   /** Home page: the picture at the foot of each door to the guide. */
   doors: { alma: doorAlma, cocina: doorCocina, cronicas: doorCronicas, carta: doorCarta },
+  /** The woven Jalq'a creature that marks each door. */
+  doorMarks: { alma: markAlma, cocina: markCocina, cronicas: markCronicas, carta: markCarta },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
   inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp, weave: innWeave },
   /** Brand pages: the pictures the buttons are made of (ends kept, middle stretched; see shared/brand). */

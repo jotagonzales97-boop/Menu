@@ -6,7 +6,6 @@ import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
 import { Reel } from './Reel';
 import { Runner } from './Runner';
-import { DoorIcon } from './doors';
 import { Sleeper } from './Sleeper';
 import { useScene } from './useScene';
 import './home.css';
@@ -141,7 +140,7 @@ function Guide() {
             <li key={d.id} data-card style={{ '--scene-i': i }}>
               <a class={`hm-door hm-door--${d.id}`} href={`/guide/${d.id}`}>
                 <span class="hm-door__head">
-                  <DoorIcon id={d.id} />
+                  <img class="hm-door__icon" src={assets.doorMarks[d.id]} alt="" loading="lazy" />
                   <strong>{d.name}</strong>
                   <span>{d.text}</span>
                 </span>
