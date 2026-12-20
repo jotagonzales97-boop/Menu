@@ -6,8 +6,9 @@ import { useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
 import { Reel } from './Reel';
 import { Runner } from './Runner';
-import { DoorArt, DoorIcon } from './doors';
+import { DoorIcon } from './doors';
 import { Sleeper } from './Sleeper';
+import { useRise } from './useRise';
 import './home.css';
 
 type Photo = Exclude<keyof typeof assets.site, 'headlineFont'>;
@@ -118,28 +119,34 @@ function Inn() {
   );
 }
 
+/** The four doors: the title shows first, then each card comes up as the page is scrolled. */
 function Guide() {
   const s = T.guide;
+  const ref = useRise<HTMLDivElement>();
   return (
-    <section class="hm-section hm-section--light" id="guia">
-      <div class="hm-wrap">
+    <section class="hm-section hm-section--light hm-guide" id="guia">
+      <div class="hm-wrap" ref={ref}>
         <span class="hm-index" aria-hidden="true">
           {s.index}
         </span>
-        <p class="hm-kicker">{s.kicker}</p>
-        <h2 class="hm-title">
-          <Title a={s.title} b={s.accent} />
-        </h2>
+        <div class="hm-rise" data-rise="0">
+          <div>
+            <p class="hm-kicker">{s.kicker}</p>
+            <h2 class="hm-title">
+              <Title a={s.title} b={s.accent} />
+            </h2>
+          </div>
+        </div>
         <ul class="hm-doors">
-          {s.doors.map((d) => (
-            <li key={d.id}>
+          {s.doors.map((d, i) => (
+            <li key={d.id} data-rise={i}>
               <a class={`hm-door hm-door--${d.id}`} href={`/guide/${d.id}`}>
                 <DoorIcon id={d.id} />
                 <span class="hm-door__words">
                   <span>{d.text}</span>
                   <strong>{d.name}</strong>
                 </span>
-                <DoorArt id={d.id} />
+                <img class="hm-door__photo" src={assets.doors[d.id]} alt="" loading="lazy" />
               </a>
             </li>
           ))}
