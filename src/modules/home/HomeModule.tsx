@@ -253,7 +253,7 @@ function Trio() {
             class="hm-trio__card"
             href={c.href}
             aria-label={open ? c.name : s.open}
-            style={{ '--x': PILE[i]?.x, '--y': PILE[i]?.y, '--r': PILE[i]?.r, '--z': PILE[i]?.z }}
+            style={{ '--scene-x': PILE[i]?.x, '--scene-y': PILE[i]?.y, '--scene-r': PILE[i]?.r, '--scene-z': PILE[i]?.z }}
             onClick={(e) => {
               if (open) return;
               e.preventDefault();

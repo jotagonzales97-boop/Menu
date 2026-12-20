@@ -726,7 +726,7 @@
   display: grid;
   justify-items: center;
   gap: var(--space-sm);
-  --u: 1;
+  --scene-u: 1;
 }
 
 .hm-trio__bar {
@@ -761,19 +761,19 @@
 }
 
 .hm-trio:not(.is-open) .hm-trio__stage {
-  height: calc(250px * var(--u));
+  height: calc(250px * var(--scene-u));
 }
 
 .hm-trio:not(.is-open) .hm-trio__card {
   position: absolute;
   top: 50%;
   left: 50%;
-  z-index: var(--z);
-  width: calc(150px * var(--u));
-  height: calc(150px * var(--u));
-  margin: calc(-75px * var(--u)) 0 0 calc(-75px * var(--u));
-  translate: calc(var(--x) * var(--u) * 1px) calc(var(--y) * var(--u) * 1px);
-  rotate: calc(var(--r) * 1deg);
+  z-index: var(--scene-z);
+  width: calc(150px * var(--scene-u));
+  height: calc(150px * var(--scene-u));
+  margin: calc(-75px * var(--scene-u)) 0 0 calc(-75px * var(--scene-u));
+  translate: calc(var(--scene-x) * var(--scene-u) * 1px) calc(var(--scene-y) * var(--scene-u) * 1px);
+  rotate: calc(var(--scene-r) * 1deg);
   cursor: pointer;
   transition: transform 0.25s var(--motion-ease);
 }
@@ -804,7 +804,7 @@
 
 @media (min-width: 700px) {
   .hm-trio {
-    --u: 1.35;
+    --scene-u: 1.35;
   }
 
   .hm-trio.is-open .hm-trio__stage {
