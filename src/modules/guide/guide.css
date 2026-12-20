@@ -503,140 +503,172 @@
   }
 }
 
-/* ---- the food, sheet by sheet: a page of a menu with its photo, which moves aside to tell ---- */
+/* ---- the food: one sheet of a menu on the whole screen ---- */
+.gd.gd-carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: 100svh;
+  padding: var(--space-sm);
+  background: var(--color-brand-black);
+}
+
+.gd .gd-carte__out {
+  align-self: flex-start;
+}
+
+/* the picture keeps its own shape (720 x 1322), as big as the room left by the two buttons */
+.gd-carte__sheet {
+  position: relative;
+  flex: none;
+  width: min(100%, (100svh - 140px) * 0.5446);
+  aspect-ratio: 720 / 1322;
+  background-size: 100% 100%;
+  color: var(--color-brand-text);
+}
+
+.gd-carte__scroll {
+  position: absolute;
+  inset: 7% 8% 5.2%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-xs) 2px;
+  text-align: center;
+  scrollbar-width: thin;
+}
+
+.gd .gd-carte .hm-title,
+.gd-carte .hm-title {
+  font-size: 30px;
+  line-height: 1.05;
+}
+
+.gd .gd-carte__intro {
+  margin-top: var(--space-sm);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.gd .gd-carte__where {
+  margin-top: var(--space-md);
+  font-size: 11px;
+}
+
 .gd .gd-plates {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: var(--space-lg);
-  margin-top: var(--space-xl);
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
 }
 
+.gd-plates li + li {
+  padding-top: var(--space-md);
+  border-top: 1px dashed var(--color-brand);
+}
+
+/* two columns: the photo and the words. Closed, the photo sits bigger in the middle, over both. */
 .gd .gd-plate {
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template-columns: 40% 60%;
+  align-items: start;
   width: 100%;
-  max-width: 420px;
-  margin-inline: auto;
-  aspect-ratio: 3 / 4;
-  padding: 0;
-  border: 6px solid var(--color-brand);
-  outline: 3px solid var(--color-brand-black);
-  outline-offset: -9px;
-  background: var(--color-paper);
-  color: var(--color-brand-text);
-  container-type: inline-size;
+  padding: 0 0 46px;
+  border: 0;
+  background: none;
+  color: inherit;
   text-align: left;
   cursor: pointer;
+  transition: padding 0.45s var(--motion-ease);
 }
 
-.gd-plate__inner {
-  position: absolute;
-  inset: 16px;
-  display: block;
-  overflow: hidden;
-}
-
-/* closed: the photo takes the whole page; open: it leaves 40% of it, keeping its middle in view */
 .gd-plate__photo {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: block;
-  overflow: hidden;
-  transition: transform 0.55s var(--motion-ease);
+  transform: translateX(75%) scale(1.45);
+  transform-origin: top center;
+  transition: transform 0.45s var(--motion-ease);
 }
 
 .gd .gd-plate__photo img {
   width: 100%;
-  height: 100%;
-  transition: transform 0.55s var(--motion-ease);
+  aspect-ratio: 3 / 2;
 }
 
-.gd-plate__name {
-  position: absolute;
-  inset: auto 0 0;
-  padding: var(--space-xl) var(--space-md) var(--space-md);
-  background: linear-gradient(transparent, var(--color-brand-shade));
-  color: var(--color-brand-white);
-  font-family: var(--font-headline);
-  font-size: 34px;
-  font-weight: 400;
-  line-height: 1;
-  transition: opacity 0.3s;
+.gd-plate__photo strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-align: center;
+  transition: opacity 0.25s;
 }
 
-.gd-plate__words {
-  position: absolute;
-  inset: 0 0 0 40%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-xs);
-  padding-left: var(--space-sm);
+.gd-plate__fold {
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
-  transform: translateX(40%);
+  transform: translateX(30%);
   transition:
-    transform 0.55s var(--motion-ease),
+    grid-template-rows 0.45s var(--motion-ease),
+    transform 0.45s var(--motion-ease),
     opacity 0.3s;
 }
 
-.gd-plate__words small {
-  color: var(--color-brand);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.gd-plate__words {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  overflow: hidden;
+  padding-left: var(--space-sm);
 }
 
 .gd-plate__words strong {
   font-family: var(--font-headline);
-  font-size: min(30px, 8cqw);
+  font-size: 19px;
   font-weight: 400;
   line-height: 1.05;
 }
 
+.gd-plate__words small {
+  color: var(--color-brand);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .gd-plate__words span {
-  font-size: clamp(11px, 3.8cqw, 14px);
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.gd .gd-plate.is-open {
+  padding-bottom: 0;
 }
 
 .gd-plate.is-open .gd-plate__photo {
-  transform: translateX(-60%);
+  transform: none;
 }
 
-.gd .gd-plate.is-open .gd-plate__photo img {
-  transform: translateX(30%);
-}
-
-.gd-plate.is-open .gd-plate__name {
+.gd-plate.is-open .gd-plate__photo strong {
   opacity: 0;
 }
 
-.gd-plate.is-open .gd-plate__words {
+.gd-plate.is-open .gd-plate__fold {
+  grid-template-rows: 1fr;
   opacity: 1;
   transform: none;
 }
 
-.gd .gd-tomenu {
-  position: sticky;
-  bottom: var(--space-md);
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: var(--space-xs);
-  margin-top: var(--space-xl);
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .gd .gd-plate,
   .gd-plate__photo,
-  .gd .gd-plate__photo img,
-  .gd-plate__name,
-  .gd-plate__words {
+  .gd-plate__fold,
+  .gd-plate__photo strong {
     transition: none;
   }
-}
-
-.gd-tomenu small {
-  padding: 2px var(--space-sm);
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
 }

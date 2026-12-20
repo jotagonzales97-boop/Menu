@@ -97,6 +97,7 @@ export const guideText = {
     title: 'Qué comer',
     accent: 'en Sucre',
     text: 'Sucre tiene una de las tradiciones gastronómicas más vivas de Bolivia, basada en guisos lentos, masas artesanales y una cultura de especias única en el país.',
+    exit: 'Salir',
     menu: 'Me Gusta Sucre · Ver menú',
     where: 'Bolivar #603 · Lun–Sáb 8am–8pm',
     dishes: [

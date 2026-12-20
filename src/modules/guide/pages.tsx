@@ -44,30 +44,31 @@ export function Carta() {
   );
 }
 
+/** The food: one sheet of a menu that fills the screen, with only the way out and the way to the cafe's menu. */
 export function Cocina() {
   const s = T.food;
+  usePageTitle(T.titles.cocina);
   return (
-    <Page title={T.titles.cocina}>
-      <section class="hm-section hm-section--dark">
-        <header class="hm-wrap gd-head">
-          <div>
-            <p class="hm-kicker">{s.kicker}</p>
-            <h1 class="hm-title hm-title--stack">
-              <Title a={s.title} b={s.accent} />
-            </h1>
-          </div>
-          <p class="hm-text">{s.text}</p>
-        </header>
-        <Plates />
-        {/* the way to the cafe's own menu, always at hand at the foot of the screen */}
-        <div class="hm-wrap gd-tomenu">
-          <a class="hm-btn hm-btn--brand" href="/menu">
-            {s.menu}
-          </a>
-          <small>{s.where}</small>
+    <main class="hm gd gd-carte">
+      <a class="hm-btn hm-btn--black gd-carte__out" href="/#guia">
+        {s.exit}
+      </a>
+      <div class="gd-carte__sheet" style={{ backgroundImage: `url(${assets.menuSheet})` }}>
+        {/* what does not fit scrolls inside the sheet; its woven frame stays */}
+        <div class="gd-carte__scroll">
+          <p class="hm-kicker">{s.kicker}</p>
+          <h1 class="hm-title">
+            <Title a={s.title} b={s.accent} />
+          </h1>
+          <p class="gd-carte__intro">{s.text}</p>
+          <Plates />
+          <p class="gd-carte__where">{s.where}</p>
         </div>
-      </section>
-    </Page>
+      </div>
+      <a class="hm-btn hm-btn--brand" href="/menu">
+        {s.menu}
+      </a>
+    </main>
   );
 }
 

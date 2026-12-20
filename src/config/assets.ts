@@ -76,6 +76,7 @@ import markAlma from '../assets/doors/mark-alma.webp';
 import markCocina from '../assets/doors/mark-cocina.webp';
 import markCronicas from '../assets/doors/mark-cronicas.webp';
 import markCarta from '../assets/doors/mark-carta.webp';
+import menuSheet from '../assets/food/sheet.webp';
 import innWifi from '../assets/inn/wifi.webp';
 import innHistoric from '../assets/inn/historic.webp';
 import innWhatsapp from '../assets/inn/whatsapp.webp';
@@ -137,7 +138,9 @@ export const assets = {
   doors: { alma: doorAlma, cocina: doorCocina, cronicas: doorCronicas, carta: doorCarta },
   /** The woven Jalq'a creature that marks each door. */
   doorMarks: { alma: markAlma, cocina: markCocina, cronicas: markCronicas, carta: markCarta },
-  /** Food page: the picture of each sheet. All stand-ins (the table of dishes) until the owner's photos arrive. */
+  /** Food page: the woven sheet of the menu (the owner's, lengthened to a phone's shape). */
+  menuSheet,
+  /** Food page: the picture of each line. All stand-ins (the table of dishes) until the owner's photos arrive. */
   food: { chorizo: doorCocina, saltena: doorCocina, mondongo: doorCocina, picante: doorCocina, chocolate: doorCocina, ajenjo: doorCocina, aji: doorCocina },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
   inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp, weave: innWeave },
