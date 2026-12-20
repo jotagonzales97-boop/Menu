@@ -148,6 +148,8 @@ export const assets = {
   doorMarks: { alma: markAlma, cocina: markCocina, cronicas: markCronicas, carta: markCarta },
   /** Food page: the woven sheet of the menu (the owner's, lengthened to a phone's shape). */
   menuSheet,
+  /** City guide: the leaf of the chronicles' notebook (the menu's sheet until it has its own). */
+  notebookPage: menuSheet,
   /** Food page: the owner's picture of each line (3:2). */
   food: { chorizo: foodChorizo, saltena: foodSaltena, mondongo: foodMondongo, picante: foodPicante, chocolate: foodChocolate, ajenjo: foodAjenjo, aji: foodAji },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */

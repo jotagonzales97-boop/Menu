@@ -74,27 +74,61 @@
   font-weight: 700;
 }
 
-/* ---- chronicles: a notebook whose leaves turn (page-flip), one screen, no header ---- */
+/* ---- chronicles: a notebook on a lamp-lit table, under the woven band ---- */
 .gd.gd-notes {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  min-height: 100svh;
-  padding: var(--space-sm);
+  justify-content: space-between;
+  gap: var(--space-xs);
+  height: 100svh;
   overflow: hidden;
-  background: var(--color-brand-black);
+  background:
+    radial-gradient(60% 45% at 50% 46%, color-mix(in srgb, var(--color-brand-blush) 34%, transparent), transparent 100%),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-brand) 9%, transparent) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-brand) 9%, transparent) 0 2px, transparent 2px 14px),
+    var(--color-brand-black);
 }
 
-.gd .gd-notes__out {
-  align-self: flex-start;
+/* the top edge of the woven sheet, as a band across the room */
+.gd-notes__band {
+  flex: none;
+  width: min(100%, 560px);
+  aspect-ratio: 720 / 54;
+  background-size: 100% auto;
+  background-position: top;
+  box-shadow: 0 6px 14px var(--color-brand-shade);
 }
 
-/* as big as the room left by the way out and the controls, in the pages' 3:5 shape */
+.gd-notes__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(100%, 560px);
+  padding-inline: var(--space-md);
+  color: var(--color-brand-white);
+}
+
+.gd .gd-notes__top p {
+  display: grid;
+  text-align: right;
+}
+
+.gd-notes__top strong {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.gd-notes__top small {
+  color: var(--color-brand-muted-on-dark);
+}
+
+/* as big as the room left, in the leaves' 3:5 shape */
 .gd-book {
-  width: min(100%, 460px, (100svh - 160px) * 0.6);
+  width: min(100% - 28px, 440px, (100svh - 222px) * 0.6);
   min-width: 240px;
+  filter: drop-shadow(0 18px 22px var(--color-brand-shade));
 }
 
 .gd-page {
@@ -104,7 +138,7 @@
   color: var(--color-brand-text);
 }
 
-/* until the engine arrives only the cover shows */
+/* until the engine arrives only the first leaf shows */
 .gd-book__block:not(.stf__parent) .gd-page ~ .gd-page {
   display: none;
 }
@@ -116,7 +150,8 @@
   gap: 3cqw;
   width: 100%;
   height: 100%;
-  padding: 16cqw 11cqw 12cqw;
+  padding: 15cqw 11cqw 12cqw;
+  background-color: var(--color-brand-paper);
   background-size: 100% 100%;
   text-align: center;
 }
@@ -126,6 +161,8 @@
   gap: 5cqw;
   padding: 10cqw;
   border: 2cqw solid var(--color-brand);
+  outline: 1px solid var(--color-brand-white);
+  outline-offset: -6cqw;
   background: var(--color-brand-black);
   color: var(--color-brand-white);
 }
@@ -140,18 +177,16 @@
 .gd .gd-page h1,
 .gd .gd-page h2 {
   font-family: var(--font-headline);
-  font-size: 11cqw;
+  font-size: 8.4cqw;
   font-weight: 400;
-  letter-spacing: 0.06em;
-  line-height: 1.1;
+  letter-spacing: 0.07em;
+  line-height: 1.12;
   text-wrap: balance;
 }
 
-.gd .gd-page--stop h2 {
-  font-family: var(--font-heading);
-  font-size: 6.4cqw;
-  font-weight: 700;
-  letter-spacing: 0;
+.gd-page h2 em {
+  color: var(--color-brand);
+  font-style: normal;
 }
 
 .gd .gd-page p {
@@ -159,27 +194,127 @@
   line-height: 1.5;
 }
 
-.gd .gd-page p.gd-page__year {
+.gd .gd-page p.gd-page__kicker {
   color: var(--color-brand);
-  font-family: var(--font-heading);
-  font-size: 9cqw;
+  font-size: 3.4cqw;
   font-weight: 700;
-  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .gd .gd-page__photo {
-  flex: 1;
+  flex: 1 1 0;
   width: 100%;
   min-height: 0;
-  padding: 2cqw;
+  padding: 1.6cqw;
   background: var(--color-brand-white);
   box-shadow: 0 2cqw 4cqw var(--color-brand-shade-soft);
   object-fit: cover;
 }
 
+.gd-page__bite {
+  display: grid;
+  gap: 2cqw;
+  margin-block: auto;
+  animation: gd-bite 0.35s var(--motion-ease);
+}
+
+.gd .gd-page__photo + .gd-page__bite {
+  margin-block: 0;
+}
+
+.gd-page__bite--tip {
+  padding: 4cqw;
+  border-left: 1.4cqw solid var(--color-brand);
+  background: var(--color-brand-white);
+  text-align: left;
+}
+
+.gd-page__bite strong {
+  color: var(--color-brand);
+  font-size: 3.6cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@keyframes gd-bite {
+  from {
+    opacity: 0;
+    transform: translateY(3cqw);
+  }
+}
+
+.gd-page__dots {
+  display: flex;
+  gap: 2cqw;
+}
+
+.gd-page__dots i {
+  width: 2.2cqw;
+  height: 2.2cqw;
+  background: var(--color-brand-hairline);
+  transform: rotate(45deg);
+}
+
+.gd-page__dots i.is-on {
+  background: var(--color-brand);
+}
+
+.gd .gd-page .hm-btn {
+  flex-shrink: 0;
+  min-width: 52cqw;
+}
+
+.gd .gd-page .gd-page__more {
+  height: 40px;
+  font-size: 13px;
+}
+
+.gd .gd-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 3cqw;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.gd-facts div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2cqw;
+  padding: 3cqw;
+  border-top: 1.4cqw solid var(--color-brand);
+  background: var(--color-brand-white);
+  box-shadow: 0 2cqw 4cqw var(--color-brand-shade-soft);
+}
+
+.gd-facts dt {
+  color: var(--color-brand);
+  font-size: 3cqw;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gd .gd-facts dd {
+  margin: 0;
+  font-size: 3.4cqw;
+  line-height: 1.35;
+}
+
+.gd .gd-facts dd:first-of-type {
+  font-size: 6cqw;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
 .gd .gd-chapters {
   display: grid;
   grid-auto-rows: 1fr;
+  gap: 2cqw;
   flex: 1;
   width: 100%;
   min-height: 0;
@@ -195,28 +330,26 @@
   gap: 3cqw;
   width: 100%;
   height: 100%;
-  padding: 0;
+  padding: 0 2cqw 0 0;
   border: 0;
-  background: none;
+  background: var(--color-brand-white);
+  box-shadow: 0 1cqw 3cqw var(--color-brand-shade-soft);
   color: inherit;
   font: inherit;
   text-align: left;
-}
-
-.gd button.gd-chapter,
-.gd a.gd-chapter {
   cursor: pointer;
 }
 
-/* the engine leaves a tap alone only when it lands on the link or button itself */
-.gd-chapter > * {
+/* the engine leaves a tap alone only when it lands on the button itself */
+.gd-chapter > *,
+.gd-page__more > * {
   pointer-events: none;
 }
 
 .gd .gd-chapter img {
   flex: none;
-  width: 15cqw;
-  height: 15cqw;
+  width: 17cqw;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -226,30 +359,22 @@
 }
 
 .gd-chapter strong {
-  font-size: 4cqw;
+  font-size: 3.7cqw;
   line-height: 1.25;
 }
 
 .gd-chapter small {
   color: var(--color-brand);
-  font-size: 3.4cqw;
+  font-size: 2.8cqw;
   font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.gd div.gd-chapter {
-  opacity: 0.55;
-}
-
-.gd .gd-page .hm-btn {
-  flex-shrink: 0;
-  min-width: 50cqw;
-}
-
 .gd-notes__thread {
-  width: min(100%, 320px);
+  width: min(70%, 300px);
   height: 3px;
-  background: var(--color-brand-hairline);
+  background: color-mix(in srgb, var(--color-brand-white) 18%, transparent);
 }
 
 .gd-notes__thread i {
@@ -263,6 +388,7 @@
 .gd-notes__turn {
   display: flex;
   gap: var(--space-md);
+  padding-bottom: var(--space-sm);
 }
 
 .gd .gd-notes__turn .hm-btn {
@@ -272,6 +398,17 @@
 
 .gd .gd-notes__turn .hm-btn:disabled {
   opacity: 0.4;
+}
+
+/* a short phone gives the band's room to the leaf */
+@media (max-height: 700px) {
+  .gd-notes__band {
+    display: none;
+  }
+
+  .gd-book {
+    width: min(100% - 28px, 440px, (100svh - 188px) * 0.6);
+  }
 }
 
 /* ---- the soul: one screen, a pile of square cards to drag ---- */
@@ -623,6 +760,10 @@
 
   .gd-notes__thread i {
     transition: none;
+  }
+
+  .gd-page__bite {
+    animation: none;
   }
 }
 
