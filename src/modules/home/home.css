@@ -374,17 +374,6 @@
   pointer-events: none;
 }
 
-/* A woven zigzag that opens under the title. */
-.hm-scene__band {
-  display: block;
-  width: min(280px, 70%);
-  height: 10px;
-  margin: var(--space-md) auto 0;
-  background: conic-gradient(from 135deg at top, transparent, var(--color-brand) 1deg 89deg, transparent 90deg) 0 0 / 20px
-    10px;
-  scale: var(--scene-in, 1) 1;
-}
-
 .hm .hm-doors {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -133,7 +133,6 @@ function Guide() {
           <h2 class="hm-title">
             <Title a={s.title} b={s.accent} />
           </h2>
-          <span class="hm-scene__band" aria-hidden="true" />
         </header>
         <ul class="hm-wrap hm-doors">
           {s.doors.map((d, i) => (
