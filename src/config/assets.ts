@@ -37,7 +37,6 @@ import siteDinosaurs from '../assets/site/dinosaurs.webp';
 import siteRecoleta from '../assets/site/recoleta.webp';
 import siteSchool from '../assets/site/school.webp';
 import siteCafe from '../assets/site/cafe.webp';
-import siteStreet from '../assets/site/street.webp';
 import siteLogo from '../assets/site/logo.webp';
 import siteIsotype from '../assets/site/isotype.webp';
 import siteHeadline from '../assets/site/headline.woff2';
@@ -141,7 +140,7 @@ export const assets = {
   /** The mascot of the home page intro (light 3D model, made by design/chinchilla/web.py). */
   intro: { mascot: introMascot as string },
   /** Home page: photos cut from the current site, logo marks and headline font from the brand manual. */
-  site: { room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, street: siteStreet, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
+  site: { room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
   /** Home page: views of Sucre that pass behind the running mascot. */
   sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
   /** City guide: its own views of Sucre plus small cuts from the capture of the current site (swap in the originals). */

@@ -85,13 +85,15 @@ export const site = {
   more: {
     kicker: 'Mientras estás aquí',
     title: 'Aprende, saborea',
-    accent: 'y llévate algo',
-    text: 'Mientras estás en Sucre, la ciudad tiene más que ofrecerte. Aprende el idioma, descubre el mejor café de la ciudad y llévate algo de vuelta.',
+    accent: 'y descansa en Sucre',
+    text: 'Mientras estás en Sucre, la ciudad tiene más que ofrecerte. Aprende el idioma, descubre el mejor café de la ciudad, duerme en una casa con alma y llévate algo de vuelta.',
+    back: 'Volver',
+    open: 'Ver los tres lugares',
     items: [
-      { photo: 'school', kicker: 'Escuela de español', name: 'Me Gusta Spanish School', text: 'Nuestros profesores bolivianos no solo corrigen tu gramática — comparten su cultura, su humor y su ciudad. Más de 750 estudiantes de 50+ países han aprendido español aquí, y se fueron sabiendo mucho más.', link: 'Ver Cursos →', href: '#contacto' },
-      { photo: 'cafe', kicker: 'Café', name: 'Me Gusta Café', text: 'Café de origen único boliviano, repostería horneada cada mañana y un patio colonial donde el tiempo se detiene. El café al que volverás cada día de tu estadía.', link: 'Ver el Menú →', href: '/menu' },
+      { photo: 'school', name: 'Me Gusta Spanish School', href: '#contacto' },
+      { photo: 'cafe', name: 'Me Gusta Café', href: '/menu' },
+      { photo: 'room', name: 'Me Gusta Sucre Inn', href: '/lodging' },
     ],
-    street: 'Una calle del centro de Sucre',
   },
   footer: {
     about: 'Tu guía local en Sucre — conectamos viajeros con la ciudad más histórica de Bolivia a través del idioma, la gastronomía y experiencias auténticas.',

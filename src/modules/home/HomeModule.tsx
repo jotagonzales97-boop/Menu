@@ -2,7 +2,7 @@ import { assets } from '@/config/assets';
 import { site as T } from '@/config/strings/site';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Relief } from '@/shared/brand/Relief';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Intro } from './intro/Intro';
 import { Reel } from './Reel';
 import { Runner } from './Runner';
@@ -194,42 +194,98 @@ function Reviews() {
   );
 }
 
+/** How each of the three photos lies when they are a pile: its offset, its tilt and its height in the pile. */
+const PILE = [
+  { x: -76, y: 12, r: -14, z: 1 },
+  { x: 0, y: -14, r: -2, z: 2 },
+  { x: 76, y: 8, r: 12, z: 3 },
+] as const;
+
+/** Three photos in a pile; touched, they spread out and each one leads to its place. The move is played from where each began (FLIP). */
+function Trio() {
+  const s = T.more;
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const was = useRef<{ x: number; y: number; w: number }[] | null>(null);
+  const cards = () => [...(root.current?.querySelectorAll<HTMLElement>('[data-card]') ?? [])];
+
+  const toggle = (next: boolean) => {
+    was.current = cards().map((c) => {
+      const r = c.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: c.offsetWidth };
+    });
+    setOpen(next);
+  };
+
+  useLayoutEffect(() => {
+    const from = was.current;
+    was.current = null;
+    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cards().forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const was = from[i];
+      if (!was) return;
+      const tilt = `${PILE[i]?.r ?? 0}deg`;
+      c.animate(
+        {
+          transform: [`translate(${was.x - (r.left + r.width / 2)}px, ${was.y - (r.top + r.height / 2)}px) scale(${was.w / c.offsetWidth})`, 'none'],
+          rotate: open ? [tilt, '0deg'] : ['0deg', tilt],
+        },
+        { duration: 700, easing: 'cubic-bezier(0.34, 1.35, 0.5, 1)' },
+      );
+    });
+  }, [open]);
+
+  return (
+    <div class={`hm-trio${open ? ' is-open' : ''}`} ref={root}>
+      <div class="hm-trio__bar">
+        {open && (
+          <button type="button" class="hm-btn hm-btn--ghost" onClick={() => toggle(false)}>
+            {'\u2190'} {s.back}
+          </button>
+        )}
+      </div>
+      <div class="hm-trio__stage">
+        {s.items.map((c, i) => (
+          <a
+            key={c.name}
+            data-card
+            class="hm-trio__card"
+            href={c.href}
+            aria-label={open ? c.name : s.open}
+            style={{ '--x': PILE[i]?.x, '--y': PILE[i]?.y, '--r': PILE[i]?.r, '--z': PILE[i]?.z }}
+            onClick={(e) => {
+              if (open) return;
+              e.preventDefault();
+              toggle(true);
+            }}
+          >
+            <img src={assets.site[c.photo satisfies Photo]} alt="" loading="lazy" draggable={false} />
+            <span>{c.name}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function More() {
   const s = T.more;
   return (
-    <>
-      <section class="hm-section hm-section--dark" id="experiencias">
-        <div class="hm-wrap">
-          <header class="hm-split">
-            <div>
-              <p class="hm-kicker">{s.kicker}</p>
-              <h2 class="hm-title hm-title--stack">
-                <Title a={s.title} b={s.accent} />
-              </h2>
-            </div>
-            <p class="hm-text">{s.text}</p>
-          </header>
-          <div class="hm-grid hm-grid--2">
-            {s.items.map((c) => (
-              <article class="hm-card hm-card--wide" key={c.name}>
-                <div class="hm-card__photo">
-                  <img src={assets.site[c.photo satisfies Photo]} alt={c.name} loading="lazy" />
-                </div>
-                <div class="hm-card__body">
-                  <p class="hm-kicker">{c.kicker}</p>
-                  <h3>{c.name}</h3>
-                  <p>{c.text}</p>
-                  <a class="hm-card__link hm-card__link--plain" href={c.href}>
-                    {c.link}
-                  </a>
-                </div>
-              </article>
-            ))}
+    <section class="hm-section hm-section--dark" id="experiencias">
+      <div class="hm-wrap">
+        <header class="hm-split">
+          <div>
+            <p class="hm-kicker">{s.kicker}</p>
+            <h2 class="hm-title hm-title--stack">
+              <Title a={s.title} b={s.accent} />
+            </h2>
           </div>
-        </div>
-      </section>
-      <img class="hm-street" src={assets.site.street} alt={s.street} loading="lazy" />
-    </>
+          <p class="hm-text">{s.text}</p>
+        </header>
+        <Trio />
+      </div>
+    </section>
   );
 }
 

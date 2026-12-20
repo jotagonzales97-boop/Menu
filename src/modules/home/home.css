@@ -721,9 +721,99 @@
   margin-bottom: var(--space-xl);
 }
 
-.hm .hm-street {
-  height: clamp(220px, 40vw, 520px);
-  filter: brightness(0.62);
+/* three photos: a pile that spreads out when touched */
+.hm-trio {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  --u: 1;
+}
+
+.hm-trio__bar {
+  align-self: start;
+  min-height: 44px;
+}
+
+.hm-trio__stage {
+  position: relative;
+  width: 100%;
+}
+
+.hm .hm-trio__card {
+  display: block;
+  overflow: hidden;
+  border: 6px solid var(--color-brand-white);
+  background: var(--color-brand-black);
+  box-shadow: 0 20px 40px var(--color-brand-shade);
+  color: var(--color-brand-white);
+}
+
+.hm .hm-trio__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.hm-trio__card span {
+  display: none;
+}
+
+.hm-trio:not(.is-open) .hm-trio__stage {
+  height: calc(250px * var(--u));
+}
+
+.hm-trio:not(.is-open) .hm-trio__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: var(--z);
+  width: calc(150px * var(--u));
+  height: calc(150px * var(--u));
+  margin: calc(-75px * var(--u)) 0 0 calc(-75px * var(--u));
+  translate: calc(var(--x) * var(--u) * 1px) calc(var(--y) * var(--u) * 1px);
+  rotate: calc(var(--r) * 1deg);
+  cursor: pointer;
+  transition: transform 0.25s var(--motion-ease);
+}
+
+.hm-trio:not(.is-open) .hm-trio__card:hover {
+  transform: translateY(-12px);
+}
+
+.hm-trio.is-open .hm-trio__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+.hm-trio.is-open .hm-trio__card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+
+.hm-trio.is-open .hm-trio__card span {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  padding: var(--space-xs) var(--space-sm);
+  background: color-mix(in srgb, var(--color-brand-black) 72%, transparent);
+  font-weight: 700;
+}
+
+@media (min-width: 700px) {
+  .hm-trio {
+    --u: 1.35;
+  }
+
+  .hm-trio.is-open .hm-trio__stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hm-trio.is-open .hm-trio__card {
+    aspect-ratio: 1;
+  }
 }
 
 /* ---- the facts: a thick white slab, apart from the first screen ---- */
