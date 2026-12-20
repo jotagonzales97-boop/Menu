@@ -522,8 +522,10 @@
     margin: 0;
   }
 
-  .is-live .hm-door {
-    box-shadow: 0 -8px 18px var(--color-brand-shade-soft);
+  /* the card is as tall as its slot, so its photo melts away inside it instead of being cut by the scene */
+  .hm .is-live .hm-door {
+    height: 100%;
+    box-shadow: 0 -4px 10px color-mix(in srgb, var(--color-brand-shade-soft) 55%, transparent);
   }
 
   .hm-door__head {
