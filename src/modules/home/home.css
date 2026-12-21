@@ -743,10 +743,10 @@
   margin-bottom: var(--space-lg);
 }
 
-.hm-merch__strip {
+.hm .hm-merch__strip {
   display: flex;
   gap: 7vw;
-  padding: 12vw 10vw;
+  padding: 56px 10vw 60px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
