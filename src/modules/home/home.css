@@ -721,6 +721,242 @@
   margin-bottom: var(--space-xl);
 }
 
+/* ---- things with the mark on them: a sliding strip, and one lifted to the middle ---- */
+.hm-merch {
+  padding-block: var(--space-xl) var(--space-lg);
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.hm .hm-merch .hm-kicker,
+.hm .hm-merch .hm-text {
+  color: var(--color-brand-white);
+}
+
+.hm .hm-merch .hm-title em {
+  color: var(--color-brand-black);
+}
+
+.hm-merch__head {
+  display: grid;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+}
+
+.hm-merch__strip {
+  display: flex;
+  gap: 7vw;
+  padding: 12vw 10vw;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.hm-merch__strip::-webkit-scrollbar {
+  display: none;
+}
+
+.hm-merch__strip li {
+  flex: none;
+  scroll-snap-align: center;
+}
+
+.hm-merch__strip li:nth-child(odd) {
+  translate: 0 -9%;
+}
+
+.hm-merch__strip li:nth-child(even) {
+  translate: 0 9%;
+}
+
+.hm .hm-merch__item {
+  display: block;
+  width: clamp(200px, 62vw, 380px);
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 6px solid var(--color-brand-white);
+  background: var(--color-brand-black);
+  box-shadow: 0 20px 40px var(--color-brand-shade);
+  cursor: pointer;
+  transition: transform 0.3s var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .hm .hm-merch__item:hover {
+    transform: translateY(-10px);
+  }
+}
+
+.hm-merch__item img,
+.hm-merch__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.hm-merch__arrows {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.hm-merch__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  overflow: hidden auto;
+  background: color-mix(in srgb, var(--color-brand-black) 96%, transparent);
+  color: var(--color-brand-white);
+  animation: hm-merch-in 0.5s var(--motion-ease);
+  cursor: pointer;
+}
+
+.hm-merch__stage.is-leaving {
+  opacity: 0;
+  transition: opacity 0.6s var(--motion-ease) 0.1s;
+}
+
+@keyframes hm-merch-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.hm-merch__view {
+  display: grid;
+  grid-template-areas:
+    'top top top'
+    'left photo right'
+    'bottom bottom bottom';
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--space-sm) var(--space-md);
+  align-items: center;
+  width: min(1100px, 94vw);
+  padding-block: var(--space-xl);
+}
+
+.hm-merch__photo {
+  grid-area: photo;
+  width: min(48vw, 58svh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 6px solid var(--color-brand-white);
+  background: var(--color-brand-black);
+}
+
+.hm .hm-merch__big {
+  font-family: var(--font-headline);
+  font-size: clamp(38px, 9vw, 84px);
+  line-height: 0.95;
+  animation: hm-merch-word 0.8s var(--motion-ease) 0.7s backwards;
+}
+
+.hm-merch__big--top {
+  grid-area: top;
+}
+
+.hm-merch__big--bottom {
+  grid-area: bottom;
+  color: var(--color-brand);
+  text-align: right;
+}
+
+.hm-merch__text {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: end;
+  max-width: 24ch;
+  animation: hm-merch-rise 0.7s var(--motion-ease) 0.9s backwards;
+}
+
+.hm-merch__text--left {
+  grid-area: left;
+  justify-self: end;
+  text-align: right;
+}
+
+.hm-merch__text--right {
+  grid-area: right;
+  align-content: start;
+}
+
+.hm-merch__text strong {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hm .hm-merch__text p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hm-merch__close {
+  position: fixed;
+  top: var(--space-sm);
+  right: var(--space-sm);
+}
+
+@keyframes hm-merch-word {
+  from {
+    clip-path: inset(0 100% 0 0);
+    translate: 4% 0;
+  }
+}
+
+@keyframes hm-merch-rise {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hm-merch__view {
+    grid-template-areas:
+      'top top'
+      'photo photo'
+      'left right'
+      'bottom bottom';
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+  }
+
+  .hm-merch__photo {
+    width: min(78vw, 46svh);
+  }
+
+  .hm-merch__text--left,
+  .hm-merch__text--right {
+    justify-self: stretch;
+    align-self: start;
+    align-content: start;
+    max-width: none;
+    text-align: left;
+  }
+
+  .hm-merch__big {
+    justify-self: start;
+  }
+
+  .hm-merch__big--bottom {
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-merch__stage,
+  .hm-merch__big,
+  .hm-merch__text {
+    animation: none;
+  }
+}
+
 /* three photos: a pile that spreads out when touched */
 .hm-trio {
   display: grid;

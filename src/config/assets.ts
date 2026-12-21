@@ -69,6 +69,15 @@ import guideWindow from '../assets/guide/window.webp';
 import guideFlags from '../assets/guide/flags.webp';
 import notebookLeaf from '../assets/guide/notebook.webp';
 import notebookCover from '../assets/guide/notebook-cover.webp';
+import merchShirt from '../assets/merch/shirt.jpg';
+import merchChest from '../assets/merch/chest.jpg';
+import merchSleeve from '../assets/merch/sleeve.jpg';
+import merchCap from '../assets/merch/cap.jpg';
+import merchCapback from '../assets/merch/capback.jpg';
+import merchBadge from '../assets/merch/badge.jpg';
+import merchNotebook from '../assets/merch/notebook.jpg';
+import merchPin from '../assets/merch/pin.jpg';
+import merchPen from '../assets/merch/pen.jpg';
 import oldPaper from '../assets/guide/old-paper.webp';
 import deskTable from '../assets/guide/table.webp';
 import doorAlma from '../assets/doors/alma.webp';
@@ -158,6 +167,7 @@ export const assets = {
   /** City guide: a sheet of old paper, and the colonial table the chronicles and the letter lie on. */
   oldPaper,
   deskTable,
+  merch: { shirt: merchShirt, chest: merchChest, sleeve: merchSleeve, cap: merchCap, capback: merchCapback, badge: merchBadge, notebook: merchNotebook, pin: merchPin, pen: merchPen },
   /** Food page: the owner's picture of each line (3:2). */
   food: { chorizo: foodChorizo, saltena: foodSaltena, mondongo: foodMondongo, picante: foodPicante, chocolate: foodChocolate, ajenjo: foodAjenjo, aji: foodAji },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
