@@ -11,17 +11,10 @@
  * The mascot faces -x at yaw 0. Settings are in degrees, the frame is in radians. Around z, positive lowers the
  * nose, curls the back, swings a paw down and back, and lifts the tail; around y, positive turns to the viewer.
  */
-export type Vec3 = [number, number, number];
+import { curve } from '../mascot/curve';
+import { clamp, fromPose, mix, placed, smooth, stand, TAIL, type Bone, type Pose } from '../mascot/rig';
 
-/** One posture: nose tilt, upper back, hips, front paws, hind paws and tail. */
-export interface Pose {
-  pitch: number;
-  chest: number;
-  hips: number;
-  front: number;
-  hind: number;
-  tail: number;
-}
+export type Vec3 = [number, number, number];
 
 /** What the motion needs from the settings (config/intro.ts). */
 export interface IntroConfig {
@@ -47,12 +40,6 @@ export interface IntroConfig {
   finale: { from: number; to: number; theta: number; near: number; phi: number; flash: number; fade: number; end: number };
 }
 
-export interface Bone {
-  name: string;
-  parent: number;
-  head: readonly number[];
-}
-
 export interface Frame {
   position: Vec3;
   yaw: number;
@@ -68,38 +55,6 @@ export interface Frame {
 }
 
 const RAD = Math.PI / 180;
-const clamp = (v: number): number => Math.min(1, Math.max(0, v));
-const smooth = (v: number): number => {
-  const t = clamp(v);
-  return t * t * (3 - 2 * t);
-};
-const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-
-/**
- * Value at `x` of a smooth curve through [x, y] points that never overshoots them (monotone cubic), so a
- * movement keeps its speed through a key instead of stopping at each one.
- */
-export function curve(points: readonly (readonly number[])[], x: number): number {
-  const last = points.length - 1;
-  if (x <= points[0]![0]!) return points[0]![1]!;
-  if (x >= points[last]![0]!) return points[last]![1]!;
-  let i = 0;
-  while (x > points[i + 1]![0]!) i++;
-  const slope = (k: number): number => (points[k + 1]![1]! - points[k]![1]!) / (points[k + 1]![0]! - points[k]![0]!);
-  const tangent = (k: number): number => {
-    if (k === 0 || k === last) return 0;
-    const a = slope(k - 1);
-    const b = slope(k);
-    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
-  };
-  const [x0, y0] = points[i]! as [number, number];
-  const [x1, y1] = points[i + 1]! as [number, number];
-  const h = x1 - x0;
-  const u = (x - x0) / h;
-  const u2 = u * u;
-  const u3 = u2 * u;
-  return (2 * u3 - 3 * u2 + 1) * y0 + (u3 - 2 * u2 + u) * h * tangent(i) + (3 * u2 - 2 * u3) * y1 + (u3 - u2) * h * tangent(i + 1);
-}
 
 /** The postures over the whole intro, in time order. */
 function timeline({ poses, hops }: IntroConfig): [number, Pose][] {
@@ -168,25 +123,6 @@ function track({ hops, momentum }: IntroConfig, t: number): [number, number] {
 /** Turns a model-space point by the mascot's heading. */
 export const turnY = ([x, y, z]: Vec3, yaw: number): Vec3 => [x * Math.cos(yaw) + z * Math.sin(yaw), y, z * Math.cos(yaw) - x * Math.sin(yaw)];
 
-const spin = (x: number, y: number, cx: number, cy: number, degrees: number): [number, number] => {
-  const c = Math.cos(degrees * RAD);
-  const s = Math.sin(degrees * RAD);
-  return [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c];
-};
-
-/** Where a resting point ends up in a posture: carried by its bone, its bone's parents and the body tilt. */
-function placed(cfg: Pick<IntroConfig, 'middle'>, bones: readonly Bone[], pose: Pose, name: string, x: number, y: number): [number, number] {
-  const angle: Record<string, number> = { pecho: pose.chest, cadera: pose.hips, pata_L: pose.hind, pata_R: pose.hind, brazo_L: pose.front, brazo_R: pose.front };
-  let point: [number, number] = [x, y];
-  for (let bone = bones.find((b) => b.name === name || b.name === `${name}_L`); bone; bone = bones[bone.parent]) {
-    point = spin(point[0], point[1], bone.head[0]!, bone.head[1]!, angle[bone.name] ?? 0);
-  }
-  return spin(point[0], point[1], 0, cfg.middle, pose.pitch);
-}
-
-/** How far the body has to be raised for its lowest point to touch the floor. */
-export const stand = (cfg: Pick<IntroConfig, 'contacts' | 'middle'>, bones: readonly Bone[], pose: Pose): number => -Math.min(...cfg.contacts.map((c) => placed(cfg, bones, pose, c.bone, c.x, c.y)[1]));
-
 /**
  * The operator: follows the keys, then dollies to the place where they will meet, so she is seen crossing the
  * screen towards it (a camera that tracked her would leave her hopping on the spot). The distance shrinks by a
@@ -233,20 +169,21 @@ function body(cfg: IntroConfig, keys: [number, Pose][], t: number, bones: readon
 
   // feet on the ground, or on a ballistic arc between two places where they touch it
   const spot = track(cfg, t);
-  let rise = stand(cfg, bones, pose);
+  const lift = (p: Pose): number => stand(cfg, bones, fromPose(p));
+  let rise = lift(pose);
   let height = 0;
   let air = false;
   const flying = hops.find((hop) => t > hop.from && t < hop.to);
   if (flying) {
     const u = (t - flying.from) / (flying.to - flying.from);
     height = 4 * ((gravity * (flying.to - flying.from) ** 2) / 8) * u * (1 - u);
-    rise = mix(stand(cfg, bones, poseAt(keys, flying.from)), stand(cfg, bones, poseAt(keys, flying.to)), u) + height;
+    rise = mix(lift(poseAt(keys, flying.from)), lift(poseAt(keys, flying.to)), u) + height;
     air = true;
   }
   const position: Vec3 = [spot[0], rise, spot[1]];
 
   const eyeBone = bones.find((b) => b.name === 'ojo_L')!;
-  const [ex, ey] = placed(cfg, bones, pose, 'ojo_L', eyeBone.head[0]!, eyeBone.head[1]!);
+  const [ex, ey] = placed(cfg.middle, bones, fromPose(pose), 'ojo_L', eyeBone.head[0]!, eyeBone.head[1]!);
   const eye = turnY([ex, ey, eyeBone.head[2]!], yaw).map((v, i) => v + position[i]!) as Vec3;
   return { pose, yaw, position, height, air, eye };
 }
@@ -267,21 +204,15 @@ export function frameAt(cfg: IntroConfig, t: number, aspect: number, bones: read
   const breathe = air ? 0 : Math.sin(t * Math.PI * 3);
   // the tail swings behind the body, each joint a little later
   const tail = (lag: number): number => poseAt(keys, t - lag).tail;
-  const level = -0.65 * (pose.pitch + pose.chest + pose.hips);
-  const turns: Record<string, [number, number]> = {
-    cadera: [0, pose.hips],
-    pecho: [look * 0.22, pose.chest + 0.6 * breathe],
-    cabeza: [look * 0.78, level + 2.6 * sniff],
-    cola_1: [0, tail(0.02) * 0.7 + 1.5 * breathe],
-    cola_2: [0, tail(0.07) * 0.8],
-    cola_3: [0, tail(0.12) * 1.1],
-  };
+  const turns: Record<string, [number, number]> = {};
+  for (const [name, [y, z]] of Object.entries(fromPose(pose).turns)) turns[name] = [y, z];
   // the right paws a hair behind the left ones, never in perfect step
-  const other = poseAt(keys, t - 0.018);
-  turns['pata_L'] = [0, pose.hind];
-  turns['pata_R'] = [0, other.hind];
-  turns['brazo_L'] = [0, pose.front];
-  turns['brazo_R'] = [0, other.front];
+  for (const [name, [y, z]] of Object.entries(fromPose(poseAt(keys, t - 0.018)).turns)) if (name.endsWith('_R')) turns[name] = [y, z];
+  turns['pecho']![0] = look * 0.22;
+  turns['pecho']![1] += 0.6 * breathe;
+  turns['cabeza']![0] = look * 0.78;
+  turns['cabeza']![1] += 2.6 * sniff;
+  TAIL.forEach((share, i) => (turns[`cola_${i + 1}`] = [0, tail(0.02 + i * 0.045) * share + (i ? 0 : 1.5 * breathe)]));
 
   return {
     position,

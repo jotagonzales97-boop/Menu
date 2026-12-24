@@ -1,16 +1,15 @@
 /**
- * The three.js side of the intro: the container as solid letters, and the mascot (white strokes, its inside
- * painted like the black background so it hides what is behind), drawn apart and laid over the container.
+ * The three.js side of the intro: the container as solid letters, and the mascot in negative (white drawing on a
+ * black body, so she hides what is behind), always in front of the container.
  */
 import * as THREE from 'three';
 import { intro } from '@/config/intro';
 import { theme } from '@/config/theme/tokens';
 import { frameAt } from '@/core/intro/choreography';
 import type { Model } from '@/core/intro/model';
-import { createPainter, dress, mascot } from '../mascot';
+import { dispose, lights, mascot } from '../mascot';
 
-/** Width of the black rim around the body, in logo drawing pixels. */
-const RIM = 14;
+const SHADE = 0.72;
 
 function container(): THREE.Group {
   const { frame, windows, letters, pxPerUnit, origin, z, depth } = intro.lockup;
@@ -61,16 +60,14 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
 
   const camera = new THREE.PerspectiveCamera(intro.camera.fov, 1, 0.05, 600);
   const back = new THREE.Scene().add(container());
-  const figure = mascot(model, theme.color.brandWhite, theme.color.brandBlack);
+  const figure = mascot(model, { ink: theme.color.brandWhite, skin: theme.color.brandBlack, glint: theme.color.brandWhite, detail: 1024, shade: SHADE });
   const tilt = new THREE.Group().add(figure.body);
   const root = new THREE.Group().add(tilt);
   tilt.position.y = intro.middle;
   figure.body.position.y = -intro.middle;
   const floor = shadow();
   back.add(floor);
-  const front = new THREE.Scene().add(root);
-
-  const painter = createPainter(renderer, RIM, false);
+  const front = new THREE.Scene().add(root, ...lights(SHADE));
   const local = new THREE.Vector3();
 
   return {
@@ -78,7 +75,6 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
-      painter.resize();
     },
     draw(t) {
       const f = frameAt(intro, t, camera.aspect, model.bones);
@@ -93,12 +89,13 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
       floor.scale.setScalar(1.1 + 0.5 * lift);
       floor.material.opacity = 0.42 * (1 - 0.75 * lift);
 
-      const profile = dress(figure, camera, root, f.yaw);
+      // the logo draws the far ear peeping out before the near one
+      figure.bones.get('oreja_R')!.rotation.z = 0.38;
 
-      renderer.setRenderTarget(null);
       renderer.clear();
       renderer.render(back, camera);
-      painter.paint(front, camera, Math.max(camera.position.distanceTo(tilt.getWorldPosition(local)), 0.5), profile);
+      renderer.clearDepth();
+      renderer.render(front, camera);
       figure.bones.get('ojo_L')!.getWorldPosition(local).project(camera);
       // kept on screen as she passes the lens; from the middle if the eye ends up behind it
       const ahead = local.z < 1;
@@ -106,18 +103,8 @@ export function createStage(canvas: HTMLCanvasElement, model: Model): IntroStage
       return { flash: f.flash, opacity: f.opacity, x: ahead ? on(local.x) : 0.5, y: ahead ? on(-local.y) : 0.5 };
     },
     dispose() {
-      for (const s of [back, front]) {
-        s.traverse((o) => {
-          if (o instanceof THREE.Mesh) {
-            o.geometry.dispose();
-            for (const m of [o.material].flat()) {
-              (m as THREE.MeshBasicMaterial).map?.dispose();
-              m.dispose();
-            }
-          }
-        });
-      }
-      painter.dispose();
+      dispose(back);
+      dispose(front);
       renderer.dispose();
       THREE.ColorManagement.enabled = true;
     },

@@ -1,8 +1,44 @@
 /**
  * The mascot on the home page once the intro is over: she leaves her cell in the header logo, bounds across the
- * first screen and stays running beside the headline. Angles in degrees, times in seconds.
+ * first screen and then runs round the photos, behind them and in front, stopping now and then to look at the
+ * visitor. Angles in degrees, times in seconds.
  */
 import { intro } from './intro';
+
+/** Share of the stride, value. */
+type Keys = [number, number][];
+/** Heel (or wrist) from the hip (or shoulder), and which way the foot points: 180 ahead, 270 down. */
+type Steps = { at: number; step: [number, number, number] }[];
+
+const gait = {
+  climb: 48,
+  // one stride: 0 the hind legs push off, 0.2 stretched in the air, 0.4 the front paws land, 0.75 gathered in the air
+  pitch: [[0, -9], [0.2, -3], [0.42, 9], [0.62, 6], [0.85, -7]] as Keys,
+  chest: [[0, -4], [0.2, -12], [0.42, -4], [0.72, 24], [0.9, 10]] as Keys,
+  hips: [[0, -6], [0.2, -8], [0.42, 0], [0.72, 14], [0.9, 4]] as Keys,
+  tail: [[0, -36], [0.2, -52], [0.42, -60], [0.72, -38], [0.9, -30]] as Keys,
+  height: [[0, 0.3], [0.2, 0.44], [0.42, 0.24], [0.6, 0.24], [0.75, 0.36], [0.9, 0.2]] as Keys,
+  hind: [
+    { at: 0, step: [0.62, -0.5, 300] },
+    { at: 0.18, step: [0.92, -0.2, 338] },
+    { at: 0.42, step: [0.62, -0.12, 312] },
+    { at: 0.62, step: [0.02, -0.3, 226] },
+    { at: 0.76, step: [-0.3, -0.46, 186] },
+    { at: 0.88, step: [-0.02, -0.52, 206] },
+  ] as Steps,
+  front: [
+    { at: 0, step: [-0.42, -0.16, 236] },
+    { at: 0.2, step: [-0.56, -0.18, 208] },
+    { at: 0.38, step: [-0.32, -0.46, 238] },
+    { at: 0.6, step: [0.3, -0.46, 300] },
+    { at: 0.76, step: [0.2, -0.3, 340] },
+    { at: 0.9, step: [-0.16, -0.24, 286] },
+  ] as Steps,
+  late: { hind: 0.06, front: 0.11, tail: 0.07 },
+  ears: -34,
+  toe: [-0.76, 0.03] as [number, number],
+  finger: [-0.9, 0.48] as [number, number],
+};
 
 export const roam = {
   /** Wait in the logo before leaving, time on the ground before each hop, time in the air. */
@@ -12,46 +48,35 @@ export const roam = {
   /** How high a hop goes, as a share of its length. */
   arc: 0.32,
   /**
-   * Where each hop lands on the way: x as a share of the page width, then how far down from the logo to her
-   * spot. The last hop, to the spot itself, is added after these.
+   * Where each hop lands on the way: x as a share of the page width, then how far down from the logo to the front
+   * of the photos. The last hop, to the front itself, is added after these.
    */
   path: {
-    wide: [[0.37, 0.09], [0.5, 0.2], [0.41, 0.38], [0.52, 0.62], [0.63, 0.82]],
-    narrow: [[0.16, 0.14], [0.72, 0.34], [0.28, 0.58], [0.2, 0.8]],
+    wide: [[0.37, 0.09], [0.5, 0.2], [0.41, 0.38], [0.52, 0.62], [0.6, 0.86]],
+    narrow: [[0.16, 0.14], [0.72, 0.34], [0.28, 0.58], [0.2, 0.86]],
   },
   /** Screens narrower than this take the narrow path. */
   narrowBelow: 860,
-  /** Heading towards each side of the screen (0 = the logo's profile), in three quarters so her legs show. */
-  yaw: { left: 18, right: 162 },
+  /** Heading towards each side of the screen (0 = the logo's profile), a little towards the viewer. */
+  yaw: { left: 16, right: 164 },
   /** Seen from a little above once she is out. */
-  elevation: 20,
-  /** The gallop on her spot: gathered, hind legs drive, stretched out in the air, front paws land. */
-  run: {
-    period: 0.46,
-    blend: 0.35,
-    /** The logo pose sits upright: running, the whole body tips forward until the back lies almost level. */
-    climb: 52,
-    bob: 0.08,
-    stretch: 0.36,
-    /** How much of that stretch each bone takes by moving away from the one before it. */
-    spine: [['pecho', 1.3], ['cabeza', 0.7], ['cola_1', 0.25], ['cola_2', 0.4], ['cola_3', 0.4]] as [string, number][],
-    /** How much of the limbs' growth goes into their thickness. */
-    girth: 0.15,
-    /** How much longer her legs get as she throws them out. */
-    limbs: 0.75,
-    ears: -30,
-    poses: [
-      { pitch: 8, chest: 16, hips: -10, front: -16, hind: -34, tail: -16 },
-      { pitch: -8, chest: -2, hips: 4, front: -62, hind: 40, tail: -30 },
-      { pitch: 0, chest: -16, hips: 12, front: -96, hind: 84, tail: -44 },
-      { pitch: 14, chest: 0, hips: 0, front: -52, hind: 30, tail: -28 },
-    ],
-  },
-  /** Picture: model units that fit the square canvas, and height of the logo drawing's cell in those units. */
-  view: 3.5,
+  elevation: 14,
+  gait,
+  /** One stride of the gallop, and how long the change from a hop, or a stop, to the gallop takes. */
+  stride: 0.44,
+  blend: 0.35,
+  /**
+   * The round: seconds per lap, half its width and half its depth as shares of the photo's width, how much
+   * smaller she looks at the back, and the stop at the front.
+   */
+  lap: { takes: 6.4, x: 0.56, y: 0.15, far: 0.3 },
+  stop: { takes: 3.4, look: 58, tilt: 9, blinks: [0.9, 1.15, 2.6], blink: 0.14 },
+  /** Side of her canvas as a share of the photo's width on wide and narrow screens, and where the front of the round is, from the photo's top. */
+  size: { wide: 0.57, narrow: 0.73 },
+  floor: 1.21,
+  /** Picture: model units that fit the square canvas (room for the tail at full stretch), and height of the logo drawing's cell in those units. */
+  view: 4.4,
   cell: 2.5,
-  /** How far down her spot the floor under her paws is, as a share of its side. */
-  floor: 0.94,
   poses: intro.poses,
   middle: intro.middle,
   contacts: intro.contacts,

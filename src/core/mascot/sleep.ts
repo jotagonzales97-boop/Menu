@@ -1,54 +1,39 @@
-/** The mascot on her way to sleep, as plain numbers: she hops to the last spot, curls up and shuts her eyes. */
-import type { Pose } from '../intro/choreography';
-import { arrival, roamAt, type Roam, type RoamConfig, type Spot } from './roam';
+/** The mascot on her way to sleep, as plain numbers: she hops onto her bed, turns round, curls up and shuts her eyes. */
+import { arrival, hopAt, type Roam, type RoamConfig, type Spot } from './roam';
+import { blend, fromPose, mix, smooth, stand, type Bone, type Posture } from './rig';
 
 export interface SleepConfig {
   hops: RoamConfig;
+  round: number;
   settle: number;
   doze: number;
-  pose: Pose;
-  head: number;
+  bed: { sink: number };
+  yaw: number;
+  curled: Posture;
   lids: number;
-  ears: number;
-  limbs: number;
-  stretch: number;
 }
-
-export interface Sleep {
-  state: Roam;
-  face: { head: number; lids: number };
-  asleep: boolean;
-}
-
-const smooth = (v: number): number => {
-  const t = Math.min(1, Math.max(0, v));
-  return t * t * (3 - 2 * t);
-};
-const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** Second at which her eyes are shut and nothing moves any more. */
-export const dozedOff = (cfg: SleepConfig, spots: readonly Spot[]): number => arrival(cfg.hops, spots) + cfg.settle + cfg.doze;
+export const dozedOff = (cfg: SleepConfig, spots: readonly Spot[]): number => arrival(cfg.hops, spots) + cfg.round + cfg.settle + cfg.doze;
 
-export function sleepAt(cfg: SleepConfig, spots: readonly Spot[], t: number): Sleep {
+export function sleepAt(cfg: SleepConfig, bones: readonly Bone[], spots: readonly Spot[], t: number): Roam & { asleep: boolean } {
   const landed = arrival(cfg.hops, spots);
-  if (t < landed) return { state: roamAt(cfg.hops, spots, t), face: { head: 0, lids: 1 }, asleep: false };
+  if (t < landed) return { ...hopAt(cfg.hops, bones, spots, t), elevation: cfg.hops.elevation, asleep: false };
 
-  const from = roamAt(cfg.hops, spots, landed - 1e-6);
-  const curl = smooth((t - landed) / cfg.settle);
-  const shut = smooth((t - landed - cfg.settle) / cfg.doze);
-  const pose = Object.fromEntries((Object.keys(cfg.pose) as (keyof Pose)[]).map((k) => [k, mix(from.pose[k], cfg.pose[k], curl)])) as unknown as Pose;
-  const last = spots[spots.length - 1]!;
+  const from = hopAt(cfg.hops, bones, spots, landed);
+  const turning = smooth((t - landed) / cfg.round);
+  const curl = smooth((t - landed - cfg.round) / cfg.settle);
+  const shut = smooth((t - landed - cfg.round - cfg.settle) / cfg.doze);
+  // she treads the cushion as she turns
+  const tread = Math.sin(Math.min(1, (t - landed) / cfg.round) * Math.PI * 6) * Math.sin(turning * Math.PI);
+  const sit = blend(fromPose(cfg.hops.poses.land), fromPose({ ...cfg.hops.poses.sit, front: 14 * tread, chest: 10, hind: 6 * tread }), smooth((t - landed) / 0.3));
+  const posture = blend(sit, cfg.curled, curl);
   return {
-    state: {
-      ...from,
-      x: last.x,
-      y: last.y,
-      pose,
-      stretch: mix(1, cfg.stretch, curl),
-      ears: mix(0, cfg.ears, curl),
-      limbs: mix(1, cfg.limbs, curl),
-    },
-    face: { head: cfg.head * curl, lids: mix(1, cfg.lids, shut) },
+    ...from,
+    ...posture,
+    yaw: mix(from.yaw, cfg.yaw + 360, turning),
+    height: stand(cfg.hops, bones, posture) - cfg.bed.sink * curl,
+    lids: mix(1, cfg.lids, shut),
     asleep: t >= dozedOff(cfg, spots),
   };
 }

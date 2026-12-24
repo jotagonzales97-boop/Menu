@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { assets } from '@/config/assets';
+import { roam } from '@/config/roam';
 import { sleep } from '@/config/sleep';
 import { site as T } from '@/config/strings/site';
 import { parseModel } from '@/core/intro/model';
+import type { Bone } from '@/core/mascot/rig';
 import type { Spot } from '@/core/mascot/roam';
 import { dozedOff, sleepAt } from '@/core/mascot/sleep';
 import type { RunnerStage } from './runner-scene';
+
+/** The whole photo, in model units. */
+const VIEW = { height: roam.view / sleep.size, floor: sleep.spot.y };
 
 /** Once per visit she walks in; coming back to the page she is already asleep. */
 let slept = false;
 
 /**
  * The lodging photo opening and the mascot over it. Once the photo is on screen two plain leaves slide apart
- * to show it, and only then she walks in; once she sleeps nothing is drawn again: her breathing and the Zs
- * are CSS.
+ * to show it, and only then she comes in, to her bed; from then on she only breathes. The Zs are CSS.
  */
 export function Sleeper() {
   const box = useRef<HTMLDivElement>(null);
@@ -29,8 +33,9 @@ export function Sleeper() {
     let visible = false;
     let loading = false;
     let spots: Spot[] = [];
-    let side = 0;
-    let floor = 1;
+    let bones: readonly Bone[] = [];
+    /** Pixels per model unit. */
+    let unit = 1;
     let elapsed = 0;
     let last = 0;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,29 +45,29 @@ export function Sleeper() {
     const measure = () => {
       const { clientWidth: width, clientHeight: height } = scene;
       if (!stage || !height) return;
-      side = height * sleep.size;
-      el.style.width = el.style.height = `${side}px`;
-      stage.resize(side);
-      const end = width * sleep.spot.x;
-      const start = -side * 0.6;
-      spots = Array.from({ length: sleep.count + 1 }, (_, i) => ({ x: start + ((end - start) * i) / sleep.count, y: height * sleep.spot.y, scale: 1 }));
+      unit = height / VIEW.height;
+      stage.resize(width, height);
+      // measured from her bed; the last hop ends on the cushion
+      const start = -width * sleep.spot.x - unit * 1.6;
+      spots = Array.from({ length: sleep.count + 1 }, (_, i) => ({ x: start * (1 - i / sleep.count), y: i === sleep.count ? -sleep.bed.seat * unit : 0, scale: 1 }));
     };
 
     const tick = (now: number) => {
-      elapsed += last ? Math.min(0.05, (now - last) / 1000) : 0;
+      // while the leaves are still opening only her bed is there: she waits outside
+      elapsed += last && shown ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       if (slept || still) elapsed = Math.max(elapsed, dozedOff(sleep, spots));
-      const s = sleepAt(sleep, spots, elapsed);
-      stage!.draw(s.state, s.face);
-      el.style.transform = `translate(${s.state.x - side / 2}px, ${s.state.y - side * floor}px)`;
+      const s = sleepAt(sleep, bones, spots, elapsed);
+      const breath = still ? 0 : Math.sin((elapsed * Math.PI * 2) / sleep.breath);
+      stage!.draw({ ...s, height: s.height - s.y / unit }, s.x / unit, breath);
       el.classList.toggle('is-asleep', s.asleep);
       if (s.asleep) slept = true;
-      else if (visible) frame = requestAnimationFrame(tick);
+      if (visible && shown && !(still && s.asleep)) frame = requestAnimationFrame(tick);
     };
     const run = () => {
       cancelAnimationFrame(frame);
       last = 0;
-      if (shown && stage && spots.length) frame = requestAnimationFrame(tick);
+      if (stage && spots.length) frame = requestAnimationFrame(tick);
     };
 
     const load = () => {
@@ -71,8 +76,8 @@ export function Sleeper() {
         .then(([runner, data]) => {
           const model = parseModel(data);
           if (over || !model) return;
-          floor = runner.FLOOR;
-          stage = runner.createRunner(canvas.current!, model);
+          bones = model.bones;
+          stage = runner.createRunner(canvas.current!, model, VIEW, sleep.bed);
           measure();
           run();
         })

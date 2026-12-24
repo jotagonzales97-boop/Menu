@@ -83,22 +83,23 @@ export const intro = {
   gravity: 62,
   /** Height the body tilts around. */
   middle: 0.8,
-  /** What can touch the floor: hind heel and toe, front paw and the root of the tail (model x, y). */
+  /** What can touch the floor: heel and toes, fingers, rump and the root of the tail (model x, y). */
   contacts: [
-    { bone: 'cadera', x: 0, y: 0 },
-    { bone: 'pata', x: -0.72, y: 0.03 },
-    { bone: 'brazo', x: -0.94, y: 0.63 },
-    { bone: 'cadera', x: 0.38, y: 0.03 },
+    { bone: 'cadera', x: 0.05, y: 0 },
+    { bone: 'pie_L', x: 0.02, y: 0 },
+    { bone: 'pie_L', x: -0.77, y: 0 },
+    { bone: 'mano_L', x: -0.9, y: 0.44 },
+    { bone: 'cola_1', x: 0.6, y: 0 },
   ],
   /** The postures of a bound, in degrees (see core/intro/choreography.ts for the signs). */
   poses: {
     sit: { pitch: 0, chest: 0, hips: 0, front: 0, hind: 0, tail: 0 },
-    gather: { pitch: 8, chest: 14, hips: -3, front: 14, hind: -6, tail: 9 },
-    push: { pitch: -24, chest: -8, hips: 4, front: -28, hind: 48, tail: -10 },
-    stretch: { pitch: -9, chest: -12, hips: 5, front: -38, hind: 55, tail: -22 },
-    reach: { pitch: 18, chest: -3, hips: 0, front: 8, hind: -20, tail: -10 },
-    land: { pitch: 26, chest: 8, hips: -4, front: 36, hind: -40, tail: 12 },
-    gathered: { pitch: 8, chest: 17, hips: -6, front: 14, hind: -14, tail: 18 },
+    gather: { pitch: 10, chest: 16, hips: 2, front: 12, hind: -8, tail: 6 },
+    push: { pitch: 28, chest: -6, hips: -6, front: -44, hind: 24, tail: -30 },
+    stretch: { pitch: 38, chest: -14, hips: -8, front: -84, hind: 78, tail: -44 },
+    reach: { pitch: 34, chest: 0, hips: 4, front: -34, hind: 6, tail: -34 },
+    land: { pitch: 28, chest: 12, hips: 4, front: 14, hind: -22, tail: -8 },
+    gathered: { pitch: 12, chest: 20, hips: 4, front: 10, hind: -4, tail: 10 },
   },
   /** The head: it turns to where she is about to go, the body follows and from there on she looks ahead. */
   look: [

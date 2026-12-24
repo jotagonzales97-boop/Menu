@@ -1,2 +1,2 @@
-/** The photos of the city that pass behind the running mascot (milliseconds). */
-export const reel = { every: 700, fade: 260 };
+/** The photos of the city that the mascot runs round (milliseconds). */
+export const reel = { every: 1800, fade: 500 };

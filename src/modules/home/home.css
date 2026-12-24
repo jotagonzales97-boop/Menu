@@ -2,6 +2,7 @@
 /* ---- hero: white, so the intro's last flash opens straight onto it ---- */
 .hm {
   position: relative;
+  overflow-x: clip;
 }
 
 .hm-hero {
@@ -33,22 +34,24 @@
   font-size: 17px;
 }
 
-/* her spot; the photos spill around it and fade into the page, with no edge */
+/* the photos, in an arch like those of the colonial patios; she runs round it, so there is air at both sides */
 .hm-stage {
   position: relative;
+  z-index: 2;
   justify-self: center;
-  width: min(440px, 100%);
-  aspect-ratio: 1;
+  width: min(440px, 72%);
+  margin-bottom: 22%;
+  aspect-ratio: 32 / 31;
 }
 
 .hm-reel {
   position: absolute;
-  inset: -10% -20%;
+  inset: 0;
+  overflow: hidden;
+  border: 7px solid var(--color-brand-black);
+  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
+  background: var(--color-brand-black);
   pointer-events: none;
-  /* pale, so that her black lines read over any photo */
-  opacity: 0.62;
-  mask-image: radial-gradient(closest-side, var(--color-brand-black) 52%, transparent);
-  -webkit-mask-image: radial-gradient(closest-side, var(--color-brand-black) 52%, transparent);
 }
 
 .hm .hm-reel img {
@@ -73,30 +76,13 @@
   visibility: hidden;
 }
 
-/* her shadow, once she is on the ground */
-.hm-stage::after {
-  content: '';
-  position: absolute;
-  left: 20%;
-  right: 20%;
-  top: 90%;
-  height: 8%;
-  background: radial-gradient(closest-side, var(--color-brand-shade-soft), transparent);
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-
-.hm--landed .hm-stage::after {
-  opacity: 1;
-}
-
 @keyframes hm-reel-in {
   from {
     opacity: 0;
   }
 }
 
-/* she flies over the page, from the logo to her spot */
+/* she flies over the page, from the logo to the photos */
 .hm-runner {
   position: absolute;
   z-index: 4;
@@ -104,6 +90,10 @@
   left: 0;
   pointer-events: none;
   transform-origin: 0 0;
+}
+
+.hm-runner.is-behind {
+  z-index: 1;
 }
 
 /* ---- lodging ---- */
@@ -155,30 +145,24 @@
   transform: translateX(101%);
 }
 
-/* the mascot asleep on the photo: only her lines, with a little light around them so they read */
+/* the mascot asleep on the photo, in her bed */
 .hm-sleeper {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   pointer-events: none;
 }
 
 .hm-sleeper canvas {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 80%;
-  filter: drop-shadow(0 0 2px var(--color-brand-white)) drop-shadow(0 0 5px var(--color-brand-white)) drop-shadow(0 0 12px var(--color-brand-white));
-}
-
-.hm-sleeper.is-asleep canvas {
-  animation: hm-breathe 3.6s ease-in-out infinite;
 }
 
 .hm-sleeper span {
   position: absolute;
-  left: 68%;
-  top: 30%;
+  left: 34%;
+  top: 40%;
   color: var(--color-brand-black);
   font-family: var(--font-headline);
   font-size: 30px;
@@ -201,12 +185,6 @@
   animation-delay: 2.4s;
 }
 
-@keyframes hm-breathe {
-  50% {
-    transform: scale(1.015, 1.035);
-  }
-}
-
 @keyframes hm-zzz {
   0% {
     opacity: 0;
@@ -223,10 +201,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hm-sleeper.is-asleep canvas {
-    animation: none;
-  }
-
   .hm-inn__leaf {
     transition: none;
   }
@@ -1212,7 +1186,7 @@
   }
 
   .hm-stage {
-    width: min(280px, 80%);
+    width: min(260px, 72%);
   }
 
   .hm .hm-pockets {

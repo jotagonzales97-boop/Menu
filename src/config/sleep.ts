@@ -1,26 +1,55 @@
 /**
- * The mascot asleep on the lodging photo of the home page: she hops in from the left and, without turning round,
- * curls up and dozes off. Angles in degrees, times in seconds, places as shares of the photo.
+ * The mascot asleep on the lodging photo of the home page: she hops in from the left onto her little bed, turns
+ * round once, curls up with her tail around her and dozes off. Angles in degrees, times in seconds, places as
+ * shares of the photo.
  */
 import { roam } from './roam';
 
+/** Bone -> turn around y, around z, roll. */
+type Turns = Record<string, [number, number, number?]>;
+
+/** `name_` stands for both sides. */
+const sides = (turns: Turns): Turns =>
+  Object.fromEntries(Object.entries(turns).flatMap(([name, v]) => (name.endsWith('_') ? [[`${name}L`, v], [`${name}R`, v]] : [[name, v]])));
+
 export const sleep = {
-  /** The hops are those of the home page (see roam.ts), lower and seen from less above. */
-  hops: { ...roam, wait: 0.2, ground: 0.14, air: 0.38, arc: 0.3, elevation: 14 },
+  /** The hops are those of the first screen (see roam.ts), lower. */
+  hops: { ...roam, wait: 0.2, ground: 0.14, air: 0.38, arc: 0.34, elevation: 22 },
   count: 3,
   /** Where she lies down: her paws, from the left and from the top of the photo. */
-  spot: { x: 0.5, y: 0.94 },
-  /** Side of her square canvas as a share of the photo's height. */
-  size: 0.85,
-  /** How long curling up takes, and then closing her eyes. */
-  settle: 0.9,
-  doze: 0.7,
-  /** The curled posture: a round back, the head hung over the paws. She keeps the view she hops with. */
-  pose: { pitch: 22, chest: 24, hips: -8, front: 22, hind: -12, tail: 4 },
-  head: 40,
+  spot: { x: 0.5, y: 0.84 },
+  /** How long one breath takes. */
+  breath: 3.6,
+  /** How big she is: `roam.view` model units as a share of the photo's height. */
+  size: 0.9,
+  /** How long turning round, curling up and then closing her eyes take. */
+  round: 1.3,
+  settle: 1.2,
+  doze: 0.8,
+  /** Her bed, a round cushion: half its width, how thick its edge is, how high the middle lies and how far she sinks into it (model units). */
+  bed: { radius: 1.08, edge: 0.23, seat: 0.17, sink: 0.05 },
+  yaw: 22,
+  /** The curled posture: a round back, the head on her paws, the tail around her. */
+  curled: {
+    pitch: 22,
+    turns: sides({
+      cadera: [0, 2],
+      lomo: [0, 20],
+      pecho: [0, 26],
+      cabeza: [18, -40],
+      oreja_: [0, -40],
+      muslo_: [0, -26],
+      pierna_: [0, 6],
+      pie_: [0, -2],
+      brazo_: [0, -48],
+      mano_: [0, 20],
+      // rolled flat on the cushion, its own bend brings it round to her nose
+      cola_1: [-52, -22, 86],
+      cola_2: [0, 34],
+      cola_3: [0, 30],
+      cola_4: [0, 14],
+    }),
+  },
   /** How open the eyes stay: slits. */
-  lids: 0.26,
-  ears: -38,
-  limbs: 0.8,
-  stretch: 0.9,
+  lids: 0.12,
 };

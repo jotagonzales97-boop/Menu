@@ -1,11 +1,9 @@
-import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { intro } from '@/config/intro';
-import { curve, frameAt, turnY } from '@/core/intro/choreography';
+import { frameAt, turnY } from '@/core/intro/choreography';
 import { parseModel } from '@/core/intro/model';
-
-const file = fs.readFileSync('src/assets/intro/chinchilla.bin');
-const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
+import { curve } from '@/core/mascot/curve';
+import { buffer } from './mascot/model';
 
 describe('intro model', () => {
   it('reads the bundled mascot', () => {
@@ -18,6 +16,13 @@ describe('intro model', () => {
       expect(p.index.reduce((m, i) => Math.max(m, i), 0)).toBeLessThan(verts);
       expect(p.skinWeight[0]! + p.skinWeight[1]!).toBe(255);
     }
+  });
+
+  it('mirrors what comes in pairs, bones and all', () => {
+    const { parts, bones } = parseModel(buffer)!;
+    const [l, r] = ['anca_L', 'anca_R'].map((n) => parts.find((p) => p.name === n)!);
+    expect(r!.position[2]).toBe(-l!.position[2]!);
+    expect([l, r].map((p) => bones[p!.skinIndex[0]!]!.name)).toEqual(['muslo_L', 'muslo_R']);
   });
 
   it('gives nothing for a broken file', () => {
