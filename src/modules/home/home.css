@@ -1,47 +1,73 @@
 /* Home page of the brand, on top of shared/brand/brand.css. Only tokens here. */
-/* ---- hero: white, so the intro's last flash opens straight onto it ---- */
 .hm {
   position: relative;
   overflow-x: clip;
 }
 
+/* ---- the morning: white, so the intro's last flash opens straight onto it ---- */
 .hm-hero {
   display: flex;
-  align-items: center;
-  min-height: max(560px, 100svh);
-  padding-block: 110px 40px;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: max(620px, 100svh);
+  padding-top: clamp(92px, 13svh, 130px);
+  overflow-x: clip;
   background: var(--color-brand-white);
   color: var(--color-brand-text);
 }
 
-.hm .hm-hero__cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xl);
-  align-items: center;
+.hm-hero__words {
+  text-align: center;
 }
 
 .hm .hm-hero__title {
   font-family: var(--font-headline);
-  font-size: clamp(44px, 6vw, 80px);
+  font-size: clamp(42px, 5.3vw, 78px);
   font-weight: 400;
   line-height: 1.1;
+  text-wrap: balance;
 }
 
 .hm .hm-hero__lead {
-  max-width: 420px;
-  margin-block: var(--space-md) var(--space-lg);
-  font-size: 17px;
+  max-width: 560px;
+  margin: var(--space-md) auto var(--space-lg);
+  font-size: clamp(16px, 1.3vw, 18px);
+  text-wrap: pretty;
 }
 
-/* the photos, in an arch like those of the colonial patios; she runs round it, so there is air at both sides */
-.hm-stage {
+.hm-hero .hm-actions {
+  justify-content: center;
+}
+
+/* an arcade like those of the colonial patios; she runs round the middle arch, in and out of the others */
+.hm-arcade {
+  --scene-arch: min(470px, 60vw, 41svh);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: calc(var(--scene-arch) * 0.2);
+  margin-top: var(--space-xl);
+  padding-bottom: calc(var(--scene-arch) * 0.3);
+}
+
+.hm-stage,
+.hm-arcade__side {
   position: relative;
   z-index: 2;
-  justify-self: center;
-  width: min(440px, 72%);
-  margin-bottom: 22%;
+  flex: none;
+  width: var(--scene-arch);
   aspect-ratio: 32 / 31;
+}
+
+.hm-arcade__side {
+  width: calc(var(--scene-arch) * 0.74);
+  overflow: hidden;
+  border: 6px solid var(--color-brand-black);
+  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
+}
+
+.hm .hm-arcade__side img {
+  height: 100%;
 }
 
 .hm-reel {
@@ -96,16 +122,456 @@
   z-index: 1;
 }
 
-/* ---- lodging ---- */
+/* ---- pieces shared by the sections ---- */
+.hm main .hm-title {
+  text-wrap: balance;
+}
+
+.hm-quote {
+  max-width: 460px;
+  margin-top: var(--space-lg) !important;
+  padding-left: var(--space-md) !important;
+  border-left: 3px solid var(--color-brand);
+}
+
+.hm-quote__stars {
+  color: var(--color-brand);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.hm-quote blockquote {
+  font-size: 15px;
+  font-style: italic;
+}
+
+.hm-quote figcaption {
+  margin-top: var(--space-xs);
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.hm .hm-section.hm-night .hm-text,
+.hm .hm-cafe .hm-text {
+  color: var(--color-brand-white);
+}
+
+.hm .hm-house__words .hm-text {
+  max-width: 480px;
+  margin-bottom: var(--space-lg);
+  font-size: 17px;
+}
+
+/* ---- the four doors ---- */
+.hm .hm-doors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-lg);
+  width: min(1200px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.hm .hm-door {
+  display: block;
+  text-align: center;
+}
+
+.hm-door__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 7px solid var(--color-brand-black);
+  border-radius: 50% 50% 0 0 / 36% 36% 0 0;
+  background: var(--color-brand-black);
+  perspective: 900px;
+}
+
+.hm .hm-door__frame > img {
+  height: 100%;
+  transform: scale(1.12);
+  transition: transform 0.9s var(--motion-ease);
+}
+
+.hm-door__leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  background: var(--color-brand-black);
+  transition: transform 0.9s var(--motion-ease);
+}
+
+/* a little ajar, so it is plain that there is something behind */
+.hm-door__leaf--left {
+  left: 0;
+  border-right: 1px solid var(--color-brand);
+  transform: rotateY(24deg);
+  transform-origin: 0 50%;
+}
+
+.hm-door__leaf--right {
+  right: 0;
+  border-left: 1px solid var(--color-brand);
+  transform: rotateY(-24deg);
+  transform-origin: 100% 50%;
+}
+
+/* half of the creature on each leaf */
+.hm .hm-door__leaf img {
+  position: absolute;
+  top: 50%;
+  width: 200%;
+  max-width: none;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+}
+
+.hm .hm-door__leaf--left img {
+  left: 0;
+}
+
+.hm .hm-door__leaf--right img {
+  right: 0;
+}
+
+.hm-door > strong {
+  display: block;
+  margin-top: var(--space-md);
+  font-family: var(--font-headline);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hm-door > span:last-child {
+  display: block;
+  max-width: 240px;
+  margin: var(--space-xs) auto 0;
+  color: var(--color-brand-muted);
+  font-size: 14px;
+}
+
+.hm-door:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 8px;
+}
+
+.hm-door:focus-visible .hm-door__leaf--left {
+  transform: rotateY(102deg);
+}
+
+.hm-door:focus-visible .hm-door__leaf--right {
+  transform: rotateY(-102deg);
+}
+
+.hm .hm-door:focus-visible .hm-door__frame > img {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .hm-door:hover .hm-door__leaf--left {
+    transform: rotateY(102deg);
+  }
+
+  .hm-door:hover .hm-door__leaf--right {
+    transform: rotateY(-102deg);
+  }
+
+  .hm .hm-door:hover .hm-door__frame > img {
+    transform: none;
+  }
+}
+
+@media (hover: none) {
+  .is-seen .hm-door__leaf--left {
+    transform: rotateY(102deg);
+  }
+
+  .is-seen .hm-door__leaf--right {
+    transform: rotateY(-102deg);
+  }
+
+  .hm .is-seen .hm-door__frame > img {
+    transform: none;
+  }
+}
+
+/* ---- a day in the city: the ground goes from the white of the morning to the black of the night ---- */
+.hm-day {
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.hm .hm-day__head {
+  max-width: 760px;
+  padding-top: 96px;
+  margin-bottom: 0;
+}
+
+.hm-day__pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: var(--space-lg);
+  border: 3px solid var(--color-brand-black);
+}
+
+.hm-day__tab {
+  padding: 12px var(--space-sm);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hm-day__tab + .hm-day__tab {
+  border-left: 3px solid var(--color-brand-black);
+}
+
+.hm-day__tab strong {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hm-day__tab span {
+  font-size: 13px;
+}
+
+.hm-day__tab.is-on {
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm-day__tab:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* four equal rows, so each stop falls on its own band of the sky */
+.hm-day__stops {
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: linear-gradient(
+    var(--color-brand-white) 18%,
+    var(--color-brand-blush) 28%,
+    var(--color-brand-blush) 49%,
+    var(--color-brand) 57%,
+    var(--color-brand) 71%,
+    var(--color-brand-black) 82%
+  );
+}
+
+.hm-stop {
+  display: grid;
+  grid-template-columns: 1fr 150px 1fr;
+  align-items: center;
+  width: min(1100px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.hm-stop:nth-child(n + 3) {
+  color: var(--color-brand-white);
+}
+
+.hm-stop__photo {
+  width: min(400px, 100%);
+  margin-block: 56px;
+  justify-self: end;
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border: 7px solid var(--color-brand-black);
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+}
+
+.hm-stop:nth-child(4) .hm-stop__photo {
+  border-color: var(--color-brand-white);
+}
+
+.hm .hm-stop__photo img {
+  height: 100%;
+}
+
+.hm-stop:nth-child(even) .hm-stop__photo {
+  grid-area: 1 / 3;
+  justify-self: start;
+}
+
+.hm-stop:nth-child(even) .hm-stop__trail {
+  grid-area: 1 / 2;
+}
+
+.hm-stop:nth-child(even) .hm-stop__words {
+  grid-area: 1 / 1;
+  justify-self: end;
+  text-align: right;
+}
+
+.hm-stop__words {
+  max-width: 380px;
+}
+
+.hm .hm-stop__words h3 {
+  margin-bottom: var(--space-sm);
+  font-family: var(--font-headline);
+  font-size: clamp(32px, 3.6vw, 46px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hm-stop__words p:last-child {
+  font-size: 17px;
+}
+
+.hm .hm-stop:nth-child(2) .hm-kicker {
+  color: var(--color-brand-deep);
+}
+
+.hm .hm-stop:nth-child(n + 3) .hm-kicker {
+  color: var(--color-brand-blush);
+}
+
+/* her prints, left and right, all the way down */
+.hm-stop__trail {
+  position: relative;
+  align-self: stretch;
+}
+
+.hm-stop__trail svg {
+  position: absolute;
+  width: 24px;
+  rotate: 180deg;
+}
+
+.hm-stop__trail svg:nth-child(1) {
+  top: 4%;
+  left: 40%;
+}
+
+.hm-stop__trail svg:nth-child(2) {
+  top: 21%;
+  left: 54%;
+  rotate: 170deg;
+}
+
+.hm-stop__trail svg:nth-child(3) {
+  top: 38%;
+  left: 46%;
+  rotate: 168deg;
+}
+
+.hm-stop__trail svg:nth-child(4) {
+  top: 55%;
+  left: 58%;
+  rotate: 186deg;
+}
+
+.hm-stop__trail svg:nth-child(5) {
+  top: 72%;
+  left: 42%;
+  rotate: 192deg;
+}
+
+.hm-stop__trail svg:nth-child(6) {
+  top: 88%;
+  left: 52%;
+  rotate: 184deg;
+}
+
+/* each stop comes in as it is reached, and the prints one after the other */
+.is-watching .hm-stop__photo,
+.is-watching .hm-stop__words {
+  opacity: 0;
+  transform: translateY(36px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s var(--motion-ease);
+}
+
+.is-watching .hm-stop__words {
+  transition-delay: 0.15s;
+}
+
+.is-watching .hm-stop__trail svg {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.is-watching .is-seen .hm-stop__photo,
+.is-watching .is-seen .hm-stop__words {
+  opacity: 1;
+  transform: none;
+}
+
+.is-watching .is-seen .hm-stop__trail svg {
+  opacity: 1;
+}
+
+.hm-stop__trail svg:nth-child(2) {
+  transition-delay: 0.16s !important;
+}
+
+.hm-stop__trail svg:nth-child(3) {
+  transition-delay: 0.32s !important;
+}
+
+.hm-stop__trail svg:nth-child(4) {
+  transition-delay: 0.48s !important;
+}
+
+.hm-stop__trail svg:nth-child(5) {
+  transition-delay: 0.64s !important;
+}
+
+.hm-stop__trail svg:nth-child(6) {
+  transition-delay: 0.8s !important;
+}
+
+.hm-day__more {
+  padding-block: var(--space-xl);
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm-day__more .hm-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.hm-day__more p {
+  max-width: 440px;
+}
+
+/* ---- the night: the house, and the mascot asleep in it ---- */
+.hm-night {
+  background: var(--color-brand-black);
+}
+
 .hm .hm-inn {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xl);
+  grid-template-columns: 1.25fr 1fr;
+  gap: 56px;
   align-items: center;
 }
 
+.hm .hm-night .hm-kicker {
+  color: var(--color-brand-blush);
+}
+
+/* the lamps are out */
 .hm .hm-inn__photo {
   aspect-ratio: 192 / 137;
+  filter: brightness(0.5) saturate(0.75);
 }
 
 .hm-inn__scene {
@@ -114,13 +580,13 @@
   border-radius: var(--radius-lg);
 }
 
-/* the photo starts covered by two plain leaves, the colour of the page, that slide off to the sides */
+/* the photo starts covered by two plain leaves, the colour of the night, that slide off to the sides */
 .hm-inn__leaf {
   position: absolute;
   top: -1px;
   bottom: -1px;
   width: calc(50% + 1px);
-  background: var(--color-brand-paper);
+  background: var(--color-brand-black);
   transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
 }
 
@@ -163,13 +629,10 @@
   position: absolute;
   left: 34%;
   top: 40%;
-  color: var(--color-brand-black);
+  color: var(--color-brand-white);
   font-family: var(--font-headline);
   font-size: 30px;
   line-height: 1;
-  text-shadow:
-    0 0 4px var(--color-brand-white),
-    0 0 10px var(--color-brand-white);
   opacity: 0;
 }
 
@@ -206,493 +669,129 @@
   }
 }
 
-.hm-inn__actions {
-  margin-top: var(--space-lg);
-}
-
-/* what the stay comes with: four small boxes, each with its picture tucked inside; only the picture moves */
-.hm .hm-pockets__title {
-  margin-top: var(--space-xl);
-  font-size: 12px;
-  letter-spacing: 0.24em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.hm .hm-pockets {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 200px));
-  justify-content: center;
-  gap: var(--space-md);
-  margin-top: var(--space-sm);
-}
-
-.hm-pocket {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 160px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-brand-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-/* the inside of the box */
-.hm-pocket::before {
-  content: '';
-  position: absolute;
-  inset: 36px 0 0;
-  border: 1px solid var(--color-brand-hairline);
-  border-radius: var(--radius-md);
-  background: var(--color-brand-white);
-}
-
-.hm .hm-pocket img {
-  position: absolute;
-  top: 26px;
-  left: 20%;
-  width: 60%;
-  height: 56px;
-  object-fit: contain;
-  transition: transform 0.35s var(--motion-ease);
-}
-
-/* the front, a woven band that hides the lower part of what is inside; the words sit on its dark middle */
-.hm-pocket > span {
-  position: absolute;
-  inset: 68px 0 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 20px 13px 16px;
-  border-radius: var(--radius-sm);
-  background-color: var(--color-brand-black);
-  background-size: 100% 100%;
-  color: var(--color-brand-white);
-  box-shadow: 0 8px 16px -8px var(--color-brand-shade-soft);
-}
-
-.hm-pocket strong {
-  font-size: 13px;
-  line-height: 1.3;
-}
-
-/* a tick: it is something you get */
-.hm-pocket strong::before {
-  content: '\2713  ';
-  color: var(--color-brand);
-}
-
-.hm-pocket small {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 11px;
-  line-height: 1.3;
-}
-
-.hm .hm-pocket.is-up img,
-.hm .hm-pocket:focus-visible img {
-  transform: translateY(-22px) scale(1.12);
-}
-
-@media (hover: hover) {
-  .hm .hm-pocket:hover img {
-    transform: translateY(-22px) scale(1.12);
-  }
-}
-
-.hm-pocket:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm .hm-pocket img {
-    transition: none;
-  }
-}
-
-/* ---- the four doors to the guide: a scene played by the scroll (useScene.ts sets the --scene-* values) ---- */
-.hm-scene {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  padding-block: 56px var(--space-lg);
-}
-
-.hm-scene__head {
-  position: relative;
-  padding-inline: var(--space-md);
-  text-align: center;
-  opacity: var(--scene-in, 1);
-  translate: 0 calc((1 - var(--scene-up, 1)) * var(--scene-lift, 0px));
-  scale: calc(0.85 + var(--scene-in, 1) * 0.15);
-}
-
-.hm .hm-scene__head .hm-title {
-  font-size: clamp(42px, 5vw, 60px);
-  text-wrap: balance;
-}
-
-.hm-scene__index {
-  position: absolute;
-  top: -30px;
-  left: 50%;
-  translate: -50% 0;
-  color: var(--color-brand-watermark);
-  font-family: var(--font-headline);
-  font-size: 72px;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.hm .hm-doors {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-md);
-}
-
-.hm-guide.is-live {
-  height: 420svh;
-}
-
-.is-live .hm-scene {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  padding-block: 56px 0;
-  overflow: hidden;
-}
-
-.is-live .hm-doors {
-  flex: 1;
-  grid-template-rows: minmax(0, 1fr);
-  width: min(1200px, 100% - 40px);
-}
-
-/* each card waits below the screen for its turn */
-.hm-doors li {
-  translate: 0 calc((1 - var(--scene-rise, 1)) * 100svh);
-}
-
-.hm-doors li:nth-child(even) {
-  margin-top: var(--space-xl);
-}
-
-.hm-doors li:focus-within {
-  translate: 0 0;
-}
-
-.hm .hm-door {
-  display: flex;
-  flex-direction: column;
-  height: 640px;
-  overflow: hidden;
-  color: var(--color-brand-white);
-  transition: transform 0.3s var(--motion-ease);
-}
-
-.is-live .hm-door {
-  height: 100%;
-}
-
-.hm-door--alma {
-  background: var(--color-brand-deep);
-}
-
-.hm-door--cocina {
-  background: var(--color-brand-cafe);
-}
-
-.hm-door--cronicas {
-  background: var(--color-brand-school);
-}
-
-.hm-door--carta {
-  background: var(--color-brand-black);
-}
-
-@media (hover: hover) {
-  .hm .hm-door:hover {
-    transform: translateY(-10px);
-  }
-}
-
-.hm .hm-door:active {
-  transform: scale(0.97);
-}
-
-.hm-door__head {
-  display: grid;
-  gap: var(--space-xs);
-  justify-items: start;
-  padding: var(--space-md);
-}
-
-.hm-door__head strong {
-  font-family: var(--font-headline);
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.hm-door__head > span {
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-/* The woven creature of each door, red on black with its own selvedge. */
-.hm .hm-door__icon {
-  display: block;
-  width: 96px;
-  height: 96px;
-  margin-bottom: var(--space-xs);
-}
-
-/* The photo has no edge: it melts into the colour of its card, and settles as the card arrives. */
-.hm-door__view {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  mask-image:
-    linear-gradient(to bottom, transparent, var(--color-brand-black) 34%, var(--color-brand-black) 86%, transparent),
-    linear-gradient(to right, transparent, var(--color-brand-black) 14%, var(--color-brand-black) 86%, transparent);
-  mask-composite: intersect;
-}
-
-.hm-door__view img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  scale: calc(1.3 - var(--scene-rise, 1) * 0.3);
-}
-
-/* On a phone the cards stack like a deck: each one leaves the name of those under it in sight. */
-@media (max-width: 760px) {
-  .hm .hm-doors {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hm .hm-door {
-    height: 520px;
-  }
-
-  .is-live .hm-scene {
-    gap: var(--space-md);
-    padding-top: var(--space-xl);
-  }
-
-  .is-live .hm-doors {
-    display: block;
-    position: relative;
-  }
-
-  .is-live .hm-doors li {
-    position: absolute;
-    inset: calc(var(--scene-i) * 62px) 0 0;
-    margin: 0;
-  }
-
-  /* the card is as tall as its slot, so its photo melts away inside it instead of being cut by the scene */
-  .hm .is-live .hm-door {
-    height: 100%;
-    box-shadow: 0 -4px 10px color-mix(in srgb, var(--color-brand-shade-soft) 55%, transparent);
-  }
-
-  .hm-door__head {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: var(--space-sm);
-    padding: 8px var(--space-md);
-  }
-
-  .hm .hm-door__icon {
-    width: 46px;
-    height: 46px;
-    margin: 0;
-  }
-
-  .hm-door__head strong {
-    font-size: 32px;
-  }
-
-  .hm-door__head > span {
-    grid-column: 1 / -1;
-    margin-top: var(--space-xs);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm .hm-door {
-    transition: none;
-  }
-}
-
-/* ---- cards ---- */
-.hm-grid {
-  display: grid;
-  gap: var(--space-lg);
-}
-
-
-.hm-grid--2 {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.hm-card {
-  background: var(--color-brand-card);
-}
-
-.hm-card__photo {
-  position: relative;
-}
-
-.hm .hm-card__photo img {
-  aspect-ratio: 137 / 100;
-}
-
-.hm .hm-card--wide .hm-card__photo img {
-  aspect-ratio: 202 / 98;
-}
-
-.hm-card__photo span {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 3px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-shade-soft);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.hm-card__body {
-  padding: var(--space-lg);
-}
-
-.hm .hm-card__body h3 {
-  margin-bottom: var(--space-sm);
-  font-size: 21px;
-  font-weight: 500;
-}
-
-.hm-card__body p:not(.hm-kicker) {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 14px;
-}
-
-.hm-card__link {
-  display: inline-block;
-  margin-top: var(--space-md);
-  color: var(--color-brand);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.hm .hm-card__link--plain {
-  color: var(--color-brand-white);
-}
-
-/* ---- reviews ---- */
-.hm-reviews {
-  overflow: hidden;
-}
-
-.hm-watermark {
-  position: absolute;
-  top: 40px;
-  right: -20px;
-  color: var(--color-brand-watermark);
-  font-family: var(--font-headline);
-  font-size: clamp(120px, 22vw, 280px);
-  line-height: 1;
-}
-
-.hm-reviews__head {
+.hm .hm-points {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-lg);
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
 }
 
-.hm-strip {
-  position: relative;
-  display: flex;
-  gap: var(--space-lg);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: var(--space-xl) max(20px, (100% - 1200px) / 2) var(--space-sm);
-  scroll-padding-inline: max(20px, (100% - 1200px) / 2);
+.hm-points li {
+  padding: 6px 14px;
+  border: 1px solid var(--color-brand);
+  font-size: 13px;
 }
 
-.hm .hm-review {
-  display: flex;
-  flex: 0 0 min(380px, 84%);
-  flex-direction: column;
-  gap: var(--space-md);
-  scroll-snap-align: start;
-  padding: var(--space-lg);
-  background: var(--color-brand-white);
-  border: 1px solid var(--color-brand-hairline);
+/* ---- the next morning: the school ---- */
+.hm-school {
+  background: var(--color-brand-blush);
+  color: var(--color-brand-text);
 }
 
-.hm-review__top {
-  display: flex;
-  justify-content: space-between;
+.hm .hm-school .hm-kicker {
+  color: var(--color-brand-deep);
+}
+
+.hm .hm-school .hm-text {
+  color: var(--color-brand-text);
+}
+
+.hm-school__cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
   align-items: center;
 }
 
-.hm-review__stars {
-  color: var(--color-brand);
-  letter-spacing: 2px;
+.hm-school__photo {
+  justify-self: end;
+  width: min(440px, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 7px solid var(--color-brand-black);
+  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
 }
 
-.hm-review__place {
-  padding: 3px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-watermark);
-  color: var(--color-brand);
-  font-size: 10px;
+.hm .hm-school__photo img {
+  height: 100%;
+}
+
+.hm .hm-figures {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.hm-figures dt {
+  display: flex;
+  justify-content: center;
+}
+
+.hm-figures .hm-relief {
+  font-size: clamp(56px, 9vw, 116px);
+}
+
+.hm-figures dd {
+  font-size: clamp(12px, 1.4vw, 16px);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.hm-review blockquote {
-  flex: 1;
-  font-size: 14px;
-  font-style: italic;
+/* ---- the cafe, in its own green ---- */
+.hm-cafe {
+  background: var(--color-brand-cafe);
 }
 
-.hm-review figcaption {
-  border-top: 1px solid var(--color-brand-hairline);
-  padding-top: var(--space-md);
-}
-
-.hm-review figcaption strong,
-.hm-review figcaption small {
-  display: block;
-  font-size: 13px;
-}
-
-.hm-review figcaption small {
-  color: var(--color-brand-muted);
-  font-size: 11px;
-}
-
-/* ---- school and coffee shop, street, footer ---- */
-.hm .hm-split {
+.hm-cafe__cols {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xl);
-  align-items: end;
-  margin-bottom: var(--space-xl);
+  grid-template-columns: 1.25fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.hm .hm-cafe__photo {
+  aspect-ratio: 8 / 5;
+  border: 7px solid var(--color-brand-cafe-ink);
+}
+
+.hm .hm-cafe .hm-kicker,
+.hm .hm-cafe em,
+.hm-cafe .hm-quote__stars {
+  color: var(--color-brand-cafe-ink);
+}
+
+.hm-cafe .hm-quote {
+  border-color: var(--color-brand-cafe-ink);
+}
+
+.hm-cafe .hm-actions {
+  align-items: center;
+}
+
+.hm-cafe__address {
+  font-size: 14px;
+}
+
+/* ---- for other businesses: a woven cloth with the invitation on it ---- */
+.hm-partners {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-lg);
+  border: solid transparent;
+  border-width: 84px 48px 60px;
+  border-image-slice: 27% 6% 20% fill;
+  border-image-repeat: stretch;
+  color: var(--color-brand-white);
+  text-align: center;
+}
+
+.hm .hm-partners .hm-text {
+  max-width: 560px;
+  margin-bottom: var(--space-lg);
+  color: var(--color-brand-white);
+  font-size: 17px;
 }
 
 /* ---- things with the mark on them: a sliding strip, and one lifted to the middle ---- */
@@ -931,273 +1030,104 @@
   }
 }
 
-/* three photos: a pile that spreads out when touched */
-.hm-trio {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-sm);
-  --scene-u: 1;
-}
-
-.hm-trio__bar {
-  align-self: start;
-  min-height: 44px;
-}
-
-.hm-trio__stage {
-  position: relative;
-  width: 100%;
-}
-
-.hm .hm-trio__card {
-  display: block;
-  overflow: hidden;
-  border: 6px solid var(--color-brand-white);
-  background: var(--color-brand-black);
-  box-shadow: 0 20px 40px var(--color-brand-shade);
-  color: var(--color-brand-white);
-}
-
-.hm .hm-trio__card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  user-select: none;
-}
-
-.hm-trio__item {
-  display: contents;
-}
-
-.hm-trio__info {
-  display: none;
-}
-
-.hm-trio:not(.is-open) .hm-trio__stage {
-  height: calc(250px * var(--scene-u));
-}
-
-.hm-trio:not(.is-open) .hm-trio__card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: var(--scene-z);
-  width: calc(150px * var(--scene-u));
-  height: calc(150px * var(--scene-u));
-  margin: calc(-75px * var(--scene-u)) 0 0 calc(-75px * var(--scene-u));
-  translate: calc(var(--scene-x) * var(--scene-u) * 1px) calc(var(--scene-y) * var(--scene-u) * 1px);
-  rotate: calc(var(--scene-r) * 1deg);
-  cursor: pointer;
-  transition: transform 0.25s var(--motion-ease);
-}
-
-.hm-trio:not(.is-open) .hm-trio__card:hover {
-  transform: translateY(-12px);
-}
-
-.hm-trio.is-open .hm-trio__stage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-md);
-}
-
-.hm-trio.is-open .hm-trio__card {
-  position: relative;
-  aspect-ratio: 4 / 3;
-}
-
-.hm-trio.is-open .hm-trio__item {
-  display: grid;
-  align-content: start;
-  gap: var(--space-sm);
-}
-
-.hm-trio.is-open .hm-trio__info {
-  display: grid;
-  gap: var(--space-xs);
-  justify-items: start;
-}
-
-.hm .hm-trio__info h3 {
-  color: var(--color-brand-white);
-  font-family: var(--font-headline);
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
-.hm .hm-trio__info p {
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-@media (min-width: 700px) {
-  .hm-trio {
-    --scene-u: 1.35;
-  }
-
-  .hm-trio.is-open .hm-trio__stage {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .hm-trio.is-open .hm-trio__card {
-    aspect-ratio: 1;
-  }
-}
-
-/* ---- the facts: a thick white slab, apart from the first screen ---- */
-.hm-proof {
-  /* covers the hairline of black page that shows between sections of fractional height */
-  position: relative;
-  margin-block: -1px;
-  padding-block: 72px 96px;
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
-}
-
-.hm .hm-proof__slab {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding-block: var(--space-xl);
-  border-radius: var(--radius-lg);
-  background: var(--color-brand-white);
-  box-shadow:
-    0 2px 6px var(--color-brand-hairline),
-    0 24px 48px -12px var(--color-brand-shade-soft);
-}
-
-.hm-proof__slab > div {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-md) var(--space-sm);
-  text-align: center;
-}
-
-/* small at rest; the one under the pointer, or touched, comes out of the slab at full size */
-.hm-proof__slab > div {
-  position: relative;
-  margin-block: -40px;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  outline: none;
-  transform: scale(0.66);
-  transition:
-    transform 0.28s var(--motion-ease),
-    box-shadow 0.28s ease;
-}
-
-.hm-proof__slab > div:hover,
-.hm-proof__slab > div:focus {
-  z-index: 1;
-  background: var(--color-brand-white);
-  box-shadow:
-    0 0 10px var(--color-brand-hairline),
-    0 22px 44px -10px var(--color-brand-shade-soft);
-  transform: scale(1.04);
-}
-
-.hm-proof__slab > div:focus-visible {
-  outline: 2px solid var(--color-brand);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-proof__slab > div {
-    transition: none;
-  }
-}
-
-.hm-proof__slab dt {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  min-height: 170px;
-}
-
-.hm-proof__slab .hm-relief {
-  font-size: clamp(64px, 9vw, 116px);
-}
-
-.hm-proof__slab .hm-relief--unit {
-  margin-top: -0.55em;
-  font-size: clamp(34px, 4vw, 52px);
-  text-transform: uppercase;
-}
-
-.hm-proof__slab .hm-relief--stars {
-  margin-top: -0.45em;
-  font-size: clamp(80px, 8vw, 104px);
-}
-
-.hm .hm-proof__slab dd {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* ---- phones and tablets ---- */
 @media (max-width: 860px) {
   .hm-hero {
-    padding-block: 96px 32px;
+    min-height: 0;
+    padding-top: 92px;
   }
 
-  .hm-proof {
-    padding-block: 48px 64px;
+  .hm-arcade {
+    --scene-arch: min(280px, 62vw);
+    margin-top: 28px;
   }
 
-  .hm .hm-proof__slab {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-block: var(--space-md);
+  /* the doors side by side, to slide with the finger: the one in the middle opens */
+  .hm .hm-doors {
+    display: flex;
+    gap: var(--space-md);
+    width: 100%;
+    padding: 0 14vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .hm-proof__slab dt {
-    min-height: 120px;
+  .hm-doors li {
+    flex: 0 0 min(72vw, 300px);
+    scroll-snap-align: center;
   }
 
-  .hm-proof__slab > div {
-    margin-block: -28px;
+  .hm .hm-day__head {
+    padding-top: 72px;
   }
 
-  .hm-proof__slab .hm-relief {
-    font-size: 72px;
+  .hm-day__tab {
+    padding-inline: 4px;
   }
 
-  .hm-proof__slab .hm-relief--unit {
-    font-size: 34px;
+  .hm-day__tab span {
+    display: block;
+    font-size: 12px;
+    line-height: 1.3;
   }
 
-  .hm-proof__slab .hm-relief--stars {
-    font-size: 72px;
+  /* the prints at the left, the stops one under the other */
+  .hm-stop {
+    grid-template-columns: 44px 1fr;
+    grid-template-rows: auto 1fr;
+    padding-block: 36px;
+    column-gap: var(--space-sm);
   }
 
-  .hm .hm-proof__slab dd {
-    font-size: 14px;
+  .hm .hm-stop__photo,
+  .hm .hm-stop:nth-child(even) .hm-stop__photo {
+    grid-area: 1 / 2;
+    justify-self: start;
+    width: min(100%, 420px);
+    aspect-ratio: 1;
+    margin-block: 0 var(--space-md);
   }
 
-  .hm .hm-hero__cols {
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
+  .hm .hm-stop .hm-stop__trail {
+    grid-area: 1 / 1 / 3 / 2;
+    margin-block: -36px;
+    margin-left: -16px;
   }
 
-  .hm-stage {
-    width: min(260px, 72%);
-  }
-
-  .hm .hm-pockets {
-    grid-template-columns: repeat(2, minmax(0, 200px));
-    gap: var(--space-sm) var(--space-md);
+  .hm .hm-stop .hm-stop__words {
+    grid-area: 2 / 2;
+    align-self: start;
+    justify-self: start;
+    text-align: left;
   }
 
   .hm .hm-inn,
-  .hm .hm-split,
-  .hm-grid--2 {
-    grid-template-columns: 1fr;
+  .hm-cafe__cols,
+  .hm-school__cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
   }
 
+  .hm-school__photo {
+    order: -1;
+    justify-self: center;
+    width: min(420px, 100%);
+  }
+
+  .hm-figures .hm-relief {
+    font-size: clamp(44px, 14vw, 72px);
+  }
+
+  .hm-partners {
+    padding: var(--space-md) 0;
+    border-width: 48px 22px 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-door__leaf,
+  .hm .hm-door__frame > img {
+    transition: none;
+  }
 }

@@ -30,6 +30,7 @@ export function Runner({ entered }: { entered: boolean }) {
     let ring: Ring = { x: 0, y: 0 };
     let bones: readonly Bone[] = [];
     let side = 0;
+    let cfg: typeof roam = roam;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /** Reads where the logo cell and her spot are, and lays the hops between them. */
@@ -41,6 +42,7 @@ export function Runner({ entered }: { entered: boolean }) {
       const a = logo.getBoundingClientRect();
       const b = spot.getBoundingClientRect();
       const narrow = origin.width < roam.narrowBelow;
+      cfg = narrow ? roam : { ...roam, lap: { ...roam.lap, ...roam.wideLap } };
       side = b.width * (narrow ? roam.size.narrow : roam.size.wide);
       el.style.width = el.style.height = `${side}px`;
       stage.resize(side, side);
@@ -50,7 +52,8 @@ export function Runner({ entered }: { entered: boolean }) {
       const end: Spot = { x: b.left - origin.left + b.width / 2, y: b.top - origin.top + b.height * roam.floor, scale: 1 };
       const path = narrow ? roam.path.narrow : roam.path.wide;
       spots = [start, ...path.map(([x, k]) => ({ x: x! * origin.width, y: start.y + k! * (end.y - start.y), scale: small + k! * (1 - small) })), end];
-      ring = { x: b.width * roam.lap.x, y: b.width * roam.lap.y };
+      // never so wide that she leaves the screen
+      ring = { x: Math.min(b.width * cfg.lap.x, (origin.width - side * 0.8) / 2), y: b.width * cfg.lap.y };
     };
 
     let elapsed = 0;
@@ -60,8 +63,8 @@ export function Runner({ entered }: { entered: boolean }) {
       elapsed += last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       // back on the page, or with motion turned down, she is already there (sitting, if she is not to move)
-      if (travelled || still) elapsed = Math.max(elapsed, arrival(roam, spots) + (still ? roam.lap.takes + roam.stop.takes / 2 : 0));
-      const s = roamAt(roam, bones, spots, ring, elapsed);
+      if (travelled || still) elapsed = Math.max(elapsed, arrival(roam, spots) + (still ? cfg.lap.takes + cfg.stop.takes / 2 : 0));
+      const s = roamAt(cfg, bones, spots, ring, elapsed);
       if (elapsed >= arrival(roam, spots)) {
         travelled = true;
         page.classList.add('hm--landed');

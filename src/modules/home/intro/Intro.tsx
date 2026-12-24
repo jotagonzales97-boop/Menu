@@ -14,10 +14,10 @@ let played = false;
 
 /**
  * The entrance: black screen, the brand container, the mascot hopping out into the camera and the page behind.
- * A tap (or a key) skips it, and any failure to load or draw simply goes to the page.
+ * A tap (or a key) skips it, whoever asked their device for less motion never gets it, and any failure to load or draw simply goes to the page.
  */
 export function Intro({ onDone }: { onDone: () => void }) {
-  const [open, setOpen] = useState(!played);
+  const [open, setOpen] = useState(() => !played && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const flash = useRef<HTMLDivElement>(null);

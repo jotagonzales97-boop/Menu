@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { assets } from '@/config/assets';
+import { home } from '@/config/home';
 import { site as T } from '@/config/strings/site';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-400-italic.css';
@@ -85,7 +86,9 @@ export function Footer() {
           {f.places.map((p) => (
             <address key={p.name}>
               <strong>{p.name}</strong>
-              <span>{p.address}</span>
+              <a href={home.map + encodeURIComponent(p.query)} target="_blank" rel="noopener">
+                {p.address}
+              </a>
             </address>
           ))}
         </div>

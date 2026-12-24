@@ -88,7 +88,7 @@ export const lodgingText = {
   },
   cross: [
     { tone: 'cafe', photo: 'cafe', kicker: 'Para el desayuno', title: 'El desayuno es en', accent: 'Me Gusta Café', text: 'A 5 minutos — café boliviano de origen y pastelería casera hecha en el día.', link: 'Ver el Menú', href: '/menu' },
-    { tone: 'school', photo: 'school', kicker: 'Aprende y vive', title: 'Aprende español', accent: 'mientras te quedas', text: 'Aprende español en el mismo centro histórico donde vives. Programas desde 1 semana.', link: 'Ver Programas', href: '/#experiencias' },
+    { tone: 'school', photo: 'school', kicker: 'Aprende y vive', title: 'Aprende español', accent: 'mientras te quedas', text: 'Aprende español en el mismo centro histórico donde vives. Programas desde 1 semana.', link: 'Ver Programas', href: '/#escuela' },
   ],
   booking: {
     kicker: 'Solicitud de reserva',

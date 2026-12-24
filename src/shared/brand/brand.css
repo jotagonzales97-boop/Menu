@@ -358,8 +358,7 @@
   font-style: normal;
 }
 
-.hm-footer address strong,
-.hm-footer address span {
+.hm-footer address strong {
   display: block;
 }
 
@@ -370,7 +369,7 @@
   text-transform: uppercase;
 }
 
-.hm-footer address span {
+.hm-footer address a {
   color: var(--color-brand-white);
 }
 

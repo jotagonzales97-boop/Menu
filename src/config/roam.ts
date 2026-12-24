@@ -52,8 +52,8 @@ export const roam = {
    * of the photos. The last hop, to the front itself, is added after these.
    */
   path: {
-    wide: [[0.37, 0.09], [0.5, 0.2], [0.41, 0.38], [0.52, 0.62], [0.6, 0.86]],
-    narrow: [[0.16, 0.14], [0.72, 0.34], [0.28, 0.58], [0.2, 0.86]],
+    wide: [[0.64, 0.05], [0.8, 0.2], [0.88, 0.42], [0.8, 0.66], [0.64, 0.88]],
+    narrow: [[0.3, 0.12], [0.84, 0.3], [0.88, 0.58], [0.76, 0.84]],
   },
   /** Screens narrower than this take the narrow path. */
   narrowBelow: 860,
@@ -70,6 +70,8 @@ export const roam = {
    * smaller she looks at the back, and the stop at the front.
    */
   lap: { takes: 6.4, x: 0.56, y: 0.15, far: 0.3 },
+  /** On wide screens the round takes in the arches at the sides too, and she is seen between them. */
+  wideLap: { takes: 10, x: 1.66 },
   stop: { takes: 3.4, look: 58, tilt: 9, blinks: [0.9, 1.15, 2.6], blink: 0.14 },
   /** Side of her canvas as a share of the photo's width on wide and narrow screens, and where the front of the round is, from the photo's top. */
   size: { wide: 0.57, narrow: 0.73 },

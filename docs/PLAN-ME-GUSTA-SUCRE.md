@@ -52,20 +52,24 @@ Real en la forma y el movimiento; fiel a la marca en el dibujo. Sin pelo realist
 
 **Camita:** cojín redondo con tejido jalq'a rojo y negro. Entra saltando, da una vuelta, se enrosca, tapa la nariz con la cola y respira. El cojín se hunde un poco.
 
-## Nueva página de inicio
+## Nueva página de inicio: "Un día en Sucre"
+
+Hecha el 24 de diciembre. La página se recorre como un día: empieza de mañana en blanco y, al bajar, el fondo pasa por rosado, rojo y negro. Las huellitas de la chinchilla marcan el camino.
 
 | # | Sección | Compu | Celular |
 |---|---|---|---|
-| 1 | **Portada**: Sucre y un botón claro | Texto a la izquierda, foto grande a la derecha con la chinchilla alrededor | Foto arriba con la chinchilla, texto y botón abajo, todo en la primera pantalla |
-| 2 | **Las 4 puertas** | Las 4 en una fila; se abren al pasar el mouse | Tarjetas que se deslizan de lado, con recorrido más corto |
-| 3 | **Qué hacer**: "tengo 1, 2 o 3 días" | Mapa de Sucre y Chuquisaca al lado de la lista | Lista primero; el mapa se abre con un botón |
-| 4 | **Recomendados**: comer y visitar con confianza | Rejilla de 3 o 4 | Tarjetas de lado |
-| 5 | **Nuestra casa**: escuela, hospedaje y café | Escuela grande; hospedaje con la camita y café al lado | Uno debajo del otro, escuela primero |
-| 6 | **Reseñas** | Tres a la vista | Una por vez |
-| 7 | **Ropa y recuerdos** | Tira con flechas | Tira con el dedo |
-| 8 | **Promociona tu negocio** y contacto | Dos columnas | Una columna, con WhatsApp a mano |
+| 1 | **Portada**: "Ven por dos días, quédate un mes" | Tres arcos; la chinchilla corre alrededor de los tres | Un arco al centro y los otros asomando |
+| 2 | **Las 4 puertas** | En fila; se abren al pasar el mouse | Se deslizan; se abre la del centro |
+| 3 | **Un día en Sucre**: día 1, 2 o 3 | Foto, huellitas y texto, en zigzag | Huellitas a la izquierda |
+| 4 | **Hospedaje**, de noche | La chinchilla dormida y los datos al lado | Uno debajo del otro |
+| 5 | **Escuela**, a la mañana siguiente | Texto, foto y cifras | Foto, texto y cifras |
+| 6 | **Café**: patio y cómo llegar | Foto y texto | Uno debajo del otro |
+| 7 | **Ropa y recuerdos** | Igual que antes | Igual que antes |
+| 8 | **Para negocios de Sucre** y contacto | Tejido con la invitación | Igual |
 
-Cada negocio propio se puede **apagar o mover desde un solo lugar**, sin rehacer la página.
+Las reseñas ya no van juntas: cada una está al lado de su negocio. Faltan el mapa y los recomendados, que dependen de la lista de los dueños.
+
+Cada negocio propio se puede **apagar o mover desde un solo lugar**, sin rehacer la página (`src/config/home.ts`).
 
 ## Las 4 puertas en los dos formatos
 
@@ -94,7 +98,7 @@ Decidido el 24 de diciembre: primero se termina **Me Gusta Sucre**. Después van
 
 ### Etapa 1: lo que se enseña en la segunda demo
 1. ~~Chinchilla nueva: cuerpo, galope alrededor de la foto y camita.~~ Hecha; falta la aprobación de los dueños.
-2. Página de inicio nueva en compu y celular.
+2. ~~Página de inicio nueva en compu y celular.~~ Hecha; falta la aprobación de los dueños.
 3. Las 4 puertas adaptadas a compu.
 4. Español e inglés.
 5. Escuela y hospedaje con salida real.
@@ -125,10 +129,10 @@ Los negocios se registran, pagan y publican solos, con revisión antes de salir.
 ## Lo que falta de los dueños
 
 1. ¿Quién da la aprobación final?
-2. Dirección de la página de la escuela y de la del hospedaje.
+2. Dirección de la página de la escuela y de la del hospedaje, y el número de WhatsApp.
 3. Fotos nuevas de la casa y la terraza, y el video con dron.
 4. Los primeros 5 a 10 negocios que recomiendan.
 5. Idiomas para empezar. Propuesta: español e inglés.
 6. ¿Se dice "chinchilla" o "conejillo"? Hoy la página dice "conejillo".
-7. ¿El botón del café deja de llevar al menú mientras está en pausa?
+7. ¿Está bien que el café lleve al mapa y no al menú, mientras el menú está en pausa? Así quedó.
 8. Fecha de la segunda demo, y precio y alcance por escrito.

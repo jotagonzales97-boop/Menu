@@ -80,7 +80,6 @@ import merchPin from '../assets/merch/pin.jpg';
 import merchPen from '../assets/merch/pen.jpg';
 import oldPaper from '../assets/guide/old-paper.webp';
 import deskTable from '../assets/guide/table.webp';
-import doorAlma from '../assets/doors/alma.webp';
 import doorCocina from '../assets/doors/cocina.webp';
 import doorCronicas from '../assets/doors/cronicas.webp';
 import doorCarta from '../assets/doors/carta.webp';
@@ -152,10 +151,14 @@ export const assets = {
   site: { room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
   /** Home page: views of Sucre that pass behind the running mascot. */
   sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
+  /** Home page: the stops of the three days (portrait or wide, they are cut to an arch). */
+  day: { plaza: almaPlaza, libertad: sucreLibertad, recoleta: almaRecoleta, catedral: almaCatedral, orcko: almaOrcko, chorizo: foodChorizo, glorieta: almaGlorieta, eiffel: almaEiffel, cementerio: almaCementerio, neri: almaNeri, chocolate: foodChocolate, ajenjo: foodAjenjo },
+  /** Home page: the yard of the school with its flags. */
+  school: guideFlags,
   /** City guide: its own views of Sucre plus small cuts from the capture of the current site (swap in the originals). */
   guide: { about: almaAbout, panorama: siteRecoleta, plaza: almaPlaza, libertad: almaLibertad, recoleta: almaRecoleta, maragua: almaMaragua, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, glorieta: almaGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, orcko: almaOrcko, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres },
   /** Home page: the picture at the foot of each door to the guide. */
-  doors: { alma: doorAlma, cocina: doorCocina, cronicas: doorCronicas, carta: doorCarta },
+  doors: { alma: sucreFelipe, cocina: doorCocina, cronicas: doorCronicas, carta: doorCarta },
   /** The woven Jalq'a creature that marks each door. */
   doorMarks: { alma: markAlma, cocina: markCocina, cronicas: markCronicas, carta: markCarta },
   /** Food page: the woven sheet of the menu (the owner's, lengthened to a phone's shape). */
