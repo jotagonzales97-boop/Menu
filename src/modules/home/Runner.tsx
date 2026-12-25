@@ -49,7 +49,8 @@ export function Runner({ entered }: { entered: boolean }) {
       // she sets off from her cell, the left sixth of the logo; the drawing fills it as it fills `cell` model units
       const small = a.height / ((roam.cell / roam.view) * side);
       const start: Spot = { x: a.left - origin.left + a.width * 0.095, y: a.bottom - origin.top - a.height * 0.14, scale: small };
-      const end: Spot = { x: b.left - origin.left + b.width / 2, y: b.top - origin.top + b.height * roam.floor, scale: 1 };
+      // on a phone the portals slide under her and she keeps to the middle of the screen
+      const end: Spot = { x: narrow ? origin.width / 2 : b.left - origin.left + b.width / 2, y: b.top - origin.top + b.height * roam.floor, scale: 1 };
       const path = narrow ? roam.path.narrow : roam.path.wide;
       spots = [start, ...path.map(([x, k]) => ({ x: x! * origin.width, y: start.y + k! * (end.y - start.y), scale: small + k! * (1 - small) })), end];
       // never so wide that she leaves the screen

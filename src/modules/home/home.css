@@ -1017,19 +1017,47 @@
 @media (max-width: 860px) {
   .hm-hero {
     min-height: 0;
-    padding-top: 92px;
+    padding-top: 84px;
   }
 
-  /* the middle one whole, the others look out from behind it */
+  .hm .hm-hero__words {
+    width: calc(100% - 24px);
+  }
+
+  .hm .hm-hero__lead {
+    margin: var(--space-sm) auto var(--space-md);
+    font-size: clamp(14px, 4.2vw, 16px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* one row, so that the portals and the mascot are in sight from the start */
+  .hm-hero .hm-actions {
+    gap: var(--space-sm);
+  }
+
+  .hm-hero .hm-btn {
+    height: 44px;
+    padding: 0 3px;
+    font-size: clamp(11.5px, 3.3vw, 13px);
+    white-space: nowrap;
+  }
+
+  /* a strip to slide with the finger, each portal whole; she stays in the middle and runs round the one that is there */
   .hm-arcade {
-    --scene-arch: min(460px, 97vw);
-    gap: 0;
-    margin-top: 28px;
+    --scene-arch: min(460px, 100vw, max(300px, 100svh - 405px));
+    justify-content: flex-start;
+    gap: var(--space-lg);
+    margin-top: 0;
+    padding: var(--space-md) 24vw calc(var(--scene-arch) * 0.14);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
 
-  .hm-portal:not(.hm-stage) {
-    z-index: 1;
-    margin: 0 -9%;
+  .hm-portal {
+    scroll-snap-align: center;
   }
 
   /* the doors side by side, to slide with the finger: the one in the middle opens */

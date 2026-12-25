@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { assets } from '@/config/assets';
 import { home } from '@/config/home';
 import { site as T } from '@/config/strings/site';
@@ -7,6 +8,12 @@ import { Reel } from './Reel';
 /** The invitation, two buttons and three portals of the city: the photos pass in the middle one and the mascot runs round them. */
 export function Hero({ entered }: { entered: boolean }) {
   const h = T.hero;
+  const strip = useRef<HTMLDivElement>(null);
+  // on a phone the portals are a strip to slide: it opens on the middle one
+  useLayoutEffect(() => {
+    const el = strip.current!;
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, []);
   const { left, middle, right } = home.portals;
   const [first, last] = home.sides.map((i) => <img key={i} src={assets.sucre[i]} alt="" />);
   return (
@@ -26,7 +33,7 @@ export function Hero({ entered }: { entered: boolean }) {
           </a>
         </div>
       </div>
-      <div class="hm-arcade" aria-hidden="true">
+      <div class="hm-arcade" ref={strip} aria-hidden="true" tabIndex={-1}>
         <Portal portal={left}>{first}</Portal>
         <Portal portal={middle} class="hm-stage">
           {entered && <Reel />}
