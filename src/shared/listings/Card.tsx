@@ -1,24 +1,12 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { assets } from '@/config/assets';
 import { exploreText as T } from '@/config/strings/explore';
-import type { Category } from '@/core/listings/types';
-import { route, toggleStop } from './route';
-import { howLong, mapUrl, type DateRow, type Item } from './show';
+import { route } from './route';
+import { dayName, howLong, mapUrl, type Item } from './show';
 import './listings.css';
 
-/** The woven creature that stands in for a missing photo. */
-const tiles: Record<Category, string> = {
-  see: assets.doorMarks.alma,
-  eat: assets.doorMarks.cocina,
-  do: assets.doorMarks.alma,
-  shop: assets.doorMarks.cronicas,
-  sleep: assets.doorMarks.cronicas,
-  learn: assets.doorMarks.carta,
-};
-
-export const Photo = ({ item }: { item: Pick<Item, 'photo' | 'category' | 'focus'> }) =>
-  item.photo ? <img src={item.photo} alt="" loading="lazy" style={{ objectPosition: item.focus }} /> : <img class="ls-tile" src={tiles[item.category]} alt="" loading="lazy" />;
+export const Photo = ({ item }: { item: Pick<Item, 'photo' | 'tile' | 'focus'> }) =>
+  item.photo ? <img src={item.photo} alt="" loading="lazy" style={{ objectPosition: item.focus }} /> : <img class="ls-tile" src={item.tile} alt="" loading="lazy" />;
 
 /** Rhombuses for what the team recommends. */
 export const Stars = ({ n }: { n: number }) =>
@@ -39,7 +27,7 @@ export const Badge = ({ item }: { item: Item }) => {
   return text ? <span class={`ls-badge${item.sample ? ' ls-badge--sample' : ''}`}>{text}</span> : null;
 };
 
-export function Card({ item, onOpen, plain }: { item: Item; onOpen?: () => void; /** All the same size, whatever they pay. */ plain?: boolean }) {
+export function Card({ item, onOpen, plain, mine }: { item: Item; onOpen?: () => void; /** All the same size, whatever they pay. */ plain?: boolean; /** Already in the visitor's route. */ mine?: boolean }) {
   const size = plain ? 'free' : item.plan;
   return (
     <article class={`ls-card ls-card--${size}`}>
@@ -53,6 +41,7 @@ export function Card({ item, onOpen, plain }: { item: Item; onOpen?: () => void;
           <strong>{item.name}</strong>
           <span>{item.short}</span>
           <Stars n={item.stars} />
+          {mine && <em>{T.card.mine}</em>}
         </span>
       </button>
     </article>
@@ -80,98 +69,97 @@ export function Sheet({ label, onClose, children, cls = '' }: { label: string; o
   );
 }
 
-/** Everything about a place, and the ways to get to it. `onGo`: the visitor went on to the business. */
-export function Details({ item, today, onClose, onGo }: { item: Item; today: string; onClose: () => void; onGo: () => void }) {
+/** What one needs to know to go: only what is known about it. */
+function Known({ item, today }: { item: Item; today: string }) {
   const c = T.card;
-  const kept = route.value.includes(item.name);
-  const inside = item.site.startsWith('/');
-  const facts = [
-    [c.day, item.day && `${date(item.day)} · ${howLong(item.day, today)}`],
-    [c.hours, item.hours],
+  const f = item.facts;
+  const rows = [
+    [c.day, item.day && `${dayName(item.day)}${item.day.slice(0, 4) === today.slice(0, 4) ? '' : ` ${item.day.slice(0, 4)}`} \u00b7 ${howLong(item.day, today)}`],
+    [c.best, item.moments.map((m) => T.when[m]).join(', ')],
+    [c.price, f.price],
+    [c.hours, f.hours],
+    [c.lasts, f.lasts],
+    [c.effort, f.effort],
     [c.address, item.address],
+    [c.way, f.way],
+    [c.bring, f.bring],
   ].filter(([, v]) => v);
+  return (
+    <>
+      {rows.length > 0 && (
+        <dl>
+          {rows.map(([k, v]) => (
+            <div key={k} class={v!.length > 24 ? 'is-long' : undefined}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {f.tip && (
+        <p class="ls-tip">
+          <strong>{c.tip}</strong> {f.tip}
+        </p>
+      )}
+    </>
+  );
+}
+
+/** Everything about a place, and the ways to get to it. `onGo`: the visitor went on to the business. */
+export function Story({ item, today, onGo, onKeep }: { item: Item; today: string; onGo: () => void; /** Without it there is no button to keep it. */ onKeep?: () => void }) {
+  const c = T.card;
+  const inside = item.site.startsWith('/');
+  return (
+    <div class="ls-detail">
+      <p class="hm-kicker">{item.kind}</p>
+      <h2>{item.name}</h2>
+      <Stars n={item.stars} />
+      <p>{item.story || item.short}</p>
+      <Known item={item} today={today} />
+      <div class="hm-actions">
+        {item.query && (
+          <a class={`hm-btn ${onKeep ? 'hm-btn--brand' : 'hm-btn--ghost'}`} href={mapUrl(item.query)} target="_blank" rel="noopener" onClick={onGo}>
+            {c.map}
+          </a>
+        )}
+        {onKeep && (
+          <button type="button" class="hm-btn hm-btn--ghost" onClick={onKeep}>
+            {route.value.includes(item.name) ? c.kept : c.keep}
+          </button>
+        )}
+      </div>
+      {(item.chat || item.site) && (
+        <p class="ls-detail__links">
+          {item.chat && (
+            <a href={item.chat} target="_blank" rel="noopener" onClick={onGo}>
+              {c.chat}
+            </a>
+          )}
+          {item.site && (
+            <a href={item.site} {...(inside ? {} : { target: '_blank', rel: 'noopener nofollow' })} onClick={onGo}>
+              {c.site}
+            </a>
+          )}
+        </p>
+      )}
+      {item.listed && !item.own && (
+        <p class="ls-detail__fix">
+          <a href={`/join/${item.id}`}>{c.fix}</a>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The same, in a window with its picture. */
+export function Details({ item, onClose, ...rest }: { item: Item; today: string; onClose: () => void; onGo: () => void; onKeep: () => void }) {
   return (
     <Sheet label={item.name} onClose={onClose}>
       <div class="ls-detail__photo">
         <Photo item={item} />
         <Badge item={item} />
       </div>
-      <div class="ls-detail">
-        <p class="hm-kicker">{item.kind}</p>
-        <h2>{item.name}</h2>
-        <Stars n={item.stars} />
-        <p>{item.story || item.short}</p>
-        {facts.length > 0 && (
-          <dl>
-            {facts.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        <div class="hm-actions">
-          {item.query && (
-            <a class="hm-btn hm-btn--brand" href={mapUrl(item.query)} target="_blank" rel="noopener" onClick={onGo}>
-              {c.map}
-            </a>
-          )}
-          <button type="button" class="hm-btn hm-btn--ghost" aria-pressed={kept} onClick={() => toggleStop(item.name)}>
-            {kept ? c.kept : c.keep}
-          </button>
-        </div>
-        {(item.chat || item.site) && (
-          <p class="ls-detail__links">
-            {item.chat && (
-              <a href={item.chat} target="_blank" rel="noopener" onClick={onGo}>
-                {c.chat}
-              </a>
-            )}
-            {item.site && (
-              <a href={item.site} {...(inside ? {} : { target: '_blank', rel: 'noopener nofollow' })} onClick={onGo}>
-                {c.site}
-              </a>
-            )}
-          </p>
-        )}
-        {item.listed && !item.own && (
-          <p class="ls-detail__fix">
-            <a href={`/join/${item.id}`}>{c.fix}</a>
-          </p>
-        )}
-      </div>
+      <Story item={item} {...rest} />
     </Sheet>
-  );
-}
-
-const date = (day: string): string => `${Number(day.slice(8))} ${T.agenda.months[Number(day.slice(5, 7)) - 1]} ${day.slice(0, 4)}`;
-
-/** The dates ahead, each with its day in big figures. */
-export function Dates({ rows, today, onOpen }: { rows: readonly DateRow[]; today: string; onOpen: (item: Item) => void }) {
-  return (
-    <ol class="ls-dates">
-      {rows.map((r) => (
-        <li key={r.id}>
-          <span class="ls-dates__day" aria-hidden="true">
-            <b>{Number(r.day.slice(8))}</b>
-            {T.agenda.months[Number(r.day.slice(5, 7)) - 1]}
-          </span>
-          <div>
-            <small>
-              <time dateTime={r.day}>{howLong(r.day, today)}</time>
-            </small>
-            {r.item ? (
-              <button type="button" onClick={() => onOpen(r.item!)}>
-                {r.name}
-              </button>
-            ) : (
-              <strong>{r.name}</strong>
-            )}
-            <p>{r.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
   );
 }

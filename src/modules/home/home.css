@@ -673,18 +673,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.hm .hm-now h3 {
-  margin: 56px 0 var(--space-lg);
-  font-family: var(--font-headline);
-  font-size: 34px;
-  font-weight: 400;
-}
-
-.hm-now .ls-dates {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-lg);
-  margin-bottom: var(--space-xl);
+.hm-now__more {
+  margin-top: var(--space-xl);
 }
 
 /* ---- the other two houses: two halves, two characters ---- */
@@ -1091,7 +1081,6 @@
   }
 
   /* the prints at the left, the stops one under the other */
-  .hm-now .ls-dates,
   .hm-houses__two {
     grid-template-columns: minmax(0, 1fr);
   }

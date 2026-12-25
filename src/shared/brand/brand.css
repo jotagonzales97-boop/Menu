@@ -130,6 +130,7 @@
   display: none;
 }
 
+.hm .hm-nav__side a[aria-current],
 .hm .hm-nav__side a:hover {
   color: var(--color-brand);
 }

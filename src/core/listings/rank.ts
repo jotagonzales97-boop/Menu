@@ -1,6 +1,5 @@
 /* Which listings show and in what order. Paying buys the place, never the recommendation. */
-import { fold } from '../guide/deck';
-import { PLANS, type Category, type Listing, type Plan } from './types';
+import { PLANS, type Listing, type Plan } from './types';
 
 /** The plan in force today: a paid one lasts to the end of its last day. */
 export const planOn = (l: Listing, today: string): Plan => (l.plan !== 'free' && l.planUntil >= today ? l.plan : 'free');
@@ -31,18 +30,6 @@ export const placeOf = (list: readonly Listing[], id: string, today: string): nu
   const own = list.find((l) => l.id === id);
   return own ? ranked(list.filter((l) => l.category === own.category), today).findIndex((l) => l.id === id) + 1 : 0;
 };
-
-export interface Findable {
-  name: string;
-  short: string;
-  category: Category;
-}
-
-/** Of a category (or `all`) and matching what was typed. */
-export function find<T extends Findable>(items: readonly T[], category: Category | 'all', query: string): T[] {
-  const q = fold(query);
-  return items.filter((i) => (category === 'all' || i.category === category) && (!q || fold(`${i.name} ${i.short}`).includes(q)));
-}
 
 /** Share of the visits that went on to the business, as a whole percent. */
 export const reach = (views: number, clicks: number): number => (views ? Math.min(100, Math.round((clicks / views) * 100)) : 0);

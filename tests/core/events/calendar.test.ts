@@ -23,7 +23,8 @@ describe('calendar', () => {
     }
   });
   it('tells the hour of the city, not of the visitor', () => {
-    expect(cityNow(Date.UTC(2026, 11, 25, 2, 5), -4)).toEqual({ today: '2026-12-24', time: '22:05', moment: 'night' });
+    expect(cityNow(Date.UTC(2026, 11, 25, 2, 5), -4)).toEqual({ today: '2026-12-24', time: '22:05', moment: 'night', asleep: false });
+    expect(cityNow(Date.UTC(2026, 11, 25, 5, 15), -4)).toEqual({ today: '2026-12-25', time: '01:15', moment: 'morning', asleep: true });
     expect(cityNow(Date.UTC(2026, 11, 24, 13, 0), -4).moment).toBe('morning');
     expect(cityNow(Date.UTC(2026, 11, 24, 20, 0), -4).moment).toBe('afternoon');
   });

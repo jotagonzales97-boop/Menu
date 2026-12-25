@@ -2,6 +2,8 @@
 export const appConfig = {
   /** Module shown at "/". */
   defaultModule: 'home',
+  /** Addresses that moved: old links and saved pages open the new one. */
+  moved: { '/guide': '/explore', '/guide/alma': '/explore' } as Record<string, string>,
   /** Optional URL of a remote menu.json (one cached request). Empty = bundled only. */
   remoteMenuUrl: import.meta.env.VITE_MENU_URL ?? '',
   /** localStorage key prefix; bump the version when a stored shape changes. */

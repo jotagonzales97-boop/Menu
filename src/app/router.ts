@@ -4,12 +4,19 @@ import { modules } from './modules';
 import type { ModuleDef } from './types';
 
 /** Current pathname as a signal: components that read it re-render on navigation. */
-export const pathname = signal(location.pathname);
+export const pathname = signal(arrive(location.pathname));
+
+/** An address that moved is rewritten in the bar too, so nobody saves or shares the old one. */
+function arrive(path: string): string {
+  const to = appConfig.moved[path.replace(/(.)\/$/, '$1')];
+  if (to) history.replaceState(null, '', to);
+  return to ?? path;
+}
 
 export function navigate(to: string): void {
   if (to === pathname.value) return;
   history.pushState(null, '', to);
-  pathname.value = to;
+  pathname.value = arrive(to);
 }
 
 /** Brings the #anchor of the address into view once its page has drawn it; without one, the top. */
@@ -31,12 +38,12 @@ addEventListener('click', (e) => {
   if (url.origin !== location.origin || url.pathname.startsWith('/menu') || pathname.value.startsWith('/menu')) return;
   e.preventDefault();
   if (url.pathname + url.hash !== location.pathname + location.hash) history.pushState(null, '', url.pathname + url.hash);
-  pathname.value = url.pathname;
+  pathname.value = arrive(url.pathname);
   reveal(url.hash);
 });
 
 addEventListener('popstate', () => {
-  pathname.value = location.pathname;
+  pathname.value = arrive(location.pathname);
 });
 
 /** Module that owns a pathname ("/" maps to the default module). */

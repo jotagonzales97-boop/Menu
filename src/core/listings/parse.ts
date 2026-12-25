@@ -3,7 +3,7 @@ import { ASKS, CATEGORIES, PLANS, STATUSES, TOP, type Ask, type Contact, type En
 type Raw = Record<string, unknown>;
 
 /** Longest text each field keeps. */
-export const LIMITS = { name: 60, short: 110, story: 600, address: 120, whatsapp: 15, link: 200, hours: 80, person: 60, phone: 15, note: 300 } as const;
+export const LIMITS = { name: 60, short: 110, story: 600, address: 120, whatsapp: 15, link: 200, hours: 80, price: 40, lasts: 40, person: 60, phone: 15, note: 300 } as const;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -46,6 +46,8 @@ export function parseListing(raw: unknown): Listing | null {
     whatsapp: digits(r.whatsapp),
     link: webLink(r.link),
     hours: text(r.hours, LIMITS.hours),
+    price: text(r.price, LIMITS.price),
+    lasts: text(r.lasts, LIMITS.lasts),
     day: kind === 'event' ? day(r.day) : '',
     photo: picture(r.photo),
     status: oneOf(STATUSES, r.status, 'pending'),
@@ -74,7 +76,7 @@ function parseAsk(raw: unknown): Ask | null {
 }
 
 /** A listing nobody has asked anything about yet. */
-export const entryOf = (listing: Listing, contact: Contact = parseContact(null)): Entry => ({ listing, contact, note: '', asks: [], views: 0, clicks: 0 });
+export const entryOf = (listing: Listing, contact: Contact = parseContact(null)): Entry => ({ listing, contact, note: '', asks: [], views: 0, clicks: 0, saves: 0 });
 
 export function parseEntries(raw: unknown): Entry[] {
   if (!Array.isArray(raw)) return [];
@@ -82,7 +84,7 @@ export function parseEntries(raw: unknown): Entry[] {
     const listing = parseListing(r?.listing);
     if (!listing) return [];
     const asks = Array.isArray(r!.asks) ? r!.asks.map(parseAsk).filter((a): a is Ask => a !== null) : [];
-    return [{ ...entryOf(listing, parseContact(r!.contact)), note: text(r!.note, LIMITS.note), asks, views: upTo(r!.views, 1e9), clicks: upTo(r!.clicks, 1e9) }];
+    return [{ ...entryOf(listing, parseContact(r!.contact)), note: text(r!.note, LIMITS.note), asks, views: upTo(r!.views, 1e9), clicks: upTo(r!.clicks, 1e9), saves: upTo(r!.saves, 1e9) }];
   });
 }
 

@@ -61,8 +61,7 @@
   padding-top: 14px;
 }
 
-.ls-card small,
-.ls-dates small {
+.ls-card small {
   color: var(--color-brand-deep);
   font-size: 13px;
   font-weight: 700;
@@ -287,17 +286,40 @@
   margin-top: var(--space-lg);
 }
 
-.ls-detail dl div {
+/* two short facts side by side, a long one on a line of its own */
+.ls-detail dl {
   display: grid;
-  grid-template-columns: 90px 1fr;
-  gap: var(--space-sm);
-  padding-block: 10px;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+  padding-top: 16px;
   border-top: 1px solid var(--color-brand-hairline);
+}
+
+.ls-detail dl .is-long {
+  grid-column: 1 / -1;
 }
 
 .ls-detail dt {
   color: var(--color-brand-muted);
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.ls-detail dd {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hm .ls-detail .ls-tip {
+  margin-top: var(--space-md);
+  padding: 12px 14px;
+  background: var(--color-brand-blush);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.ls-tip strong {
+  display: block;
 }
 
 .ls-detail .hm-actions {
@@ -315,66 +337,6 @@
   font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-/* ---- dates ---- */
-.ls-dates {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ls-dates li {
-  display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 18px;
-}
-
-.ls-dates__day {
-  align-self: start;
-  padding-bottom: 8px;
-  background: var(--color-brand);
-  color: var(--color-brand-white);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.ls-dates__day b {
-  display: block;
-  font-family: var(--font-headline);
-  font-size: 46px;
-  font-weight: 400;
-}
-
-.ls-dates strong,
-.ls-dates button {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.3;
-  text-align: left;
-}
-
-.ls-dates button {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  cursor: pointer;
-}
-
-.ls-dates p {
-  font-size: 15px;
-}
-
-.hm-section--dark .ls-dates small {
-  color: var(--color-brand-blush);
 }
 
 /* ---- the invitation on its cloth ---- */
@@ -606,10 +568,6 @@
     }
   }
 
-  .ls-dates li {
-    grid-template-columns: 64px 1fr;
-    gap: 14px;
-  }
 
   .ls-cloth {
     padding: var(--space-md) 0;

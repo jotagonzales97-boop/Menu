@@ -3,8 +3,8 @@ import seed from '@/content/listings.json';
 import samples from '@/content/listing-samples.json';
 import { check, withCountry } from '@/core/listings/check';
 import { blank, parseEntries, parseListing, parseListings, webLink } from '@/core/listings/parse';
-import { covers, find, placeOf, planOn, ranked, reach } from '@/core/listings/rank';
-import { routeUrl } from '@/core/listings/route';
+import { covers, placeOf, planOn, ranked, reach } from '@/core/listings/rank';
+import { dayPlan, parseHours, routeUrl, type Stop } from '@/core/listings/route';
 import type { Listing } from '@/core/listings/types';
 
 const today = '2026-12-24';
@@ -58,11 +58,6 @@ describe('order', () => {
     const firsts = new Set(Array.from({ length: 28 }, (_, i) => ranked(list, `2027-02-${String(i + 1).padStart(2, '0')}`)[0]!.id));
     expect(firsts.size).toBe(4);
   });
-  it('finds without accents, by category', () => {
-    const list = [make('x', { name: 'Salteñería' }), make('y', { category: 'shop', short: 'saltena' })];
-    expect(find(list, 'all', 'salten')).toHaveLength(2);
-    expect(find(list, 'eat', 'SALTEÑ')).toHaveLength(1);
-  });
   it('counts how many go on to the business', () => {
     expect([reach(0, 0), reach(200, 50), reach(1, 5)]).toEqual([0, 25, 100]);
   });
@@ -89,5 +84,31 @@ describe('route', () => {
     expect(routeUrl('m?a=1', [], 9)).toBe('');
     expect(routeUrl('m?a=1', ['A 1'], 9)).toBe('m?a=1&destination=A%201');
     expect(routeUrl('m?a=1', ['A', 'B', 'C', 'D'], 3)).toBe('m?a=1&destination=C&waypoints=A%7CB');
+  });
+
+  const stop = (name: string, moments: Stop['moments'] = [], part: Partial<Stop> = {}): Stop => ({ name, moments, day: '', trip: false, ...part });
+  const shape = (stops: Stop[], chosen = {}) => dayPlan(stops, chosen).map((p) => [p.slot, ...p.stops.map((s) => s.name)]);
+  it('spreads the stops through the day, each at a good hour for it', () => {
+    expect(shape([stop('plaza', ['morning', 'noon', 'night']), stop('museum', ['morning']), stop('view', ['afternoon'])])).toEqual([
+      ['morning', 'museum'],
+      ['noon', 'plaza'],
+      ['afternoon', 'view'],
+    ]);
+    expect(dayPlan([])).toEqual([]);
+  });
+  it('sets apart what takes a day, what has a date and what has no hour', () => {
+    expect(shape([stop('crater', ['morning'], { trip: true }), stop('cafe'), stop('feast', [], { day: today, trip: true })])).toEqual([
+      ['any', 'cafe'],
+      ['dated', 'feast'],
+      ['trip', 'crater'],
+    ]);
+  });
+  it('obeys the hour the visitor picks, and reads it back defensively', () => {
+    expect(shape([stop('cafe'), stop('view', ['afternoon'])], { cafe: 'noon', view: 'night' })).toEqual([
+      ['noon', 'cafe'],
+      ['night', 'view'],
+    ]);
+    expect(parseHours('{"a":"noon","b":"never","c":3}')).toEqual({ a: 'noon' });
+    for (const bad of [null, 'x', '[]', '3', 'null']) expect(parseHours(bad)).toEqual({});
   });
 });

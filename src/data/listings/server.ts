@@ -123,8 +123,8 @@ export function createServerDirectory(o: Options): Directory & Desk {
       await call('/rest/v1/rpc/ask_listing', { method: 'POST', body: JSON.stringify({ about: id, ask: { ...ask, proposal } }) });
     },
     track(id, what) {
-      (counts[id] ??= { views: 0, clicks: 0 })[what]++;
-      if (Object.keys(counts).length > 1 || counts[id].views + counts[id].clicks > 1) return;
+      (counts[id] ??= { views: 0, clicks: 0, saves: 0 })[what]++;
+      if (Object.keys(counts).length > 1 || counts[id].views + counts[id].clicks + counts[id].saves > 1) return;
       // one request when the visitor leaves or looks away, with everything counted until then
       const flush = () => {
         if (document.visibilityState !== 'hidden') return;
@@ -154,7 +154,7 @@ export function createServerDirectory(o: Options): Directory & Desk {
         rows.map((r) => {
           const inner = (Array.isArray(r.listing_private) ? r.listing_private[0] : r.listing_private) as Row | undefined;
           const asks = ((r.listing_asks ?? []) as Row[]).map((a): Row => ({ ...a, sentAt: String(a.sent_at ?? '').slice(0, 10) })).sort((a, b) => (String(a.sentAt) < String(b.sentAt) ? -1 : 1));
-          return { listing: fromRow(r), contact: inner, note: inner?.note, asks, views: inner?.views, clicks: inner?.clicks };
+          return { listing: fromRow(r), contact: inner, note: inner?.note, asks, views: inner?.views, clicks: inner?.clicks, saves: inner?.saves };
         }),
       );
     },

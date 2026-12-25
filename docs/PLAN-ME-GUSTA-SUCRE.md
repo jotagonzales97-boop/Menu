@@ -75,7 +75,7 @@ Cada negocio propio se puede **apagar o mover desde un solo lugar**, sin rehacer
 
 | Puerta | Compu | Celular |
 |---|---|---|
-| **El Alma** | Filtros a la izquierda, tarjeta al centro, guardados y mapa a la derecha. También con las flechas del teclado | Igual que hoy, con menos botones arriba para que la foto sea más grande |
+| **El Alma** | Filtros a la izquierda, tarjeta al centro, guardados y mapa a la derecha. También con las flechas del teclado | Igual que hoy, con menos botones arriba para que la foto sea más grande. Se une con "Qué hacer": ver `docs/PLAN-QUE-HACEMOS-HOY.md` |
 | **La Cocina** | Carta abierta de dos hojas: platos a un lado, historia del plato al otro | Una hoja, como hoy. Cada plato dice dónde comerlo con confianza |
 | **Crónicas** | Libro abierto de dos páginas | Una página por vez, como hoy |
 | **La Carta** | Carta con sobre y fotos sobre la mesa | Como hoy, con letra más cómoda |

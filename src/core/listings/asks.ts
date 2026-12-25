@@ -2,7 +2,7 @@
 import type { Ask, Entry, Listing } from './types';
 
 /** What an owner may ask to change; plan, push, stars and status belong to the team. */
-export const EDITABLE = ['name', 'kind', 'category', 'short', 'story', 'photo', 'address', 'day', 'hours', 'whatsapp', 'link'] as const;
+export const EDITABLE = ['name', 'kind', 'category', 'short', 'story', 'photo', 'address', 'day', 'hours', 'price', 'lasts', 'whatsapp', 'link'] as const;
 export type Editable = (typeof EDITABLE)[number];
 
 /** Fields that would be different. */

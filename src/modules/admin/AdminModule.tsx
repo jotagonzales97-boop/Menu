@@ -130,13 +130,14 @@ function Desk({ onLocked }: { onLocked: () => void }) {
   }
 
   const of = (s: Tab) => entries.filter((e) => (s === 'asks' ? e.asks.length > 0 : e.listing.status === s));
-  const sum = (key: 'views' | 'clicks') => entries.reduce((n, e) => n + e[key], 0);
+  const sum = (key: 'views' | 'clicks' | 'saves') => entries.reduce((n, e) => n + e[key], 0);
   const totals = [
     [T.totals.pending, of('pending').length + entries.reduce((n, e) => n + e.asks.length, 0)],
     [T.totals.live, of('live').length],
     [T.totals.paid, of('live').filter((e) => planOn(e.listing, today) !== 'free').length],
     [T.totals.views, sum('views')],
     [T.totals.clicks, sum('clicks')],
+    [T.totals.saves, sum('saves')],
   ] as const;
   const list = of(tab).filter((e) => fold(e.listing.name).includes(fold(query)));
   const samples = entries.filter((e) => e.listing.sample);

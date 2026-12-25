@@ -2,12 +2,12 @@ import { services } from '@/app/services';
 import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
 import { Title } from '@/shared/brand/Chrome';
-import { Card, Dates } from '@/shared/listings/Card';
+import { Card } from '@/shared/listings/Card';
 import { useDirectory } from '@/shared/listings/useDirectory';
 
-/** What suits this very hour in the city, the dates ahead, and the business that pays for the front page. */
+/** A taste of "what to do": what suits this very hour in the city, and the business that pays for the front page. */
 export function Now() {
-  const { now, items, dates, open, sheet } = useDirectory(services.directory);
+  const { now, items, open, sheet } = useDirectory(services.directory);
   const covers = items.filter((i) => i.plan === 'cover');
   // with several of them, each minute it is another one's turn
   const cover = covers[Number(now.time.slice(3)) % (covers.length || 1)];
@@ -23,7 +23,7 @@ export function Now() {
             <strong>
               {T.hero.clock} <time>{now.time}</time>
             </strong>
-            {T.hero.moments[now.moment]}
+            {now.asleep ? T.hero.asleep : T.hero.moments[now.moment]}
           </p>
         </header>
         <div class="ls-grid">
@@ -32,11 +32,14 @@ export function Now() {
           ))}
           {cover && <Card item={cover} onOpen={() => open(cover)} />}
         </div>
-        <h3>{T.home.dates}</h3>
-        <Dates rows={dates.slice(0, explore.dates)} today={now.today} onOpen={open} />
-        <a class="hm-btn hm-btn--brand" href="/explore">
-          {T.home.all}
-        </a>
+        <div class="hm-actions hm-now__more">
+          <a class="hm-btn hm-btn--brand" href="/explore">
+            {T.home.all}
+          </a>
+          <a class="hm-btn hm-btn--ghost" href="/explore/fest">
+            {T.home.feasts}
+          </a>
+        </div>
       </div>
       {sheet}
     </section>

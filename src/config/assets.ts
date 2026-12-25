@@ -164,6 +164,8 @@ export const assets = {
   day: { plaza: almaPlaza, libertad: sucreLibertad, recoleta: almaRecoleta, catedral: almaCatedral, orcko: almaOrcko, chorizo: foodChorizo, glorieta: almaGlorieta, eiffel: almaEiffel, cementerio: almaCementerio, neri: almaNeri, chocolate: foodChocolate, ajenjo: foodAjenjo },
   /** Pictures a listing or a place of the guide can name (config/explore.ts, content/listings.json). */
   listings: { cafe: siteCafe, school: guideWindow, room: siteRoom, chorizo: foodChorizo, saltena: foodSaltena, chocolate: foodChocolate, ajenjo: foodAjenjo, libertad: sucreLibertad, glorieta: sucreGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, plaza: almaPlaza, recoleta: almaRecoleta, orcko: sucreHuellas, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres } as Record<string, string>,
+  /** The same ones for the tall cards of "what to do", where another cut looks better; the rest use the ones above. */
+  tall: { libertad: almaLibertad, glorieta: almaGlorieta, orcko: almaOrcko, room: lodgingSign } as Record<string, string>,
   /** Cafe page: what stands on its shelf (cut out, transparent). */
   shelf: { latte: photoLatte, matcha: photoStrawberryMatcha, affogato: photoAffogato, moquita: photoMoquita, coldbrew: photoColdBrew, smoothie: photoFrutosRojos },
   /** City guide: its own views of Sucre plus small cuts from the capture of the current site (swap in the originals). */

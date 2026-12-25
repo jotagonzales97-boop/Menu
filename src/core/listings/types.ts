@@ -30,6 +30,9 @@ export interface Listing {
   link: string;
   /** Opening hours of a business, or the time of an event, in the owner's words. */
   hours: string;
+  /** What it costs, and how long it takes, in the owner's words. */
+  price: string;
+  lasts: string;
   /** Day of an event, yyyy-mm-dd; empty for a business. */
   day: string;
   /** Key of a picture of the site, an https address or a picture as data; empty = the woven tile of its category. */
@@ -78,15 +81,17 @@ export interface Entry {
   note: string;
   /** Waiting for an answer, oldest first. */
   asks: Ask[];
-  /** Times its card was opened, and times someone went on to its map, chat or page. */
+  /** Times its card was seen, times someone went on to its map, chat or page, and times it was put in a route. */
   views: number;
   clicks: number;
+  saves: number;
 }
 
 /** Message of the error when the sender is blocked. */
 export const BLOCKED = 'blocked';
 
-export type Tracked = 'views' | 'clicks';
+export const TRACKED = ['views', 'clicks', 'saves'] as const;
+export type Tracked = (typeof TRACKED)[number];
 
 /** The public side. */
 export interface Directory {

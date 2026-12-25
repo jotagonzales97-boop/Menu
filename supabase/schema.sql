@@ -20,6 +20,8 @@ create table listings (
   whatsapp text not null default '' check (whatsapp ~ '^[0-9]{0,15}$'),
   link text not null default '' check (link = '' or (link ~ '^https://' and char_length(link) <= 200)),
   hours text not null default '' check (char_length(hours) <= 80),
+  price text not null default '' check (char_length(price) <= 40),
+  lasts text not null default '' check (char_length(lasts) <= 40),
   day date,
   photo text not null default '' check (char_length(photo) <= 400 and photo !~ '^data:'),
   status text not null default 'pending' check (status in ('pending', 'live', 'paused', 'blocked')),
@@ -39,7 +41,8 @@ create table listing_private (
   wants text not null default 'free' check (wants in ('free', 'featured', 'cover')),
   note text not null default '' check (char_length(note) <= 300),
   views integer not null default 0,
-  clicks integer not null default 0
+  clicks integer not null default 0,
+  saves integer not null default 0
 );
 
 -- Requests about a listing: a correction, taking it off, or a problem somebody saw.
@@ -74,9 +77,10 @@ create function submit_listing(listing jsonb, contact jsonb) returns void langua
 begin
   if public.is_blocked(coalesce(contact->>'phone', '')) then raise exception 'blocked'; end if;
   if (select count(*) from public.listings where status = 'pending') >= 300 then raise exception 'too many waiting'; end if;
-  insert into public.listings (id, kind, category, name, short, story, address, whatsapp, link, hours, day, photo)
+  insert into public.listings (id, kind, category, name, short, story, address, whatsapp, link, hours, price, lasts, day, photo)
   values (listing->>'id', listing->>'kind', listing->>'category', listing->>'name', coalesce(listing->>'short', ''), coalesce(listing->>'story', ''),
           coalesce(listing->>'address', ''), coalesce(listing->>'whatsapp', ''), coalesce(listing->>'link', ''), coalesce(listing->>'hours', ''),
+          coalesce(listing->>'price', ''), coalesce(listing->>'lasts', ''),
           nullif(listing->>'day', '')::date, coalesce(listing->>'photo', ''));
   insert into public.listing_private (listing_id, person, phone, wants)
   values (listing->>'id', coalesce(contact->>'person', ''), coalesce(contact->>'phone', ''), coalesce(contact->>'wants', 'free'));
@@ -92,11 +96,12 @@ begin
   values (ask->>'id', about, ask->>'kind', coalesce(ask->>'person', ''), coalesce(ask->>'phone', ''), coalesce(ask->>'note', ''), nullif(ask->'proposal', 'null'::jsonb));
 end $$;
 
--- Visits, a handful at a time: {"<id>": {"views": 2, "clicks": 1}}. No single call can add much.
+-- Visits, a handful at a time: {"<id>": {"views": 2, "clicks": 1, "saves": 1}}. No single call can add much.
 create function track_listings(counts jsonb) returns void language sql security definer set search_path = '' as $$
   update public.listing_private p
   set views = p.views + least(greatest(coalesce((c.value->>'views')::int, 0), 0), 20),
-      clicks = p.clicks + least(greatest(coalesce((c.value->>'clicks')::int, 0), 0), 20)
+      clicks = p.clicks + least(greatest(coalesce((c.value->>'clicks')::int, 0), 0), 20),
+      saves = p.saves + least(greatest(coalesce((c.value->>'saves')::int, 0), 0), 20)
   from jsonb_each(counts) c where p.listing_id = c.key
 $$;
 

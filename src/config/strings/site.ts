@@ -34,7 +34,7 @@ export const site = {
     title: 'Cuatro puertas',
     accent: 'para entrar a Sucre',
     doors: [
-      { id: 'alma', name: 'El Alma', text: 'Lugares y excursiones. Desliza y guarda los tuyos.' },
+      { id: 'alma', name: 'El Alma', text: 'Qué hacer hoy. Desliza y arma tu ruta.' },
       { id: 'cocina', name: 'La Cocina', text: 'Qué se come aquí, y a qué hora.' },
       { id: 'cronicas', name: 'Crónicas', text: 'Historias de la ciudad, en un cuaderno.' },
       { id: 'carta', name: 'Una carta', text: 'Lo que te escribimos desde casa.' },

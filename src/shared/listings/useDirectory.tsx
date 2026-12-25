@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CITY_UTC_OFFSET } from '@/config/explore';
 import { cityNow } from '@/core/events/calendar';
 import type { Directory, Listing } from '@/core/listings/types';
 import { Details } from './Card';
-import { refreshRoute } from './route';
-import { agenda, everything, type Item } from './show';
+import { route, toggleStop } from './route';
+import { everything, type Item } from './show';
 
 /** What there is to do right now, and the window that opens on one of them (`sheet`). */
 export function useDirectory(directory: Directory) {
@@ -14,7 +14,6 @@ export function useDirectory(directory: Directory) {
 
   useEffect(() => {
     let alive = true;
-    refreshRoute();
     void directory.live().then((l) => alive && setListings(l), () => undefined);
     const clock = setInterval(() => setNow(cityNow(Date.now(), CITY_UTC_OFFSET)), 20_000);
     return () => {
@@ -25,11 +24,23 @@ export function useDirectory(directory: Directory) {
 
   const { today, moment } = now;
   const items = useMemo(() => everything(listings, today, moment), [listings, today, moment]);
-  const dates = useMemo(() => agenda(listings, today), [listings, today]);
+  /** A listing counts as seen once a visit, however many times it goes by. */
+  const met = useRef(new Set<string>());
+  const seen = (item: Item) => {
+    if (!item.listed || met.current.has(item.id)) return;
+    met.current.add(item.id);
+    directory.track(item.id, 'views');
+  };
+  const go = (item: Item) => item.listed && directory.track(item.id, 'clicks');
+  /** Into the route, or out of it. */
+  const keep = (item: Item) => {
+    if (item.listed && !route.value.includes(item.name)) directory.track(item.id, 'saves');
+    toggleStop(item.name);
+  };
   const open = (item: Item) => {
-    if (item.listed) directory.track(item.id, 'views');
+    seen(item);
     setShown(item);
   };
-  const sheet = shown && <Details item={shown} today={today} onClose={() => setShown(null)} onGo={() => shown.listed && directory.track(shown.id, 'clicks')} />;
-  return { now, items, dates, open, sheet };
+  const sheet = shown && <Details item={shown} today={today} onClose={() => setShown(null)} onGo={() => go(shown)} onKeep={() => keep(shown)} />;
+  return { now, items, open, seen, go, keep, sheet };
 }

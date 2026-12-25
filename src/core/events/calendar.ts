@@ -50,13 +50,17 @@ export const daysTo = (day: string, today: string): number => Math.round((Date.p
 
 export type Moment = 'morning' | 'noon' | 'afternoon' | 'night';
 
-/** The day, the hour and the part of the day at a fixed distance from UTC, wherever the visitor is. */
-export function cityNow(ms: number, utcOffset: number): { today: string; time: string; moment: Moment } {
+/**
+ * The day, the hour and the part of the day at a fixed distance from UTC, wherever the visitor is. In the small hours
+ * the city sleeps (`asleep`), and the part of the day to plan for is the morning.
+ */
+export function cityNow(ms: number, utcOffset: number): { today: string; time: string; moment: Moment; asleep: boolean } {
   const there = new Date(ms + utcOffset * 3_600_000);
   const h = there.getUTCHours();
   return {
     today: iso(there.getTime()),
     time: there.toISOString().slice(11, 16),
-    moment: h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 15 ? 'noon' : h >= 15 && h < 19 ? 'afternoon' : 'night',
+    asleep: h < 5,
+    moment: h < 12 ? 'morning' : h >= 12 && h < 15 ? 'noon' : h >= 15 && h < 19 ? 'afternoon' : 'night',
   };
 }

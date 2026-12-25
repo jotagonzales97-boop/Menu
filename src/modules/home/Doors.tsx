@@ -21,7 +21,7 @@ export function Doors() {
       <ul class="hm-doors" ref={ref}>
         {s.doors.map((d) => (
           <li key={d.id} data-seen>
-            <a class={`hm-door hm-door--${d.id}`} href={`/guide/${d.id}`}>
+            <a class={`hm-door hm-door--${d.id}`} href={d.id === 'alma' ? '/explore' : `/guide/${d.id}`}>
               <span class="hm-door__frame" aria-hidden="true">
                 <img src={assets.doors[d.id]} alt="" loading="lazy" />
                 {['left', 'right'].map((side) => (

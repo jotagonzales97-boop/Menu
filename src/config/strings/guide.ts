@@ -5,43 +5,12 @@
 export const guideText = {
   back: 'Guía',
   titles: {
-    alma: 'El Alma — Me Gusta Sucre',
     cocina: 'La Cocina — Me Gusta Sucre',
     cronicas: 'Crónicas — Me Gusta Sucre',
     carta: 'Una carta desde Sucre — Me Gusta Sucre',
   },
+  /** The places and the trips, by the key of their photo; what is practical about each is in facts.ts. */
   alma: {
-    title: 'El Alma',
-    search: 'Buscar un lugar',
-    filter: 'Categorías',
-    modes: 'Qué quieres ver',
-    placesMode: 'Lugares',
-    tripsMode: 'Excursiones',
-    saved: 'Guardados',
-    about: 'Acerca de Sucre',
-    close: 'Cerrar',
-    skip: 'Pasar',
-    keep: 'Guardar',
-    undo: 'Deshacer',
-    remove: 'Quitar',
-    of: 'de',
-    done: 'Ya viste todo lo de aquí.',
-    none: 'Nada con esa búsqueda.',
-    again: 'Volver a empezar',
-    empty: 'Desliza una tarjeta a la derecha para guardarla aquí.',
-    placeFilters: [
-      { id: 'all', label: 'Todos' },
-      { id: 'free', label: 'Gratis' },
-      { id: 'paid', label: 'De pago' },
-      { id: 'family', label: 'En familia' },
-      { id: 'night', label: 'Noche' },
-    ],
-    tripFilters: [
-      { id: 'all', label: 'Todas' },
-      { id: 'culture', label: 'Cultura' },
-      { id: 'nature', label: 'Naturaleza' },
-      { id: 'history', label: 'Historia' },
-    ],
     places: [
       { photo: 'libertad', kind: 'Museo', in: ['paid'], name: 'Casa de la Libertad', text: 'El acta de nacimiento de Bolivia se firmó aquí. Un museo cercano, con una historia profunda y uno de los mejores patios coloniales de Sudamérica.' },
       { photo: 'glorieta', kind: 'Castillo', in: ['paid'], name: 'Castillo de la Glorieta', text: 'Un palacio rosado que mezcla estilos de medio mundo, con una torre que se ve desde lejos. Fue la casa de los príncipes de la Glorieta.' },
@@ -56,10 +25,10 @@ export const guideText = {
       { photo: 'catedral', kind: 'De noche', in: ['night'], name: 'La Catedral de noche', text: 'El campanario iluminado sobre la plaza, cuando los lugareños salen a caminar.' },
     ],
     trips: [
-      { photo: 'socapampa', in: ['nature'], tags: ['Alrededores de Sucre', 'Excursión de día'], kind: 'Naturaleza y aventura', name: 'Socapampa', text: 'Descubre senderos naturales, cascadas y paisajes verdes escondidos entre las montañas. Una experiencia para quienes disfrutan de caminar y explorar lugares poco conocidos.' },
-      { photo: 'maragua', in: ['nature', 'culture'], tags: ['Aprox. 70–90 km según ruta', 'Día completo', 'Dificultad moderada'], kind: 'Senderismo', name: 'Cráter de Maragua', text: 'Una impresionante formación geológica rodeada de montañas y valles de colores. En la región se encuentran comunidades Jalq’a, senderos prehispánicos, cascadas y formaciones rocosas extraordinarias.' },
-      { photo: 'cascadas', in: ['nature'], tags: ['Alrededores de Sucre', 'Salida de excursión'], kind: 'Senderismo y naturaleza', name: 'Ruta de las 7 Cascadas', text: 'Una experiencia de caminata para descubrir caídas de agua, vegetación y rincones naturales. Es una de las experiencias mencionadas por operadores de trekking locales.' },
-      { photo: 'rupestres', in: ['history', 'culture'], tags: ['Comunidades rurales de Chuquisaca', '1 día, según programa'], kind: 'Arqueología y exploración', name: 'Pinturas rupestres', text: 'Explora antiguas representaciones realizadas sobre superficies rocosas, conoce el patrimonio arqueológico y descubre paisajes naturales fuera de la ciudad.' },
+      { photo: 'socapampa', in: ['nature'], kind: 'Naturaleza y aventura', name: 'Socapampa', text: 'Descubre senderos naturales, cascadas y paisajes verdes escondidos entre las montañas. Una experiencia para quienes disfrutan de caminar y explorar lugares poco conocidos.' },
+      { photo: 'maragua', in: ['nature', 'culture'], kind: 'Senderismo', name: 'Cráter de Maragua', text: 'Una impresionante formación geológica rodeada de montañas y valles de colores. En la región se encuentran comunidades Jalq’a, senderos prehispánicos, cascadas y formaciones rocosas extraordinarias.' },
+      { photo: 'cascadas', in: ['nature'], kind: 'Senderismo y naturaleza', name: 'Ruta de las 7 Cascadas', text: 'Una experiencia de caminata para descubrir caídas de agua, vegetación y rincones naturales. Es una de las experiencias mencionadas por operadores de trekking locales.' },
+      { photo: 'rupestres', in: ['history', 'culture'], kind: 'Arqueología y exploración', name: 'Pinturas rupestres', text: 'Explora antiguas representaciones realizadas sobre superficies rocosas, conoce el patrimonio arqueológico y descubre paisajes naturales fuera de la ciudad.' },
     ],
   },
   letter: {
@@ -79,7 +48,7 @@ export const guideText = {
       'A 2.810 metros está lo bastante baja para una aclimatación fácil, pero lo bastante alta para garantizar noches frescas y la brillante luz andina que hace que cada foto valga la pena.',
       'La ciudad es compacta, caminable y profundamente orientada a los estudiantes: alberga una de las universidades más antiguas de las Américas, fundada en 1624, y es un destino favorito para la inmersión en español.',
     ],
-    tags: ['Arquitectura colonial', 'Ciudad segura', 'Cultura estudiantil', 'Clima templado'],
+   
     photo: 'Torres blancas de San Felipe Neri',
     badge: { kicker: 'Por qué los viajeros la aman', text: 'Sol todo el año, sin multitudes.' },
   },

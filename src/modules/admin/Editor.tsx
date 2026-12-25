@@ -35,7 +35,7 @@ export function Editor({ entry, all, isNew, today, onSave, onRemove, onBack }: P
   const [sure, setSure] = useState(false);
   const [state, setState] = useState<'' | 'busy' | 'saved' | 'failed'>('');
   const [note, setNote] = useState(entry.note);
-  const { contact, views, clicks } = entry;
+  const { contact, views, clicks, saves } = entry;
 
   const change = (part: Partial<Listing>) => {
     setListing({ ...l, ...part });
@@ -172,6 +172,7 @@ export function Editor({ entry, all, isNew, today, onSave, onRemove, onBack }: P
               [
                 [T.views, views],
                 [T.clicks, clicks],
+                [T.saves, saves],
                 [T.reach, reach(views, clicks)],
               ] as const
             ).map(([k, v]) => (

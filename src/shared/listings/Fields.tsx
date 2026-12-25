@@ -126,6 +126,12 @@ export function WhereFields({ listing: l, problems: p, onChange }: Part) {
       <Ask label={T.hours} optional wide={!event}>
         <input type="text" maxLength={LIMITS.hours} value={l.hours} placeholder={event ? T.timePlaceholder : T.hoursPlaceholder} onInput={put('hours')} />
       </Ask>
+      <Ask label={T.price} optional>
+        <input type="text" maxLength={LIMITS.price} value={l.price} placeholder={T.pricePlaceholder} onInput={put('price')} />
+      </Ask>
+      <Ask label={T.lasts} optional>
+        <input type="text" maxLength={LIMITS.lasts} value={l.lasts} placeholder={T.lastsPlaceholder} onInput={put('lasts')} />
+      </Ask>
       <Ask label={T.whatsapp} optional problem={p.whatsapp}>
         <input type="tel" inputMode="tel" maxLength={20} value={l.whatsapp} placeholder={T.whatsappPlaceholder} onInput={put('whatsapp')} />
       </Ask>
