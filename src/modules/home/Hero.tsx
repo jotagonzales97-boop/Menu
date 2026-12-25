@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { assets } from '@/config/assets';
 import { home } from '@/config/home';
 import { site as T } from '@/config/strings/site';
-import { Portal } from './Portal';
+import { Portal } from '@/shared/brand/Portal';
 import { Reel } from './Reel';
 
 /** The invitation, two buttons and three portals of the city: the photos pass in the middle one and the mascot runs round them. */
@@ -34,11 +34,11 @@ export function Hero({ entered }: { entered: boolean }) {
         </div>
       </div>
       <div class="hm-arcade" ref={strip} aria-hidden="true" tabIndex={-1}>
-        <Portal portal={left}>{first}</Portal>
-        <Portal portal={middle} class="hm-stage">
+        <Portal {...left}>{first}</Portal>
+        <Portal {...middle} class="hm-stage">
           {entered && <Reel />}
         </Portal>
-        <Portal portal={right}>{last}</Portal>
+        <Portal {...right}>{last}</Portal>
       </div>
     </section>
   );

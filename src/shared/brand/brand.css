@@ -507,3 +507,38 @@
     padding-block: 80px;
   }
 }
+
+/* ---- a colonial portal of the city, with a view through it (Portal.tsx) ---- */
+.hm-portal {
+  position: relative;
+  z-index: 2;
+  display: block;
+  flex: none;
+}
+
+/* the ground it stands on */
+.hm-portal::before {
+  content: '';
+  position: absolute;
+  inset: auto -4% -3%;
+  height: 7%;
+  background: radial-gradient(closest-side, var(--color-brand-shade-soft), transparent);
+}
+
+.hm-portal__view {
+  position: absolute;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-brand-black);
+}
+
+.hm .hm-portal__view > img {
+  height: 100%;
+}
+
+.hm .hm-portal__stone {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}

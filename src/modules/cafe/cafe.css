@@ -102,11 +102,14 @@
   align-items: center;
 }
 
-.hm .cf-yard img {
-  aspect-ratio: 5 / 4;
-  object-position: 80% 50%;
-  border: 10px solid var(--color-brand-cafe-ink);
-  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+/* the photo is small: no larger than it can be seen well */
+.cf-yard .hm-portal {
+  max-width: 460px;
+  justify-self: center;
+}
+
+.hm .cf-yard .hm-portal__view > img {
+  object-position: 62% 50%;
 }
 
 .cf-yard p {

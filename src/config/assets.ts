@@ -52,6 +52,7 @@ import sucreHuellas from '../assets/sucre/huellas.webp';
 import sucreTorre from '../assets/sucre/torre.webp';
 import sucreMuseo from '../assets/sucre/museo.webp';
 import portalBarroco from '../assets/portals/barroco.webp';
+import portalClasico from '../assets/portals/clasico.webp';
 import portalLibertad from '../assets/portals/libertad.webp';
 import portalRecoleta from '../assets/portals/recoleta.webp';
 import almaLibertad from '../assets/alma/libertad.webp';
@@ -158,8 +159,8 @@ export const assets = {
   site: { room: siteRoom, plaza: sitePlaza, dinosaurs: siteDinosaurs, recoleta: siteRecoleta, school: siteSchool, cafe: siteCafe, logo: siteLogo, isotype: siteIsotype, headlineFont: siteHeadline },
   /** Home page: views of Sucre that pass behind the running mascot. */
   sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
-  /** Home page: the stone portals round those views, cut out by tools/brand/cut_portals.py. */
-  portals: { barroco: portalBarroco, libertad: portalLibertad, recoleta: portalRecoleta },
+  /** The stone portals round the views of the city (config/portals.ts), cut out by tools/brand/cut_portals.py. */
+  portals: { barroco: portalBarroco, clasico: portalClasico, libertad: portalLibertad, recoleta: portalRecoleta },
   /** Home page: the stops of the three days (portrait or wide, they are cut to an arch). */
   day: { plaza: almaPlaza, libertad: sucreLibertad, recoleta: almaRecoleta, catedral: almaCatedral, orcko: almaOrcko, chorizo: foodChorizo, glorieta: almaGlorieta, eiffel: almaEiffel, cementerio: almaCementerio, neri: almaNeri, chocolate: foodChocolate, ajenjo: foodAjenjo },
   /** Pictures a listing or a place of the guide can name (config/explore.ts, content/listings.json). */

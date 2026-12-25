@@ -42,10 +42,9 @@
 }
 
 /* the window of the school, with a frame like the ones of the street */
-.hm .sc-hero img {
-  aspect-ratio: 1;
-  border: 12px solid var(--color-brand-school);
-  border-bottom-width: 34px;
+.sc-hero .hm-portal {
+  max-width: min(460px, 54svh);
+  justify-self: center;
 }
 
 .hm .sc-figures {

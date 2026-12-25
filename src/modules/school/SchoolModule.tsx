@@ -6,6 +6,7 @@ import { site } from '@/config/strings/site';
 import { explore } from '@/config/explore';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Quote } from '@/shared/brand/Quote';
+import { Portal } from '@/shared/brand/Portal';
 import { Relief } from '@/shared/brand/Relief';
 import { Ask, Choice } from '@/shared/listings/Fields';
 import { mapUrl } from '@/shared/listings/show';
@@ -40,7 +41,9 @@ export function SchoolModule() {
                 )}
               </div>
             </div>
-            <img src={assets.guide.window} alt={T.photo} />
+            <Portal stone="clasico">
+              <img src={assets.guide.window} alt={T.photo} />
+            </Portal>
           </div>
           <dl class="hm-wrap sc-figures">
             {T.facts.map((f) => (

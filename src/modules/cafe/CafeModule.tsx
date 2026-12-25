@@ -2,6 +2,7 @@ import { assets } from '@/config/assets';
 import { housesText } from '@/config/strings/houses';
 import { site } from '@/config/strings/site';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Portal } from '@/shared/brand/Portal';
 import { Quote } from '@/shared/brand/Quote';
 import { mapUrl } from '@/shared/listings/show';
 import './cafe.css';
@@ -50,7 +51,9 @@ export function CafeModule() {
         </section>
         <section class="hm-section cf-yard">
           <div class="hm-wrap">
-            <img src={assets.site.cafe} alt={T.yard.photo} loading="lazy" />
+            <Portal stone="recoleta" lazy>
+              <img src={assets.site.cafe} alt={T.yard.photo} loading="lazy" />
+            </Portal>
             <div>
               <h2 class="hm-title">
                 <Title a={T.yard.title} b={T.yard.accent} />

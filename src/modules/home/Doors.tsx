@@ -1,10 +1,13 @@
 import { assets } from '@/config/assets';
+import { home } from '@/config/home';
 import { site as T } from '@/config/strings/site';
 import { Title } from '@/shared/brand/Chrome';
+import { Portal } from '@/shared/brand/Portal';
 import { useSeen } from './useSeen';
 
 /**
- * The four doors to the guide, as real doors: two leaves with a woven creature across them, and the photo behind.
+ * The four doors to the guide, as real doors: each in its own portal of the city, two leaves with a woven creature
+ * across them, and the photo behind.
  * They open under the pointer; on a touch screen, the one in view opens by itself.
  */
 export function Doors() {
@@ -23,12 +26,14 @@ export function Doors() {
           <li key={d.id} data-seen>
             <a class={`hm-door hm-door--${d.id}`} href={d.id === 'alma' ? '/explore' : `/guide/${d.id}`}>
               <span class="hm-door__frame" aria-hidden="true">
-                <img src={assets.doors[d.id]} alt="" loading="lazy" />
-                {['left', 'right'].map((side) => (
-                  <i key={side} class={`hm-door__leaf hm-door__leaf--${side}`}>
-                    <img src={assets.doorMarks[d.id]} alt="" loading="lazy" />
-                  </i>
-                ))}
+                <Portal {...home.doors[d.id]} lazy>
+                  <img src={assets.doors[d.id]} alt="" loading="lazy" />
+                  {['left', 'right'].map((side) => (
+                    <i key={side} class={`hm-door__leaf hm-door__leaf--${side}`}>
+                      <img src={assets.doorMarks[d.id]} alt="" loading="lazy" />
+                    </i>
+                  ))}
+                </Portal>
               </span>
               <strong>{d.name}</strong>
               <span>{d.text}</span>

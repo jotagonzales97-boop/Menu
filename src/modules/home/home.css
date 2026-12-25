@@ -52,39 +52,6 @@
   padding-bottom: calc(var(--scene-arch) * 0.14);
 }
 
-.hm-portal {
-  position: relative;
-  z-index: 2;
-  flex: none;
-}
-
-/* the ground it stands on */
-.hm-portal::before {
-  content: '';
-  position: absolute;
-  inset: auto -4% -3%;
-  height: 7%;
-  background: radial-gradient(closest-side, var(--color-brand-shade-soft), transparent);
-}
-
-.hm-portal__view {
-  position: absolute;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--color-brand-black);
-}
-
-.hm .hm-portal__view img {
-  height: 100%;
-}
-
-.hm .hm-portal__stone {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-  pointer-events: none;
-}
-
 .hm-reel {
   position: absolute;
   inset: 0;
@@ -162,17 +129,17 @@
 }
 
 .hm-door__frame {
-  position: relative;
-  display: block;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border: 7px solid var(--color-brand-black);
-  border-radius: 50% 50% 0 0 / 36% 36% 0 0;
-  background: var(--color-brand-black);
-  perspective: 900px;
+  /* the four of them stand on the same ground, however tall each one is */
+  display: grid;
+  aspect-ratio: 5 / 7;
+  place-items: end center;
 }
 
-.hm .hm-door__frame > img {
+.hm-door .hm-portal__view {
+  perspective: 700px;
+}
+
+.hm .hm-door .hm-portal__view > img {
   height: 100%;
   transform: scale(1.12);
   transition: transform 0.9s var(--motion-ease);
@@ -251,7 +218,7 @@
   transform: rotateY(-102deg);
 }
 
-.hm .hm-door:focus-visible .hm-door__frame > img {
+.hm .hm-door:focus-visible .hm-portal__view > img {
   transform: none;
 }
 
@@ -264,7 +231,7 @@
     transform: rotateY(-102deg);
   }
 
-  .hm .hm-door:hover .hm-door__frame > img {
+  .hm .hm-door:hover .hm-portal__view > img {
     transform: none;
   }
 }
@@ -278,7 +245,7 @@
     transform: rotateY(-102deg);
   }
 
-  .hm .is-seen .hm-door__frame > img {
+  .hm .is-seen .hm-portal__view > img {
     transform: none;
   }
 }
@@ -358,7 +325,7 @@
   display: grid;
   grid-template-columns: 1fr 150px 1fr;
   align-items: center;
-  width: min(1100px, 100% - 40px);
+  width: min(1180px, 100% - 40px);
   margin-inline: auto;
 }
 
@@ -367,21 +334,11 @@
 }
 
 .hm-stop__photo {
-  width: min(400px, 100%);
+  display: grid;
+  width: min(500px, 100%);
   margin-block: 56px;
   justify-self: end;
-  aspect-ratio: 5 / 6;
-  overflow: hidden;
-  border: 7px solid var(--color-brand-black);
-  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
-}
-
-.hm-stop:nth-child(4) .hm-stop__photo {
-  border-color: var(--color-brand-white);
-}
-
-.hm .hm-stop__photo img {
-  height: 100%;
+  justify-items: center;
 }
 
 .hm-stop:nth-child(even) .hm-stop__photo {
@@ -724,11 +681,8 @@
   color: var(--color-brand-white);
 }
 
-.hm .hm-house__window {
+.hm-house__window {
   width: min(330px, 78%);
-  aspect-ratio: 1;
-  border: 10px solid var(--color-brand-school);
-  border-bottom-width: 28px;
 }
 
 .hm-house__cups {
@@ -1046,7 +1000,7 @@
     scrollbar-width: none;
   }
 
-  .hm-portal {
+  .hm-arcade .hm-portal {
     scroll-snap-align: center;
   }
 
@@ -1101,7 +1055,6 @@
     grid-area: 1 / 2;
     justify-self: start;
     width: min(100%, 420px);
-    aspect-ratio: 1;
     margin-block: 0 var(--space-md);
   }
 
@@ -1127,7 +1080,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hm-door__leaf,
-  .hm .hm-door__frame > img {
+  .hm .hm-door .hm-portal__view > img {
     transition: none;
   }
 }

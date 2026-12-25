@@ -4,7 +4,7 @@ Cuts the colonial portals of the home page out of their green ground and writes 
     python tools/brand/cut_portals.py <folder with the pictures as they came>
 
 Prints, for each one, its shape and where the photo goes inside it, as shares of the cut picture: those numbers are
-`home.portals` in src/config/home.ts. The pictures as they came are in design/portales/ (local, not in git).
+in src/config/portals.ts. The pictures as they came are in design/portales/ (local, not in git).
 """
 import sys
 from pathlib import Path
@@ -17,9 +17,10 @@ OUT = Path(__file__).resolve().parents[2] / 'src' / 'assets' / 'portals'
 # height: of the file, about twice the size on a wide screen. photo: left, top, right, bottom in the picture as it came,
 # a little larger than the opening so that its edge hides behind the stone. gamma: over 1 darkens (lime on a white page).
 PORTALS = {
-    'barroco': {'height': 1300, 'photo': (300, 772, 726, 1484), 'gamma': 1.0},
-    'libertad': {'height': 960, 'photo': (368, 420, 886, 1229), 'gamma': 1.0},
-    'recoleta': {'height': 960, 'photo': (250, 165, 1004, 1222), 'gamma': 1.35},
+    'barroco': {'height': 1100, 'photo': (300, 772, 726, 1484), 'gamma': 1.0},
+    'clasico': {'height': 900, 'photo': (331, 447, 844, 1300), 'gamma': 1.0},
+    'libertad': {'height': 900, 'photo': (368, 420, 886, 1229), 'gamma': 1.0},
+    'recoleta': {'height': 860, 'photo': (250, 165, 1004, 1222), 'gamma': 1.35},
 }
 # how much greener than the other two channels: up to the first it is stone, from the second on it is ground
 KEY = (24, 150)
@@ -45,7 +46,7 @@ def cut(source: Path, name: str, height: int, photo: tuple, gamma: float) -> Non
     picture = picture.resize((round(w * height / h), height), Image.LANCZOS)
     OUT.mkdir(parents=True, exist_ok=True)
     target = OUT / f'{name}.webp'
-    picture.save(target, quality=80, alpha_quality=90, method=6)
+    picture.save(target, quality=66, alpha_quality=85, method=6)
     left, top, right, bottom = photo
     share = [round(float(v), 4) for v in ((left - x0) / w, (top - y0) / h, (right - left) / w, (bottom - top) / h)]
     print(f'{name}: size {picture.size}, shape {w / h:.4f}, photo {share}, {target.stat().st_size // 1024} KB')

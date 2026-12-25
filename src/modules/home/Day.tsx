@@ -6,6 +6,7 @@ import { site as T } from '@/config/strings/site';
 import { trail } from '@/core/home/trail';
 import { Bound } from '@/shared/brand/Bound';
 import { Title } from '@/shared/brand/Chrome';
+import { Portal } from '@/shared/brand/Portal';
 import { route, setRoute } from '@/shared/listings/route';
 import { guidePlaces, mapUrl } from '@/shared/listings/show';
 import { useSeen } from './useSeen';
@@ -41,7 +42,9 @@ export function Day() {
         {day.stops.map((stop, i) => (
           <li key={stop.name} class="hm-stop" data-seen>
             <div class="hm-stop__photo">
-              <img src={assets.day[stop.photo]} alt="" loading="lazy" />
+              <Portal {...home.day[i % home.day.length]!} lazy>
+                <img src={assets.day[stop.photo]} alt="" loading="lazy" />
+              </Portal>
             </div>
             <div class="hm-stop__trail" aria-hidden="true">
               {prints.map((p, n) => (

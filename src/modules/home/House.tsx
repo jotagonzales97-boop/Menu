@@ -2,6 +2,7 @@ import { assets } from '@/config/assets';
 import { housesText } from '@/config/strings/houses';
 import { site as T } from '@/config/strings/site';
 import { Title } from '@/shared/brand/Chrome';
+import { Portal } from '@/shared/brand/Portal';
 import { Quote } from '@/shared/brand/Quote';
 import { Sleeper } from './Sleeper';
 
@@ -51,7 +52,11 @@ export function Houses() {
       </header>
       <div class="hm-houses__two">
         <a class="hm-house hm-house--school" href="/school">
-          <img class="hm-house__window" src={assets.guide.window} alt={s.school.photo} loading="lazy" />
+          <span class="hm-house__window">
+            <Portal stone="clasico" lazy>
+              <img src={assets.guide.window} alt={s.school.photo} loading="lazy" />
+            </Portal>
+          </span>
           <h3>{s.school.name}</h3>
           <p>{s.school.line}</p>
           <span class="hm-btn hm-btn--brand">{s.school.link}</span>
