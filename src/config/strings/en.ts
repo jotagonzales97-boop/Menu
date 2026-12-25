@@ -7,6 +7,8 @@ export const en: Strings = {
     loading: 'Loading…',
     notFound: 'This page does not exist',
     backToStart: 'Back to start',
+    failed: 'This page could not be opened. Check your internet and try again.',
+    retry: 'Try again',
   },
   menu: {
     sceneLabel: 'Café table',

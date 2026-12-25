@@ -18,12 +18,12 @@ const calm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').match
 let taught = false;
 
 /** What is on a card: enough to say yes or no at a glance. */
-function Face({ item, today, moment }: { item: Item; today: string; moment?: MomentId }) {
+function Face({ item, today, moment, first }: { item: Item; today: string; moment?: MomentId; first: boolean }) {
   const c = T.card;
   const chips = [item.day && howLong(item.day, today), moment && item.moments.includes(moment) && c.now, item.trip && !item.day && c.trip, item.facts.price, item.facts.lasts].filter(Boolean).slice(0, 3);
   return (
     <>
-      {item.tall ? <img src={item.tall} alt="" draggable={false} style={{ objectPosition: item.focus }} /> : <img class="ex-card__tile" src={item.tile} alt="" draggable={false} />}
+      {item.tall ? <img src={item.tall} alt="" decoding="async" fetchpriority={first ? 'high' : 'low'} draggable={false} style={{ objectPosition: item.focus }} /> : <img class="ex-card__tile" src={item.tile} alt="" draggable={false} />}
       {item.day && (
         <span class="ex-card__day" aria-hidden="true">
           <b>{dayName(item.day).split(' ')[0]}</b>
@@ -189,7 +189,7 @@ export function Deck({ items, today, moment, back, canUndo, onDecide, onUndo, on
             onPointerUp={first ? up : undefined}
             onPointerCancel={first ? (e) => drop(e.currentTarget) : undefined}
           >
-            <Face item={item} today={today} moment={moment} />
+            <Face item={item} today={today} moment={moment} first={i === 0} />
             <span class="ex-stamp ex-stamp--keep" aria-hidden="true">
               {T.deck.keep}
             </span>

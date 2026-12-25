@@ -36,6 +36,21 @@ button {
   color: var(--color-ink-soft);
 }
 
+/* something is on its way: a bar that comes and goes under the word */
+.notice--wait::after {
+  width: 120px;
+  height: 3px;
+  background: currentColor;
+  content: '';
+  animation: notice-wait 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes notice-wait {
+  from {
+    transform: scaleX(0.1);
+  }
+}
+
 .btn {
   padding: var(--space-sm) var(--space-lg);
   border: 0;

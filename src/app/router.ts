@@ -42,6 +42,20 @@ addEventListener('click', (e) => {
   reveal(url.hash);
 });
 
+/** About to be pressed: the page behind a link starts loading before the finger is lifted. */
+const hint = (e: Event): void => {
+  const a = (e.target as Element).closest?.('a[href]');
+  if (!a || pathname.value.startsWith('/menu')) return;
+  const url = new URL(a.getAttribute('href')!, location.href);
+  if (url.origin === location.origin && !url.pathname.startsWith('/menu')) warm(resolveModule(appConfig.moved[url.pathname] ?? url.pathname));
+};
+addEventListener('pointerover', hint, { passive: true });
+addEventListener('touchstart', hint, { passive: true });
+addEventListener('focusin', hint);
+
+/** Fetches a page without showing it. If it fails nothing happens: it is asked for again when it is opened. */
+export const warm = (mod?: ModuleDef): void => void mod?.load().catch(() => undefined);
+
 addEventListener('popstate', () => {
   pathname.value = arrive(location.pathname);
 });

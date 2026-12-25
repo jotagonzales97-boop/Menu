@@ -4,6 +4,12 @@ export const appConfig = {
   defaultModule: 'home',
   /** Addresses that moved: old links and saved pages open the new one. */
   moved: { '/guide': '/explore', '/guide/alma': '/explore' } as Record<string, string>,
+  /** A page whose files are gone (a new version went up) loads again, once in this time. */
+  reload: { key: 'reloaded-at', restMs: 20_000 },
+  /** Once a page is up and quiet for this long, the ones a visitor usually opens next are fetched (`ahead` in app/modules.ts). */
+  aheadMs: 2_500,
+  /** After this long, what was seen is kept for when there is no internet (app/offline.ts). */
+  offlineMs: 6_000,
   /** Optional URL of a remote menu.json (one cached request). Empty = bundled only. */
   remoteMenuUrl: import.meta.env.VITE_MENU_URL ?? '',
   /** localStorage key prefix; bump the version when a stored shape changes. */

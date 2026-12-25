@@ -11,6 +11,8 @@ export const es = {
     loading: 'Cargando…',
     notFound: 'Esta página no existe',
     backToStart: 'Volver al inicio',
+    failed: 'No se pudo abrir esta página. Revisa tu internet y prueba otra vez.',
+    retry: 'Probar otra vez',
   },
   menu: {
     sceneLabel: 'Mesa de la cafetería',

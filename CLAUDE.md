@@ -38,6 +38,12 @@ src/content/  business data (menu.json). Spanish allowed here.
 - Money is integer cents. Parse untrusted JSON with `parseMenu`-style functions: safe defaults, never throw.
 - Tests mirror the structure under `tests/`. Tests assert correct behavior; a known bug is a test marked `it.skip('BUG: ...')`, reported to the user.
 
+## Loading and new versions
+
+- A page left open while a new version goes up asks for files that are gone. `app/recover.ts` loads the site again (once), and the offline worker does the same for older copies of the site (`code` in `vite.config.ts`). If it still fails, the visitor gets a message and a button, never an endless "loading".
+- The worker stores the light part of all pages on the first visit (about 530 KB); pictures, models and engines are stored as they are used (`app/offline.ts`, which also completes the menu once it is opened). Do not add pictures to `globPatterns`.
+- Pages marked `ahead` in `app/modules.ts` are fetched while the visitor looks at the first one, and any page when its link is about to be pressed. Photos for cards: at most 900 px tall, about 100 KB.
+
 ## Workflow
 
 - Unlike the Flutter reference repo (app-events), in THIS repo Claude may commit when the work is done and verified. Do not push unless asked.
@@ -71,7 +77,7 @@ src/content/  business data (menu.json). Spanish allowed here.
 
 ## What to do in Sucre: places, businesses and events
 
-- `/explore` is the strong point of the site: one pile of cards to swipe (right goes to "my route", left passes) with places, trips, yearly feasts and listings together. It replaced the old `/guide/alma`; moved addresses are in `appConfig.moved`. `/explore/<shelf>` opens on a category (`SHELVES` in `core/listings/shelf.ts`, which also deals the pile: today first, one paying listing in every `explore.every`). Two layouts, not one stretched: filters, card and facts in three columns from `explore.wide`, one card with sheets on phones. Pieces: `Deck.tsx`, `Filters.tsx`, `MyRoute.tsx` (by hour, `dayPlan` in `core/listings/route.ts`), `City.tsx`. Hours, prices and tips of places: `config/strings/facts.ts`, only what the chronicles or the owners say; what is unknown is not shown.
+- `/explore` is the strong point of the site: one pile of cards to swipe (right goes to "my route", left passes) with places, trips, yearly feasts and listings together. It replaced "El Alma" (`/guide/alma`), and its door on the home page is called "Qué hacer hoy"; moved addresses are in `appConfig.moved`. `/explore/<shelf>` opens on a category (`SHELVES` in `core/listings/shelf.ts`, which also deals the pile: today first, one paying listing in every `explore.every`). Two layouts, not one stretched: filters, card and facts in three columns from `explore.wide`, one card with sheets on phones. Pieces: `Deck.tsx`, `Filters.tsx`, `MyRoute.tsx` (by hour, `dayPlan` in `core/listings/route.ts`), `City.tsx`. Hours, prices and tips of places: `config/strings/facts.ts`, only what the chronicles or the owners say; what is unknown is not shown.
 - `/explore`, `/join` (form for businesses and events) and `/admin` (the team's panel) work on one directory of listings. Rules in `core/listings/` (types, safe parsing, ranking, form checks, route), dates and city time in `core/events/calendar.ts`; cards, detail window and form fields shared by the modules in `shared/listings/`.
 - Order of the listings: plan (cover, featured, free; a paid plan counts until `planUntil`), then the team's boost (0-3), then stars (0-3), then a daily turn. What is paid is always labelled; stars are the team's opinion and are never sold.
 - Nothing about a shown listing changes without the team: `/join/<id>` (linked from its detail window) sends a request (`Ask`: correct, take off, report; rules in `core/listings/asks.ts`) that waits in the "Pedidos" tab of `/admin`, with what would change next to how it is now. States: pending, live, paused (hidden, nothing lost), blocked (hidden, and its phone cannot send anything else).

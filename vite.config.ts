@@ -16,6 +16,25 @@ const inlineTheme = (): Plugin => ({
   ],
 });
 
+/**
+ * Runs inside the offline worker (it is copied there as text, so it cannot use anything from outside).
+ * A page left open while a new version went up asks for code that is gone: it gets a line that loads the site again,
+ * once (the mark is the one of src/app/recover.ts), instead of waiting for ever.
+ */
+const code = async ({ request }: { request: Request }): Promise<Response> => {
+  const store = await caches.open('code');
+  const kept = await store.match(request);
+  if (kept) return kept;
+  const res = await fetch(request);
+  if (res.ok && !(res.headers.get('content-type') ?? '').includes('html')) {
+    await store.put(request, res.clone());
+    return res;
+  }
+  if (request.url.endsWith('.css')) return new Response('', { headers: { 'content-type': 'text/css' } });
+  const again = "const k='reloaded-at';if(Date.now()-Number(sessionStorage.getItem(k))<20000)throw new Error('missing');sessionStorage.setItem(k,String(Date.now()));location.reload();export default()=>null";
+  return new Response(again, { headers: { 'content-type': 'text/javascript' } });
+};
+
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
@@ -32,8 +51,21 @@ export default defineConfig({
     inlineTheme(),
     VitePWA({
       registerType: 'autoUpdate',
-      // Precache the whole shell: after the first visit the menu works offline.
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,webp,avif,woff2,bin}'], navigateFallback: '/index.html' },
+      // The first visit stores only the light part of every page. Pictures, models and big engines are stored as they are
+      // used (and app/offline.ts completes the menu), so nothing heavy competes with the page being opened.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg}'],
+        globIgnores: ['**/three-*.js', '**/page-flip*.js'],
+        navigateFallback: '/index.html',
+        runtimeCaching: [
+          { urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/.*\.(js|css)$/.test(url.pathname), handler: code },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'files', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 260, purgeOnQuotaError: true } },
+          },
+        ],
+      },
       manifest: {
         name: es.app.name,
         short_name: es.app.name,

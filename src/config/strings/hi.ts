@@ -7,6 +7,8 @@ export const hi: Strings = {
     loading: 'लोड हो रहा है…',
     notFound: 'यह पेज मौजूद नहीं है',
     backToStart: 'शुरुआत पर लौटें',
+    failed: 'यह पेज नहीं खुल सका। अपना इंटरनेट जाँचें और फिर कोशिश करें।',
+    retry: 'फिर कोशिश करें',
   },
   menu: {
     sceneLabel: 'कैफ़े की मेज़',

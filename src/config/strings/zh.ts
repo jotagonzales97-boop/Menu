@@ -7,6 +7,8 @@ export const zh: Strings = {
     loading: '加载中…',
     notFound: '此页面不存在',
     backToStart: '返回首页',
+    failed: '无法打开此页面。请检查网络后重试。',
+    retry: '重试',
   },
   menu: {
     sceneLabel: '咖啡馆的桌子',

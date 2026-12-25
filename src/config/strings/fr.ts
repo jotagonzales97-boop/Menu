@@ -7,6 +7,8 @@ export const fr: Strings = {
     loading: 'Chargement…',
     notFound: "Cette page n'existe pas",
     backToStart: "Retour à l'accueil",
+    failed: "Impossible d'ouvrir cette page. Vérifiez votre connexion et réessayez.",
+    retry: 'Réessayer',
   },
   menu: {
     sceneLabel: 'Table du café',

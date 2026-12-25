@@ -8,4 +8,6 @@ export interface ModuleDef {
   path: string;
   /** Lazy chunk: a module costs nothing until its route is visited. */
   load: () => Promise<{ default: ComponentType }>;
+  /** Often the next page: fetched quietly while the visitor looks at the first one. */
+  ahead?: true;
 }
