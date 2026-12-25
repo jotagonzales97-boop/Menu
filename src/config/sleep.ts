@@ -1,6 +1,6 @@
 /**
- * The mascot asleep on the lodging photo of the home page: she hops in from the left onto her little bed, turns
- * round once, curls up with her tail around her and dozes off. Angles in degrees, times in seconds, places as
+ * The mascot asleep on the lodging photo of the home page: she hops in from the left onto her little bed, treads
+ * round on it, curls up with her tail around her and dozes off. Angles in degrees, times in seconds, places as
  * shares of the photo.
  */
 import { roam } from './roam';
@@ -22,10 +22,38 @@ export const sleep = {
   breath: 3.6,
   /** How big she is: `roam.view` model units as a share of the photo's height. */
   size: 0.9,
-  /** How long turning round, curling up and then closing her eyes take. */
-  round: 1.3,
-  settle: 1.2,
-  doze: 0.8,
+  /**
+   * Treading round on the cushion before lying down: seconds after landing and share of the way. She smells the
+   * place, goes most of the way, slows down to smell it again and finishes. `turns`: whole turns, besides the half one
+   * that leaves her facing the other side.
+   */
+  round: [[0, 0], [0.4, 0.03], [1.1, 0.3], [1.7, 0.6], [2.15, 0.74], [2.55, 0.79], [3.2, 0.94], [3.7, 1]] as [number, number][],
+  turns: 1,
+  /** Turning this fast (degrees a second) she is fully bent into the turn. */
+  bend: 80,
+  tread: {
+    pitch: 40,
+    chest: 10,
+    hips: 2,
+    height: 0.06,
+    nose: 24,
+    sniff: 5,
+    curl: { lomo: 11, pecho: 15, cabeza: 24, tail: 16 },
+    tail: [-34, -16, -12, 4],
+    stride: 60.5,
+    planted: 0.68,
+    order: { hindL: 0, frontL: 0.27, hindR: 0.5, frontR: 0.77 },
+    lift: { hind: 0.09, front: 0.15 },
+    heel: [0.14, 0.114, 0.33] as [number, number, number],
+    finger: [-0.52, 0.01, 0.17] as [number, number, number],
+    bob: 0.012,
+    sway: 4,
+  },
+  /** Then she lets herself down, each part in its time (shares of `settle`), with a little wriggle, and closes her eyes. */
+  settle: 1.9,
+  down: { rump: [0, 0.42], chest: [0.2, 0.62], head: [0.42, 0.95], tail: [0.3, 1] } as Record<'rump' | 'chest' | 'head' | 'tail', [number, number]>,
+  wriggle: 5,
+  doze: 1,
   /** Her bed, a round cushion: half its width, how thick its edge is, how high the middle lies and how far she sinks into it (model units). */
   bed: { radius: 1.08, edge: 0.23, seat: 0.17, sink: 0.05 },
   /**

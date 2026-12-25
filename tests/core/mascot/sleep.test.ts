@@ -23,11 +23,16 @@ describe('the mascot going to sleep', () => {
   it('turns round and lies down without a jump', () => {
     const landed = arrival(sleep.hops, spots);
     let before = at(landed);
+    const most = { yaw: 0, height: 0, joint: 0 };
     for (let t = landed + 0.01; t < dozedOff(sleep, spots); t += 0.01) {
       const now = at(t);
-      expect(Math.abs(now.yaw - before.yaw)).toBeLessThan(6);
-      expect(Math.abs(now.height - before.height)).toBeLessThan(0.12);
+      most.yaw = Math.max(most.yaw, Math.abs(now.yaw - before.yaw));
+      most.height = Math.max(most.height, Math.abs(now.height - before.height));
+      for (const [bone, turn] of Object.entries(now.turns)) turn.forEach((v, i) => (most.joint = Math.max(most.joint, Math.abs((v ?? 0) - (before.turns[bone]?.[i] ?? 0)))));
       before = now;
     }
+    expect(most.yaw).toBeLessThan(2);
+    expect(most.height).toBeLessThan(0.03);
+    expect(most.joint).toBeLessThan(9);
   });
 });
