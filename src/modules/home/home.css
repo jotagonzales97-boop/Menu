@@ -10,7 +10,7 @@
   flex-direction: column;
   justify-content: space-between;
   min-height: max(620px, 100svh);
-  padding-top: clamp(92px, 13svh, 130px);
+  padding-top: clamp(84px, 11svh, 120px);
   overflow-x: clip;
   background: var(--color-brand-white);
   color: var(--color-brand-text);
@@ -29,55 +29,65 @@
 }
 
 .hm .hm-hero__lead {
-  max-width: 560px;
+  max-width: 1120px;
   margin: var(--space-md) auto var(--space-lg);
   font-size: clamp(16px, 1.3vw, 18px);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .hm-hero .hm-actions {
   justify-content: center;
 }
 
-/* an arcade like those of the colonial patios; she runs round the middle arch, in and out of the others */
+/* three portals of the city, stone round the photos; she runs round them, behind and in front */
 .hm-arcade {
-  --scene-arch: min(470px, 60vw, 41svh);
+  --scene-arch: min(54svh, 42vw, max(340px, 100svh - 365px));
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: calc(var(--scene-arch) * 0.2);
-  margin-top: var(--space-xl);
-  padding-bottom: calc(var(--scene-arch) * 0.3);
+  gap: calc(var(--scene-arch) * 0.1);
+  box-sizing: content-box;
+  height: var(--scene-arch);
+  margin-top: var(--space-md);
+  padding-bottom: calc(var(--scene-arch) * 0.14);
 }
 
-.hm-stage,
-.hm-arcade__side {
+.hm-portal {
   position: relative;
   z-index: 2;
   flex: none;
-  width: var(--scene-arch);
-  aspect-ratio: 32 / 31;
 }
 
-.hm-arcade__side {
-  width: calc(var(--scene-arch) * 0.74);
+/* the ground it stands on */
+.hm-portal::before {
+  content: '';
+  position: absolute;
+  inset: auto -4% -3%;
+  height: 7%;
+  background: radial-gradient(closest-side, var(--color-brand-shade-soft), transparent);
+}
+
+.hm-portal__view {
+  position: absolute;
+  isolation: isolate;
   overflow: hidden;
-  border: 6px solid var(--color-brand-black);
-  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
+  background: var(--color-brand-black);
 }
 
-.hm .hm-arcade__side img {
+.hm .hm-portal__view img {
   height: 100%;
+}
+
+.hm .hm-portal__stone {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
 }
 
 .hm-reel {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  border: 7px solid var(--color-brand-black);
-  border-radius: 50% 50% 0 0 / 46% 46% 0 0;
-  background: var(--color-brand-black);
-  pointer-events: none;
 }
 
 .hm .hm-reel img {
@@ -1010,9 +1020,16 @@
     padding-top: 92px;
   }
 
+  /* the middle one whole, the others look out from behind it */
   .hm-arcade {
-    --scene-arch: min(280px, 62vw);
+    --scene-arch: min(460px, 97vw);
+    gap: 0;
     margin-top: 28px;
+  }
+
+  .hm-portal:not(.hm-stage) {
+    z-index: 1;
+    margin: 0 -9%;
   }
 
   /* the doors side by side, to slide with the finger: the one in the middle opens */

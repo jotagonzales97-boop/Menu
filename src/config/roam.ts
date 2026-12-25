@@ -70,12 +70,12 @@ export const roam = {
    * smaller she looks at the back, and the stop at the front.
    */
   lap: { takes: 6.4, x: 0.56, y: 0.15, far: 0.3 },
-  /** On wide screens the round takes in the arches at the sides too, and she is seen between them. */
-  wideLap: { takes: 10, x: 1.66 },
+  /** On wide screens the round takes in the portals at the sides too, and she is seen between them. */
+  wideLap: { takes: 10, x: 1.8 },
   stop: { takes: 3.4, look: 58, tilt: 9, blinks: [0.9, 1.15, 2.6], blink: 0.14 },
-  /** Side of her canvas as a share of the photo's width on wide and narrow screens, and where the front of the round is, from the photo's top. */
+  /** Side of her canvas as a share of the middle portal's width on wide and narrow screens, and where the front of the round is, from the portal's top, in its heights. */
   size: { wide: 0.57, narrow: 0.73 },
-  floor: 1.21,
+  floor: 1.09,
   /** Picture: model units that fit the square canvas (room for the tail at full stretch), and height of the logo drawing's cell in those units. */
   view: 4.4,
   cell: 2.5,

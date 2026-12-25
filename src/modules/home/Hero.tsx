@@ -1,16 +1,14 @@
 import { assets } from '@/config/assets';
 import { home } from '@/config/home';
 import { site as T } from '@/config/strings/site';
+import { Portal } from './Portal';
 import { Reel } from './Reel';
 
-/** The invitation, two buttons and an arcade of the city: the photos pass in the middle arch and the mascot runs round it. */
+/** The invitation, two buttons and three portals of the city: the photos pass in the middle one and the mascot runs round them. */
 export function Hero({ entered }: { entered: boolean }) {
   const h = T.hero;
-  const [left, right] = home.sides.map((i) => (
-    <div class="hm-arcade__side" key={i}>
-      <img src={assets.sucre[i]} alt="" />
-    </div>
-  ));
+  const { left, middle, right } = home.portals;
+  const [first, last] = home.sides.map((i) => <img key={i} src={assets.sucre[i]} alt="" />);
   return (
     <section class="hm-hero">
       <div class="hm-wrap hm-hero__words">
@@ -29,9 +27,11 @@ export function Hero({ entered }: { entered: boolean }) {
         </div>
       </div>
       <div class="hm-arcade" aria-hidden="true">
-        {left}
-        <div class="hm-stage">{entered && <Reel />}</div>
-        {right}
+        <Portal portal={left}>{first}</Portal>
+        <Portal portal={middle} class="hm-stage">
+          {entered && <Reel />}
+        </Portal>
+        <Portal portal={right}>{last}</Portal>
       </div>
     </section>
   );
