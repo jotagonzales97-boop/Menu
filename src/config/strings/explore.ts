@@ -18,6 +18,7 @@ export const exploreText = {
   kinds: { see: 'Para ver', eat: 'Para comer', do: 'Para salir', shop: 'Para comprar', sleep: 'Para dormir', learn: 'Para aprender', event: 'Evento' },
   when: { label: 'A qué hora', any: 'A cualquier hora', morning: 'Mañana', noon: 'Mediodía', afternoon: 'Tarde', night: 'Noche' },
   filter: 'Qué buscas',
+  slider: { label: 'Lugares para hacer', prev: 'Lugar anterior', next: 'Lugar siguiente', position: (at: number, of: number) => `Lugar ${at} de ${of}` },
   results: (n: number) => (n === 1 ? '1 lugar' : `${n} lugares`),
   none: 'No encontramos nada así. Prueba con otra palabra o quita un filtro.',
   clear: 'Quitar filtros',

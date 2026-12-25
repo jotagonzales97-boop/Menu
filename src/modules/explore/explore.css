@@ -76,13 +76,356 @@
 }
 
 .hm .ex-results {
-  padding-block: var(--space-lg) 96px;
+  padding-block: var(--space-lg) var(--space-xl);
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
 }
 
 .hm .ex-count {
   margin-bottom: var(--space-md);
-  color: var(--color-brand-muted);
+  color: var(--color-brand-muted-on-dark);
   font-size: 14px;
+}
+
+/* ---- the endless strip: counter and buttons at the left, over the slide that has just gone by ---- */
+.ex-cr {
+  position: relative;
+}
+
+.ex-cr__side {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: max(300px, calc((100% - 1120px) / 2 + 260px));
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 8px 40px 8px 0;
+  background: linear-gradient(90deg, var(--color-brand-black) 85%, transparent);
+  pointer-events: none;
+}
+
+.ex-cr__side > * {
+  width: 190px;
+  pointer-events: auto;
+}
+
+.hm .ex-cr__count {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: 76px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ex-cr__count b {
+  display: block;
+  height: 1em;
+  font-weight: 400;
+}
+
+.ex-cr__roll {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.ex-cr__roll > span {
+  display: block;
+  transition: transform 0.45s var(--motion-ease);
+}
+
+.ex-cr__count i {
+  width: 2px;
+  height: 0.75em;
+  background: currentColor;
+  transform: rotate(15deg);
+}
+
+.ex-cr__nav {
+  display: flex;
+  gap: 24px;
+}
+
+.ex-cr__nav button {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--color-brand-hairline);
+  border-radius: 6px;
+  background: none;
+  color: var(--color-brand-white);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.45s var(--motion-ease);
+}
+
+.ex-cr__nav button:last-child svg {
+  transform: rotate(180deg);
+}
+
+/* four corners that open a little when the button is pointed at or pressed */
+.ex-cr__nav button > span {
+  position: absolute;
+  inset: -1px;
+  transition: transform 0.45s var(--motion-ease);
+}
+
+.ex-cr__nav span i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+  border-top-left-radius: 6px;
+}
+
+.ex-cr__nav span i:nth-child(2) {
+  left: auto;
+  right: 0;
+  transform: rotate(90deg);
+}
+
+.ex-cr__nav span i:nth-child(3) {
+  top: auto;
+  bottom: 0;
+  transform: rotate(-90deg);
+}
+
+.ex-cr__nav span i:nth-child(4) {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+
+.ex-cr__nav button:active {
+  transform: scale(0.88);
+}
+
+.ex-cr__nav button:focus-visible {
+  outline: 3px solid var(--color-brand);
+}
+
+.ex-cr__nav button:active > span {
+  transform: scale(1.3);
+}
+
+@media (hover: hover) {
+  .ex-cr__nav button:hover {
+    transform: scale(0.88);
+  }
+
+  .ex-cr__nav button:hover > span {
+    transform: scale(1.35);
+  }
+}
+
+.ex-cr__track {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  padding-inline-start: max(300px, calc((100% - 1120px) / 2 + 260px));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline-start: max(300px, calc((100% - 1120px) / 2 + 260px));
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.ex-cr__track::-webkit-scrollbar {
+  display: none;
+}
+
+.ex-cr__track[data-drag] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.ex-cr__slide {
+  flex: none;
+  width: min(46vw, 620px);
+  height: clamp(320px, 56svh, 480px);
+  opacity: 0.32;
+  scroll-snap-align: start;
+  transition: opacity 0.4s;
+}
+
+/* who pays for a bigger card keeps it here too */
+.ex-cr__slide--wide {
+  width: min(57vw, 775px);
+}
+
+.ex-cr__slide[data-on] {
+  opacity: 1;
+}
+
+.ex-cr__slide > button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-brand-card);
+  color: var(--color-brand-white);
+  font: inherit;
+  text-align: left;
+  cursor: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ex-cr__slide > button:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: -3px;
+}
+
+.hm .ex-cr__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.hm .ex-cr__slide img.ls-tile {
+  object-fit: contain;
+}
+
+.ex-cr__tag,
+.ex-cr__words {
+  position: absolute;
+  opacity: 0;
+  transition:
+    transform 0.5s var(--motion-ease),
+    opacity 0.5s var(--motion-ease);
+}
+
+.ex-cr__tag {
+  top: 16px;
+  left: 16px;
+  display: flex;
+  max-width: calc(100% - 32px);
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 4px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  transform: translateX(-25%);
+}
+
+.ex-cr__tag::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+
+.ex-cr__words {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 56px 18px 18px;
+  background: linear-gradient(transparent, var(--color-brand-shade) 70%);
+  font-size: 15px;
+  line-height: 1.45;
+  transform: translateY(12px);
+}
+
+.ex-cr__words small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ex-cr__slide[data-on] :is(.ex-cr__tag, .ex-cr__words) {
+  opacity: 1;
+  transform: none;
+}
+
+.ex-cr__slide[data-on] .ex-cr__tag {
+  transition-delay: 0.2s;
+}
+
+/* the paid or sample mark sits under the name, clear of it */
+.hm .ex-cr__slide .ls-badge {
+  position: absolute;
+  top: 62px;
+  right: auto;
+  bottom: auto;
+  left: 16px;
+}
+
+/* phones and tablets: the slide in the middle, counter and buttons under it */
+@media (max-width: 900px) {
+  .ex-cr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .ex-cr__track {
+    gap: 12px;
+    padding-inline-start: calc(50vw - min(39vw, 230px));
+    scroll-padding-inline-start: calc(50vw - min(39vw, 230px));
+  }
+
+  /* a wider card would not fit a phone: every one takes the same place */
+  .ex-cr__slide,
+  .ex-cr__slide--wide {
+    width: min(78vw, 460px);
+    height: clamp(340px, 58svh, 460px);
+  }
+
+  .ex-cr__side {
+    position: static;
+    order: 1;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 calc(50vw - min(39vw, 230px));
+    background: none;
+  }
+
+  .ex-cr__side > * {
+    width: auto;
+  }
+
+  .hm .ex-cr__count {
+    font-size: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-cr__slide,
+  .ex-cr__tag,
+  .ex-cr__words,
+  .ex-cr__roll > span {
+    transition: none;
+  }
 }
 
 .ex-none {

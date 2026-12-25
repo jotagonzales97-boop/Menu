@@ -6,12 +6,13 @@ import { find } from '@/core/listings/rank';
 import { routeUrl } from '@/core/listings/route';
 import { CATEGORIES, type Category } from '@/core/listings/types';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
-import { Card, Dates, Photo, Sheet } from '@/shared/listings/Card';
+import { Dates, Photo, Sheet } from '@/shared/listings/Card';
 import { Choice } from '@/shared/listings/Fields';
 import { JoinBand } from '@/shared/listings/JoinBand';
 import { route, setRoute, toggleStop } from '@/shared/listings/route';
 import type { Item } from '@/shared/listings/show';
 import { useDirectory } from '@/shared/listings/useDirectory';
+import { Carousel } from './Carousel';
 import './explore.css';
 
 type When = MomentId | 'any';
@@ -59,16 +60,13 @@ export function ExploreModule() {
           </div>
         </section>
 
-        <section class="hm-wrap ex-results">
-          <p class="ex-count" role="status">
+        <section class="ex-results">
+          <p class="hm-wrap ex-count" role="status">
             {T.results(found.length)}
           </p>
           {found.length ? (
-            <div class="ls-grid">
-              {found.map((i) => (
-                <Card key={i.id} item={i} onOpen={() => open(i)} />
-              ))}
-            </div>
+            // a new set of places starts again from its first one
+            <Carousel key={found.map((i) => i.id).join()} items={found} onOpen={open} />
           ) : (
             <div class="ex-none">
               <p>{T.none}</p>
