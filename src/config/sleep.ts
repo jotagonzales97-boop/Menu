@@ -1,7 +1,7 @@
 /**
- * The mascot asleep on the lodging photo of the home page: she hops in from the left onto her little bed, treads
- * round on it, curls up with her tail around her and dozes off. Angles in degrees, times in seconds, places as
- * shares of the photo.
+ * The mascot asleep in the living room of the lodging, on the home page: she hops in from the left over the floor onto
+ * her little bed, treads round on it, curls up with her tail around her and dozes off. Angles in degrees, times in
+ * seconds.
  */
 import { roam } from './roam';
 
@@ -13,15 +13,39 @@ const sides = (turns: Turns): Turns =>
   Object.fromEntries(Object.entries(turns).flatMap(([name, v]) => (name.endsWith('_') ? [[`${name}L`, v], [`${name}R`, v]] : [[name, v]])));
 
 export const sleep = {
-  /** The hops are those of the first screen (see roam.ts), lower. */
-  hops: { ...roam, wait: 0.2, ground: 0.14, air: 0.38, arc: 0.34, elevation: 22 },
-  count: 3,
-  /** Where she lies down: her paws, from the left and from the top of the photo. */
-  spot: { x: 0.5, y: 0.84 },
+  /** The hops are those of the first screen (see roam.ts), lower: as high as the time in the air asks for at her size. */
+  hops: { ...roam, wait: 0.5, ground: 0.14, air: 0.36, arc: 0.37 },
+  /** Length of her hops on the way (model units) and of the last one, that clears the edge of the bed. */
+  hop: 1.55,
+  leap: 2.1,
+  /**
+   * The living room of the lodging, in 3D after its photo (tools/blender/build_room.py), in metres: x along the
+   * window wall, y up, z towards the viewer. The camera is the one that took the photo, worked out from it.
+   */
+  room: {
+    photo: { width: 768, height: 548 },
+    /** `focal` and `horizon` in pixels of the photo; `yaw` and `pitch` in radians. */
+    camera: { focal: 584.314, horizon: 319.951, yaw: 0.6577, pitch: -0.02558, eye: [-3.2436, 0.674, 4.0126] as [number, number, number] },
+    /** Middle of her bed on the floor, between the two sofas, and one model unit in metres: the bed is half a metre wide. */
+    bed: { x: -1.96, z: 2.34 },
+    unit: 0.22,
+    /** Where the daylight comes from, as seen from the bed, and how dark her shadow is. */
+    light: [-1.1, 2.9, -2.1] as [number, number, number],
+    shadow: 0.42,
+    /** She comes in from outside the picture: how far beyond its edge she starts (model units). */
+    outside: 1.6,
+    /** How far the view moves with the pointer or, on a touch screen, by itself (metres; seconds per swing). */
+    sway: { x: 0.08, y: 0.03, takes: 11 },
+    /** As she falls asleep the view comes closer, the bed rises to this height of the picture and the lights go down. */
+    close: { metres: 0.42, row: 452 },
+    night: { room: 0.52, her: 0.9 },
+    /** How much the cushion sinks under her. */
+    give: 0.28,
+    /** Where the Zs come out, from the middle of the bed (model units). */
+    snore: [-0.75, 1.15] as [number, number],
+  },
   /** How long one breath takes. */
   breath: 3.6,
-  /** How big she is: `roam.view` model units as a share of the photo's height. */
-  size: 0.9,
   /**
    * Treading round on the cushion before lying down: seconds after landing and share of the way. She smells the
    * place, goes most of the way, slows down to smell it again and finishes. `turns`: whole turns, besides the half one

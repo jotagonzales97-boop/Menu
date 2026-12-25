@@ -31,6 +31,8 @@ import lodgingRoof from '../assets/lodging/roof.webp';
 import lodgingHall from '../assets/lodging/hall.webp';
 import lodgingLiving from '../assets/lodging/living.webp';
 import lodgingTerrace from '../assets/lodging/terrace.webp';
+import roomLight from '../assets/home/room-light.webp';
+import roomMesh from '../assets/home/room.bin?url';
 import siteRoom from '../assets/site/room.webp';
 import sitePlaza from '../assets/site/plaza.webp';
 import siteDinosaurs from '../assets/site/dinosaurs.webp';
@@ -145,6 +147,8 @@ export const assets = {
   },
   /** Small Poly Haven (CC0) textures for the 3D stage; made by tools/blender/export_stage_textures.py. */
   stage: { floorDiff: stageFloorDiff, floorNor: stageFloorNor, wallDiff: stageWallDiff, wallNor: stageWallNor, tableDiff: stageTableDiff, tableNor: stageTableNor, mapDiff: stageMapDiff, backrest: stageBackrest, cushion: stageCushion, seatDiff: stageSeatDiff, backdrop: stageBackdrop, chalkboard: stageChalkboard, chalkButton: stageChalkButton, sheetIndex: stageSheetIndex, sheetCentre: stageSheetCentre, sheetOrder: stageSheetOrder },
+  /** The living room of the lodging in 3D: its shape and the picture with its colours and its light (tools/blender/build_room.py). */
+  room: { mesh: roomMesh as string, light: roomLight as string },
   /** The mascot of the home page intro (light 3D model, made by design/chinchilla/web.py). */
   intro: { mascot: introMascot as string },
   /** Home page: photos cut from the current site, logo marks and headline font from the brand manual. */

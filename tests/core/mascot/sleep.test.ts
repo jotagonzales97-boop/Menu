@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sleep } from '@/config/sleep';
 import { arrival } from '@/core/mascot/roam';
-import { dozedOff, sleepAt } from '@/core/mascot/sleep';
+import { dozedOff, give, sleepAt } from '@/core/mascot/sleep';
 import { model } from './model';
 
 const spots = [-100, 20, 110, 200].map((x) => ({ x, y: 300, scale: 1 }));
@@ -34,5 +34,13 @@ describe('the mascot going to sleep', () => {
     expect(most.yaw).toBeLessThan(2);
     expect(most.height).toBeLessThan(0.03);
     expect(most.joint).toBeLessThan(9);
+  });
+
+  it('presses the cushion as she lands on it, and it settles under her', () => {
+    expect([give(-1), give(0)]).toEqual([0, 0]);
+    expect(Math.max(...[0.05, 0.1, 0.15].map(give))).toBeGreaterThan(1.05);
+    expect(give(2)).toBeCloseTo(1, 3);
+    expect([at(0).press, at(0).dusk]).toEqual([0, 0]);
+    expect(at(dozedOff(sleep, spots)).dusk).toBeCloseTo(1);
   });
 });

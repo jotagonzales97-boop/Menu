@@ -1,10 +1,10 @@
 """
-Light of the room baked into one picture, and the room as a light mesh for the page.
+The room as a light mesh for the page: only what can be seen from where its camera goes, with fewer faces.
 
-  blender -b <folder>/room.blend -P tools/blender/bake_room.py -- <camera.json> <folder> [samples] [side of the picture]
+  blender -b <folder>/room.blend -P tools/blender/mesh_room.py -- <camera.json> <folder> [side of the picture]
 
-Each thing gets its own piece of the picture, laid out as the camera sees it. Leaves bake.exr (linear) and
-layout.json, for grade_room.py, and room.bin: counts, box, positions and picture places as 16 bit, then indices.
+Each thing gets its own piece of the picture, laid out as the camera sees it: layout.json, for texture_room.py.
+room.bin: counts, box, positions and picture places as 16 bit, then indices (read by src/core/home/room.ts).
 """
 import bpy, bmesh, json, math, struct, sys, time
 import numpy as np
@@ -13,7 +13,7 @@ from mathutils.bvhtree import BVHTree
 
 ARGS = sys.argv[sys.argv.index('--') + 1:]
 CAM, OUT = json.load(open(ARGS[0])), ARGS[1]
-SAMPLES, SIDE = int(ARGS[2]) if len(ARGS) > 2 else 64, int(ARGS[3]) if len(ARGS) > 3 else 2048
+SIDE = int(ARGS[2]) if len(ARGS) > 2 else 2048
 scene = bpy.context.scene
 cam = scene.camera
 m = np.array(cam.matrix_world)
@@ -111,11 +111,7 @@ while (at := pack(k)) is None:
 print('scale', round(k, 2), 'texels for each pixel of the photo')
 json.dump({'side': SIDE, 'k': k, 'at': at, 'rects': rects, 'fine': {n: fine(n) for n in rects}}, open(OUT + '/layout.json', 'w'))
 
-for o in list(scene.objects):
-    if o.type == 'MESH':
-        o.hide_render = o.name not in things
 coll = scene.collection
-baked = []
 shapes = {}
 for name, (o, bm) in things.items():
     a, (ax, ay) = rects[name], at[name]
@@ -124,45 +120,7 @@ for name, (o, bm) in things.items():
         for l in f.loops:
             u, v = np.clip(project(l.vert.co), a[:2], a[2:])
             l[uv].uv = ((ax + (u - a[0]) * k * fine(name)) / SIDE, 1 - (ay + (v - a[1]) * k * fine(name)) / SIDE)
-    shapes[name] = bm.copy()
-    # only what faces the camera is painted: the rest borrows its neighbour's colour
-    eye = Vector(C)
-    away = [f for f in bm.faces if f.normal.dot(eye - f.calc_center_median()) <= 0]
-    two = name in ('sheer', 'drape') or name.startswith(FLAT)
-    if away and not two:
-        bmesh.ops.delete(bm, geom=away, context='FACES')
-    if not bm.faces:
-        continue
-    me = bpy.data.meshes.new(name + ' baked')
-    bm.to_mesh(me)
-    for mat in o.data.materials:
-        me.materials.append(mat)
-    x = bpy.data.objects.new(name + ' baked', me)
-    coll.objects.link(x)
-    baked.append(x)
-
-img = bpy.data.images.new('bake', SIDE, SIDE, float_buffer=True, alpha=True)
-img.colorspace_settings.name = 'Linear Rec.709'
-for mat in bpy.data.materials:
-    if mat.node_tree:
-        nd = mat.node_tree.nodes.new('ShaderNodeTexImage')
-        nd.image = img
-        mat.node_tree.nodes.active = nd
-# the painted copies take part in the light instead of the originals' visible sides
-bpy.ops.object.select_all(action='DESELECT')
-for x in baked:
-    x.select_set(True)
-bpy.context.view_layer.objects.active = baked[0]
-bpy.ops.object.join()
-one = bpy.context.view_layer.objects.active
-one.data.uv_layers.active = one.data.uv_layers['bake']
-one.visible_diffuse = one.visible_glossy = one.visible_shadow = one.visible_transmission = one.visible_camera = False
-scene.cycles.samples = SAMPLES
-scene.render.bake.view_from = 'ACTIVE_CAMERA'
-scene.render.bake.margin = 6
-scene.render.bake.margin_type = 'EXTEND'
-scene.render.bake.use_clear = True
-t0 = time.time()
+    shapes[name] = bm
 
 
 # ---- the mesh for the page
@@ -237,16 +195,3 @@ with open(OUT + '/room.bin', 'wb') as f:
     f.write(np.round(np.clip(T, 0, 1) * 65535).astype('<u2').tobytes())
     f.write(np.array(I, dtype='<u2' if len(V) < 65536 else '<u4').tobytes())
 print('mesh', len(V), 'points', len(I) // 3, 'faces', sorted(seen.items(), key=lambda s: -s[1])[:8])
-
-if SAMPLES:
-    bpy.ops.object.select_all(action='DESELECT')
-    one.select_set(True)
-    bpy.context.view_layer.objects.active = one
-    bpy.ops.object.bake(type='COMBINED')
-    print('baked', round(time.time() - t0), 's')
-    img.filepath_raw = OUT + '/bake.exr'
-    img.file_format = 'OPEN_EXR'
-    img.save()
-    p = np.empty(SIDE * SIDE * 4, dtype=np.float32)
-    img.pixels.foreach_get(p)
-    np.save(OUT + '/bake.npy', p.reshape(SIDE, SIDE, 4)[::-1, :, :3].astype(np.float16))

@@ -89,7 +89,7 @@ M = {
     'leather': Mat('leather', (136, 129, 125), 0.4, vary=0.06, vary_scale=5, bump=0.35, bump_scale=95, bump_dist=0.0012, attr=True),
     'panel': Mat('panel', (104, 94, 89), 0.42, vary=0.08, vary_scale=6, bump=0.35, bump_scale=95, bump_dist=0.0012, attr=True),
     'dark': Mat('dark', (28, 25, 24), 0.8),
-    'wood': Mat('wood', (62, 38, 24), 0.25, coat=0.5, vary=0.25, vary_scale=14, stretch=(1, 1, 0.3)),
+    'wood': Mat('wood', (44, 28, 19), 0.25, coat=0.5, vary=0.25, vary_scale=14, stretch=(1, 1, 0.3)),
     'teal': Mat('teal', (92, 168, 178), 0.26, sheen=0.4, vary=0.05, vary_scale=8, bump=0.1, bump_scale=300),
     'silver': Mat('silver', (196, 204, 208), 0.36, sheen=0.4, vary=0.04, vary_scale=8, bump=0.12, bump_scale=300),
     'drape': Mat('drape', (62, 160, 176), 0.42, sheen=0.3, attr=True, bump=0.08, bump_scale=260),
@@ -167,7 +167,7 @@ def block(name, lo, hi, mat, r=0.0, seg=3, place=None, smooth=True):
     return ob
 
 
-def cushion(name, lo, hi, mat, place, puff=0.02, wrinkle=0.0, seed=0, n=(34, 26, 9), pucker=None, p=9.0, arch=0.0):
+def cushion(name, lo, hi, mat, place, puff=0.02, wrinkle=0.0, seed=0, n=(34, 26, 9), pucker=None, arch=0.0, r=0.035):
     """An upholstered cushion: a box with soft corners that swells in the middle, with piping round the top and folds in the cloth."""
     c = [(lo[i] + hi[i]) / 2 for i in range(3)]
     h = [(hi[i] - lo[i]) / 2 for i in range(3)]
@@ -181,11 +181,11 @@ def cushion(name, lo, hi, mat, place, puff=0.02, wrinkle=0.0, seed=0, n=(34, 26,
         # more points near the edges, where the shape turns
         q = Vector([math.copysign(1 - (1 - abs(a)) ** 1.35, a) for a in q])
         world = Vector([q[i] * h[i] for i in range(3)])
-        r = min(0.035, min(h) * 0.7)
-        inner = Vector([max(-h[i] + r, min(h[i] - r, world[i])) for i in range(3)])
+        e = min(r, min(h) * 0.7)
+        inner = Vector([max(-h[i] + e, min(h[i] - e, world[i])) for i in range(3)])
         d = world - inner
         if d.length > 1e-6:
-            world = inner + d.normalized() * r
+            world = inner + d.normalized() * e
         sx, sy, sz = (1 - abs(q.x) ** 3), (1 - abs(q.y) ** 3), (1 - abs(q.z) ** 2)
         world.z += puff * sx * sy * q.z + arch * (1 - q.x * q.x) * max(0, q.z)
         world.y += puff * 0.9 * sx * sz * q.y
@@ -197,8 +197,8 @@ def cushion(name, lo, hi, mat, place, puff=0.02, wrinkle=0.0, seed=0, n=(34, 26,
             world += Vector((0, q.y, q.z)).normalized() * (f * wrinkle + (abs(k) - 0.2) * wrinkle * 0.6)
         if pucker:
             # gathers along the front top edge, pulled by the seam
-            e = math.exp(-((q.z - 0.55) / 0.35) ** 2) * (1 if q.y < -0.6 else math.exp(-((q.y + 1) / 0.35) ** 2))
-            world.z += pucker * e * math.sin(world.x * 95 + 2.4 * noise.noise(Vector((world.x * 9, seed, 0)))) * (0.6 + 0.4 * noise.noise(Vector((world.x * 6, seed, 3))))
+            g = math.exp(-((q.z - 0.55) / 0.35) ** 2) * (1 if q.y < -0.6 else math.exp(-((q.y + 1) / 0.35) ** 2))
+            world.z += pucker * g * math.sin(world.x * 95 + 2.4 * noise.noise(Vector((world.x * 9, seed, 0)))) * (0.6 + 0.4 * noise.noise(Vector((world.x * 6, seed, 3))))
         v.co = Vector(c) + world
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -253,61 +253,63 @@ ZB, ZT, ZS = 0.152, 0.312, 0.468
 
 def arm_outline(n=7):
     """The front of an arm, seen from the front: (outwards, up). A straight post that opens into a scroll."""
-    pts = [(0.0, ZB), (0.0, 0.42), (0.0, 0.58), (0.012, 0.68), (0.05, 0.748), (0.115, 0.77), (0.185, 0.748), (0.226, 0.69), (0.22, 0.625), (0.18, 0.588), (0.15, 0.55), (0.138, 0.48), (0.135, 0.36), (0.135, ZB)]
+    pts = [(0.0, ZB), (0.0, 0.4), (0.0, 0.56), (0.008, 0.66), (0.045, 0.742), (0.115, 0.776), (0.195, 0.756), (0.244, 0.695), (0.24, 0.625), (0.192, 0.578), (0.158, 0.54), (0.144, 0.47), (0.14, 0.36), (0.14, ZB)]
     return [(p.x, p.y) for p in smoothline([Vector((a, b, 0)) for a, b in pts], n)]
 
 
-def sofa(name, place, seats, w, depth, wrinkles):
+def sofa(name, place, seats, w, depth, wrinkles, arch, foot):
     """Its front runs along x from 0 to seats*w, facing -y; the arms stand outside that length."""
     long = seats * w
-    parts = []
     back = depth
-    block(f'{name} rail', (0, 0, ZB), (long, 0.06, ZT), 'leather', 0.012, place=place)
-    block(f'{name} under', (0.02, 0.05, ZB + 0.03), (long - 0.02, back - 0.04, ZT + 0.012), 'dark', place=place)
+    block(f'{name} rail', (0.006, 0.004, ZB), (long - 0.012, 0.07, ZT), 'leather', 0.012, place=place)
+    block(f'{name} under', (0.02, 0.05, ZB + 0.03), (long - 0.02, back - 0.04, ZT + 0.01), 'dark', place=place)
     for i in range(seats):
         a = wrinkles[i]
-        cushion(f'{name} seat{i}', (i * w + 0.004, 0.004, ZT + 0.022), ((i + 1) * w - 0.004, back - 0.16, ZS - 0.012), 'leather', place, puff=0.014, wrinkle=a[0], pucker=a[1], seed=i + len(name) * 3)
-        lean = Matrix.Translation((0, back - 0.13, ZS - 0.03)) @ Matrix.Rotation(-0.2, 4, 'X')
-        cushion(f'{name} back{i}', (i * w - 0.004, -0.085, 0), ((i + 1) * w + 0.004, 0.075, 0.355), 'leather', place @ lean, puff=0.034, wrinkle=0.011, seed=i + 5, n=(26, 7, 20), arch=0.03)
-    block(f'{name} spine', (-0.04, back - 0.1, ZB), (long + 0.04, back, 0.74), 'leather', 0.04, place=place)
+        cushion(f'{name} seat{i}', (i * w + 0.003, 0.0, ZT + 0.018), ((i + 1) * w - 0.003, back - 0.2, ZS), 'leather', place, puff=0.008, wrinkle=a[0], pucker=a[1], seed=i + len(name) * 3, r=0.016)
+        lean = Matrix.Translation((0, back - 0.17, ZS - 0.02)) @ Matrix.Rotation(-0.17, 4, 'X')
+        cushion(f'{name} back{i}', (i * w - 0.002, -0.085, 0), ((i + 1) * w + 0.002, 0.075, 0.362 - arch * 0.5), 'leather', place @ lean, puff=0.03, wrinkle=0.008, seed=i + 5, n=(26, 7, 20), arch=arch)
+    block(f'{name} spine', (-0.04, back - 0.12, ZB), (long + 0.04, back, 0.76), 'leather', 0.04, place=place)
     line = arm_outline()
+    n = len(line)
+    q = [Vector(v) for v in line]
+    # the front has a thick padded border that follows the inner side and the scroll, and thins out on the outer one
+    much = [1 - 0.72 * max(0, min(1, (i / (n - 1) - 0.52) / 0.16)) for i in range(n)]
+
+    def ring(k):
+        out = []
+        for i in range(n):
+            d = (q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized()
+            v = q[i] + Vector((d.y, -d.x)) * k * much[i]
+            out.append(Vector((v.x, max(ZB + k * 0.5, v.y))))
+        return out
     for side in (-1, 1):
         def at(o, y, z):
             return (o * side + (0 if side < 0 else long), y, z)
-        # the roll, from the front panel to the back, a little lower and slimmer behind
-        ys = [0.0, 0.004, 0.02, 0.2, 0.4, 0.6, back]
-        verts, faces = [], []
-        n = len(line)
+        # the roll, from the front to the back: fuller in the middle, with the leather gathered a little where it meets the back
+        ys = [0.0, 0.006, 0.03, 0.12, 0.24, 0.36, 0.48, back - 0.2, back - 0.15, back]
+        verts = []
+        cx, cz = 0.12, 0.655
         for k, y in enumerate(ys):
-            shrink = 0.012 if k == 0 else 0.003 if k == 1 else 0
-            cx, cz = 0.09, 0.5
+            full = 1 + 0.07 * math.sin(math.pi * min(1, y / (back - 0.17))) - (0.05 if k == len(ys) - 2 else 0)
             for o, z in line:
-                wob = 0.004 * noise.noise(Vector((o * 14, y * 9 + side, z * 9)))
-                verts.append(at(cx + (o - cx) * (1 - shrink * 4) + wob, y, cz + (z - cz) * (1 - shrink * 1.2) + wob))
-        faces = [tuple(f) for f in grid(n, len(ys), True)]
-        outward(add(f'{name} arm{side}', verts, faces, 'leather'))
-        bpy.data.objects[f'{name} arm{side}'].data.transform(place)
-        # its front: a padded panel, with a welt round it and another one further in
-        def ring(k):
-            q = [Vector(v) for v in line]
-            out = []
-            for i in range(n):
-                d = (q[min(i + 1, n - 1)] - q[max(i - 1, 0)]).normalized()
-                v = q[i] + Vector((d.y, -d.x)) * k
-                out.append(Vector((v.x, max(ZB + k, v.y))))
-            return out
-        rings = [(0.004, 0.004), (0.006, -0.008), (0.012, -0.013), (0.024, -0.014), (0.028, -0.011), (0.033, -0.015), (0.042, -0.018)]
+                roll = max(0, min(1, (z - 0.5) / 0.1))
+                f = 1 + (full - 1) * roll
+                wob = 0.005 * noise.noise(Vector((o * 14, y * 9 + side, z * 9))) * (1 if 0 < k else 0)
+                verts.append(at(cx + (o - cx) * f + wob, y, cz + (z - cz) * f + wob if roll else z))
+        arm = outward(add(f'{name} arm{side}', verts, grid(n, len(ys), True), 'leather'))
+        arm.data.transform(place)
+        u = arm.modifiers.new('s', 'SUBSURF')
+        u.levels = u.render_levels = 1
+        B = 0.052
+        rings = [(0.0, 0.002)] + [(B * t, -0.004 - 0.03 * math.sin(math.pi * (0.12 + 0.88 * t)) ** 0.8) for t in (0.06, 0.18, 0.34, 0.5, 0.66, 0.82, 0.94)] + [(B, 0.004), (B + 0.004, 0.006), (B + 0.008, -0.002), (B + 0.016, -0.008), (B + 0.024, -0.01)]
         verts = [at(v.x, y, v.y) for k, y in rings for v in ring(k)]
         last = (len(rings) - 1) * n
-        ob = add(f'{name} panel{side}', verts, grid(n, len(rings), True) + [tuple(range(last, last + n))], 'panel')
-        outward(ob).data.transform(place)
-        for k, y, thick in ((0.002, -0.005, 0.006), (0.028, -0.0125, 0.0035)):
-            tube(f'{name} welt{side}{k}', [at(v.x, y, v.y) for v in ring(k)], thick, 'leather', 7, place)
-        for y in (0.045, back - 0.06):
-            leg(f'{name} leg{side}{y:.2f}', at(0.07, y, 0), side, place)
-    for i in range(1, seats):
-        if seats == 3 and i == 2 or seats == 2:
-            leg(f'{name} mid{i}', (i * w - (0.24 if seats == 3 else -0.46), 0.05, 0), -1, place, 0.8 if seats == 2 else 1)
+        outward(add(f'{name} panel{side}', verts, grid(n, len(rings), True) + [tuple(range(last, last + n))], 'panel')).data.transform(place)
+        leg(f'{name} leg{side}', at(foot, 0.045, 0), side, place)
+        # the back legs are plain posts
+        tube(f'{name} post{side}', [at(0.06, back - 0.12, ZB + 0.02), at(0.06, back - 0.12, 0.0)], [0.02, 0.014], 'wood', 10, place)
+    if seats == 3:
+        leg(f'{name} mid', (2 * w - 0.24, 0.05, 0), -1, place)
 
 
 def leg(name, foot, side, place, slim=1.0):
@@ -332,14 +334,13 @@ def leg(name, foot, side, place, slim=1.0):
 
 # the one by the wall with the door: its front looks at -x and its length runs towards the viewer
 RIGHT = Matrix(((0, 1, 0, -1.543), (-1, 0, 0, -1.245), (0, 0, 1, 0), (0, 0, 0, 1)))
-LEFT = Matrix.Translation((-1.95 - 3 * 0.6, -0.72, 0))
-sofa('right', RIGHT, 3, 0.632, 0.74, [(0.008, 0.002), (0.013, 0.005), (0.012, 0.011)])
-sofa('left', Matrix.Translation((-1.952 - 2 * 0.6, -0.72, 0)), 2, 0.6, 0.66, [(0.007, 0), (0.006, 0.001)])
+sofa('right', RIGHT, 3, 0.632, 0.93, [(0.006, 0.002), (0.01, 0.005), (0.009, 0.011)], 0.012, 0.07)
+sofa('left', Matrix.Translation((-1.952 - 2 * 0.6, -0.72, 0)), 2, 0.6, 0.72, [(0.005, 0), (0.005, 0.001)], 0.03, 0.1)
 
 
 # ---------------------------------------------------------------- pillows: two cloths sewn together and blown up
 def pillow(name, pose, mat, seed, n=56, shrink=-0.1):
-    cx, cy, cz, a, b, c, w, h = pose
+    cx, cy, cz, a, b, c, w, h = pose[:8]
     kept = f'{OUT}/{name} {shrink} {n}.npz'
     if os.path.exists(kept):
         z = np.load(kept)
@@ -402,16 +403,25 @@ def pillow(name, pose, mat, seed, n=56, shrink=-0.1):
 
 
 def lay(me, pose):
-    cx, cy, cz, a, b, c, w, h = pose
-    # sides hollowed between the four corners, as a real pillow has them
+    cx, cy, cz, a, b, c, w, h, *quad = pose
+    quad = [Vector(quad[i:i + 3]) for i in range(0, 12, 3)]
+    normal = (quad[1] - quad[0]).cross(quad[3] - quad[0]).normalized()
+    if normal.dot(Vector((CAM['cx_'], CAM['cy_'], CAM['cz_'])) - quad[0]) < 0:
+        normal = -normal
+    front = -1 if (Matrix.Rotation(c, 4, 'Z') @ Matrix.Rotation(b, 4, 'Y') @ Matrix.Rotation(a, 4, 'X') @ Vector((0, 1, 0))).dot(normal) < 0 else 1
+    big = 0.965
     for p in me.vertices:
-        x, z = p.co.x / (w / 2), p.co.z / (h / 2)
-        p.co.x *= 1 - 0.075 * (1 - min(1, z * z))
-        p.co.z *= 1 - 0.075 * (1 - min(1, x * x))
-        p.co.y *= 0.82
-    rot = Matrix.Rotation(c, 4, 'Z') @ Matrix.Rotation(b, 4, 'Y') @ Matrix.Rotation(a, 4, 'X')
-    k = 1.12 if w < 0.5 else 1.05
-    me.transform(Matrix.Translation((cx, cy, cz)) @ rot @ Matrix.Diagonal((k, 1, k, 1)))
+        # sides hollowed between the four corners, as a real pillow has them
+        x, z = p.co.x / (w / 2) / big, p.co.z / (h / 2) / big
+        x, z = x * (1 - 0.06 * (1 - min(1, z * z))), z * (1 - 0.06 * (1 - min(1, x * x)))
+        u, v = (x + 1) / 2, (1 - z) / 2
+        mid = max(0, 1 - x ** 4) * max(0, 1 - z ** 4)
+        # loose satin: a few long folds, bent, that start at the seams
+        t = z * 7.5 + 1.8 * noise.noise(Vector((x * 1.1 + cx * 7, z * 0.9, cz))) + x * math.sin(cx * 9) * 2.2
+        fold = (abs(math.sin(t)) ** 0.7 - 0.6) * (0.35 + 0.65 * max(0, noise.noise(Vector((x * 1.3 + cy * 5, z * 1.7, 3))) + 0.45))
+        y = p.co.y * 0.82 * front + (0.011 if w < 0.5 else 0.005) * fold * mid
+        at = (quad[0] * (1 - u) + quad[1] * u) * (1 - v) + (quad[3] * (1 - u) + quad[2] * u) * v
+        p.co = at + normal * (y + 0.006)
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
 
 
@@ -420,11 +430,11 @@ for i, (k, v) in enumerate(PILLOWS.items()):
 
 
 # ---------------------------------------------------------------- cloth at the window
-def hanging(name, x0, x1, y, z0, z1, folds, deep, mat, nx, nz, seed, tone, even=0.5):
+def hanging(name, x0, x1, y, z0, z1, folds, deep, mat, nx, nz, seed, tone, even=0.5, widths=None):
     rnd = random.Random(seed)
     at = sorted(rnd.random() for _ in range(folds - 1))
     # folds of different widths: the phase does not advance evenly
-    knots = [0] + [(1 - even) * a + even * (i + 1) / folds for i, a in enumerate(at)] + [1]
+    knots = widths or [0] + [(1 - even) * a + even * (i + 1) / folds for i, a in enumerate(at)] + [1]
     depth = [deep * rnd.uniform(0.55, 1.15) for _ in range(folds + 1)]
     verts, tones = [], []
     for j in range(nz):
@@ -437,7 +447,7 @@ def hanging(name, x0, x1, y, z0, z1, folds, deep, mat, nx, nz, seed, tone, even=
             f = (uu - knots[k]) / (knots[k + 1] - knots[k])
             ph = f * 2 * math.pi
             d = depth[k] * (1 - math.cos(ph)) / 2 * (0.75 + 0.25 * v)
-            d += 0.12 * deep * math.sin(3 * ph + 4 * noise.noise(Vector((k, v * 2, seed))))
+            d += (0.03 if widths else 0.12) * deep * math.sin(3 * ph + 4 * noise.noise(Vector((k, v * 2, seed))))
             x = x0 + (x1 - x0) * u + 0.35 * deep * math.sin(ph) * 0.4
             verts.append((x, y - d, z0 + (z1 - z0) * v))
             tones.append(tone(u, v, d / deep, ph, k))
@@ -470,8 +480,8 @@ def sheer_tone(u, v, d, ph, k):
     return tuple(outside(x, 0.3 + 2.75 * v) * fold)
 
 
-hanging('sheer', -3.7, -1.5, -0.07, 0.3, 3.05, 24, 0.045, 'sheer', 620, 14, 3, sheer_tone, 0.35)
-hanging('drape', -1.665, -1.135, -0.1, 0.055, 2.86, 6, 0.085, 'drape', 240, 30, 11, drape_tone)
+hanging('sheer', -3.7, -1.5, -0.03, 0.3, 3.05, 24, 0.045, 'sheer', 620, 14, 3, sheer_tone, 0.35)
+hanging('drape', -1.665, -1.135, -0.1, 0.055, 2.86, 6, 0.085, 'drape', 240, 30, 11, drape_tone, widths=[0, 0.4, 0.53, 0.66, 0.8, 0.9, 1])
 tube('rod', [(-3.7, -0.13, 2.755), (-1.14, -0.13, 2.755)], 0.012, 'bronze', 10)
 for x, r in ((-1.135, 0.03), (-1.64, 0.028)):
     bm = bmesh.new()
@@ -495,7 +505,7 @@ def quad(name, a, b, c, d, mat, nu=2, nv=2, tone=None):
 H = 3.3
 quad('window wall', (-1.62, 0, 0), (-0.1, 0, 0), (-0.1, 0, H), (-1.62, 0, H), 'wall')
 quad('window side', (-3.9, 0, 0), (-1.62, 0, 0), (-1.62, 0, H), (-3.9, 0, H), 'puff')
-quad('window foot', (-3.9, -0.1, 0), (-1.66, -0.1, 0), (-1.66, -0.1, 0.34), (-3.9, -0.1, 0.34), 'panel')
+quad('window foot', (-3.9, -0.02, 0), (-1.66, -0.02, 0), (-1.66, -0.02, 0.34), (-3.9, -0.02, 0.34), 'panel')
 quad('recess', (0.0, 0.0, 0), (0.0, -0.451, 0), (0.0, -0.451, H), (0.0, 0.0, H), 'shade')
 quad('recess end', (-0.1, 0, 0), (0.0, -0.0001, 0), (0.0, -0.0001, H), (-0.1, 0, H), 'shade')
 # the wall goes round the door
@@ -537,7 +547,7 @@ for x, z, s in ((-0.8, 2.93, 0.028), (-0.79, 2.87, 0.016), (-0.665, 3.06, 0.04))
 
 
 SUN = [  # patches of sun on the floor: outline, how strong
-    ([(-3.0, -1.05), (-2.6, -1.075), (-2.1, -1.13), (-1.69, -1.15), (-1.35, -1.2), (-1.35, -1.29), (-1.74, -1.25), (-2.1, -1.225), (-2.6, -1.18), (-3.0, -1.18)], 1.0),
+    ([(-3.0, -1.05), (-2.6, -1.075), (-2.1, -1.13), (-1.69, -1.15), (-1.35, -1.2), (-1.35, -1.32), (-1.74, -1.29), (-2.1, -1.27), (-2.6, -1.23), (-3.0, -1.23)], 1.0),
     ([(-1.45, -0.12), (-1.0, -0.1), (-0.95, -0.9), (-1.12, -1.5), (-1.32, -1.35), (-1.42, -0.86), (-1.52, -0.5)], 0.62),
     ([(-1.1, -1.66), (-0.95, -1.7), (-1.0, -2.36), (-1.32, -2.52), (-1.5, -2.3), (-1.3, -2.0)], 0.35),
 ]

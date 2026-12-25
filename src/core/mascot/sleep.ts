@@ -26,6 +26,17 @@ export interface SleepConfig {
 }
 type Span = readonly [number, number];
 
+export interface Asleep extends Roam {
+  asleep: boolean;
+  /** How far the lights of the room have gone down, 0 to 1. */
+  dusk: number;
+  /** How pressed the cushion is under her: it gives as she lands on it, springs back and settles. */
+  press: number;
+}
+
+/** A cushion under a weight that falls on it: a spring that loses strength. */
+export const give = (since: number): number => (since <= 0 ? 0 : 1 - Math.exp(-since * 7) * (Math.cos(since * 24) - 1.5 * Math.sin(since * 24)));
+
 /** Seconds from landing until she lets herself down. */
 const rounds = (cfg: SleepConfig): number => cfg.round[cfg.round.length - 1]![0];
 
@@ -36,18 +47,20 @@ export const dozedOff = (cfg: SleepConfig, spots: readonly Spot[]): number => ar
 const partOf = (bone: string): keyof SleepConfig['down'] =>
   bone.startsWith('cola') ? 'tail' : /^(cabeza|oreja|ojo)/.test(bone) ? 'head' : /^(pecho|brazo|mano)/.test(bone) ? 'chest' : 'rump';
 
-export function sleepAt(cfg: SleepConfig, bones: readonly Bone[], spots: readonly Spot[], t: number): Roam & { asleep: boolean } {
+export function sleepAt(cfg: SleepConfig, bones: readonly Bone[], spots: readonly Spot[], t: number): Asleep {
   const landed = arrival(cfg.hops, spots);
-  if (t < landed) return { ...hopAt(cfg.hops, bones, spots, t), elevation: cfg.hops.elevation, asleep: false };
+  if (t < landed) return { ...hopAt(cfg.hops, bones, spots, t), elevation: cfg.hops.elevation, asleep: false, dusk: 0, press: 0 };
 
   const from = hopAt(cfg.hops, bones, spots, landed);
   const since = t - landed;
   const total = cfg.yaw + 360 * cfg.turns - from.yaw;
   const lying = Math.max(0, since - rounds(cfg)) / cfg.settle;
   const asleep = t >= dozedOff(cfg, spots);
+  const dusk = smooth(lying / (1 + cfg.doze / cfg.settle));
+  const press = give(since);
   if (lying >= 1) {
     const lids = mix(0.6, cfg.lids, smooth((lying - 1) * (cfg.settle / cfg.doze)));
-    return { ...from, ...cfg.curled, yaw: from.yaw + total, height: rest(cfg.hops, bones, cfg.curled) - cfg.bed.sink, lids, asleep };
+    return { ...from, ...cfg.curled, yaw: from.yaw + total, height: rest(cfg.hops, bones, cfg.curled) - cfg.bed.sink, lids, asleep, dusk, press };
   }
   const way = (s: number): number => curve(cfg.round, Math.min(rounds(cfg), Math.max(0, s))) * total;
   const now = way(since);
@@ -76,5 +89,7 @@ export function sleepAt(cfg: SleepConfig, bones: readonly Bone[], spots: readonl
     height: lying > 0 ? mix(Math.max(floor, steps.height), floor - sink, at.rump) : mix(from.height, steps.height, smooth(since / 0.32)),
     lids: mix(1, 0.6, at.head),
     asleep,
+    dusk,
+    press,
   };
 }

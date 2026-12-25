@@ -4,6 +4,9 @@
  */
 import * as THREE from 'three';
 import type { Model, Skin } from '@/core/intro/model';
+import type { Turns } from '@/core/mascot/rig';
+
+const RAD = Math.PI / 180;
 
 export type Figure = ReturnType<typeof mascot>;
 
@@ -90,6 +93,20 @@ export function mascot(model: Model, look: Look) {
     }
   }
   return { body, bones: new Map(bones.map((b) => [b.name, b])) };
+}
+
+/** Puts her in a posture; `yaw` is where she looks, `lids` how open her eyes are and `breath` from -1 to 1. */
+export function pose(figure: Figure, turns: Turns, yaw: number, lids: number, breath: number): void {
+  for (const [name, bone] of figure.bones) {
+    const [y, z, roll = 0] = turns[name] ?? [0, 0];
+    bone.rotation.set(roll * RAD, y * RAD, z * RAD, 'YZX');
+  }
+  // seen from the side, the far ear peeps out before the near one, as in the logo
+  const side = Math.cos(yaw * RAD);
+  figure.bones.get('oreja_R')!.rotation.z += (1 + side) * 11 * RAD;
+  figure.bones.get('oreja_L')!.rotation.z += (1 - side) * 11 * RAD;
+  for (const name of ['ojo_L', 'ojo_R']) figure.bones.get(name)!.scale.set(1, lids, 1);
+  figure.bones.get('lomo')!.scale.set(1 + 0.012 * breath, 1 + 0.02 * breath, 1 + 0.035 * breath);
 }
 
 /** Light from above and a little to the front; the ground gives some of it back. */
