@@ -1,0 +1,217 @@
+import { useEffect, useState } from 'preact/hooks';
+import { services } from '@/app/services';
+import { CITY_UTC_OFFSET } from '@/config/explore';
+import { exploreText } from '@/config/strings/explore';
+import { listingsText } from '@/config/strings/listings';
+import { cityNow } from '@/core/events/calendar';
+import { fold } from '@/core/guide/deck';
+import { blank } from '@/core/listings/parse';
+import { planOn } from '@/core/listings/rank';
+import { STATUSES, type Entry, type Status } from '@/core/listings/types';
+import { Mark, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { assets } from '@/config/assets';
+import { Photo } from '@/shared/listings/Card';
+import { Choice } from '@/shared/listings/Fields';
+import { fromListing } from '@/shared/listings/show';
+import { Editor } from './Editor';
+import './admin.css';
+
+const T = listingsText.admin;
+const { desk } = services;
+
+/** The team's panel: what businesses sent, what is shown, how much it is pushed and what it brings. */
+export function AdminModule() {
+  usePageTitle(T.page);
+  const [inside, setInside] = useState(!desk.locked());
+  return (
+    <div class="hm ad">
+      <header class="ad-top">
+        <div class="hm-wrap">
+          <a href="/">
+            <Mark src={assets.site.logo} cls="hm-mark--logo" />
+          </a>
+          {inside && services.directory.mode === 'server' && (
+            <button
+              type="button"
+              onClick={() => {
+                desk.signOut();
+                setInside(false);
+              }}
+            >
+              {T.signOut}
+            </button>
+          )}
+        </div>
+      </header>
+      <main>{inside ? <Desk onLocked={() => setInside(false)} /> : <SignIn onIn={() => setInside(true)} />}</main>
+    </div>
+  );
+}
+
+function SignIn({ onIn }: { onIn: () => void }) {
+  const [wrong, setWrong] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: Event) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget as HTMLFormElement);
+    setBusy(true);
+    const ok = await desk.signIn(String(data.get('email')), String(data.get('password')));
+    setBusy(false);
+    setWrong(!ok);
+    if (ok) onIn();
+  };
+  return (
+    <form class="hm-wrap ad-sign" onSubmit={submit}>
+      <h1 class="hm-title">
+        <Title a={T.title} b={T.accent} />
+      </h1>
+      <label class="ls-field">
+        <span>{T.email}</span>
+        <input type="email" name="email" autocomplete="username" required />
+      </label>
+      <label class="ls-field">
+        <span>{T.password}</span>
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+      {wrong && (
+        <p class="ls-note" role="alert">
+          {T.wrong}
+        </p>
+      )}
+      <button type="submit" class="hm-btn hm-btn--brand" disabled={busy}>
+        {T.signIn}
+      </button>
+    </form>
+  );
+}
+
+function Desk({ onLocked }: { onLocked: () => void }) {
+  const [{ today }] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
+  const [entries, setEntries] = useState<Entry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [tab, setTab] = useState<Status>('pending');
+  const [query, setQuery] = useState('');
+  /** The listing being edited: one of the list, or a new one. */
+  const [chosen, setChosen] = useState<Entry | null>(null);
+
+  const load = async () => {
+    try {
+      setEntries(await desk.all());
+      setFailed(false);
+    } catch {
+      if (desk.locked()) onLocked();
+      else setFailed(true);
+    }
+  };
+  useEffect(() => void load(), []);
+  // nothing to review: straight to what is shown
+  const empty = entries && !entries.some((e) => e.listing.status === 'pending');
+  useEffect(() => {
+    if (empty !== null) setTab(empty ? 'live' : 'pending');
+  }, [entries === null]);
+
+  if (failed || !entries) {
+    return (
+      <div class="hm-wrap ad-wait" role="status">
+        {failed && (
+          <>
+            <p>{T.loadError}</p>
+            <button type="button" class="hm-btn hm-btn--brand" onClick={() => void load()}>
+              {T.retry}
+            </button>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const of = (s: Status) => entries.filter((e) => e.listing.status === s);
+  const sum = (key: 'views' | 'clicks') => entries.reduce((n, e) => n + e[key], 0);
+  const totals = [
+    [T.totals.pending, of('pending').length],
+    [T.totals.live, of('live').length],
+    [T.totals.paid, of('live').filter((e) => planOn(e.listing, today) !== 'free').length],
+    [T.totals.views, sum('views')],
+    [T.totals.clicks, sum('clicks')],
+  ] as const;
+  const list = of(tab).filter((e) => fold(e.listing.name).includes(fold(query)));
+  const samples = entries.filter((e) => e.listing.sample);
+
+  const save = async (entry: Entry) => {
+    await desk.save(entry);
+    await load();
+    setChosen(entry);
+    setTab(entry.listing.status);
+  };
+  const remove = async (id: string) => {
+    await desk.remove(id);
+    await load();
+    setChosen(null);
+  };
+  const fill = async () => {
+    for (const e of samples.length ? samples : await services.samples()) await (samples.length ? desk.remove(e.listing.id) : desk.save(e));
+    setChosen(null);
+    await load();
+  };
+
+  return (
+    <div class={`hm-wrap ad-desk${chosen ? ' is-editing' : ''}`}>
+      {services.directory.mode === 'device' && (
+        <div class="ls-note ad-device">
+          <p>{T.device}</p>
+          <button type="button" onClick={() => void fill()}>
+            {samples.length ? T.dropSamples : T.samples}
+          </button>
+        </div>
+      )}
+      <div class="ad-head">
+        <h1 class="hm-title">
+          <Title a={T.title} b={T.accent} />
+        </h1>
+        <button type="button" class="hm-btn hm-btn--black" onClick={() => setChosen({ listing: blank(crypto.randomUUID(), today), contact: { person: '', phone: '', wants: 'free' }, views: 0, clicks: 0 })}>
+          {T.fresh}
+        </button>
+      </div>
+      <dl class="ad-totals">
+        {totals.map(([label, n]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{n}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="ad-cols">
+        <section class="ad-list">
+          <Choice label={T.title} options={STATUSES.map((s) => [s, `${T.tabs[s]} ${of(s).length}`] as const)} value={tab} onPick={setTab} />
+          <input type="search" aria-label={T.search} placeholder={T.search} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
+          <ul>
+            {list.map((e) => {
+              const item = fromListing(e.listing, today);
+              return (
+                <li key={item.id}>
+                  <button type="button" aria-current={chosen?.listing.id === item.id} onClick={() => setChosen(e)}>
+                    <Photo item={item} />
+                    <span>
+                      <strong>{item.name}</strong>
+                      <small>
+                        {exploreText.categories[item.category]} · {listingsText.plans[tab === 'pending' ? e.contact.wants : item.plan].name}
+                        {item.sample && ` · ${exploreText.sample}`}
+                      </small>
+                    </span>
+                    {tab === 'live' && <b>{e.views}</b>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {!list.length && <p class="ad-empty">{query ? exploreText.none : T.empty[tab]}</p>}
+        </section>
+        {chosen ? (
+          <Editor key={chosen.listing.id} entry={chosen} all={entries.map((e) => e.listing)} isNew={!entries.some((e) => e.listing.id === chosen.listing.id)} today={today} onSave={save} onRemove={remove} onBack={() => setChosen(null)} />
+        ) : (
+          <p class="ad-pick">{T.pick}</p>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,5 @@
+[
+  { "id": "me-gusta-cafe", "kind": "business", "category": "eat", "name": "Me Gusta Café", "short": "Café boliviano, tortas del día y un patio verde.", "story": "Un patio lleno de plantas en pleno centro, para desayunar sin apuro o quedarte toda la tarde.", "address": "Bolívar #603, Sucre", "photo": "cafe", "status": "live", "stars": 3 },
+  { "id": "me-gusta-spanish", "kind": "business", "category": "learn", "name": "Me Gusta Spanish", "short": "Español con profesores de aquí. Desde una semana.", "story": "Clases con profesores bolivianos que además de la gramática te enseñan su ciudad, su humor y su cocina.", "address": "Audiencia #97, Sucre", "photo": "school", "status": "live", "stars": 3 },
+  { "id": "me-gusta-sucre-inn", "kind": "business", "category": "sleep", "name": "Me Gusta Sucre Inn", "short": "Pleno centro, terraza y silencio de verdad.", "story": "Una casa chica y tranquila, con terraza para mirar los tejados. Adentro no se oye nada.", "address": "La Paz #571, Sucre", "photo": "room", "status": "live", "stars": 3 }
+]

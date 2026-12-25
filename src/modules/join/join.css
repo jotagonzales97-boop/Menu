@@ -1,0 +1,193 @@
+/* The form for businesses. Fields and cards are in shared/listings/listings.css. */
+.jn main {
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.jn-head {
+  padding-block: clamp(110px, 16svh, 160px) 56px;
+  background: var(--color-brand-blush);
+}
+
+.jn-head .hm-kicker,
+.jn-head em {
+  color: var(--color-brand-deep) !important;
+}
+
+.hm .jn-head h1 {
+  font-family: var(--font-headline);
+  font-size: clamp(40px, 6.4vw, 88px);
+  font-weight: 400;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.hm .jn-head p:last-child {
+  max-width: 540px;
+  margin-top: var(--space-md);
+  font-size: 18px;
+}
+
+.hm .jn-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: start;
+  padding-block: 56px 96px;
+  scroll-margin-top: 0;
+}
+
+.jn-cols form {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.hm .jn-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.jn-steps li {
+  padding-top: 10px;
+  border-top: 6px solid var(--color-brand-hairline);
+  color: var(--color-brand-muted);
+}
+
+.jn-steps [aria-current],
+.jn-steps .is-past {
+  border-color: var(--color-brand);
+  color: var(--color-brand-text);
+  font-weight: 700;
+}
+
+.jn-steps button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.jn-plans {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.jn-plans legend {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.jn-plans label {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 2px solid var(--color-brand-text);
+  cursor: pointer;
+}
+
+.jn-plans label:has(:checked) {
+  border-color: var(--color-brand);
+  background: var(--color-brand-blush);
+}
+
+.jn-plans label:focus-within {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.jn-plans input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-brand);
+}
+
+.jn-plans strong {
+  font-family: var(--font-headline);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.jn-plans b {
+  font-size: 14px;
+}
+
+.jn-plans span {
+  grid-column: 2 / -1;
+  font-size: 15px;
+}
+
+.jn-plans small,
+.hm .jn-private {
+  color: var(--color-brand-muted);
+  font-size: 14px;
+}
+
+.jn-preview {
+  position: sticky;
+  top: 24px;
+}
+
+.hm .jn-preview h2 {
+  margin: 0 0 var(--space-md);
+  font-size: 14px;
+}
+
+/* in this column every plan stands upright */
+.jn-preview .ls-card__open {
+  flex-direction: column;
+}
+
+.jn-preview .ls-card__photo {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.jn-preview .ls-card__words {
+  overflow-wrap: anywhere;
+}
+
+.jn-done {
+  padding-block: var(--space-lg);
+  font-size: 18px;
+}
+
+.hm .jn-done p {
+  max-width: 480px;
+  margin-bottom: var(--space-md);
+}
+
+@media (max-width: 860px) {
+  .hm .jn-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    padding-top: 32px;
+  }
+
+  .jn-preview {
+    position: static;
+  }
+
+  .hm .jn-actions .hm-btn {
+    flex: 1;
+  }
+}

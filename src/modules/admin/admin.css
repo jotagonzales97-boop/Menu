@@ -1,0 +1,361 @@
+/* The team's panel: a list at the left, the chosen listing at the right; one at a time on a phone. */
+.hm.ad {
+  min-height: 100svh;
+  background: var(--color-brand-paper);
+  color: var(--color-brand-text);
+}
+
+.ad-top {
+  padding-block: 14px;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.ad-top .hm-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ad-top button,
+.ad-device button,
+.ad-back,
+.ad-remove button,
+.ad-terms button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.hm .ad-sign {
+  display: grid;
+  gap: var(--space-lg);
+  justify-items: start;
+  max-width: 420px;
+  padding-block: 72px;
+}
+
+.ad-sign .ls-field {
+  width: 100%;
+}
+
+.ad-wait {
+  min-height: 50svh;
+  padding-block: 72px;
+}
+
+.hm .ad-desk {
+  padding-block: 28px 96px;
+}
+
+.ad-device {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  margin-bottom: 28px;
+}
+
+.ad-device button {
+  flex: none;
+}
+
+.ad-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.hm .ad-totals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-block: 12px 32px;
+  border: 3px solid var(--color-brand-black);
+}
+
+.ad-totals div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 14px 18px;
+}
+
+.ad-totals div + div {
+  border-left: 1px solid var(--color-brand-hairline);
+}
+
+.ad-totals div:first-child {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.ad-totals dd,
+.ad-numbers dd {
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ad-totals dt,
+.ad-numbers dt {
+  font-size: 14px;
+}
+
+.ad-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.ad-list input {
+  width: 100%;
+  height: 44px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 2px solid var(--color-brand-text);
+  border-radius: 0;
+  background: var(--color-brand-white);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+.hm .ad-list ul {
+  margin-top: 12px;
+}
+
+.ad-list li button {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-brand-hairline);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ad-list li button:hover,
+.ad-list [aria-current='true'] {
+  background: var(--color-brand-blush) !important;
+}
+
+.hm .ad-list li img {
+  width: 64px;
+  height: 56px;
+}
+
+.ad-list strong,
+.ad-list small {
+  display: block;
+  line-height: 1.35;
+}
+
+.ad-list small {
+  color: var(--color-brand-muted);
+}
+
+.hm .ad-empty,
+.hm .ad-pick {
+  padding-block: 28px;
+  color: var(--color-brand-muted);
+}
+
+.ad-edit {
+  padding: 28px;
+  border: 3px solid var(--color-brand-black);
+  background: var(--color-brand-white);
+}
+
+.ad-back {
+  display: none;
+}
+
+.ad-edit > header {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.hm .ad-edit > header img {
+  height: 110px;
+}
+
+.hm .ad-edit h2 {
+  margin: 4px 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.hm .ad-edit h3 {
+  margin: 32px 0 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-brand-hairline);
+  font-size: 18px;
+}
+
+.ad-status {
+  padding: 3px 10px;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+  font-weight: 700;
+}
+
+.ad-status--live {
+  background: var(--color-cta-strong);
+}
+
+.ad-status--pending {
+  background: var(--color-brand);
+}
+
+.ad-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.hm .ad-contact {
+  margin-top: 18px;
+  padding: 12px 16px;
+  background: var(--color-brand-blush);
+}
+
+.hm .ad-contact a {
+  display: block;
+  text-decoration: underline;
+}
+
+.ad-visibility {
+  display: grid;
+  gap: 22px;
+}
+
+.ad-visibility > div > span,
+.ad-visibility label span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ad-visibility small {
+  color: var(--color-brand-muted);
+}
+
+.ad-visibility input {
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--color-brand-text);
+  background: var(--color-brand-white);
+  color: inherit;
+  font: inherit;
+}
+
+.ad-terms {
+  display: flex;
+  gap: 18px;
+}
+
+.hm .ad-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ad-numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.ad-edit details {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-brand-hairline);
+}
+
+.ad-edit summary {
+  margin-bottom: 20px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ad-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 28px;
+  color: var(--color-brand-deep);
+}
+
+@media (max-width: 860px) {
+  .hm .ad-totals {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .ad-totals div {
+    grid-column: span 2;
+    padding: 10px 12px;
+  }
+
+  .ad-totals div:nth-child(n + 4) {
+    grid-column: span 3;
+    border-top: 1px solid var(--color-brand-hairline);
+  }
+
+  .ad-totals dd {
+    font-size: 30px;
+  }
+
+  .ad-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-pick,
+  .is-editing .ad-list,
+  .is-editing .ad-head,
+  .is-editing .ad-totals,
+  .is-editing .ad-device {
+    display: none;
+  }
+
+  .ad-back {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .ad-edit {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .ad-edit > header {
+    grid-template-columns: 100px 1fr;
+  }
+
+  .ad-device {
+    display: block;
+  }
+}

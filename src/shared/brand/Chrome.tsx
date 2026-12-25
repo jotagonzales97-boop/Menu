@@ -93,7 +93,9 @@ export function Footer() {
           ))}
         </div>
       </div>
-      <p class="hm-footer__rights">{f.rights}</p>
+      <p class="hm-footer__rights">
+        {f.rights} <a href="/admin">{f.team}</a>
+      </p>
     </footer>
   );
 }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { theme } from '@/config/theme/tokens';
 import { roam } from '@/config/roam';
+import { sleep } from '@/config/sleep';
 import type { Model } from '@/core/intro/model';
 import type { Roam } from '@/core/mascot/roam';
 import { dispose, lights, mascot } from './mascot';
@@ -45,48 +46,89 @@ function shadow(): THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> {
   return mesh;
 }
 
-/** The weave of the bed: rows of the logo's triangles and rhombuses, red on black. */
-function weave(): THREE.CanvasTexture {
+type Paint = (fill: string, x: number, y: number, w?: number, h?: number) => void;
+
+/** A piece of cloth `w` by `h` stitches, painted stitch by stitch; each one is a little darker at its foot, as in a real weave. */
+function cloth(w: number, h: number, paint: (stitch: Paint) => void): THREE.CanvasTexture {
+  const size = 8;
   const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 256;
+  canvas.width = w * size;
+  canvas.height = h * size;
   const c = canvas.getContext('2d')!;
-  const { brand, brandBlack, brandWhite } = theme.color;
-  const shape = (fill: string, points: number[][]) => {
+  c.fillStyle = theme.color.brandBlack;
+  c.fillRect(0, 0, canvas.width, canvas.height);
+  paint((fill, x, y, dx = 1, dy = 1) => {
     c.fillStyle = fill;
-    c.beginPath();
-    for (const [x, y] of points) c.lineTo(x!, y!);
-    c.fill();
-  };
-  c.fillStyle = brandBlack;
-  c.fillRect(0, 0, 128, 256);
-  for (const y of [0, 128]) {
-    for (const [size, fill] of [[1, brand], [0.62, brandBlack], [0.3, brandWhite]] as const) {
-      shape(fill, [[64, y + 64 - 46 * size], [64 + 46 * size, y + 64], [64, y + 64 + 46 * size], [64 - 46 * size, y + 64]]);
-    }
-    for (const x of [0, 128]) {
-      shape(brand, [[x - 34, y + 4], [x + 34, y + 4], [x, y + 40]]);
-      shape(brand, [[x - 34, y + 124], [x + 34, y + 124], [x, y + 88]]);
-    }
-  }
+    c.fillRect(x * size, y * size, dx * size, dy * size);
+  });
+  c.fillStyle = theme.color.brandShadeSoft;
+  for (let y = 0; y < h; y++) c.fillRect(0, y * size + size - 2, canvas.width, 2);
   const map = new THREE.CanvasTexture(canvas);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(18, 2);
-  map.anisotropy = 4;
+  map.anisotropy = 8;
   return map;
 }
 
-/** A round cushion with a raised edge all around, its near side in front of her. */
+/** The edge of the bed: creatures of the Jalq'a cloths walking round it, between two rows of steps. */
+function edgeWeave(): THREE.CanvasTexture {
+  const { brand, brandBlush } = theme.color;
+  const { figures, tile, rows, first, times, turn } = sleep.weave;
+  const map = cloth(tile, rows, (stitch) => {
+    for (const { at, rows: figure, light } of figures) {
+      figure.forEach((line, y) => [...line].forEach((on, x) => on === '#' && stitch(light ? brandBlush : brand, at + x, first + y)));
+    }
+    for (const [edge, way] of [[first - 3, -1], [first + 12, 1]] as const) {
+      stitch(brand, 0, edge, tile);
+      // stepped triangles, their point away from the creatures
+      for (let x = 0; x < tile; x += 8) for (let k = 0; k < 3; k++) stitch(brand, x + k, edge + way * (k + 1), 7 - 2 * k);
+      stitch(brandBlush, 0, edge + way * 5, tile);
+    }
+  });
+  map.repeat.set(times, 1);
+  map.offset.y = turn;
+  return map;
+}
+
+/** The cushion in the middle: rhombuses one inside the other. */
+function seatWeave(): THREE.CanvasTexture {
+  const { brand, brandDeep, brandBlush } = theme.color;
+  const n = 48;
+  return cloth(n, n, (stitch) => {
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const d = Math.floor(Math.abs(x - n / 2 + 0.5) + Math.abs(y - n / 2 + 0.5)) % 10;
+        if (d !== 9) stitch(d === 7 ? brandBlush : d < 4 ? brandDeep : brand, x, y);
+      }
+    }
+  });
+}
+
+/** A round cushion with a raised edge all around, its near side in front of her, and little pompoms at its foot. */
 function bed({ radius, edge, seat }: Bed): THREE.Group {
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, edge, 20, 72), new THREE.MeshLambertMaterial({ map: weave() }));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, edge, 24, 96), new THREE.MeshLambertMaterial({ map: edgeWeave() }));
   rim.rotation.x = -Math.PI / 2;
   rim.position.y = edge * 0.86;
   const dome = new THREE.SphereGeometry(radius, 48, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-  const middle = new THREE.Mesh(dome, new THREE.MeshLambertMaterial({ color: theme.color.brandDeep }));
+  // the cloth lies flat on it, seen from above
+  const at = dome.getAttribute('position');
+  const uv = dome.getAttribute('uv');
+  for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / radius / 2 + 0.5, at.getZ(i) / radius / 2 + 0.5);
+  const middle = new THREE.Mesh(dome, new THREE.MeshLambertMaterial({ map: seatWeave() }));
   middle.scale.y = seat / radius;
   const under = shadow();
   under.scale.setScalar(radius * 3.3);
-  return new THREE.Group().add(under, rim, middle);
+  const { count, size } = sleep.pompoms;
+  const colours = [theme.color.brand, theme.color.brandBlush, theme.color.brandWhite];
+  const ball = new THREE.SphereGeometry(size, 14, 10);
+  const pompoms = colours.map((color, k) => {
+    const mesh = new THREE.InstancedMesh(ball, new THREE.MeshLambertMaterial({ color }), count / colours.length);
+    for (let i = 0; i < mesh.count; i++) {
+      const a = ((i * colours.length + k) / count) * Math.PI * 2;
+      mesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(Math.cos(a) * (radius + edge * 0.92), size, Math.sin(a) * (radius + edge * 0.92)));
+    }
+    return mesh;
+  });
+  return new THREE.Group().add(under, rim, middle, ...pompoms);
 }
 
 export function createRunner(canvas: HTMLCanvasElement, model: Model, view: View, cushion?: Bed): RunnerStage {

@@ -23,7 +23,7 @@ Me Gusta Sucre es **el gancho**: enamora al viajero de Sucre y Chuquisaca, y lo 
 | Botones y tejido jalq'a | Se quedan | Son la identidad de la marca |
 | Portada, cifras, hospedaje, reseñas, bloque de los 3 negocios | Se rediseñan | Ver "Nueva página de inicio" |
 | Menú digital | En pausa | No se toca |
-| Activities en Sucre | Después | Proyecto aparte; aquí solo se prepara el terreno |
+| Activities en Sucre | Primera versión hecha | `/explore` (qué hacer), `/join` (registro) y `/admin` (panel). Falta conectar el servidor |
 | Recorrido 3D del hospedaje | Después | Primero video y fotos de la terraza |
 
 ## Lo que encontré en la página actual
@@ -118,6 +118,13 @@ Mientras tanto, la muestra lleva un botón "Avísame cuando salga", que también
 
 ### Etapa 5: Activities en Sucre
 Los negocios se registran, pagan y publican solos, con revisión antes de salir. Usa el panel y los pagos de las etapas 3 y 4.
+
+**Hecho (primera versión):** buscador de lugares, negocios y fechas; registro con formulario; panel para aprobar, elegir plan, dar empuje y estrellas, y ver visitas; portada pagada en el inicio.
+
+**Falta para que sea de verdad:**
+1. Crear el proyecto en Supabase y seguir los pasos de `supabase/schema.sql`. Hasta entonces cada ficha se guarda solo en el teléfono o computadora donde se escribió.
+2. Decidir el precio de Destacado y Portada (`src/config/directory.ts`).
+3. El cobro se confirma a mano en el panel. Cobro automático por QR: después, con el banco.
 
 ## Que sea liviana
 

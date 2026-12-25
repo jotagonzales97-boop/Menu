@@ -246,6 +246,31 @@
   clip-path: inset(50%);
 }
 
+/* ---- what a guest said ---- */
+.hm-quote {
+  max-width: 460px;
+  margin-top: var(--space-lg) !important;
+  padding-left: var(--space-md) !important;
+  border-left: 3px solid var(--color-brand);
+}
+
+.hm-quote__stars {
+  color: var(--color-brand);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.hm-quote blockquote {
+  font-size: 15px;
+  font-style: italic;
+}
+
+.hm-quote figcaption {
+  margin-top: var(--space-xs);
+  font-size: 12px;
+  opacity: 0.8;
+}
+
 /* ---- sections ---- */
 .hm-section {
   position: relative;
@@ -371,6 +396,12 @@
 
 .hm-footer address a {
   color: var(--color-brand-white);
+}
+
+.hm .hm-footer__rights a {
+  display: inline-block;
+  margin-left: var(--space-md);
+  text-decoration: underline;
 }
 
 .hm .hm-footer__rights {

@@ -1,0 +1,194 @@
+/* What to do in the city. The cards, sheets and dates are in shared/listings/listings.css. */
+.ex-hero {
+  padding-block: clamp(110px, 16svh, 170px) var(--space-xl);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.hm .ex-hero h1 {
+  font-family: var(--font-headline);
+  font-size: clamp(46px, 9vw, 124px);
+  font-weight: 400;
+  line-height: 1.02;
+}
+
+.hm .ex-clock {
+  font-weight: 700;
+}
+
+.ex-clock time {
+  color: var(--color-brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.hm .ex-hero p:last-child {
+  max-width: 520px;
+  margin-top: var(--space-md);
+  font-size: 18px;
+}
+
+/* stays at the top while the list goes by */
+.ex-find {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  padding-block: 12px;
+  background: var(--color-brand-black);
+}
+
+.ex-find .hm-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px var(--space-lg);
+  align-items: center;
+}
+
+.ex-find input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.ex-find input:focus-visible {
+  outline: 3px solid var(--color-brand);
+}
+
+/* the search on its own at the left, the two rows of choices one over the other */
+.ex-find .ls-choice {
+  grid-column: -2;
+  color: var(--color-brand-white);
+}
+
+.ex-results,
+.ex-agenda + .hm-section {
+  scroll-margin-top: 80px;
+}
+
+.ex main {
+  background: var(--color-brand-paper);
+  color: var(--color-brand-text);
+}
+
+.hm .ex-results {
+  padding-block: var(--space-lg) 96px;
+}
+
+.hm .ex-count {
+  margin-bottom: var(--space-md);
+  color: var(--color-brand-muted);
+  font-size: 14px;
+}
+
+.ex-none {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-lg);
+  padding-block: 64px;
+  text-align: center;
+}
+
+.hm.ex .ex-agenda {
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.ex-agenda .ls-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-lg) 64px;
+  margin-top: var(--space-xl);
+}
+
+.ex-route {
+  position: fixed;
+  z-index: 6;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  padding: 14px 22px;
+  border: 3px solid var(--color-brand-white);
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+  font: inherit;
+  box-shadow: 0 10px 24px var(--color-brand-shade-soft);
+  cursor: pointer;
+}
+
+.ex-route strong {
+  margin-right: var(--space-sm);
+}
+
+.hm .ex-pack ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-pack li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--color-brand-hairline);
+}
+
+.hm .ex-pack li img {
+  width: 52px;
+  height: 52px;
+}
+
+.ex-pack li strong {
+  flex: 1;
+  line-height: 1.25;
+}
+
+.ex-pack li button {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--color-brand-deep);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 1080px) {
+  /* the hours come first and go away with the page: only the search and the categories stay */
+  .ex-find {
+    top: -50px;
+  }
+
+  .ex-find .ls-choice:last-child {
+    order: -1;
+  }
+
+  .ex-find .hm-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .ex-find .ls-choice {
+    grid-column: auto;
+  }
+
+  /* one line each, to slide with the finger to the very edge of the screen */
+  .ex-find .ls-choice {
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .ex-agenda .ls-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

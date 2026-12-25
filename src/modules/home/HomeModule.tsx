@@ -2,16 +2,18 @@ import { useState } from 'preact/hooks';
 import { home, type SectionId } from '@/config/home';
 import { site as T } from '@/config/strings/site';
 import { Footer, Header, usePageTitle } from '@/shared/brand/Chrome';
+import { JoinBand } from '@/shared/listings/JoinBand';
 import { Day } from './Day';
 import { Doors } from './Doors';
 import { Hero } from './Hero';
-import { Cafe, Inn, Partners, School } from './House';
+import { Houses, Inn } from './House';
 import { Intro } from './intro/Intro';
 import { Merch } from './Merch';
+import { Now } from './Now';
 import { Runner } from './Runner';
 import './home.css';
 
-const parts: Record<SectionId, () => preact.JSX.Element> = { doors: Doors, day: Day, inn: Inn, school: School, cafe: Cafe, merch: Merch, partners: Partners };
+const parts: Record<SectionId, () => preact.JSX.Element> = { now: Now, doors: Doors, day: Day, inn: Inn, houses: Houses, merch: Merch, partners: JoinBand };
 
 /**
  * Home page of the brand, told as a day in the city: the morning on the first screen, a walk that follows the

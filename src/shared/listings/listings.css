@@ -1,0 +1,620 @@
+/* Cards of places and businesses, the window that opens on one, dates and form fields. */
+.ls-still {
+  overflow: hidden;
+}
+
+/* ---- cards ---- */
+.ls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 24px;
+  grid-auto-flow: dense;
+}
+
+.ls-card {
+  position: relative;
+  min-width: 0;
+}
+
+.ls-card__open {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ls-card__open:disabled {
+  cursor: default;
+}
+
+.ls-card__photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-brand-black);
+}
+
+.hm .ls-card__photo img,
+.hm .ls-detail__photo img {
+  height: 100%;
+  transition: transform 0.6s var(--motion-ease);
+}
+
+.hm .ls-card__photo img.ls-tile,
+.hm .ls-detail__photo img.ls-tile {
+  object-fit: contain;
+}
+
+.ls-card__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 14px;
+}
+
+.ls-card small,
+.ls-dates small {
+  color: var(--color-brand-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ls-card strong {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ls-card__words > span:not(.ls-stars) {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ls-card__open:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 6px;
+}
+
+/* who pays takes two places, on black */
+.ls-card--featured {
+  grid-column: span 2;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.ls-card--featured .ls-card__open {
+  flex-direction: row;
+}
+
+.ls-card--featured .ls-card__photo {
+  flex: 0 0 56%;
+  aspect-ratio: auto;
+  min-height: 280px;
+}
+
+.ls-card--featured .ls-card__words,
+.ls-card--cover .ls-card__words {
+  justify-content: center;
+  padding: var(--space-lg);
+}
+
+.ls-card--featured small,
+.ls-card--cover small {
+  color: var(--color-brand-blush);
+}
+
+/* and the front page, a whole row, on red */
+.ls-card--cover {
+  grid-column: 1 / -1;
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.ls-card--cover .ls-card__open {
+  flex-direction: row;
+}
+
+.ls-card--cover .ls-card__photo {
+  flex: 0 0 58%;
+  aspect-ratio: 2 / 1;
+}
+
+.ls-card--cover strong {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  line-height: 1.12;
+  font-size: clamp(32px, 4vw, 54px);
+}
+
+.ls-card--cover .ls-card__words {
+  gap: 10px;
+  padding-inline: clamp(20px, 4vw, 56px);
+}
+
+.ls-badge {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  padding: 3px 12px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ls-badge--sample {
+  background: var(--color-brand-gold);
+}
+
+.ls-stars {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ls-stars > span {
+  display: flex;
+  gap: 5px;
+}
+
+.ls-stars i {
+  width: 9px;
+  height: 9px;
+  background: var(--color-brand);
+  rotate: 45deg;
+}
+
+.ls-card--cover .ls-stars i {
+  background: var(--color-brand-white);
+}
+
+@media (hover: hover) {
+  .hm .ls-card__open:enabled:hover img:not(.ls-tile) {
+    transform: scale(1.05);
+  }
+
+  .ls-card__open:enabled:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+}
+
+/* ---- the window ---- */
+.ls-sheet {
+  width: min(560px, 100%);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.ls-sheet[open] {
+  animation: ls-in 0.4s var(--motion-ease);
+}
+
+.ls-sheet::backdrop {
+  background: var(--color-brand-shade);
+}
+
+@keyframes ls-in {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+
+.ls-sheet__in {
+  min-height: 100%;
+}
+
+.ls-close {
+  position: sticky;
+  z-index: 1;
+  top: 12px;
+  float: right;
+  width: 44px;
+  height: 44px;
+  margin: 12px 12px -56px 0;
+  border: 0;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+  cursor: pointer;
+}
+
+.ls-close i::before,
+.ls-close i::after {
+  position: absolute;
+  top: 21px;
+  left: 12px;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  content: '';
+  rotate: 45deg;
+}
+
+.ls-close i::after {
+  rotate: -45deg;
+}
+
+.ls-close:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.ls-detail__photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-brand-black);
+}
+
+.ls-detail {
+  padding: var(--space-lg) clamp(20px, 5vw, 40px) var(--space-xl);
+}
+
+.hm .ls-detail h2 {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-headline);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.ls-detail > p:not(.hm-kicker) {
+  margin-top: var(--space-md) !important;
+  font-size: 17px;
+}
+
+.hm .ls-detail dl {
+  margin-top: var(--space-lg);
+}
+
+.ls-detail dl div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: var(--space-sm);
+  padding-block: 10px;
+  border-top: 1px solid var(--color-brand-hairline);
+}
+
+.ls-detail dt {
+  color: var(--color-brand-muted);
+  font-size: 14px;
+}
+
+.ls-detail .hm-actions {
+  margin-top: var(--space-lg);
+}
+
+.hm .ls-detail__links a {
+  margin-right: var(--space-lg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- dates ---- */
+.ls-dates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-dates li {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 18px;
+}
+
+.ls-dates__day {
+  align-self: start;
+  padding-bottom: 8px;
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ls-dates__day b {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 46px;
+  font-weight: 400;
+}
+
+.ls-dates strong,
+.ls-dates button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.ls-dates button {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.ls-dates p {
+  font-size: 15px;
+}
+
+.hm-section--dark .ls-dates small {
+  color: var(--color-brand-blush);
+}
+
+/* ---- the invitation on its cloth ---- */
+.ls-cloth {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-lg);
+  border: solid transparent;
+  border-width: 84px 48px 60px;
+  border-image-slice: 27% 6% 20% fill;
+  border-image-repeat: stretch;
+  color: var(--color-brand-white);
+  text-align: center;
+}
+
+.hm .ls-cloth .hm-text {
+  max-width: 560px;
+  margin-bottom: var(--space-lg);
+  color: var(--color-brand-white);
+  font-size: 17px;
+}
+
+/* ---- forms ---- */
+.ls-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ls-choice button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ls-choice .is-on {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.ls-choice button:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.ls-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.ls-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ls-field--wide {
+  grid-column: 1 / -1;
+}
+
+.ls-field > span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ls-field > span i,
+.ls-field > small {
+  color: var(--color-brand-muted);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.ls-field input,
+.ls-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 2px solid var(--color-brand-text);
+  border-radius: 0;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.ls-field textarea {
+  resize: vertical;
+}
+
+.ls-field ::placeholder {
+  color: var(--color-brand-muted);
+}
+
+.ls-field input:focus-visible,
+.ls-field textarea:focus-visible {
+  border-color: var(--color-brand);
+  outline: 2px solid var(--color-brand);
+}
+
+.ls-field.is-wrong input {
+  border-color: var(--color-brand);
+}
+
+.hm .ls-field__problem {
+  color: var(--color-brand-deep);
+  font-size: 14px;
+}
+
+.ls-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hm .ls-upload img {
+  width: 96px;
+  height: 72px;
+}
+
+.ls-upload label,
+.ls-upload button {
+  padding: 10px 16px;
+  border: 2px solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ls-upload label:focus-within {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.ls-upload button {
+  border: 0;
+  text-decoration: underline;
+}
+
+.hm .ls-note {
+  padding: 12px 16px;
+  background: var(--color-brand-blush);
+  color: var(--color-brand-text);
+  font-size: 14px;
+}
+
+@media (max-width: 1000px) {
+  .ls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ls-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  /* in a list: the photo small at the left, so more of them fit */
+  .ls-card--free .ls-card__open {
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+
+  .ls-card--free .ls-card__photo {
+    aspect-ratio: 1;
+  }
+
+  .ls-card--free .ls-card__words {
+    padding-top: 0;
+  }
+
+  .ls-card--free strong {
+    font-size: 18px;
+  }
+
+  .ls-card--free .ls-badge {
+    top: auto;
+    bottom: 0;
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+
+  .ls-card--featured,
+  .ls-card--cover {
+    grid-column: 1 / -1;
+  }
+
+  .ls-card--featured .ls-card__open,
+  .ls-card--cover .ls-card__open {
+    flex-direction: column;
+  }
+
+  .ls-card--featured .ls-card__photo,
+  .ls-card--cover .ls-card__photo {
+    flex: none;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .ls-sheet {
+    height: auto;
+    max-height: 92dvh;
+    margin: auto 0 0;
+  }
+
+  @keyframes ls-in {
+    from {
+      transform: translateY(80px);
+      opacity: 0;
+    }
+  }
+
+  .ls-dates li {
+    grid-template-columns: 64px 1fr;
+    gap: 14px;
+  }
+
+  .ls-cloth {
+    padding: var(--space-md) 0;
+    border-width: 48px 22px 34px;
+  }
+
+  .ls-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-sheet[open] {
+    animation: none;
+  }
+}

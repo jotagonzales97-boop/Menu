@@ -1,0 +1,150 @@
+/* The cafe: its own greens, and its drinks standing on a shelf. */
+.cf main {
+  background: var(--color-brand-cafe);
+  color: var(--color-brand-white);
+}
+
+.cf main em,
+.cf .hm-quote__stars {
+  color: var(--color-brand-cafe-ink);
+}
+
+.cf .hm-header .hm-mark {
+  background: var(--color-brand-white);
+}
+
+.cf .hm-header .hm-nav {
+  color: var(--color-brand-white);
+}
+
+.cf-hero {
+  padding-block: clamp(110px, 18svh, 180px) 40px;
+  text-align: center;
+}
+
+.hm .cf-name {
+  font-weight: 700;
+}
+
+.hm .cf-hero h1 {
+  font-family: var(--font-headline);
+  font-size: clamp(46px, 8.4vw, 124px);
+  font-weight: 400;
+  line-height: 1.04;
+}
+
+.hm .cf-hero h1 + p {
+  max-width: 480px;
+  margin: var(--space-md) auto var(--space-lg);
+  font-size: 18px;
+}
+
+.cf-hero .hm-actions {
+  justify-content: center;
+  align-items: center;
+}
+
+.hm .cf-shelf h2 {
+  margin-bottom: 0;
+  color: var(--color-brand-cafe-ink);
+  font-size: 16px;
+  text-align: center;
+}
+
+.hm .cf-shelf ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(1320px, 100%);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.cf-shelf li {
+  display: grid;
+  grid-template-rows: clamp(200px, 21vw, 290px) auto;
+}
+
+/* each one stands on the plank */
+.hm .cf-shelf img {
+  align-self: end;
+  height: auto;
+  max-height: 100%;
+  padding-inline: 9%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transition: transform 0.5s var(--motion-ease);
+}
+
+.cf-shelf li:hover img {
+  transform: translateY(-14px);
+}
+
+.cf-shelf li > div {
+  padding: 18px 12px 0;
+  border-top: 12px solid var(--color-scene-floor);
+  text-align: center;
+}
+
+.cf-shelf strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hm .cf-shelf li p {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.cf-yard .hm-wrap {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.hm .cf-yard img {
+  aspect-ratio: 5 / 4;
+  object-position: 80% 50%;
+  border: 10px solid var(--color-brand-cafe-ink);
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+}
+
+.cf-yard p {
+  max-width: 460px;
+  font-size: 17px;
+}
+
+.cf .hm-quote {
+  border-color: var(--color-brand-cafe-ink);
+}
+
+@media (max-width: 860px) {
+  .hm .cf-shelf ul {
+    display: flex;
+    padding-inline: 12vw;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .cf-shelf li {
+    flex: 0 0 52vw;
+    grid-template-rows: 250px auto;
+    scroll-snap-align: center;
+  }
+
+  .cf-yard .hm-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .cf .hm-nav__menu {
+    color: var(--color-brand-white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm .cf-shelf img {
+    transition: none;
+  }
+}

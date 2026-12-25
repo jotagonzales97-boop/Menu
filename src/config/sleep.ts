@@ -28,6 +28,26 @@ export const sleep = {
   doze: 0.8,
   /** Her bed, a round cushion: half its width, how thick its edge is, how high the middle lies and how far she sinks into it (model units). */
   bed: { radius: 1.08, edge: 0.23, seat: 0.17, sink: 0.05 },
+  /**
+   * The cloth round her bed, in stitches: how wide a piece is and how many times it goes round, how many rows go
+   * round the edge, the row where the creatures start, how far the cloth is turned to leave them on the outside (1 = all
+   * the way round the edge), and the creatures themselves.
+   */
+  weave: {
+    tile: 40,
+    times: 5,
+    rows: 44,
+    first: 13,
+    turn: 0.5,
+    figures: [
+      { at: 1, rows: ['#.#.........', '###........#', '.##.......##', '.##.......#.', '.##########.', '.##########.', '..########..', '..#.#..#.#..', '..#.#..#.#..', '..#.#..#.#..'] },
+      { at: 15, light: true, rows: ['', '', '..#..', '.#.#.', '#...#', '.#.#.', '..#..'] },
+      { at: 22, rows: ['#....#....#', '##..###..##', '###.###.###', '###########', '.#########.', '..#######..', '....###....', '...#####...', '..#.#.#.#..', '.#..#.#..#.'] },
+      { at: 35, light: true, rows: ['', '', '..#..', '.#.#.', '#...#', '.#.#.', '..#..'] },
+    ] as { at: number; rows: string[]; light?: boolean }[],
+  },
+  /** Little woollen balls at the foot of the bed. */
+  pompoms: { count: 36, size: 0.07 },
   yaw: 22,
   /** The curled posture: a round back, the head on her paws, the tail around her. */
   curled: {

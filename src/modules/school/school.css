@@ -1,0 +1,214 @@
+/* The school: powder pink and wine, big letters. */
+.sc main {
+  background: var(--color-brand-blush);
+  color: var(--color-brand-school);
+}
+
+.sc main em {
+  color: var(--color-brand);
+}
+
+.sc-hero {
+  padding-block: clamp(96px, 14svh, 140px) 64px;
+}
+
+.sc-hero > .hm-wrap:first-child {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.hm .sc-name {
+  margin-bottom: var(--space-md);
+  font-weight: 700;
+}
+
+.hm .sc-hero h1 {
+  font-family: var(--font-headline);
+  font-size: clamp(46px, 6.6vw, 96px);
+  font-weight: 400;
+  line-height: 1.04;
+}
+
+.sc-hero h1 em {
+  display: block;
+}
+
+.hm .sc-hero h1 + p {
+  max-width: 480px;
+  margin-block: var(--space-md) var(--space-lg);
+  font-size: 18px;
+}
+
+/* the window of the school, with a frame like the ones of the street */
+.hm .sc-hero img {
+  aspect-ratio: 1;
+  border: 12px solid var(--color-brand-school);
+  border-bottom-width: 34px;
+}
+
+.hm .sc-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 64px;
+  text-align: center;
+}
+
+.sc-figures dt {
+  display: flex;
+  justify-content: center;
+}
+
+.sc-figures .hm-relief {
+  font-size: clamp(44px, 10vw, 128px);
+}
+
+.sc-figures dd {
+  font-weight: 700;
+}
+
+.hm .sc-words {
+  background: var(--color-brand-school);
+  color: var(--color-brand-white);
+}
+
+.sc-words .hm-title em {
+  color: var(--color-brand-school-ink) !important;
+}
+
+.hm .sc-words p {
+  max-width: 460px;
+}
+
+.hm .sc-words ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: var(--space-xl);
+}
+
+.sc-words button {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 210px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sc-words button > * {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.5s var(--motion-ease),
+    opacity 0.3s ease;
+}
+
+.sc-words strong {
+  align-self: center;
+  justify-self: center;
+  font-family: var(--font-headline);
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 400;
+}
+
+.sc-words button > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 20px;
+  background: var(--color-brand-blush);
+  color: var(--color-brand-school);
+  line-height: 1.45;
+  transform: translateY(100%);
+}
+
+.sc-words .is-on > span {
+  transform: none;
+}
+
+.sc-words button:focus-visible {
+  outline: 3px solid var(--color-brand-white);
+  outline-offset: 3px;
+}
+
+.sc-course .hm-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 56px;
+}
+
+.sc-course p {
+  max-width: 400px;
+  font-size: 17px;
+}
+
+.sc-form {
+  display: grid;
+  gap: 26px;
+  justify-items: start;
+}
+
+.sc-form input {
+  width: auto;
+}
+
+.hm .sc-form .ls-note {
+  margin-top: 6px;
+  background: var(--color-brand-white);
+}
+
+.hm .sc-form .ls-note a,
+.hm .sc-end a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sc-end .hm-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--space-lg);
+  padding-bottom: 80px;
+}
+
+@media (max-width: 860px) {
+  .sc-hero > .hm-wrap:first-child,
+  .sc-course .hm-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .hm .sc-words ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .sc-words button {
+    height: 230px;
+  }
+
+  .sc-words button > span {
+    padding: 14px;
+    font-size: 14px;
+  }
+
+  .sc-words strong {
+    font-size: 30px;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-words button > * {
+    transition: none;
+  }
+}

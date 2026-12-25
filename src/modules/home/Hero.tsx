@@ -23,7 +23,7 @@ export function Hero({ entered }: { entered: boolean }) {
           <a class="hm-btn hm-btn--brand" href="#dia">
             {h.primary}
           </a>
-          <a class="hm-btn hm-btn--ghost" href="#escuela">
+          <a class="hm-btn hm-btn--ghost" href="/school">
             {h.secondary}
           </a>
         </div>

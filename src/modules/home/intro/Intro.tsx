@@ -45,17 +45,19 @@ export function Intro({ onDone }: { onDone: () => void }) {
         resize();
         let start = 0;
         const tick = (now: number) => {
+          // skipped: already off the page, a moment before this loop is stopped
+          if (!flash.current || !box.current) return;
           start ||= now;
           const t = (now - start) / 1000;
           const look = stage!.draw(t);
           // the white is the square of her eye, growing until it covers the screen
           const reach = (2.6 * Math.max(window.innerWidth, window.innerHeight)) / FLASH_PX;
-          const white = flash.current!.style;
+          const white = flash.current.style;
           white.opacity = String(Math.min(1, look.flash * 5));
           white.transform = `translate(${look.x * window.innerWidth}px, ${look.y * window.innerHeight}px) scale(${1 + reach * look.flash ** 2})`;
           // under the white the black goes away, so the page comes through the white and not through black
-          box.current!.classList.toggle('intro--white', look.flash >= 1);
-          box.current!.style.opacity = String(look.opacity);
+          box.current.classList.toggle('intro--white', look.flash >= 1);
+          box.current.style.opacity = String(look.opacity);
           if (t >= intro.finale.end) close();
           else frame = requestAnimationFrame(tick);
         };
