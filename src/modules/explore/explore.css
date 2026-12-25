@@ -119,6 +119,14 @@
   fill: currentColor;
 }
 
+/* between phones and wide screens the header shows its links: the route goes down to the black bar */
+@media (min-width: 861px) {
+  .ex-heart {
+    top: 84px;
+    right: 112px;
+  }
+}
+
 @keyframes ex-pop {
   40% {
     transform: scale(1.25) rotate(-6deg);
