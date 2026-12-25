@@ -1,8 +1,9 @@
 import { day, digits, webLink } from './parse';
-import type { Contact, Listing } from './types';
+import { changes } from './asks';
+import type { Ask, Contact, Listing } from './types';
 
-export type Field = 'name' | 'short' | 'address' | 'whatsapp' | 'link' | 'day' | 'person' | 'phone';
-export type Problem = 'missing' | 'short' | 'phone' | 'link' | 'past';
+export type Field = 'name' | 'short' | 'address' | 'whatsapp' | 'link' | 'day' | 'person' | 'phone' | 'note';
+export type Problem = 'missing' | 'same' | 'short' | 'phone' | 'link' | 'past';
 export type Problems = Partial<Record<Field, Problem>>;
 
 const isPhone = (v: string) => digits(v).length >= 8;
@@ -23,6 +24,16 @@ export function check(l: Listing, c: Contact, today: string): Problems {
   if (!c.person.trim()) out.person = 'missing';
   if (!isPhone(c.phone)) out.phone = 'phone';
   return out;
+}
+
+/** What has to be fixed before a request can be sent. Whoever reports a problem may stay anonymous. */
+export function checkAsk(a: Ask, now: Listing, today: string): Problems {
+  if (a.kind === 'report') return { ...(a.note.trim() ? {} : { note: 'missing' as const }), ...(a.phone && !isPhone(a.phone) ? { phone: 'phone' as const } : {}) };
+  const who = { person: a.person, phone: a.phone, wants: now.plan };
+  const { person, phone, ...rest } = check(a.proposal ?? now, who, today);
+  const own = { ...(person && { person }), ...(phone && { phone }) };
+  if (a.kind === 'remove') return own;
+  return { ...rest, ...own, ...(a.proposal && !changes(now, a.proposal).length && !a.note.trim() ? { note: 'same' as const } : {}) };
 }
 
 /** A Bolivian mobile typed without its country code gets it. */

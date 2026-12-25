@@ -26,8 +26,25 @@ describe('directory on the device', () => {
     d.track('mi-negocio', 'views');
     d.track('mi-negocio', 'clicks');
     expect((await d.all())[0]).toMatchObject({ views: 1, clicks: 1 });
-    await d.remove('mi-negocio');
+    await d.remove(entry.listing);
     expect(await d.all()).toHaveLength(3);
+  });
+  it('a correction changes nothing until the team closes it, and a blocked number cannot send anything else', async () => {
+    const d = make();
+    await d.submit(sent, contact);
+    const entry = (await d.all())[0]!;
+    await d.save({ ...entry, listing: { ...entry.listing, status: 'live' } });
+    const ask = { id: 'pedido', kind: 'edit' as const, person: 'Ana', phone: contact.phone, note: '', proposal: { ...entry.listing, name: 'Otro nombre' }, sentAt: '2026-12-24' };
+    await d.ask('mi-negocio', ask);
+    expect((await d.live()).find((l) => l.id === 'mi-negocio')!.name).toBe('Mi negocio');
+    expect((await d.all())[0]!.asks).toEqual([ask]);
+    await d.dismiss('mi-negocio', 'pedido');
+    expect((await d.all())[0]!.asks).toEqual([]);
+    await d.save({ ...entry, listing: { ...entry.listing, status: 'blocked' } });
+    await expect(d.submit({ ...sent, id: 'otro' }, contact)).rejects.toThrow('blocked');
+    await expect(d.ask('me-gusta-cafe', ask)).rejects.toThrow('blocked');
+    await d.submit({ ...sent, id: 'otro' }, { ...contact, phone: '59170000009' });
+    expect(await d.live()).toHaveLength(3);
   });
   it('survives a broken storage', async () => {
     const storage = memory();
@@ -36,8 +53,12 @@ describe('directory on the device', () => {
   });
 });
 
+/** A server that knows the team. */
+const admin = (url: string): [number, unknown] => (url.includes('/auth/') ? [200, { access_token: 't', refresh_token: 'r', expires_in: 3600 }] : url.includes('is_admin') ? [200, true] : [200, null]);
+const signed = async (d: { signIn(a: string, b: string): Promise<boolean> }) => expect(await d.signIn('a@b.c', 'x')).toBe(true);
+
 describe('directory on the server', () => {
-  const make = (answer: (url: string, init: RequestInit) => [number, unknown]) => {
+  const make = (answer: (url: string, init: RequestInit) => [number, unknown], now = () => 1000) => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fetch = vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, init });
@@ -46,7 +67,7 @@ describe('directory on the server', () => {
     });
     const storage = memory();
     const session = memory();
-    const d = createServerDirectory({ url: 'https://x.test', key: 'anon', bucket: 'b', storage, cacheKey: 'c', session, sessionKey: 's', seed, fetch: fetch as unknown as typeof globalThis.fetch, now: () => 1000 });
+    const d = createServerDirectory({ url: 'https://x.test', key: 'anon', bucket: 'b', storage, cacheKey: 'c', session, sessionKey: 's', seed, fetch: fetch as unknown as typeof globalThis.fetch, now });
     return { d, calls, session };
   };
   it('reads rows, and without connection the last ones known', async () => {
@@ -72,7 +93,7 @@ describe('directory on the server', () => {
   });
   it('lets in only the team', async () => {
     let admin = false;
-    const { d, session } = make((url) => (url.includes('/auth/') ? [200, { access_token: 't', expires_in: 3600 }] : [200, admin]));
+    const { d, session } = make((url) => (url.includes('/auth/') ? [200, { access_token: 't', refresh_token: 'r', expires_in: 3600 }] : [200, admin]));
     expect(await d.signIn('a@b.c', 'x')).toBe(false);
     expect(d.locked()).toBe(true);
     admin = true;
@@ -83,8 +104,37 @@ describe('directory on the server', () => {
     expect(d.locked()).toBe(true);
   });
   it('never writes the counters when the team saves', async () => {
-    const { d, calls } = make(() => [204, null]);
-    await d.save({ listing: sent, contact, views: 5, clicks: 2 });
-    expect(JSON.parse(calls[1]!.init.body as string)).toEqual({ listing_id: 'mi-negocio', ...contact });
+    const { d, calls } = make(admin);
+    await signed(d);
+    calls.length = 0;
+    await d.save({ listing: sent, contact, note: 'n', asks: [], views: 5, clicks: 2 });
+    expect(JSON.parse(calls[1]!.init.body as string)).toEqual({ listing_id: 'mi-negocio', ...contact, note: 'n' });
+  });
+  it('says so when the sender is blocked', async () => {
+    const { d } = make(() => [400, { code: 'P0001', message: 'blocked' }]);
+    await expect(d.submit(sent, contact)).rejects.toThrow(/^blocked$/);
+  });
+  it('renews the session of the team before it runs out, once', async () => {
+    let time = 0;
+    const { d, calls } = make((url) => (url.includes('/auth/') ? [200, { access_token: url.includes('refresh') ? 'new' : 't', refresh_token: 'r', expires_in: 3600 }] : url.includes('is_admin') ? [200, true] : [200, []]), () => time);
+    await signed(d);
+    time = 3_590_000;
+    await Promise.all([d.all(), d.all()]);
+    expect(calls.filter((c) => c.url.includes('refresh_token'))).toHaveLength(1);
+    expect((calls.at(-1)!.init.headers as Record<string, string>).Authorization).toBe('Bearer new');
+    expect(d.locked()).toBe(false);
+  });
+  it('deletes the picture together with the listing, but never one from elsewhere', async () => {
+    const { d, calls } = make(admin);
+    await signed(d);
+    calls.length = 0;
+    await d.remove({ ...sent, photo: 'https://x.test/storage/v1/object/public/b/mi-negocio-1.webp' });
+    await d.remove({ ...sent, photo: 'cafe' });
+    expect(calls.map((c) => c.url)).toEqual(['https://x.test/storage/v1/object/b/mi-negocio-1.webp', 'https://x.test/rest/v1/listings?id=eq.mi-negocio', 'https://x.test/rest/v1/listings?id=eq.mi-negocio']);
+  });
+  it('brings the requests with each listing', async () => {
+    const { d } = make((url) => (url.includes('select=*,') ? [200, [{ id: 'a', name: 'A', listing_private: [{ note: 'n' }], listing_asks: [{ id: 'p', kind: 'remove', sent_at: '2026-12-24T10:00:00Z' }] }]] : admin(url)));
+    await signed(d);
+    expect((await d.all())[0]).toMatchObject({ note: 'n', asks: [{ id: 'p', kind: 'remove', sentAt: '2026-12-24' }] });
   });
 });

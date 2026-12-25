@@ -135,6 +135,11 @@ export function Details({ item, today, onClose, onGo }: { item: Item; today: str
             )}
           </p>
         )}
+        {item.listed && !item.own && (
+          <p class="ls-detail__fix">
+            <a href={`/join/${item.id}`}>{c.fix}</a>
+          </p>
+        )}
       </div>
     </Sheet>
   );

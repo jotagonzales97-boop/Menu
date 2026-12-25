@@ -1,5 +1,5 @@
-import { parseContact, parseEntries, parseListings } from '@/core/listings/parse';
-import type { Desk, Directory, Entry, Listing, Tracked } from '@/core/listings/types';
+import { parseEntries, parseListings } from '@/core/listings/parse';
+import { BLOCKED, type Desk, type Directory, type Entry, type Listing, type Tracked } from '@/core/listings/types';
 
 interface Options {
   /** Address of the Supabase project and its public (anon) key; what it may do is decided by supabase/schema.sql. */
@@ -19,6 +19,22 @@ interface Options {
 
 type Row = Record<string, unknown>;
 
+interface Session {
+  token: string;
+  refresh: string;
+  until: number;
+}
+
+/** What the sign-in answers. */
+interface Granted {
+  access_token: string;
+  refresh_token: string;
+  expires_in: number;
+}
+
+/** The pass is renewed when it has less than this left. */
+const RENEW_MS = 120_000;
+
 /** Columns have names with an underscore; the rest are the same on both sides. */
 const toRow = ({ planUntil, createdAt, ...l }: Listing): Row => ({ ...l, day: l.day || null, plan_until: planUntil || null, created_at: createdAt || null });
 const fromRow = (r: Row): Row => ({ ...r, planUntil: r.plan_until, createdAt: r.created_at });
@@ -27,14 +43,15 @@ const fromRow = (r: Row): Row => ({ ...r, planUntil: r.plan_until, createdAt: r.
 export function createServerDirectory(o: Options): Directory & Desk {
   const counts: Record<string, Record<Tracked, number>> = {};
 
-  const token = (): string => {
+  const session = (): Session | null => {
     try {
-      const s = JSON.parse(o.session.getItem(o.sessionKey) ?? 'null') as { token?: string; until?: number } | null;
-      return s?.token && (s.until ?? 0) > o.now() ? s.token : '';
+      const s = JSON.parse(o.session.getItem(o.sessionKey) ?? 'null') as Session | null;
+      return s?.token ? s : null;
     } catch {
-      return '';
+      return null;
     }
   };
+  const keep = (s: Granted) => o.session.setItem(o.sessionKey, JSON.stringify({ token: s.access_token, refresh: s.refresh_token, until: o.now() + s.expires_in * 1000 }));
 
   async function call(path: string, init: RequestInit & { as?: string } = {}): Promise<unknown> {
     const res = await o.fetch(`${o.url}${path}`, {
@@ -42,9 +59,31 @@ export function createServerDirectory(o: Options): Directory & Desk {
       headers: { apikey: o.key, Authorization: `Bearer ${init.as || o.key}`, 'Content-Type': 'application/json', ...(init.headers as Record<string, string>) },
     });
     if (res.status === 401 && init.as) o.session.removeItem(o.sessionKey);
-    if (!res.ok) throw new Error(`directory ${res.status}`);
     const body = await res.text();
+    // the functions of the schema raise this very word
+    if (!res.ok) throw new Error(body.includes(`"${BLOCKED}"`) ? BLOCKED : `directory ${res.status}`);
     return body ? JSON.parse(body) : null;
+  }
+
+  let renewing: Promise<string> | null = null;
+  /** The pass of whoever is working in the panel, renewed shortly before it runs out so that nobody is thrown out halfway. */
+  async function pass(): Promise<string> {
+    const s = session();
+    if (!s) throw new Error('signed out');
+    if (s.until - o.now() > RENEW_MS) return s.token;
+    renewing ??= call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh }) })
+      .then((g) => {
+        keep(g as Granted);
+        return (g as Granted).access_token;
+      })
+      .catch((e: Error) => {
+        if (s.until > o.now()) return s.token;
+        // out only when it was refused, not for a moment without connection
+        if (e.message.startsWith('directory 4')) o.session.removeItem(o.sessionKey);
+        throw e;
+      })
+      .finally(() => (renewing = null));
+    return renewing;
   }
 
   /** A picture sent as data goes to the picture store; what is kept is its address. */
@@ -79,6 +118,10 @@ export function createServerDirectory(o: Options): Directory & Desk {
       const l = await store(listing);
       await call('/rest/v1/rpc/submit_listing', { method: 'POST', body: JSON.stringify({ listing: toRow(l), contact }) });
     },
+    async ask(id, ask) {
+      const proposal = ask.proposal && (await store(ask.proposal));
+      await call('/rest/v1/rpc/ask_listing', { method: 'POST', body: JSON.stringify({ about: id, ask: { ...ask, proposal } }) });
+    },
     track(id, what) {
       (counts[id] ??= { views: 0, clicks: 0 })[what]++;
       if (Object.keys(counts).length > 1 || counts[id].views + counts[id].clicks > 1) return;
@@ -92,13 +135,13 @@ export function createServerDirectory(o: Options): Directory & Desk {
       };
       document.addEventListener('visibilitychange', flush);
     },
-    locked: () => !token(),
+    locked: () => !session(),
     async signIn(email, password) {
       try {
-        const s = (await call('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) })) as { access_token: string; expires_in: number };
+        const s = (await call('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) })) as Granted;
         // anyone may hold an account; only the team gets a true here
         if ((await call('/rest/v1/rpc/is_admin', { method: 'POST', body: '{}', as: s.access_token })) !== true) return false;
-        o.session.setItem(o.sessionKey, JSON.stringify({ token: s.access_token, until: o.now() + s.expires_in * 1000 }));
+        keep(s);
         return true;
       } catch {
         return false;
@@ -106,22 +149,30 @@ export function createServerDirectory(o: Options): Directory & Desk {
     },
     signOut: () => o.session.removeItem(o.sessionKey),
     async all() {
-      const rows = (await call('/rest/v1/listings?select=*,listing_private(*)&order=created_at.desc', { as: token() })) as Row[];
+      const rows = (await call('/rest/v1/listings?select=*,listing_private(*),listing_asks(*)&order=created_at.desc', { as: await pass() })) as Row[];
       return parseEntries(
         rows.map((r) => {
           const inner = (Array.isArray(r.listing_private) ? r.listing_private[0] : r.listing_private) as Row | undefined;
-          return { listing: fromRow(r), contact: parseContact(inner), views: inner?.views, clicks: inner?.clicks };
+          const asks = ((r.listing_asks ?? []) as Row[]).map((a): Row => ({ ...a, sentAt: String(a.sent_at ?? '').slice(0, 10) })).sort((a, b) => (String(a.sentAt) < String(b.sentAt) ? -1 : 1));
+          return { listing: fromRow(r), contact: inner, note: inner?.note, asks, views: inner?.views, clicks: inner?.clicks };
         }),
       );
     },
-    async save({ listing, contact }: Entry) {
-      const as = token();
+    async save({ listing, contact, note }: Entry) {
+      const as = await pass();
       const headers = { Prefer: 'resolution=merge-duplicates,return=minimal' };
       const l = await store(listing, as);
       await call('/rest/v1/listings', { method: 'POST', body: JSON.stringify(toRow(l)), headers, as });
       // the counters are left out: they are only ever written by the visits
-      await call('/rest/v1/listing_private', { method: 'POST', body: JSON.stringify({ listing_id: l.id, ...contact }), headers, as });
+      await call('/rest/v1/listing_private', { method: 'POST', body: JSON.stringify({ listing_id: l.id, ...contact, note }), headers, as });
     },
-    remove: async (id) => void (await call(`/rest/v1/listings?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', as: token() })),
+    dismiss: async (_, askId) => void (await call(`/rest/v1/listing_asks?id=eq.${encodeURIComponent(askId)}`, { method: 'DELETE', as: await pass() })),
+    async remove({ id, photo }) {
+      const as = await pass();
+      const ours = `${o.url}/storage/v1/object/public/${o.bucket}/`;
+      // first the picture: once the listing is gone nobody would know it is there
+      if (photo.startsWith(ours)) await call(`/storage/v1/object/${o.bucket}/${photo.slice(ours.length)}`, { method: 'DELETE', as });
+      await call(`/rest/v1/listings?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', as });
+    },
   };
 }

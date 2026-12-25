@@ -4,13 +4,15 @@ import { explore } from '@/config/explore';
 import { exploreText } from '@/config/strings/explore';
 import { listingsText } from '@/config/strings/listings';
 import { check, withCountry } from '@/core/listings/check';
-import { webLink } from '@/core/listings/parse';
+import { amended } from '@/core/listings/asks';
+import { LIMITS, webLink } from '@/core/listings/parse';
 import { placeOf, planOn, reach } from '@/core/listings/rank';
-import { PLANS, type Entry, type Listing, type Status } from '@/core/listings/types';
+import { PLANS, type Ask, type Entry, type Listing, type Status } from '@/core/listings/types';
 import { addDays } from '@/core/lodging/quote';
 import { Photo } from '@/shared/listings/Card';
 import { AboutFields, Choice, WhereFields } from '@/shared/listings/Fields';
 import { fromListing } from '@/shared/listings/show';
+import { AskCard } from './AskCard';
 
 const T = listingsText.admin;
 
@@ -20,8 +22,9 @@ interface Props {
   all: Listing[];
   isNew: boolean;
   today: string;
-  onSave: (entry: Entry) => Promise<void>;
-  onRemove: (id: string) => Promise<void>;
+  /** `solved`: the request that is closed by saving. */
+  onSave: (entry: Entry, solved?: Ask) => Promise<void>;
+  onRemove: (listing: Listing) => Promise<void>;
   onBack: () => void;
 }
 
@@ -31,6 +34,7 @@ export function Editor({ entry, all, isNew, today, onSave, onRemove, onBack }: P
   const [tried, setTried] = useState(false);
   const [sure, setSure] = useState(false);
   const [state, setState] = useState<'' | 'busy' | 'saved' | 'failed'>('');
+  const [note, setNote] = useState(entry.note);
   const { contact, views, clicks } = entry;
 
   const change = (part: Partial<Listing>) => {
@@ -54,7 +58,14 @@ export function Editor({ entry, all, isNew, today, onSave, onRemove, onBack }: P
     if (bad && status === 'live') return setTried(true);
     const listing = { ...l, status, whatsapp: withCountry(l.whatsapp, cfg.countryCode), link: webLink(l.link) };
     setListing(listing);
-    void act(() => onSave({ ...entry, listing }));
+    void act(() => onSave({ ...entry, note, listing }));
+  };
+  /** Closes a request, doing what it asks for or not. Only that is saved, not what is half written below. */
+  const answer = (ask: Ask, yes: boolean) => {
+    const now = entry.listing;
+    const listing = !yes || ask.kind === 'report' ? now : ask.kind === 'remove' ? { ...now, status: 'paused' as const } : ask.proposal ? amended(now, ask.proposal) : now;
+    setListing(listing);
+    void act(() => onSave({ ...entry, listing }, ask));
   };
 
   // as it would show with what is on screen, saved or not
@@ -62,7 +73,7 @@ export function Editor({ entry, all, isNew, today, onSave, onRemove, onBack }: P
   const place = placeOf([...all.filter((o) => o.id !== l.id), l.status === 'pending' ? trial : l], l.id, today);
   const plan = planOn(l, today);
   const options = (names: readonly string[]) => names.map((n, i) => [i, n] as const);
-  const verdicts = (['live', 'paused', 'rejected'] as const).filter((s) => s !== l.status && !(isNew && s !== 'live') && !(l.status === 'pending' && s === 'paused'));
+  const verdicts = (['live', 'paused', 'blocked'] as const).filter((s) => s !== l.status && !(isNew && s !== 'live'));
 
   return (
     <section class="ad-edit" aria-label={l.name || T.fresh}>
@@ -94,16 +105,29 @@ export function Editor({ entry, all, isNew, today, onSave, onRemove, onBack }: P
         )}
         <span role="status">{state === 'saved' ? T.saved : state === 'failed' ? T.saveError : ''}</span>
       </div>
+      {!isNew && <p class="ad-means">{T.means[l.status]}</p>}
+
+      {entry.asks.map((a) => (
+        <AskCard key={a.id} ask={a} entry={entry} busy={state === 'busy'} onAnswer={(yes) => answer(a, yes)} />
+      ))}
 
       {(contact.person || contact.phone) && (
         <p class="ad-contact">
           <strong>{contact.person}</strong> · {T.wants} {listingsText.plans[contact.wants].name}
           {contact.phone && (
-            <a href={explore.chat + contact.phone} target="_blank" rel="noopener">
+            <a href={`${explore.chat}${contact.phone}?text=${encodeURIComponent(T.messages[entry.listing.status](l.name, `${location.origin}/join/${l.id}`))}`} target="_blank" rel="noopener">
               {T.write} {contact.phone}
             </a>
           )}
         </p>
+      )}
+
+      {!isNew && (
+        <label class="ls-field ad-note">
+          <span>{T.note}</span>
+          <textarea rows={2} maxLength={LIMITS.note} value={note} onInput={(e) => setNote(e.currentTarget.value)} />
+          <small>{T.noteHint}</small>
+        </label>
       )}
 
       <h3>{T.visibility}</h3>
@@ -173,7 +197,7 @@ export function Editor({ entry, all, isNew, today, onSave, onRemove, onBack }: P
           {sure ? (
             <>
               <strong>{T.removeSure}</strong>
-              <button type="button" onClick={() => void act(() => onRemove(l.id))}>
+              <button type="button" onClick={() => void act(() => onRemove(entry.listing))}>
                 {T.remove}
               </button>
               <button type="button" onClick={() => setSure(false)}>

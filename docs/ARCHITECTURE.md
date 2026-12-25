@@ -93,4 +93,4 @@ Detecta: imports entre capas prohibidos, módulos que se importan entre sí, API
 
 ## Despliegue
 
-Es un sitio estático (`npm run build` → `dist/`). Sirve en Cloudflare Pages, Netlify, Firebase Hosting o cualquier CDN; `public/_redirects` ya trae el fallback SPA. Sin servidor propio para el menú.
+Es un sitio estático (`npm run build` → `dist/`). Está publicado en Vercel: cada push a `main` se publica solo (`vercel.json`). También sirve en Cloudflare Pages, Netlify o cualquier CDN (`public/_redirects`). Sin servidor propio para el menú; el del directorio de negocios está en `docs/SALIR-A-PRODUCCION.md`.

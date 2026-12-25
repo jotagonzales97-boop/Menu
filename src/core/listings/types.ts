@@ -7,7 +7,8 @@ export type Category = (typeof CATEGORIES)[number];
 export const PLANS = ['free', 'featured', 'cover'] as const;
 export type Plan = (typeof PLANS)[number];
 
-export const STATUSES = ['pending', 'live', 'paused', 'rejected'] as const;
+/** `paused`: kept but not shown. `blocked`: not shown, and whoever sent it cannot send anything else. */
+export const STATUSES = ['pending', 'live', 'paused', 'blocked'] as const;
 export type Status = (typeof STATUSES)[number];
 
 /** Highest push the team can give, and highest recommendation. */
@@ -55,13 +56,35 @@ export interface Contact {
   wants: Plan;
 }
 
+/** What can be asked about a listing that is already shown: its owner corrects it or takes it off, anyone reports a problem. */
+export const ASKS = ['edit', 'remove', 'report'] as const;
+
+export interface Ask {
+  id: string;
+  kind: (typeof ASKS)[number];
+  person: string;
+  phone: string;
+  note: string;
+  /** The listing as it should be, when it is a correction. */
+  proposal: Listing | null;
+  /** yyyy-mm-dd */
+  sentAt: string;
+}
+
 export interface Entry {
   listing: Listing;
   contact: Contact;
+  /** For the team: why it was hidden or blocked, what was agreed. */
+  note: string;
+  /** Waiting for an answer, oldest first. */
+  asks: Ask[];
   /** Times its card was opened, and times someone went on to its map, chat or page. */
   views: number;
   clicks: number;
 }
+
+/** Message of the error when the sender is blocked. */
+export const BLOCKED = 'blocked';
 
 export type Tracked = 'views' | 'clicks';
 
@@ -71,8 +94,10 @@ export interface Directory {
   readonly mode: 'device' | 'server';
   /** The approved listings; the last known ones when there is no connection. */
   live(): Promise<Listing[]>;
-  /** Sends a listing to be reviewed. Rejects when it could not be stored. */
+  /** Sends a listing to be reviewed. Rejects when it could not be stored; with BLOCKED when the sender is blocked. */
   submit(listing: Listing, contact: Contact): Promise<void>;
+  /** Asks for something about a listing. Nothing changes until the team accepts it. Rejects like `submit`. */
+  ask(id: string, ask: Ask): Promise<void>;
   /** Counts a visit; it is sent later, together with the others. */
   track(id: string, what: Tracked): void;
 }
@@ -85,5 +110,8 @@ export interface Desk {
   signOut(): void;
   all(): Promise<Entry[]>;
   save(entry: Entry): Promise<void>;
-  remove(id: string): Promise<void>;
+  /** Closes a request, once it is dealt with. */
+  dismiss(id: string, askId: string): Promise<void>;
+  /** For ever, with its picture. */
+  remove(listing: Listing): Promise<void>;
 }

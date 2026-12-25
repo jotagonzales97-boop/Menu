@@ -1,5 +1,6 @@
-import { parseEntries, parseListing } from '@/core/listings/parse';
-import type { Desk, Directory, Entry, Listing } from '@/core/listings/types';
+import { isBlocked } from '@/core/listings/asks';
+import { entryOf, parseEntries, parseListings } from '@/core/listings/parse';
+import { BLOCKED, type Desk, type Directory, type Entry } from '@/core/listings/types';
 
 interface Options {
   storage: Pick<Storage, 'getItem' | 'setItem'>;
@@ -7,8 +8,6 @@ interface Options {
   /** What there is before anything is added: the houses of the brand. */
   seed: unknown[];
 }
-
-const empty = { person: '', phone: '', wants: 'free' } as const;
 
 /**
  * The directory kept in this browser, for as long as there is no server: everything works (sending, approving,
@@ -23,14 +22,24 @@ export function createDeviceDirectory({ storage, key, seed }: Options): Director
       // unreadable: start again from the seed
     }
     if (Array.isArray(raw)) return parseEntries(raw);
-    return seed.map(parseListing).filter((l): l is Listing => l !== null).map((listing) => ({ listing, contact: { ...empty }, views: 0, clicks: 0 }));
+    return parseListings(seed).map((l) => entryOf(l));
   };
   const write = (entries: Entry[]) => storage.setItem(key, JSON.stringify(entries));
+  const welcome = (phone: string) => {
+    if (isBlocked(read(), phone)) throw new Error(BLOCKED);
+  };
 
   return {
     mode: 'device',
     live: async () => read().map((e) => e.listing).filter((l) => l.status === 'live'),
-    submit: async (listing, contact) => write([{ listing: { ...listing, status: 'pending', plan: 'free', planUntil: '', boost: 0, stars: 0 }, contact, views: 0, clicks: 0 }, ...read()]),
+    async submit(listing, contact) {
+      welcome(contact.phone);
+      write([entryOf({ ...listing, status: 'pending', plan: 'free', planUntil: '', boost: 0, stars: 0 }, contact), ...read()]);
+    },
+    async ask(id, ask) {
+      welcome(ask.phone);
+      write(read().map((e) => (e.listing.id === id ? { ...e, asks: [...e.asks, ask] } : e)));
+    },
     track(id, what) {
       try {
         write(read().map((e) => (e.listing.id === id ? { ...e, [what]: e[what] + 1 } : e)));
@@ -49,6 +58,7 @@ export function createDeviceDirectory({ storage, key, seed }: Options): Director
       else entries[at] = entry;
       write(entries);
     },
-    remove: async (id) => write(read().filter((e) => e.listing.id !== id)),
+    dismiss: async (id, askId) => write(read().map((e) => (e.listing.id === id ? { ...e, asks: e.asks.filter((a) => a.id !== askId) } : e))),
+    remove: async ({ id }) => write(read().filter((e) => e.listing.id !== id)),
   };
 }

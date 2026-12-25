@@ -310,6 +310,13 @@
   text-underline-offset: 4px;
 }
 
+.hm .ls-detail__fix a {
+  color: var(--color-brand-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---- dates ---- */
 .ls-dates {
   margin: 0;
@@ -479,7 +486,8 @@
   outline: 2px solid var(--color-brand);
 }
 
-.ls-field.is-wrong input {
+.ls-field.is-wrong input,
+.ls-field.is-wrong textarea {
   border-color: var(--color-brand);
 }
 

@@ -5,9 +5,9 @@ import { exploreText } from '@/config/strings/explore';
 import { listingsText } from '@/config/strings/listings';
 import { cityNow } from '@/core/events/calendar';
 import { fold } from '@/core/guide/deck';
-import { blank } from '@/core/listings/parse';
+import { blank, entryOf } from '@/core/listings/parse';
 import { planOn } from '@/core/listings/rank';
-import { STATUSES, type Entry, type Status } from '@/core/listings/types';
+import { STATUSES, type Ask, type Entry, type Listing, type Status } from '@/core/listings/types';
 import { Mark, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { assets } from '@/config/assets';
 import { Photo } from '@/shared/listings/Card';
@@ -17,6 +17,10 @@ import { Editor } from './Editor';
 import './admin.css';
 
 const T = listingsText.admin;
+
+/** The states of a listing, and those somebody asked something about. */
+type Tab = Status | 'asks';
+const TABS: readonly Tab[] = ['pending', 'asks', ...STATUSES.slice(1)];
 const { desk } = services;
 
 /** The team's panel: what businesses sent, what is shown, how much it is pushed and what it brings. */
@@ -89,7 +93,7 @@ function Desk({ onLocked }: { onLocked: () => void }) {
   const [{ today }] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [tab, setTab] = useState<Status>('pending');
+  const [tab, setTab] = useState<Tab>('pending');
   const [query, setQuery] = useState('');
   /** The listing being edited: one of the list, or a new one. */
   const [chosen, setChosen] = useState<Entry | null>(null);
@@ -105,10 +109,10 @@ function Desk({ onLocked }: { onLocked: () => void }) {
   };
   useEffect(() => void load(), []);
   // nothing to review: straight to what is shown
-  const empty = entries && !entries.some((e) => e.listing.status === 'pending');
   useEffect(() => {
-    if (empty !== null) setTab(empty ? 'live' : 'pending');
+    if (entries) setTab(entries.some((e) => e.listing.status === 'pending') ? 'pending' : entries.some((e) => e.asks.length) ? 'asks' : 'live');
   }, [entries === null]);
+
 
   if (failed || !entries) {
     return (
@@ -125,10 +129,10 @@ function Desk({ onLocked }: { onLocked: () => void }) {
     );
   }
 
-  const of = (s: Status) => entries.filter((e) => e.listing.status === s);
+  const of = (s: Tab) => entries.filter((e) => (s === 'asks' ? e.asks.length > 0 : e.listing.status === s));
   const sum = (key: 'views' | 'clicks') => entries.reduce((n, e) => n + e[key], 0);
   const totals = [
-    [T.totals.pending, of('pending').length],
+    [T.totals.pending, of('pending').length + entries.reduce((n, e) => n + e.asks.length, 0)],
     [T.totals.live, of('live').length],
     [T.totals.paid, of('live').filter((e) => planOn(e.listing, today) !== 'free').length],
     [T.totals.views, sum('views')],
@@ -137,19 +141,22 @@ function Desk({ onLocked }: { onLocked: () => void }) {
   const list = of(tab).filter((e) => fold(e.listing.name).includes(fold(query)));
   const samples = entries.filter((e) => e.listing.sample);
 
-  const save = async (entry: Entry) => {
-    await desk.save(entry);
+  const save = async (entry: Entry, solved?: Ask) => {
+    const next = solved ? { ...entry, asks: entry.asks.filter((a) => a.id !== solved.id) } : entry;
+    await desk.save(next);
+    if (solved) await desk.dismiss(entry.listing.id, solved.id);
     await load();
-    setChosen(entry);
-    setTab(entry.listing.status);
+    setChosen(next);
+    // the list stays on the requests until this one has none left
+    setTab((t) => (t === 'asks' && next.asks.length ? t : next.listing.status));
   };
-  const remove = async (id: string) => {
-    await desk.remove(id);
+  const remove = async (listing: Listing) => {
+    await desk.remove(listing);
     await load();
     setChosen(null);
   };
   const fill = async () => {
-    for (const e of samples.length ? samples : await services.samples()) await (samples.length ? desk.remove(e.listing.id) : desk.save(e));
+    for (const e of samples.length ? samples : await services.samples()) await (samples.length ? desk.remove(e.listing) : desk.save(e));
     setChosen(null);
     await load();
   };
@@ -168,7 +175,7 @@ function Desk({ onLocked }: { onLocked: () => void }) {
         <h1 class="hm-title">
           <Title a={T.title} b={T.accent} />
         </h1>
-        <button type="button" class="hm-btn hm-btn--black" onClick={() => setChosen({ listing: blank(crypto.randomUUID(), today), contact: { person: '', phone: '', wants: 'free' }, views: 0, clicks: 0 })}>
+        <button type="button" class="hm-btn hm-btn--black" onClick={() => setChosen(entryOf(blank(crypto.randomUUID(), today)))}>
           {T.fresh}
         </button>
       </div>
@@ -182,7 +189,7 @@ function Desk({ onLocked }: { onLocked: () => void }) {
       </dl>
       <div class="ad-cols">
         <section class="ad-list">
-          <Choice label={T.title} options={STATUSES.map((s) => [s, `${T.tabs[s]} ${of(s).length}`] as const)} value={tab} onPick={setTab} />
+          <Choice label={T.title} options={TABS.map((s) => [s, `${T.tabs[s]} ${of(s).length}`] as const)} value={tab} onPick={setTab} />
           <input type="search" aria-label={T.search} placeholder={T.search} value={query} onInput={(e) => setQuery(e.currentTarget.value)} />
           <ul>
             {list.map((e) => {
@@ -195,6 +202,7 @@ function Desk({ onLocked }: { onLocked: () => void }) {
                       <strong>{item.name}</strong>
                       <small>
                         {exploreText.categories[item.category]} · {listingsText.plans[tab === 'pending' ? e.contact.wants : item.plan].name}
+                        {e.asks.length > 0 && ` · ${T.ask[e.asks[0]!.kind]}`}
                         {item.sample && ` · ${exploreText.sample}`}
                       </small>
                     </span>

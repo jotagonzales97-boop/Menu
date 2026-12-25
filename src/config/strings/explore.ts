@@ -39,6 +39,7 @@ export const exploreText = {
     day: 'Fecha',
     keep: 'Agregar a mi ruta',
     kept: 'En mi ruta',
+    fix: '¿Es tu negocio o algo está mal? Avísanos',
   },
   route: {
     title: 'Mi ruta',

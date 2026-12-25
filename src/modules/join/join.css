@@ -166,8 +166,8 @@
   overflow-wrap: anywhere;
 }
 
-.jn-done {
-  padding-block: var(--space-lg);
+.jn .jn-done {
+  padding-block: 64px 96px;
   font-size: 18px;
 }
 

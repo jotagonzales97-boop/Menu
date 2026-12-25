@@ -1,9 +1,9 @@
-import { CATEGORIES, PLANS, STATUSES, TOP, type Contact, type Entry, type Listing } from './types';
+import { ASKS, CATEGORIES, PLANS, STATUSES, TOP, type Ask, type Contact, type Entry, type Listing } from './types';
 
 type Raw = Record<string, unknown>;
 
 /** Longest text each field keeps. */
-export const LIMITS = { name: 60, short: 110, story: 600, address: 120, whatsapp: 15, link: 200, hours: 80, person: 60, phone: 15 } as const;
+export const LIMITS = { name: 60, short: 110, story: 600, address: 120, whatsapp: 15, link: 200, hours: 80, person: 60, phone: 15, note: 300 } as const;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -65,11 +65,24 @@ export function parseContact(raw: unknown): Contact {
   return { person: text(r.person, LIMITS.person), phone: digits(r.phone), wants: oneOf(PLANS, r.wants, 'free') };
 }
 
+function parseAsk(raw: unknown): Ask | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Raw;
+  const id = text(r.id, 60);
+  if (!id) return null;
+  return { id, kind: oneOf(ASKS, r.kind, 'report'), person: text(r.person, LIMITS.person), phone: digits(r.phone), note: text(r.note, LIMITS.note), proposal: parseListing(r.proposal), sentAt: day(r.sentAt) };
+}
+
+/** A listing nobody has asked anything about yet. */
+export const entryOf = (listing: Listing, contact: Contact = parseContact(null)): Entry => ({ listing, contact, note: '', asks: [], views: 0, clicks: 0 });
+
 export function parseEntries(raw: unknown): Entry[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((r: Raw | null) => {
     const listing = parseListing(r?.listing);
-    return listing ? [{ listing, contact: parseContact(r!.contact), views: upTo(r!.views, 1e9), clicks: upTo(r!.clicks, 1e9) }] : [];
+    if (!listing) return [];
+    const asks = Array.isArray(r!.asks) ? r!.asks.map(parseAsk).filter((a): a is Ask => a !== null) : [];
+    return [{ ...entryOf(listing, parseContact(r!.contact)), note: text(r!.note, LIMITS.note), asks, views: upTo(r!.views, 1e9), clicks: upTo(r!.clicks, 1e9) }];
   });
 }
 

@@ -6,12 +6,13 @@ import { listingsText } from '@/config/strings/listings';
 import { cityNow } from '@/core/events/calendar';
 import { check, withCountry, type Field } from '@/core/listings/check';
 import { blank, LIMITS, webLink } from '@/core/listings/parse';
-import { PLANS, type Contact, type Listing } from '@/core/listings/types';
+import { BLOCKED, PLANS, type Contact, type Listing } from '@/core/listings/types';
 import { formatUsd } from '@/core/lodging/quote';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Card } from '@/shared/listings/Card';
 import { AboutFields, Ask, WhereFields } from '@/shared/listings/Fields';
 import { fromListing } from '@/shared/listings/show';
+import { Fix } from './Fix';
 import './join.css';
 
 const T = listingsText.join;
@@ -29,15 +30,21 @@ const price = (plan: (typeof PLANS)[number]): string => {
   return cents ? `${formatUsd(cents, listingsText.currency)} ${listingsText.month}` : listingsText.ask;
 };
 
-/** A business (or whoever holds an event) fills in its own card and sees it as it will look. */
+/** /join: a new listing. /join/<id>: something to say about one that is already shown. */
 export function JoinModule() {
+  const id = location.pathname.split('/')[2];
+  return id ? <Fix key={id} id={id} /> : <Join />;
+}
+
+/** A business (or whoever holds an event) fills in its own card and sees it as it will look. */
+function Join() {
   usePageTitle(T.page);
   const [{ today }] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
   const [listing, setListing] = useState(() => start(today));
   const [contact, setContact] = useState(nobody);
   const [step, setStep] = useState(0);
   const [tried, setTried] = useState(false);
-  const [state, setState] = useState<'filling' | 'sending' | 'failed' | 'done'>('filling');
+  const [state, setState] = useState<'filling' | 'sending' | 'failed' | 'blocked' | 'done'>('filling');
   const opened = useRef(Date.now());
   const trap = useRef<HTMLInputElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -61,8 +68,8 @@ export function JoinModule() {
       await services.directory.submit({ ...listing, whatsapp: withCountry(listing.whatsapp, cfg.countryCode), link: webLink(listing.link) }, { ...contact, phone });
       setState('done');
       top.current!.scrollIntoView({ block: 'start' });
-    } catch {
-      setState('failed');
+    } catch (e) {
+      setState((e as Error).message === BLOCKED ? 'blocked' : 'failed');
     }
   };
   const submit = (e: Event) => {
@@ -153,14 +160,16 @@ export function JoinModule() {
                     <Ask label={T.phone} problem={shown.phone}>
                       <input type="tel" autocomplete="tel" maxLength={20} value={contact.phone} placeholder={F.whatsappPlaceholder} onInput={(e) => setContact({ ...contact, phone: e.currentTarget.value })} />
                     </Ask>
-                    <p class="ls-field--wide jn-private">{T.private}</p>
+                    <p class="ls-field--wide jn-private">
+                      {T.private} {T.rules}
+                    </p>
                   </>
                 )}
               </div>
               <input ref={trap} class="hm-sr" type="text" name="website2" tabIndex={-1} autocomplete="off" aria-label={T.trap} aria-hidden="true" />
-              {state === 'failed' && (
+              {(state === 'failed' || state === 'blocked') && (
                 <p class="ls-note" role="alert">
-                  {T.failed}
+                  {T[state]}
                 </p>
               )}
               <div class="hm-actions jn-actions">
