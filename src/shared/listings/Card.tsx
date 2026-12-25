@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
 import { route } from './route';
-import { dayName, howLong, mapUrl, type Item } from './show';
+import { creditOf, dayName, howLong, mapUrl, type Item } from './show';
 import './listings.css';
 
 export const Photo = ({ item }: { item: Pick<Item, 'photo' | 'tile' | 'focus'> }) =>
@@ -25,6 +26,35 @@ export const Stars = ({ n }: { n: number }) =>
 export const Badge = ({ item }: { item: Item }) => {
   const text = item.sample ? T.sample : item.own ? T.own : item.plan === 'cover' ? T.ad : item.plan === 'featured' ? T.ally : '';
   return text ? <span class={`ls-badge${item.sample ? ' ls-badge--sample' : ''}`}>{text}</span> : null;
+};
+
+/** What is on its menu, and what it costs. */
+export const Menu = ({ item }: { item: Item }) =>
+  item.menu.length ? (
+    <dl class="ls-menu" aria-label={T.card.menu}>
+      {item.menu.map(([dish, price]) => (
+        <div key={dish}>
+          <dt>{dish}</dt>
+          <dd>{price}</dd>
+        </div>
+      ))}
+    </dl>
+  ) : null;
+
+/** Who took the picture (the free ones ask for it), and whether it is of the place itself. */
+export const Credit = ({ item }: { item: Item }) => {
+  const by = creditOf(item);
+  if (!by && !item.reference) return null;
+  return (
+    <small class="ls-credit">
+      {item.reference && `${T.card.reference}. `}
+      {by && (
+        <a href={`${explore.commons}${by.page}`} target="_blank" rel="noopener">
+          {T.card.photo} {by.by}, {by.licence}
+        </a>
+      )}
+    </small>
+  );
 };
 
 export function Card({ item, onOpen, plain, mine }: { item: Item; onOpen?: () => void; /** All the same size, whatever they pay. */ plain?: boolean; /** Already in the visitor's route. */ mine?: boolean }) {
@@ -116,6 +146,8 @@ export function Story({ item, today, onGo, onKeep }: { item: Item; today: string
       <Stars n={item.stars} />
       <p>{item.story || item.short}</p>
       <Known item={item} today={today} />
+      {item.menu.length > 0 && <h3>{c.menu}</h3>}
+      <Menu item={item} />
       <div class="hm-actions">
         {item.query && (
           <a class={`hm-btn ${onKeep ? 'hm-btn--brand' : 'hm-btn--ghost'}`} href={mapUrl(item.query)} target="_blank" rel="noopener" onClick={onGo}>
@@ -142,6 +174,8 @@ export function Story({ item, today, onGo, onKeep }: { item: Item; today: string
           )}
         </p>
       )}
+      {!item.listed && (item.facts.price || item.facts.hours) && <p class="ls-detail__fix">{c.check}</p>}
+      <Credit item={item} />
       {item.listed && !item.own && (
         <p class="ls-detail__fix">
           <a href={`/join/${item.id}`}>{c.fix}</a>

@@ -3,6 +3,36 @@
   overflow: hidden;
 }
 
+.ls-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the stepped corner of the Andean weavings: the shape of cards, choices and buttons */
+.notch,
+.dk-front,
+.dk-back,
+.dk-move,
+.ls-go,
+.ls-choice button {
+  --scene-notch: 5px;
+  --scene-notch-2: calc(var(--scene-notch) * 2);
+  --scene-far: calc(100% - var(--scene-notch));
+  --scene-far-2: calc(100% - var(--scene-notch) * 2);
+  clip-path: polygon(
+    0 var(--scene-notch-2), var(--scene-notch) var(--scene-notch-2), var(--scene-notch) var(--scene-notch), var(--scene-notch-2) var(--scene-notch), var(--scene-notch-2) 0,
+    var(--scene-far-2) 0, var(--scene-far-2) var(--scene-notch), var(--scene-far) var(--scene-notch), var(--scene-far) var(--scene-notch-2), 100% var(--scene-notch-2),
+    100% var(--scene-far-2), var(--scene-far) var(--scene-far-2), var(--scene-far) var(--scene-far), var(--scene-far-2) var(--scene-far), var(--scene-far-2) 100%,
+    var(--scene-notch-2) 100%, var(--scene-notch-2) var(--scene-far), var(--scene-notch) var(--scene-far), var(--scene-notch) var(--scene-far-2), 0 var(--scene-far-2)
+  );
+}
+
 /* ---- cards ---- */
 .ls-grid {
   display: grid;
@@ -339,24 +369,340 @@
   text-underline-offset: 3px;
 }
 
-/* ---- the invitation on its cloth ---- */
-.ls-cloth {
+/* ---- a menu with its prices ---- */
+.hm .ls-menu {
   display: grid;
-  justify-items: center;
-  padding: var(--space-lg);
-  border: solid transparent;
-  border-width: 84px 48px 60px;
-  border-image-slice: 27% 6% 20% fill;
-  border-image-repeat: stretch;
-  color: var(--color-brand-white);
-  text-align: center;
+  gap: 0;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
 }
 
-.hm .ls-cloth .hm-text {
-  max-width: 560px;
-  margin-bottom: var(--space-lg);
-  color: var(--color-brand-white);
+.ls-menu div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 6px;
+  border-bottom: 1px dashed var(--color-brand-muted-on-dark);
+}
+
+.hm .ls-menu dt {
+  color: inherit;
+  font-size: 15px;
+}
+
+.hm .ls-menu dd {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hm .ls-detail h3 {
+  margin-top: var(--space-lg);
   font-size: 17px;
+}
+
+.ls-credit {
+  display: block;
+  margin-top: 10px;
+  color: var(--color-brand-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.hm .ls-credit a {
+  text-decoration: underline;
+}
+
+/* ---- the visitor's list: what is kept lands here ---- */
+.ls-mine {
+  color: var(--color-brand-white);
+}
+
+.hm .ls-mine h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.ls-mine h2 span {
+  min-width: 34px;
+  padding: 3px 9px;
+  background: var(--color-brand);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  animation: ls-pop 0.5s 0.5s var(--motion-ease);
+}
+
+@keyframes ls-pop {
+  40% {
+    transform: scale(1.4) rotate(-6deg);
+  }
+}
+
+.ls-mine__pile {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ls-mine__pile button,
+.ls-mine__pile i {
+  display: block;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.ls-mine__pile i {
+  border: 2px dashed var(--color-brand-muted);
+}
+
+.ls-mine__pile button {
+  animation: ls-land 0.5s 0.4s var(--motion-ease) backwards;
+}
+
+.hm .ls-mine__pile img {
+  height: 100%;
+}
+
+@keyframes ls-land {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-8deg);
+  }
+}
+
+.hm .ls-mine p {
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--color-brand-muted-on-dark);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ls-mine__go {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.hm .ls-go {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 6px 16px;
+  border: 0;
+  background: var(--color-brand-blush);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.hm .ls-go--main {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.ls-go.is-off {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.ls-go:focus-visible,
+.ls-mine__pile button:focus-visible {
+  outline: 3px solid var(--color-brand-blush);
+  outline-offset: 2px;
+}
+
+/* ---- the invitation for businesses: a name, and the card it would have ---- */
+.hm .ls-join {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.ls-join__in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 56px clamp(32px, 7vw, 110px);
+  align-items: center;
+}
+
+.hm .ls-join .hm-kicker {
+  color: var(--color-brand-blush);
+}
+
+.hm .ls-join .hm-title em {
+  color: var(--color-brand-black);
+}
+
+.hm .ls-join .hm-text {
+  max-width: 520px;
+  color: var(--color-brand-white);
+}
+
+.ls-join__name {
+  display: grid;
+  gap: 8px;
+  margin: 26px 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ls-join__name input {
+  width: 100%;
+  height: 60px;
+  padding: 0 22px;
+  border: 0;
+  outline: 0;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 20px;
+}
+
+.ls-join__name input:focus {
+  background: var(--color-brand-blush);
+}
+
+.ls-join__name ::placeholder {
+  color: var(--color-brand-muted);
+}
+
+.ls-join .ls-choice .is-on {
+  background: var(--color-brand-black);
+}
+
+.ls-join__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 26px;
+  font-size: 15px;
+}
+
+.hm .ls-go--dark {
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm .ls-join__go .ls-go {
+  min-height: 58px;
+  padding-inline: 28px;
+  font-size: 17px;
+}
+
+.ls-join__demo {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin: 0;
+}
+
+.ls-join__demo figcaption {
+  font-weight: 700;
+}
+
+.ls-join__pile {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 34 / 44;
+}
+
+.ls-join__pile i {
+  --scene-notch: 9px;
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand-black);
+  transform: rotate(4deg) translate(10px, 6px);
+}
+
+.ls-join__pile i + i {
+  background: var(--color-brand-deep);
+  transform: rotate(-4deg) translate(-10px, 6px);
+}
+
+.hm .ls-join__pile img {
+  animation: ls-change 0.5s var(--motion-ease);
+}
+
+@keyframes ls-change {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+.hm .ls-join__pile h3 {
+  margin-top: 8px;
+  font-size: 28px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.ls-join__steps {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-join__steps li {
+  display: flex;
+  gap: 16px;
+}
+
+.ls-join__steps b {
+  color: var(--color-brand-blush);
+  font-family: var(--font-headline);
+  font-size: 60px;
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+.hm .ls-join__steps h3 {
+  font-size: 18px;
+}
+
+.hm .ls-join__steps p {
+  max-width: 270px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .ls-join__in,
+  .ls-join__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ls-join__in {
+    gap: 40px;
+  }
+
+  .ls-join__steps {
+    gap: 18px;
+  }
+
+  .ls-join__pile {
+    width: min(82%, 320px);
+  }
 }
 
 /* ---- forms ---- */
@@ -368,26 +714,31 @@
 
 .ls-choice button {
   flex: none;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 2px solid currentColor;
-  background: none;
-  color: inherit;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--color-brand-blush);
+  color: var(--color-brand-text);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.ls-choice button:active {
+  transform: scale(0.94);
 }
 
 .ls-choice .is-on {
-  border-color: var(--color-brand);
   background: var(--color-brand);
   color: var(--color-brand-white);
 }
 
-.ls-choice button:focus-visible {
-  outline: 3px solid var(--color-brand);
-  outline-offset: 2px;
+@media (hover: hover) {
+  .ls-choice button:not(.is-on):hover {
+    background: var(--color-brand-white);
+  }
 }
 
 .ls-form {
@@ -568,11 +919,6 @@
     }
   }
 
-
-  .ls-cloth {
-    padding: var(--space-md) 0;
-    border-width: 48px 22px 34px;
-  }
 
   .ls-form {
     grid-template-columns: minmax(0, 1fr);

@@ -1,31 +1,29 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { signal } from '@preact/signals';
 import { services } from '@/app/services';
 import { assets } from '@/config/assets';
 import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
-import { ANYTHING, pile, SHELVES, type Shelf, type Wish } from '@/core/listings/shelf';
+import { ANYTHING, asks, onShelf, pile, SHELVES, type Shelf, type Wish } from '@/core/listings/shelf';
 import { addDays } from '@/core/lodging/quote';
 import { Bound } from '@/shared/brand/Bound';
 import { Footer, Header, Mark, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Card, Sheet, Story } from '@/shared/listings/Card';
+import { Deck } from '@/shared/listings/Deck';
 import { Choice } from '@/shared/listings/Fields';
+import { Icon } from '@/shared/listings/Icon';
 import { JoinBand } from '@/shared/listings/JoinBand';
-import { route } from '@/shared/listings/route';
+import { MyList } from '@/shared/listings/MyList';
+import { passed, route } from '@/shared/listings/route';
 import type { Item } from '@/shared/listings/show';
 import { useDirectory } from '@/shared/listings/useDirectory';
 import { City } from './City';
-import { Deck } from './Deck';
-import { Filters, shelfOptions, type View } from './Filters';
-import { Icon } from './Icon';
-import { RouteSheet, RouteStrip } from './MyRoute';
+import { Filters, Groups, Search, type View } from './Filters';
+import { Planner } from './Planner';
 import './explore.css';
 
-/** What was passed over, for as long as the site stays open: coming back does not show it again. */
-const passed = signal<readonly string[]>([]);
-
-/** /explore/trip, /explore/fest... open the page on that category. */
-const asked = (): Shelf | 'all' => SHELVES.find((s) => s === location.pathname.split('/')[2]) ?? 'all';
+/** /explore/eat, /explore/fest... open the page on that group, and /explore/week on the planner. */
+const asked = (): string => location.pathname.split('/')[2] ?? '';
+const views = (['cards', 'list'] as const).map((v) => [v, T.view[v]] as const);
 
 function useWide(): boolean {
   const [wide, setWide] = useState(() => matchMedia(explore.wide).matches);
@@ -38,7 +36,7 @@ function useWide(): boolean {
   return wide;
 }
 
-/** Her prints, from the card to the route, each time something is kept. */
+/** Her prints, from the card to the list, each time something is kept. */
 const Prints = () => (
   <div class="ex-prints" aria-hidden="true">
     {[0, 1, 2, 3].map((n) => (
@@ -51,16 +49,16 @@ const Prints = () => (
 
 /**
  * "What do we do today?": every place, trip, feast and business of the city in one pile of cards. What is thrown to the
- * right makes the visitor's route; the same can be seen as a list. On a wide screen the filters, the card and all that
+ * right makes the visitor's list, and the list becomes a week; the same can be seen all at once. On a wide screen the filters, the card and all that
  * is known about it stand side by side.
  */
 export function ExploreModule() {
   usePageTitle(T.page);
   const wide = useWide();
   const { now, items, open, seen, go, keep, sheet } = useDirectory(services.directory);
-  const [wish, setWish] = useState<Wish>(() => ({ ...ANYTHING, shelf: asked() }));
+  const [wish, setWish] = useState<Wish>(() => ({ ...ANYTHING, shelf: SHELVES.find((s) => s === asked()) ?? 'all' }));
   const [view, setView] = useState<View>('cards');
-  const [over, setOver] = useState<'filters' | 'route' | 'city' | null>(null);
+  const [over, setOver] = useState<'filters' | 'week' | 'city' | null>(() => (asked() === 'week' ? 'week' : null));
   const [steps, setSteps] = useState<readonly { name: string; kept: boolean }[]>([]);
   const [back, setBack] = useState<-1 | 0 | 1>(0);
   const [saves, setSaves] = useState(0);
@@ -86,6 +84,11 @@ export function ExploreModule() {
     setBack(0);
     setWish((w) => ({ ...w, ...part }));
   };
+  const toGroup = (shelf: Shelf | 'all') => {
+    setBack(0);
+    setWish((w) => onShelf(w, shelf));
+  };
+  const last = steps[steps.length - 1];
   const decide = (item: Item, yes: boolean) => {
     setBack(0);
     setSteps((v) => [...v, { name: item.name, kept: yes }]);
@@ -95,7 +98,6 @@ export function ExploreModule() {
     } else passed.value = [...passed.value, item.name];
   };
   const undo = () => {
-    const last = steps[steps.length - 1];
     if (!last) return;
     setSteps((v) => v.slice(0, -1));
     setBack(last.kept ? 1 : -1);
@@ -109,11 +111,19 @@ export function ExploreModule() {
     passed.value = [];
   };
 
-  const filters = <Filters wish={wish} shelves={shelves} view={view} onWish={change} onView={setView} />;
+  const groups = <Groups shelves={shelves} value={wish.shelf} onPick={toGroup} />;
+  const filters = (
+    <>
+      <Search value={wish.query} onInput={(query) => change({ query })} />
+      {wide && groups}
+      <Filters wish={wish} onWish={change} />
+    </>
+  );
+  const looks = <Choice label={T.view.label} options={views} value={view} onPick={setView} />;
   const none = (
     <>
       <p>{T.none}</p>
-      <button type="button" class="hm-btn hm-btn--ghost" onClick={() => change(ANYTHING)}>
+      <button type="button" class="hm-btn hm-btn--ghost" onClick={() => change({ ...ANYTHING, shelf: wish.shelf })}>
         {T.clear}
       </button>
     </>
@@ -136,6 +146,9 @@ export function ExploreModule() {
                 {T.hero.clock} <time>{now.time}</time>. {now.asleep ? T.hero.asleep : T.hero.moments[now.moment]}
               </p>
               {filters}
+              <div class="ex-side__foot">
+                {looks}
+              </div>
               <button type="button" class="ex-about" onClick={() => setOver('city')}>
                 <Icon id="about" /> {T.about}
               </button>
@@ -149,16 +162,16 @@ export function ExploreModule() {
                 </button>
                 <button type="button" aria-label={T.filters} aria-haspopup="dialog" onClick={() => setOver('filters')}>
                   <Icon id="filters" />
-                  {(wish.when !== 'any' || wish.free || wish.family || !!wish.query) && <i />}
+                  {asks(wish) > 0 && <i />}
                 </button>
               </div>
-              <Choice label={T.filter} options={shelfOptions(shelves)} value={wish.shelf} onPick={(shelf) => change({ shelf })} />
+              {groups}
             </div>
           )}
 
           {dealt ? (
             <section class="ex-deck" aria-label={T.deck.label}>
-              <Deck items={left} today={now.today} moment={now.asleep ? undefined : now.moment} back={back} canUndo={steps.length > 0} onDecide={decide} onUndo={undo} onOpen={open}>
+              <Deck items={left} today={now.today} moment={now.asleep ? undefined : now.moment} back={back} canUndo={steps.length > 0} onDecide={decide} onUndo={undo} onOpen={open} onGo={go}>
                 <div class="ex-end">
                   {found.length ? (
                     <>
@@ -176,8 +189,8 @@ export function ExploreModule() {
                       {stops.length > 0 && <p>{T.deck.doneText}</p>}
                       <div class="hm-actions">
                         {stops.length > 0 && (
-                          <button type="button" class="hm-btn hm-btn--brand" onClick={() => setOver('route')}>
-                            {T.route.open}
+                          <button type="button" class="hm-btn hm-btn--brand" onClick={() => setOver('week')}>
+                            {T.list.week}
                           </button>
                         )}
                         {found.some((i) => passed.value.includes(i.name)) && (
@@ -223,12 +236,12 @@ export function ExploreModule() {
                   <Story item={top} today={now.today} onGo={() => go(top)} />
                 </section>
               )}
-              <RouteStrip stops={stops} onOpen={() => setOver('route')} />
+              <MyList stops={stops} saved={last?.kept ? last.name : undefined} onWeek={() => setOver('week')} onOpen={open} />
             </aside>
           )}
           {!wide && (
-            <button type="button" class="ex-heart" key={`heart-${saves}`} aria-label={`${T.route.name}: ${T.route.count(stops.length)}`} onClick={() => setOver('route')}>
-              <Icon id="heart" /> {stops.length}
+            <button type="button" class="ex-heart" data-list key={`heart-${saves}`} aria-label={`${T.week.name}: ${T.list.count(stops.length)}`} onClick={() => setOver('week')}>
+              <Icon id="week" /> {stops.length}
             </button>
           )}
           {saves > 0 && <Prints key={`prints-${saves}`} />}
@@ -240,13 +253,15 @@ export function ExploreModule() {
         <Sheet label={T.filters} onClose={() => setOver(null)} cls="ex-ask">
           <h2>{T.filters}</h2>
           {filters}
+          <h3>{T.view.label}</h3>
+          {looks}
           <button type="button" class="hm-btn hm-btn--brand" onClick={(e) => e.currentTarget.closest('dialog')!.close()}>
             {T.show(found.length)}
           </button>
         </Sheet>
       )}
       {over === 'city' && <City onClose={() => setOver(null)} />}
-      {over === 'route' && <RouteSheet stops={stops} onRemove={keep} onOpen={open} onClose={() => setOver(null)} />}
+      {over === 'week' && <Planner stops={stops} today={now.today} onRemove={keep} onOpen={open} onClose={() => setOver(null)} />}
       {sheet}
     </div>
   );

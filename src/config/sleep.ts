@@ -23,6 +23,8 @@ export const sleep = {
    * window wall, y up, z towards the viewer. The camera is the one that took the photo, worked out from it.
    */
   room: {
+    /** How long the room takes to come out of the dark (ms); she comes in after it. */
+    lights: 1500,
     photo: { width: 768, height: 548 },
     /** `focal` and `horizon` in pixels of the photo; `yaw` and `pitch` in radians. */
     camera: { focal: 584.314, horizon: 319.951, yaw: 0.6577, pitch: -0.02558, eye: [-3.2436, 0.674, 4.0126] as [number, number, number] },

@@ -15,7 +15,7 @@ const get = (url: string): Promise<ArrayBuffer> => fetch(url).then((r) => r.arra
 let slept = false;
 
 /**
- * The living room of the lodging, in 3D over its photo, behind two plain leaves that slide apart once it is ready.
+ * The living room of the lodging, in 3D over its photo. It comes out of the dark once it is ready.
  * Only then she comes in, to her bed on the floor; as she falls asleep the lights go down and from then on she only
  * breathes. Without WebGL the photo stays. The Zs are CSS.
  */
@@ -44,6 +44,7 @@ export function Sleeper() {
     const touch = matchMedia('(hover: none)').matches;
     // she does not set off until the room is fully shown
     let shown = slept || still;
+    let lit: ReturnType<typeof setTimeout> | undefined;
 
     /** From outside the picture to the edge of her bed in even hops, and a longer one into it (model units). */
     const route = (way: number): Spot[] => {
@@ -58,7 +59,7 @@ export function Sleeper() {
     };
 
     const tick = (now: number) => {
-      // while the leaves are still opening only her bed is there: she waits outside
+      // while the room comes out of the dark only her bed is there: she waits outside
       const passed = last ? Math.min(0.05, (now - last) / 1000) : 0;
       last = now;
       if (shown) elapsed += passed;
@@ -81,10 +82,14 @@ export function Sleeper() {
       last = 0;
       if (stage) frame = requestAnimationFrame(tick);
     };
-    /** The room is there, or it will not be: either way the leaves can open. */
+    const light = () => {
+      setOpen(true);
+      lit ??= setTimeout(() => (shown = true), sleep.room.lights);
+    };
+    /** The room is there, or it will not be: either way it can be seen. */
     const reveal = () => {
       ready = true;
-      if (visible && !over) setOpen(true);
+      if (visible && !over) light();
     };
 
     const load = () => {
@@ -116,17 +121,12 @@ export function Sleeper() {
         visible = entry!.isIntersecting;
         cancelAnimationFrame(frame);
         if (!visible) return;
-        if (ready) setOpen(true);
+        if (ready) light();
         run();
       },
       { threshold: 0.35 },
     );
     watch.observe(scene);
-    const opened = (e: TransitionEvent) => {
-      if (shown || !(e.target as Element).classList.contains('hm-inn__leaf')) return;
-      shown = true;
-    };
-    scene.addEventListener('transitionend', opened);
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || still) return;
       const at = scene.getBoundingClientRect();
@@ -145,9 +145,9 @@ export function Sleeper() {
     return () => {
       over = true;
       cancelAnimationFrame(frame);
+      clearTimeout(lit);
       near.disconnect();
       watch.disconnect();
-      scene.removeEventListener('transitionend', opened);
       scene.removeEventListener('pointermove', move);
       scene.removeEventListener('pointerleave', leave);
       resize.disconnect();
@@ -156,16 +156,11 @@ export function Sleeper() {
   }, []);
 
   return (
-    <>
-      {['left', 'right'].map((side) => (
-        <div key={side} class={`hm-inn__leaf hm-inn__leaf--${side}${open ? ' is-open' : ''}`} aria-hidden="true" />
+    <div class="hm-sleeper" ref={box} data-open={open} aria-hidden="true">
+      <canvas ref={canvas} width="0" height="0" />
+      {[0, 1, 2].map((i) => (
+        <span key={i}>{T.inn.snore}</span>
       ))}
-      <div class="hm-sleeper" ref={box} aria-hidden="true">
-        <canvas ref={canvas} width="0" height="0" />
-        {[0, 1, 2].map((i) => (
-          <span key={i}>{T.inn.snore}</span>
-        ))}
-      </div>
-    </>
+    </div>
   );
 }

@@ -9,6 +9,7 @@ import { blank, LIMITS, webLink } from '@/core/listings/parse';
 import { BLOCKED, PLANS, type Contact, type Listing } from '@/core/listings/types';
 import { formatUsd } from '@/core/lodging/quote';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { draft } from '@/shared/listings/draft';
 import { Card } from '@/shared/listings/Card';
 import { AboutFields, Ask, WhereFields } from '@/shared/listings/Fields';
 import { fromListing } from '@/shared/listings/show';
@@ -21,7 +22,7 @@ const F = listingsText.form;
 /** Which questions belong to each step: it does not let go until they are right. */
 const steps: Field[][] = [['name', 'short'], ['address', 'day', 'whatsapp', 'link'], ['person', 'phone']];
 
-const start = (today: string): Listing => ({ ...blank(crypto.randomUUID(), today), category: 'eat' });
+const start = (today: string): Listing => ({ ...blank(crypto.randomUUID(), today), ...draft.value });
 const nobody: Contact = { person: '', phone: '', wants: 'free' };
 
 const price = (plan: (typeof PLANS)[number]): string => {

@@ -1,6 +1,9 @@
 import { assets } from '@/config/assets';
 import { guideText as T } from '@/config/strings/guide';
 import { Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Icon } from '@/shared/listings/Icon';
+import { route } from '@/shared/listings/route';
+import '@/shared/listings/listings.css';
 import { Plates } from './Plates';
 
 /** The letter: an old sheet on the colonial table, with the way out and nothing else. */
@@ -33,10 +36,15 @@ export function Cocina() {
   usePageTitle(T.titles.cocina);
   return (
     <main class="hm gd gd-carte" style={{ backgroundImage: `url(${assets.deskTable})` }}>
-      <a class="hm-btn hm-btn--black gd-carte__out" href="/#guia">
-        {s.exit}
-      </a>
-      <div class="gd-carte__sheet" style={{ backgroundImage: `url(${assets.menuSheet})` }}>
+      <div class="gd-carte__bar">
+        <a class="ls-go ls-go--dark" href="/#guia">
+          {s.exit}
+        </a>
+        <a class="ls-go ls-go--main" href="/explore/week" data-list>
+          <Icon id="week" /> {s.week} ({route.value.length})
+        </a>
+      </div>
+      <div class="gd-carte__sheet" style={{ borderImageSource: `url(${assets.menuSheet})` }}>
         {/* what does not fit scrolls inside the sheet; its woven frame stays */}
         <div class="gd-carte__scroll">
           <p class="hm-kicker">{s.kicker}</p>
@@ -44,7 +52,13 @@ export function Cocina() {
             <Title a={s.title} b={s.accent} />
           </h1>
           <p class="gd-carte__intro">{s.text}</p>
+          <p class="gd-carte__how">
+            <Icon id="turn" /> {s.how}
+          </p>
           <Plates />
+          <a class="ls-go ls-go--main gd-carte__all" href="/explore/eat">
+            {s.places}
+          </a>
           {/* after the last dish, the cafe's own invitation */}
           <aside class="gd-carte__invite">
             <h2>{s.invite.title}</h2>

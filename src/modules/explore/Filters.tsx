@@ -1,50 +1,88 @@
+import { assets } from '@/config/assets';
+import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
 import { HOURS } from '@/core/listings/route';
-import type { Shelf, Wish } from '@/core/listings/shelf';
+import { BUDGETS, type Shelf, type Wish } from '@/core/listings/shelf';
 import { Choice } from '@/shared/listings/Fields';
+import { Icon } from '@/shared/listings/Icon';
 
 export type View = 'cards' | 'list';
 
-interface Props {
-  wish: Wish;
-  /** Those with something in them. */
-  shelves: readonly Shelf[];
-  view: View;
-  onWish: (part: Partial<Wish>) => void;
-  onView: (view: View) => void;
+type Group = Shelf | 'all';
+
+/** The picture of each group. */
+const pictures: Record<Group, string> = {
+  all: assets.listings.plaza!,
+  see: assets.listings.recoleta!,
+  eat: assets.listings.natty!,
+  trip: assets.listings.maragua!,
+  fest: assets.listings.pujllay!,
+  more: assets.listings.school!,
+};
+
+/** The groups, each with its picture: the first thing to choose. */
+export function Groups({ shelves, value, onPick }: { shelves: readonly Shelf[]; value: Group; onPick: (shelf: Group) => void }) {
+  return (
+    <div class="ex-groups" role="group" aria-label={T.filter}>
+      {(['all', ...shelves] as const).map((s) => (
+        <button key={s} type="button" class={s === value ? 'is-on' : ''} aria-pressed={s === value} onClick={() => onPick(s)}>
+          <span class="notch">
+            <img src={pictures[s]} alt="" />
+          </span>
+          {T.shelves[s]}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-export const shelfOptions = (shelves: readonly Shelf[]) => (['all', ...shelves] as const).map((s) => [s, T.shelves[s]] as const);
-const hours = (['any', ...HOURS] as const).map((h) => [h, T.when[h]] as const);
-const views = (['cards', 'list'] as const).map((v) => [v, T.view[v]] as const);
+export const Search = ({ value, onInput }: { value: string; onInput: (query: string) => void }) => (
+  <label class="ex-search notch">
+    <Icon id="search" />
+    <input type="search" aria-label={T.search} placeholder={T.search} value={value} onInput={(e) => onInput(e.currentTarget.value)} />
+  </label>
+);
 
-/** Everything that can be asked for, in one place: beside the cards on a wide screen, in a window on a phone. */
-export function Filters({ wish, shelves, view, onWish, onView }: Props) {
+const hours = (['any', ...HOURS] as const).map((h) => [h, T.when[h]] as const);
+const tastes = ['any', ...explore.tastes].map((t) => [t, T.taste[t]!] as const);
+const budgets = BUDGETS.map((b) => [b, T.budget[b]] as const);
+
+/** What can be asked of the group: food is chosen by what one feels like and what it costs, places by how one goes. */
+export function Filters({ wish, onWish }: { wish: Wish; onWish: (part: Partial<Wish>) => void }) {
+  const food = wish.shelf === 'eat';
+  const ways = wish.shelf === 'all' || wish.shelf === 'see' ? (['near', 'free', 'family'] as const) : [];
   return (
     <div class="ex-filters">
-      <input type="search" aria-label={T.search} placeholder={T.search} value={wish.query} onInput={(e) => onWish({ query: e.currentTarget.value })} />
-      <div>
-        <h3>{T.filter}</h3>
-        <Choice label={T.filter} options={shelfOptions(shelves)} value={wish.shelf} onPick={(shelf) => onWish({ shelf })} />
-      </div>
-      <div>
-        <h3>{T.when.label}</h3>
-        <Choice label={T.when.label} options={hours} value={wish.when} onPick={(when) => onWish({ when })} />
-      </div>
-      <div>
-        <h3>{T.with}</h3>
-        <div class="ls-choice" role="group" aria-label={T.with}>
-          {(['free', 'family'] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={wish[k]} class={wish[k] ? 'is-on' : ''} onClick={() => onWish({ [k]: !wish[k] })}>
-              {T[k]}
-            </button>
-          ))}
+      {food && (
+        <div>
+          <h3>{T.taste.label}</h3>
+          <Choice label={T.taste.label!} options={tastes} value={wish.taste} onPick={(taste) => onWish({ taste })} />
         </div>
-      </div>
-      <div class="ex-filters__view">
-        <h3>{T.view.label}</h3>
-        <Choice label={T.view.label} options={views} value={view} onPick={onView} />
-      </div>
+      )}
+      {food && (
+        <div>
+          <h3>{T.budget.label}</h3>
+          <Choice label={T.budget.label} options={budgets} value={wish.budget} onPick={(budget) => onWish({ budget })} />
+        </div>
+      )}
+      {ways.length > 0 && (
+        <div>
+          <h3>{T.with}</h3>
+          <div class="ls-choice" role="group" aria-label={T.with}>
+            {ways.map((k) => (
+              <button key={k} type="button" aria-pressed={wish[k]} class={wish[k] ? 'is-on' : ''} onClick={() => onWish({ [k]: !wish[k] })}>
+                {T[k]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {!food && wish.shelf !== 'fest' && (
+        <div>
+          <h3>{T.when.label}</h3>
+          <Choice label={T.when.label} options={hours} value={wish.when} onPick={(when) => onWish({ when })} />
+        </div>
+      )}
     </div>
   );
 }

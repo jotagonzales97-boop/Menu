@@ -1,7 +1,7 @@
 /**
  * What is practical about each place, trip and feast (by the key of config/explore.ts). It comes from the owners' own
- * chronicles (chronicles.ts) and from the current site: what they have not said is left out, never guessed, and the
- * page shows only what is here. To complete it: `hours` (opening hours), `price`, `lasts` (how long a visit takes).
+ * chronicles (chronicles.ts) and from the current site; opening hours and entries, from Google Maps and travel guides
+ * as they were in December 2026. What is not known is left out, never guessed, and the page shows only what is here. To complete it: `hours` (opening hours), `price`, `lasts` (how long a visit takes).
  */
 export interface Facts {
   hours?: string;
@@ -17,16 +17,17 @@ export interface Facts {
 const outdoors = 'Ropa en capas y protector solar. De noviembre a abril, algo para la lluvia.';
 
 export const facts: Record<string, Facts> = {
-  libertad: { way: 'Frente a la Plaza 25 de Mayo', tip: 'Entra también por el patio: es de los más lindos del país.' },
-  glorieta: { hours: 'De martes a domingo', way: 'En las afueras. Sale micro desde el Mercado Central', tip: 'Toma la visita guiada: la historia de los príncipes no la vas a oír en otro lado.' },
-  cretacico: { way: 'En taxi. Acuerda el precio antes de subir', tip: 'Desde aquí se ve la pared de huellas de Cal Orcko: haz las dos juntas.' },
+  libertad: { hours: 'Lun a vie 8:30 a 16:30, sáb y dom 9:00 a 13:00', price: 'Bs 10 a 20, extranjeros Bs 15 a 30', way: 'Frente a la Plaza 25 de Mayo', tip: 'Entra también por el patio: es de los más lindos del país.' },
+  glorieta: { hours: 'Mar a sáb 9:00 a 17:00, dom hasta 16:00. Lunes cerrado', price: 'Desde Bs 10, extranjeros desde Bs 20', way: 'En las afueras. Sale micro desde el Mercado Central', tip: 'Toma la visita guiada: la historia de los príncipes no la vas a oír en otro lado.' },
+  cretacico: { hours: 'Mar a dom, 9:00 a 17:00. Lunes cerrado', price: 'Bs 20, extranjeros desde Bs 30', way: 'En taxi. Acuerda el precio antes de subir', tip: 'Desde aquí se ve la pared de huellas de Cal Orcko: haz las dos juntas.' },
   bolivar: { way: 'En el centro, a pie', tip: 'Vuelve de noche: las aguas danzantes se encienden y casi nadie lo anuncia.' },
   plaza: { way: 'Es el centro de todo', tip: 'Desde las 3 de la tarde se llena de familias. El domingo es el mejor día: siéntate en las escaleras de la Catedral y mira pasar la ciudad.' },
   recoleta: { way: 'En el cerro, al sur del centro', tip: 'Antes de irte busca el callejón de los gatos, una callecita angosta entre muros coloniales.' },
   orcko: { way: 'En taxi. Acuerda el precio antes de subir' },
-  neri: { hours: 'Cambian: pregunta antes de ir', way: 'En el centro, a pie', tip: 'Llega antes de las 4 de la tarde: la luz dorada sobre los tejados es la mejor foto de Sucre.' },
-  cementerio: { tip: 'El 2 de noviembre se llena de flores, música y comida. Es otra cosa.' },
+  neri: { hours: 'Lun a sáb, 14:30 a 17:30. Domingo cerrado', price: 'Desde Bs 15', way: 'En el centro, a pie', tip: 'Llega antes de las 4 de la tarde: la luz dorada sobre los tejados es la mejor foto de Sucre.' },
+  cementerio: { hours: 'Todos los días, 8:00 a 17:30', tip: 'El 2 de noviembre se llena de flores, música y comida. Es otra cosa.' },
   eiffel: { way: 'Dentro del Parque Bolívar', tip: 'Quédate a ver las aguas danzantes, con luces.' },
+  santaclara: { hours: 'Lun a vie 14:00 a 18:00, sáb hasta 17:30. Domingo cerrado', way: 'En el centro, a pie' },
   catedral: { way: 'En la Plaza 25 de Mayo' },
   socapampa: { lasts: 'Todo el día', way: 'En los alrededores de Sucre', bring: outdoors },
   maragua: { lasts: 'Todo el día', way: 'Entre 70 y 90 km, según la ruta', effort: 'Moderada', bring: outdoors },

@@ -11,10 +11,18 @@ export function Inn() {
   const s = T.inn;
   return (
     <section class="hm-section hm-section--dark hm-night" id="hospedaje">
+      <div class="hm-inn__sky" aria-hidden="true">
+        <i />
+        <i />
+      </div>
       <div class="hm-wrap hm-inn">
-        <div class="hm-inn__scene">
-          <img class="hm-inn__photo" src={assets.site.room} alt={s.photo} loading="lazy" />
-          <Sleeper />
+        {/* no frame: the light of the room goes on past its edges until the night takes it */}
+        <div class="hm-inn__room">
+          <img class="hm-inn__halo" src={assets.site.room} alt="" loading="lazy" />
+          <div class="hm-inn__scene">
+            <img class="hm-inn__photo" src={assets.site.room} alt={s.photo} loading="lazy" />
+            <Sleeper />
+          </div>
         </div>
         <div class="hm-house__words">
           <p class="hm-kicker">{s.kicker}</p>

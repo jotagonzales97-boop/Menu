@@ -1,19 +1,21 @@
 /** Places of the guide, feasts and listings of businesses, made into the same kind of card. */
 import { assets } from '@/config/assets';
+import { photoCredits } from '@/config/credits';
 import { directory } from '@/config/directory';
 import { explore, feasts, places, type MomentId } from '@/config/explore';
 import { guide } from '@/config/guide';
 import { home } from '@/config/home';
+import { eats } from '@/config/strings/eats';
 import { exploreText as T } from '@/config/strings/explore';
 import { facts, type Facts } from '@/config/strings/facts';
 import { guideText } from '@/config/strings/guide';
 import { daysTo, next, type When } from '@/core/events/calendar';
 import { planOn, ranked } from '@/core/listings/rank';
-import type { Stop } from '@/core/listings/route';
-import type { Thing } from '@/core/listings/shelf';
+import { deal, type Shelf, type Thing } from '@/core/listings/shelf';
 import type { Category, Listing, Plan } from '@/core/listings/types';
+import type { Visit } from '@/core/listings/week';
 
-export interface Item extends Thing, Stop {
+export interface Item extends Thing, Visit {
   id: string;
   category: Category;
   story: string;
@@ -28,8 +30,14 @@ export interface Item extends Thing, Stop {
   sample: boolean;
   stars: number;
   address: string;
-  /** Too far to go on foot. */
-  far: boolean;
+  /** Its place in the ranking of its group; 0 = it is not in one. */
+  rank: number;
+  /** Dishes and what they cost. */
+  menu: readonly (readonly [string, string])[];
+  /** The key of its picture: it says who took it. */
+  credit: string;
+  /** The picture shows something like it, not the place itself. */
+  reference: boolean;
   /** What is practical about it; only what is known. */
   facts: Facts;
   /** What to look up on the map. */
@@ -55,17 +63,23 @@ const own: Record<string, string> = directory.own;
 /** Picture of a listing: one of the site by its key, or its own. */
 export const listingPhoto = (photo: string): string => assets.listings[photo] ?? (/^(https|data):/.test(photo) ? photo : '');
 
+const shelfOf = (category: Category): Shelf => (category === 'see' || category === 'eat' ? category : 'more');
+
 const known = (all: Facts): Facts => Object.fromEntries(Object.entries(all).filter(([, v]) => v));
+
+/** What most things are not. */
+const plain = { moments: [], free: false, family: false, trip: false, far: false, tastes: [], from: 0, closed: [], meal: false, rank: 0, menu: [], credit: '', reference: false, day: '' } as const;
 
 export function fromListing(l: Listing, today: string): Item {
   const event = l.kind === 'event';
   const photo = listingPhoto(l.photo);
   const plan = planOn(l, today);
   return {
+    ...plain,
     id: l.id,
     name: l.name,
     category: l.category,
-    shelves: event ? ['fest', l.category] : [l.category],
+    shelves: event ? ['fest', shelfOf(l.category)] : [shelfOf(l.category)],
     kind: event ? T.kinds.event : T.kinds[l.category],
     short: l.short,
     story: l.story,
@@ -78,11 +92,7 @@ export function fromListing(l: Listing, today: string): Item {
     guest: plan !== 'free' || l.id in own,
     sample: l.sample,
     stars: l.stars,
-    moments: [],
-    free: false,
-    family: false,
-    trip: false,
-    far: false,
+    meal: l.category === 'eat',
     address: l.address,
     facts: known({ hours: l.hours, price: l.price, lasts: l.lasts }),
     day: l.day,
@@ -94,8 +104,10 @@ export function fromListing(l: Listing, today: string): Item {
 }
 
 /** What a place of the guide or a feast does not have: nobody pays for them and nobody answers for them. */
-const ours = { plan: 'free', own: false, guest: false, sample: false, stars: 0, address: '', chat: '', site: '', listed: false } as const;
+const ours = { ...plain, plan: 'free', own: false, guest: false, sample: false, stars: 0, address: '', chat: '', site: '', listed: false } as const;
 const { alma } = guideText;
+
+const ranking = Object.keys(places).filter((k) => !places[k]!.trip);
 
 /** The places and the trips of the guide. */
 export const guidePlaces: Item[] = [...alma.places, ...alma.trips].flatMap((p) => {
@@ -103,14 +115,14 @@ export const guidePlaces: Item[] = [...alma.places, ...alma.trips].flatMap((p) =
   if (!info) return [];
   const [first] = p.text.split(/(?<=\.) /);
   const tags: readonly string[] = p.in;
-  const photo = info.photo === false ? '' : assets.listings[p.photo]!;
+  const photo = assets.listings[p.photo]!;
   return [
     {
       ...ours,
       id: p.photo,
       name: p.name,
       category: info.category,
-      shelves: [info.trip ? ('trip' as const) : info.category],
+      shelves: [info.trip ? ('trip' as const) : shelfOf(info.category)],
       kind: p.kind,
       short: first!,
       story: p.text,
@@ -123,12 +135,43 @@ export const guidePlaces: Item[] = [...alma.places, ...alma.trips].flatMap((p) =
       family: tags.includes('family'),
       trip: !!info.trip,
       far: !!info.far,
+      from: info.from ?? 0,
+      closed: info.closed ?? [],
+      rank: ranking.indexOf(p.photo) + 1,
+      credit: p.photo,
       facts: { ...(tags.includes('free') ? { price: T.free } : tags.includes('paid') ? { price: T.card.paid } : {}), ...facts[p.photo] },
-      day: '',
       query: info.query,
     },
   ];
 });
+
+/** Where to eat, in the order of the ranking. */
+export const eatPlaces: Item[] = eats.map((e, i) => ({
+  ...ours,
+  id: e.id,
+  name: e.name,
+  category: 'eat',
+  shelves: ['eat'],
+  kind: e.kind,
+  short: e.text.split(/(?<=\.) /)[0]!,
+  story: e.text,
+  photo: assets.listings[e.photo] ?? '',
+  tile: tiles.eat,
+  tall: assets.listings[e.photo] ?? '',
+  moments: e.moments,
+  far: !!e.far,
+  tastes: e.tastes,
+  from: e.from ?? 0,
+  closed: e.closed ?? [],
+  meal: true,
+  rank: i + 1,
+  menu: e.menu ?? [],
+  credit: e.photo,
+  reference: !e.real,
+  address: e.address,
+  facts: known({ hours: e.hours, price: e.price, tip: e.tip }),
+  query: e.query,
+}));
 
 interface Feast {
   id: keyof typeof T.agenda.feasts;
@@ -157,11 +200,8 @@ const yearly = (today: string): Item[] =>
       tile: assets.doorMarks[f.mark ?? 'alma'],
       tall: photo && (assets.tall[f.photo!] ?? photo),
       focus: f.photo && guide.focus[f.photo],
-      moments: [],
-      free: false,
-      family: false,
+      credit: f.photo ?? '',
       trip: !!f.trip,
-      far: false,
       facts: facts[f.id] ?? {},
       day: next(f.when, today),
       query: f.query ?? '',
@@ -172,8 +212,16 @@ const yearly = (today: string): Item[] =>
 export function everything(listings: readonly Listing[], today: string, moment: MomentId): Item[] {
   const items = ranked(listings, today).map((l) => fromListing(l, today));
   const suits = (i: Item) => Number(i.moments.includes(moment));
-  return [...items.filter((i) => i.plan !== 'free'), ...[...guidePlaces].sort((a, b) => suits(b) - suits(a)), ...items.filter((i) => i.plan === 'free'), ...yearly(today)];
+  const now = (list: readonly Item[]) => [...list].sort((a, b) => suits(b) - suits(a));
+  // two to see, one to eat
+  return [...items.filter((i) => i.plan !== 'free'), ...deal(now(guidePlaces), now(eatPlaces), 3), ...items.filter((i) => i.plan === 'free'), ...yearly(today)];
 }
+
+/** The ranking of a group, from the first one down. */
+export const rankingOf = (group: 'see' | 'eat'): Item[] => (group === 'see' ? guidePlaces.filter((p) => p.rank).sort((a, b) => a.rank - b.rank) : eatPlaces);
+
+/** Who took the picture and where it came from, when it is not ours. */
+export const creditOf = (item: Pick<Item, 'credit'>) => photoCredits[item.credit];
 
 export function howLong(day: string, today: string): string {
   const n = daysTo(day, today);

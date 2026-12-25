@@ -1,0 +1,536 @@
+/* The pile of cards that are thrown to a side, on the home page and in "what to do". */
+.dk-pile {
+  position: relative;
+  width: min(100%, 460px);
+  min-height: 0;
+  flex: 1;
+}
+
+.dk-card {
+  position: absolute;
+  inset: 0;
+  color: var(--color-brand-white);
+  perspective: 1400px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.46s var(--motion-ease);
+  will-change: transform;
+}
+
+.dk-card--1 {
+  transform: translate(10px, 8px) rotate(2.6deg);
+}
+
+.dk-card--2 {
+  transform: translate(-10px, 10px) rotate(-2.6deg);
+}
+
+/* the ones that wait are in the shade */
+.dk-card--1 .dk-front::after,
+.dk-card--2 .dk-front::after {
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand-shade-soft);
+  content: '';
+}
+
+.dk-card.is-held {
+  cursor: grabbing;
+  transition: none;
+}
+
+.dk-card.is-gone {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ---- it turns over ---- */
+.dk-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--motion-ease);
+}
+
+.dk-turn.is-turned {
+  transform: rotateY(180deg);
+}
+
+.dk-front,
+.dk-back {
+  --scene-notch: 9px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-brand-black);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.dk-back {
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--color-brand-paper);
+  color: var(--color-brand-text);
+  transform: rotateY(180deg);
+}
+
+.hm .dk-front > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hm .dk-front > img.dk-front__tile {
+  height: 72%;
+  object-fit: contain;
+}
+
+/* its place in the ranking, or its date, hanging from above */
+.dk-flag {
+  position: absolute;
+  top: 0;
+  right: 24px;
+  display: grid;
+  min-width: 78px;
+  justify-items: center;
+  padding: 16px 12px 22px;
+  background: var(--color-brand);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 75% calc(100% - 10px), 75% calc(100% - 5px), 62% calc(100% - 5px), 62% 100%, 38% 100%, 38% calc(100% - 5px), 25% calc(100% - 5px), 25% calc(100% - 10px), 0 calc(100% - 10px));
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.dk-flag b {
+  margin-block: 3px 5px;
+  font-family: var(--font-headline);
+  font-size: 52px;
+  font-weight: 400;
+}
+
+.dk-flag small {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dk-words {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 96px 22px 18px;
+  background: linear-gradient(transparent, var(--color-brand-shade) 42%, var(--color-brand-black));
+}
+
+.dk-kind {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dk-back .dk-kind {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.hm .dk-card h3 {
+  margin-block: 8px 4px;
+  font-size: clamp(24px, 7vw, 31px);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.hm .dk-front p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.hm .dk-words ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+}
+
+.dk-words li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dk-words .ls-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.dk-tap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-brand-gloss);
+  color: var(--color-brand-blush);
+  font-size: 13px;
+}
+
+/* ---- the back ---- */
+.dk-back__in {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 24px 18px;
+}
+
+.hm .dk-back h3 {
+  font-family: var(--font-headline);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.dk-open {
+  color: var(--color-brand-cafe);
+  font-size: 14px;
+}
+
+.dk-open.is-shut {
+  color: var(--color-brand);
+}
+
+.hm .dk-facts {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.dk-facts li {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.dk-facts .ls-icon {
+  color: var(--color-brand);
+}
+
+.dk-back .ls-menu {
+  width: 100%;
+}
+
+.hm .dk-tip {
+  margin-top: 12px;
+  padding: 9px 12px;
+  background: var(--color-brand-blush);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.dk-links {
+  display: flex;
+  width: 100%;
+  gap: 18px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.dk-links a,
+.dk-links button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.hm .dk-links a {
+  color: var(--color-brand-deep);
+  text-decoration: underline;
+}
+
+.dk-links :focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* ---- the answer, larger the further it is pulled ---- */
+.dk-card::before,
+.dk-card::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: var(--color-brand);
+  content: '';
+  opacity: calc(var(--scene-pull, 0) * 0.62);
+  pointer-events: none;
+}
+
+.dk-card::before {
+  background: var(--color-brand-black);
+  opacity: calc(var(--scene-pull, 0) * -0.62);
+}
+
+.dk-stamp {
+  position: absolute;
+  z-index: 2;
+  top: 34%;
+  right: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  color: var(--color-brand-white);
+  font-family: var(--font-headline);
+  font-size: clamp(38px, 11vw, 56px);
+  line-height: 1;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dk-stamp .ls-icon {
+  width: 84px;
+  height: 84px;
+  fill: currentColor;
+}
+
+.dk-stamp--keep {
+  opacity: var(--scene-pull, 0);
+  transform: rotate(-7deg) scale(calc(0.6 + var(--scene-pull, 0) * 0.4));
+}
+
+.dk-stamp--skip {
+  opacity: calc(var(--scene-pull, 0) * -1);
+  transform: rotate(7deg) scale(calc(0.6 - var(--scene-pull, 0) * 0.4));
+}
+
+/* ---- the lesson: a finger touches it, and it leans to both sides ---- */
+.dk-finger {
+  position: absolute;
+  z-index: 3;
+  top: 46%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+  border: 3px solid var(--color-brand-white);
+  background: var(--color-brand-gloss);
+  rotate: 45deg;
+  pointer-events: none;
+  animation: dk-finger 1.1s ease-out both;
+}
+
+@keyframes dk-finger {
+  0% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+
+  45% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+.dk-card.is-lesson {
+  animation: dk-lean 2.9s ease-in-out;
+}
+
+.is-lesson .dk-stamp--keep {
+  animation: dk-say 2.9s ease-in-out;
+  transform: rotate(-7deg);
+}
+
+.is-lesson .dk-stamp--skip {
+  animation: dk-say 2.9s 1.35s ease-in-out;
+  transform: rotate(7deg);
+}
+
+.dk-card.is-lesson::after {
+  animation: dk-tint 2.9s ease-in-out;
+}
+
+.dk-card.is-lesson::before {
+  animation: dk-tint 2.9s 1.35s ease-in-out;
+}
+
+@keyframes dk-lean {
+  18%,
+  32% {
+    transform: translateX(64px) rotate(5deg);
+  }
+
+  50% {
+    transform: none;
+  }
+
+  66%,
+  80% {
+    transform: translateX(-64px) rotate(-5deg);
+  }
+}
+
+@keyframes dk-say {
+  0%,
+  46%,
+  100% {
+    opacity: 0;
+  }
+
+  16%,
+  34% {
+    opacity: 1;
+  }
+}
+
+@keyframes dk-tint {
+  0%,
+  46%,
+  100% {
+    opacity: 0;
+  }
+
+  16%,
+  34% {
+    opacity: 0.6;
+  }
+}
+
+/* ---- what to do with it ---- */
+.dk-moves {
+  display: flex;
+  width: min(100%, 460px);
+  flex: none;
+  gap: 8px;
+}
+
+.dk-move {
+  display: flex;
+  height: 56px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.dk-move--small {
+  flex: 0 0 52px;
+  padding: 0;
+  background: var(--color-brand-blush);
+}
+
+.dk-move--keep {
+  flex: 1.35;
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.dk-move--keep .ls-icon {
+  fill: currentColor;
+}
+
+.dk-move:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dk-move:enabled:active {
+  transform: scale(0.95);
+}
+
+@media (hover: hover) {
+  .dk-move:enabled:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* the outline has to fit inside the cut corners */
+.dk-move:focus-visible,
+.ls-choice button:focus-visible {
+  outline: 3px solid var(--color-brand-text);
+  outline-offset: -7px;
+}
+
+.dk-move--keep:focus-visible {
+  outline-color: var(--color-brand-white);
+}
+
+@media (max-width: 380px) {
+  .dk-moves {
+    gap: 5px;
+  }
+
+  .dk-move {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+
+  .dk-move--small {
+    flex-basis: 44px;
+  }
+}
+
+@media (max-height: 640px) {
+  .hm .dk-front p {
+    display: none;
+  }
+
+  .dk-words {
+    padding: 60px 18px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-card,
+  .dk-turn,
+  .dk-move {
+    animation: none;
+    transition: none;
+  }
+
+  .dk-card.is-gone,
+  .dk-finger {
+    display: none;
+  }
+}

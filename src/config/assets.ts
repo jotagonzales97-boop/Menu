@@ -137,6 +137,9 @@ import stageSheetIndex from '@/assets/stage/sheet-index.webp';
 import stageSheetCentre from '@/assets/stage/sheet-centre.webp';
 import stageSheetOrder from '@/assets/stage/sheet-order.webp';
 
+/** Free photos of places, dishes and feasts, by file name (who took each one: config/credits.ts). */
+const places = Object.fromEntries(Object.entries(import.meta.glob<string>('../assets/places/*.webp', { eager: true, import: 'default' })).map(([file, url]) => [file.split('/').pop()!.replace('.webp', ''), url]));
+
 export const assets = {
   /** Logo (transparent) and the coffee-bean pattern printed on the card cover. */
   brand: { logo: brandLogo, beans: brandBeans, backdrop: brandBackdrop, marble: brandMarble },
@@ -164,7 +167,7 @@ export const assets = {
   /** Home page: the stops of the three days (portrait or wide, they are cut to an arch). */
   day: { plaza: almaPlaza, libertad: sucreLibertad, recoleta: almaRecoleta, catedral: almaCatedral, orcko: almaOrcko, chorizo: foodChorizo, glorieta: almaGlorieta, eiffel: almaEiffel, cementerio: almaCementerio, neri: almaNeri, chocolate: foodChocolate, ajenjo: foodAjenjo },
   /** Pictures a listing or a place of the guide can name (config/explore.ts, content/listings.json). */
-  listings: { cafe: siteCafe, school: guideWindow, room: siteRoom, chorizo: foodChorizo, saltena: foodSaltena, chocolate: foodChocolate, ajenjo: foodAjenjo, libertad: sucreLibertad, glorieta: sucreGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, plaza: almaPlaza, recoleta: almaRecoleta, orcko: sucreHuellas, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres } as Record<string, string>,
+  listings: { cafe: siteCafe, school: guideWindow, room: siteRoom, chorizo: foodChorizo, saltena: foodSaltena, chocolate: foodChocolate, ajenjo: foodAjenjo, libertad: sucreLibertad, glorieta: sucreGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, plaza: almaPlaza, recoleta: almaRecoleta, orcko: sucreHuellas, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres, ...places } as Record<string, string>,
   /** The same ones for the tall cards of "what to do", where another cut looks better; the rest use the ones above. */
   tall: { libertad: almaLibertad, glorieta: almaGlorieta, orcko: almaOrcko, room: lodgingSign } as Record<string, string>,
   /** Cafe page: what stands on its shelf (cut out, transparent). */
