@@ -906,3 +906,18 @@
     transition: none;
   }
 }
+
+/* out of the night into the red, slowly */
+.hm .hm-merch {
+  padding-block: 0;
+  background: linear-gradient(var(--color-brand-black), var(--color-brand) 220px);
+}
+
+.hm-merch__pin {
+  position: sticky;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--space-xl) var(--space-lg);
+}

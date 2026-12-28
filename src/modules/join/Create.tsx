@@ -14,7 +14,6 @@ import { formatUsd } from '@/core/lodging/quote';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Portal } from '@/shared/brand/Portal';
 import { draft, resume } from '@/shared/listings/draft';
-import { Register } from '@/shared/listings/Register';
 import { Icon } from '@/shared/listings/Icon';
 import { dayName, listingPhoto } from '@/shared/listings/show';
 import { shrinkPhoto } from '@/shared/photo';
@@ -32,30 +31,15 @@ const price = (plan: (typeof PLANS)[number]): string => {
   return cents ? `${formatUsd(cents, listingsText.currency)} ${listingsText.month}` : listingsText.ask;
 };
 
-/** First the business registers; its card comes after. */
-export function Create() {
-  const [account, setAccount] = useState(() => services.host.account());
-  usePageTitle(T.page);
-  if (account) return <Card />;
-  return (
-    <div class="hm cr">
-      <Header current="/join" />
-      <main>
-        <Register host={services.host} server={services.directory.mode === 'server'} onIn={() => (setAccount(services.host.account()), scrollTo(0, 0))} />
-      </main>
-      <Footer />
-    </div>
-  );
-}
-
 /**
  * A business, or whoever holds an event, makes its invitation: the photo first and big, seen through a portal of the
  * city, and everything else written onto it as it is typed. It can stay as a draft in their profile, or be sent.
  */
-function Card() {
+export function Create() {
+  usePageTitle(T.page);
   const [{ today }] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
-  // coming from the invitation with a business name typed, it is a business; otherwise an event
-  const fresh = (): Listing => ({ ...blank(crypto.randomUUID(), today), kind: draft.value.name ? 'business' : 'event', ...draft.value });
+  // a business unless something else was asked for (a date to hold)
+  const fresh = (): Listing => ({ ...blank(crypto.randomUUID(), today), kind: 'business', ...draft.value });
   const [listing, setListing] = useState<Listing>(() => ({ ...fresh(), ...resume.value }));
   const [contact, setContact] = useState<Contact>(() => {
     const me = services.host.account();
@@ -108,7 +92,7 @@ function Card() {
   const ready = () => ({ ...listing, whatsapp: withCountry(listing.whatsapp, cfg.countryCode), link: webLink(listing.link) });
   /** In test mode there is nobody to keep out: whoever publishes is in, under their name and phone. */
   const signIn = async () => {
-    if (!services.host.account() && services.directory.mode === 'device') await services.host.enter({ name: contact.person.trim(), phone: contact.phone });
+    if (!services.host.account() && services.directory.mode === 'device') await services.host.enter({ name: contact.person.trim(), phone: contact.phone, business: listing.kind === 'business' ? listing.name.trim() : '' });
     return !!services.host.account();
   };
   const keep = async () => {
@@ -174,6 +158,12 @@ function Card() {
           </section>
         ) : (
           <form class="cr-form hm-wrap" noValidate onSubmit={send}>
+            <header class="cr-hello">
+              <h1 class="hm-title">
+                <Title a={event ? T.helloEvent : T.hello} b={event ? T.helloEventAccent : T.helloAccent} />
+              </h1>
+              <p>{T.helloText}</p>
+            </header>
             <div class="cr-side">
               <div class="cr-cover">
                 <label class={`cr-cover__pick${photo ? ' has-photo' : ''}`}>
@@ -216,7 +206,7 @@ function Card() {
 
             <div class="cr-fields">
               <div class="cr-kind" role="group" aria-label={F.kind}>
-                {(['event', 'business'] as const).map((k) => (
+                {(['business', 'event'] as const).map((k) => (
                   <button key={k} type="button" class={k === listing.kind ? 'is-on' : ''} aria-pressed={k === listing.kind} onClick={() => change({ kind: k, day: k === 'event' ? listing.day : '', hours: '' })}>
                     {T.kinds[k]}
                   </button>

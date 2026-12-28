@@ -6,7 +6,7 @@ import { exploreText as T } from '@/config/strings/explore';
 import { ANYTHING, asks, deal, onShelf, pile, SHELVES, type Shelf, type Wish } from '@/core/listings/shelf';
 import { addDays } from '@/core/lodging/quote';
 import { Title } from '@/shared/brand/Chrome';
-import { Card, Sheet } from '@/shared/listings/Card';
+import { Photo, Sheet } from '@/shared/listings/Card';
 import { Deck } from '@/shared/listings/Deck';
 import { Filters, Groups, Search } from '@/shared/listings/Filters';
 import { Icon } from '@/shared/listings/Icon';
@@ -171,25 +171,46 @@ export function Picks({ dir, stops, onOver, onDays }: { dir: ReturnType<typeof u
 
       {finding && (
         <Sheet label={t.find} onClose={() => setFinding(false)} cls="fl-find">
-          <h2>{t.find}</h2>
-          {search}
-          <Groups shelves={shelves} value={group} onPick={toGroup} />
-          <Filters wish={wish} onWish={change} />
-          <p class="ap-count" role="status">
-            {T.results(found.length)}
-          </p>
-          {found.length ? (
-            <div class="ls-grid">
-              {found.map((i) => (
-                <Card key={i.id} item={i} plain mine={route.value.includes(i.name)} onOpen={() => open(i)} />
+          <div class="sr-top">
+            {search}
+            <div class="sr-chips" role="group" aria-label={T.filter}>
+              {(['all', ...shelves] as const).map((s) => (
+                <button key={s} type="button" aria-pressed={s === group} onClick={() => toGroup(s)}>
+                  {T.shelves[s]}
+                </button>
               ))}
             </div>
-          ) : (
-            <p>{T.none}</p>
-          )}
-          <button type="button" class="hm-btn hm-btn--brand" onClick={(e) => e.currentTarget.closest('dialog')!.close()}>
-            {t.cards}
-          </button>
+          </div>
+          <details class="sr-more">
+            <summary>
+              {t.filters}
+              {asked > 0 && <b>{asked}</b>}
+            </summary>
+            <Filters wish={wish} onWish={change} />
+          </details>
+          <p class="ap-count" role="status">
+            {found.length ? T.results(found.length) : T.none}
+          </p>
+          <ul class="sr-list">
+            {found.map((i) => {
+              const kept = route.value.includes(i.name);
+              return (
+                <li key={i.id}>
+                  <button type="button" class="sr-what" onClick={() => open(i)}>
+                    <Photo item={i} />
+                    <span>
+                      <small>{i.kind}</small>
+                      <b>{i.name}</b>
+                      {i.from > 0 && <small>{T.deck.from(i.from)}</small>}
+                    </span>
+                  </button>
+                  <button type="button" class="sr-like" aria-pressed={kept} aria-label={`${T.helper.add}: ${i.name}`} onClick={() => keep(i)}>
+                    <Icon id="heart" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </Sheet>
       )}
     </section>

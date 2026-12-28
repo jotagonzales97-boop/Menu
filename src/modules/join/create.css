@@ -447,3 +447,16 @@
     flex: 1;
   }
 }
+
+.cr-hello {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+  color: var(--color-brand-white);
+  text-align: center;
+}
+
+.hm .cr-hello .hm-title {
+  color: var(--color-brand-white);
+  font-size: clamp(40px, 9vw, 64px);
+}

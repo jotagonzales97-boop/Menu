@@ -17,6 +17,8 @@ export function Merch() {
   const cells = useRef<(HTMLElement | null)[]>([]);
   const big = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLUListElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const pin = useRef<HTMLDivElement>(null);
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const item = at === null ? undefined : s.items[at];
 
@@ -53,32 +55,43 @@ export function Merch() {
     };
   }, [at, leaving]);
 
-  // as the page goes down, the strip goes by
+  // the section stays on the screen while the page goes down, and the strip goes by at the same pace
   useEffect(() => {
     if (calm()) return;
+    const box = section.current!;
+    const view = pin.current!;
+    const el = strip.current!;
     let frame = 0;
+    let way = 0;
     const move = () => {
       frame = 0;
-      const el = strip.current!;
-      const r = el.getBoundingClientRect();
-      const through = (innerHeight - r.top) / (innerHeight + r.height);
-      // from a little after it comes in to a little before it leaves
-      el.scrollLeft = Math.min(1, Math.max(0, (through - 0.3) / 0.45)) * (el.scrollWidth - el.clientWidth);
+      el.scrollLeft = Math.min(1, Math.max(0, (Number(view.style.top.slice(0, -2)) - box.getBoundingClientRect().top) / way)) * (el.scrollWidth - el.clientWidth);
     };
     const on = () => {
       frame ||= requestAnimationFrame(move);
     };
+    const measure = () => {
+      way = (el.scrollWidth - el.clientWidth) * 1.4 || 1;
+      // taller than the screen: it stops with its foot at the foot of the screen
+      view.style.top = `${Math.min(0, innerHeight - view.offsetHeight)}px`;
+      box.style.height = `${view.offsetHeight + way}px`;
+      on();
+    };
+    const size = new ResizeObserver(measure);
+    size.observe(view);
     addEventListener('scroll', on, { passive: true });
     return () => {
+      size.disconnect();
       removeEventListener('scroll', on);
       cancelAnimationFrame(frame);
     };
   }, []);
 
-  const slide = (way: number) => strip.current?.scrollBy({ left: way * strip.current.clientWidth * 0.7, behavior: calm() ? 'auto' : 'smooth' });
+  const slide = (way: number) => strip.current?.scrollBy({ left: way * strip.current.clientWidth * 0.7 });
 
   return (
-    <section class="hm-section hm-merch" aria-labelledby="merch-title">
+    <section class="hm-section hm-merch" aria-labelledby="merch-title" ref={section}>
+      <div class="hm-merch__pin" ref={pin}>
       <div class="hm-wrap hm-merch__head">
         <p class="hm-kicker">{s.kicker}</p>
         <h2 class="hm-title" id="merch-title">
@@ -95,13 +108,16 @@ export function Merch() {
           </li>
         ))}
       </ul>
-      <div class="hm-wrap hm-merch__arrows">
-        <button type="button" class="hm-btn hm-btn--black" aria-label={s.prev} onClick={() => slide(-1)}>
-          {'\u2190'}
-        </button>
-        <button type="button" class="hm-btn hm-btn--black" aria-label={s.next} onClick={() => slide(1)}>
-          {'\u2192'}
-        </button>
+      {calm() && (
+        <div class="hm-wrap hm-merch__arrows">
+          <button type="button" class="hm-btn hm-btn--black" aria-label={s.prev} onClick={() => slide(-1)}>
+            {'\u2190'}
+          </button>
+          <button type="button" class="hm-btn hm-btn--black" aria-label={s.next} onClick={() => slide(1)}>
+            {'\u2192'}
+          </button>
+        </div>
+      )}
       </div>
       {item && (
         <div class={`hm-merch__stage${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={`${item.top} ${item.bottom}`} onClick={close}>

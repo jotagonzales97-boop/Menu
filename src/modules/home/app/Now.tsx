@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { services } from '@/app/services';
 import { assets } from '@/config/assets';
 import { exploreText as T } from '@/config/strings/explore';
@@ -19,31 +19,50 @@ const t = T.now;
 /** The brand's own drawings, one for each thing to know before coming. */
 const marks = [assets.doorMarks.alma, assets.doorMarks.carta, assets.doorMarks.cronicas];
 
-/** Something coming, in one line: its date, its name and whether one goes. Saying yes puts it in the trip. */
+/** Something coming, as a post: its photo and date, how many go, "I am going" (it also goes into the trip) and a way to bring a friend. */
 function Coming({ item, today, trip, onOpen }: { item: Item; today: string; trip: ReturnType<typeof useTrip>; onOpen: () => void }) {
   const [mine, setMine] = useState(() => services.directory.answerOf(item.id));
+  const [count, setCount] = useState(0);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => void services.directory.going(item.id).then(setCount), [item.id, mine]);
   const going = mine === 'yes';
-  const [day, month] = dayName(item.day).split(' ');
   const answer = () => {
     const next = going ? null : 'yes';
     if (next && trip.week.includes(item.day) && !trip.current.some((p) => p.name === item.name)) setPlan([...trip.current, { name: item.name, day: item.day, slot: 'dated' }]);
     void services.directory.setAnswer(item.id, next, '').then(() => setMine(next));
   };
+  const invite = () => {
+    const data = { text: t.inviteText(item.name, dayName(item.day)), url: `${location.origin}/#hoy` };
+    if (navigator.share) void navigator.share(data).catch(() => undefined);
+    else void navigator.clipboard?.writeText(`${data.text} ${data.url}`).then(() => setCopied(true));
+  };
   return (
-    <li class="nw-event">
-      <button type="button" class="nw-event__what" onClick={onOpen}>
-        <span class="nw-event__day notch">
-          <strong>{day}</strong>
-          {month}
+    <li class="nw-post">
+      <button type="button" class="nw-post__what" onClick={onOpen}>
+        <span class="nw-post__photo">
+          <Photo item={item} />
+          <em>
+            {dayName(item.day)} · {howLong(item.day, today)}
+          </em>
         </span>
-        <span>
-          <b>{item.name}</b>
-          <small>{howLong(item.day, today)}</small>
-        </span>
+        <b>{item.name}</b>
       </button>
-      <button type="button" class="nw-event__go notch" aria-pressed={going} onClick={answer}>
-        <Icon id={going ? 'check' : 'heart'} /> {going ? T.going.yes : T.going.ask}
-      </button>
+      <p class="nw-post__who">
+        {Array.from({ length: Math.min(count, 3) }, (_, i) => (
+          <i key={i}>
+            <Icon id="user" />
+          </i>
+        ))}
+        {count ? t.going(count) : t.first}
+      </p>
+      <div class="nw-post__do">
+        <button type="button" class="nw-post__go" aria-pressed={going} onClick={answer}>
+          <Icon id={going ? 'check' : 'heart'} /> {going ? T.going.yes : T.going.ask}
+        </button>
+        <button type="button" onClick={invite}>
+          {copied ? t.invited : t.invite}
+        </button>
+      </div>
     </li>
   );
 }
@@ -68,7 +87,8 @@ export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onT
     .filter((i) => i.day >= now.today)
     .sort((a, b) => a.day.localeCompare(b.day));
   const [week, month] = [addDays(now.today, 7), addDays(now.today, 31)];
-  const soon = all.slice(0, 8);
+  const [shown, setShown] = useState(4);
+  const soon = all.slice(0, shown);
   const coming = [soon.filter((i) => i.day <= week), soon.filter((i) => i.day > week && i.day <= month), soon.filter((i) => i.day > month)];
   const then = stops.filter((s) => s !== next);
 
@@ -158,6 +178,11 @@ export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onT
           )
         ) : (
           <p>{t.nothing}</p>
+        )}
+        {all.length > shown && (
+          <button type="button" class="hm-btn hm-btn--ghost" onClick={() => setShown(shown + 4)}>
+            {t.more}
+          </button>
         )}
       </section>
 

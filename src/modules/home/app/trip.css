@@ -547,3 +547,18 @@
 .hm .pn-block[data-tone='black'] .pn-add-here {
   background: var(--color-brand);
 }
+
+.pn-card,
+.pn-offer {
+  border-radius: var(--radius-md);
+}
+
+.hm .pn-add-here,
+.hm .pn-btn {
+  border-radius: var(--radius-pill);
+}
+
+/* the red goes into the night slowly */
+.hm .pn-block[data-tone='black'] {
+  background: linear-gradient(var(--scene-from), var(--scene-to) 280px);
+}

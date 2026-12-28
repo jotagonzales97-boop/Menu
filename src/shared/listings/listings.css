@@ -1063,24 +1063,12 @@
 }
 
 /* ---- the windows wear the brand: a woven stepped edge, big titles, a red way out ---- */
-.ls-sheet:not(.ap-page) .ls-sheet__in::before {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  display: block;
-  height: 16px;
-  background:
-    linear-gradient(var(--color-brand) 0 0) 0 0 / 100% 7px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 4px, var(--color-brand) 4px 20px, transparent 20px 24px) 0 7px / 100% 4px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 9px, var(--color-brand) 9px 15px, transparent 15px 24px) 0 11px / 100% 5px no-repeat,
-    var(--color-brand-black);
-  content: '';
+.ls-sheet:not(.ap-page) {
+  border-top: 5px solid var(--color-brand);
 }
 
 .ls-sheet:not(.ap-page) .ls-close {
-  --scene-notch: 6px;
-  top: 26px;
-  margin-top: 14px;
+  border-radius: 50%;
   background: var(--color-brand);
 }
 
