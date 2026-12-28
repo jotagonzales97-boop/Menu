@@ -75,6 +75,10 @@ export const explore = {
   drive: 'https://www.google.com/maps/dir/?api=1&travelmode=driving',
   /** The visitor's plan (what stands on which day) and the dates of the stay. */
   planKey: 'megusta.guide.plan',
+  wentKey: 'megusta.guide.went',
+  travellerKey: 'megusta.guide.traveller',
+  /** After this many things kept, the visitor is invited to keep their trip. */
+  inviteAfter: 3,
   startKey: 'megusta.guide.start',
   endKey: 'megusta.guide.end',
   /** Days of a stay when no leaving date is given, and the most that are planned. */

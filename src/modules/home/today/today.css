@@ -269,3 +269,39 @@
     transition: none;
   }
 }
+
+/* the taste of the app on the home page: the words beside the pile */
+.hm .hm-now .ap-teaser {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  grid-template-areas: none;
+  align-items: center;
+  gap: 24px clamp(24px, 6vw, 80px);
+}
+
+.ap-teaser__words {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.hm .ap-teaser__deck {
+  grid-area: auto;
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .hm .hm-now .ap-teaser {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+
+  .ap-teaser__words {
+    justify-items: center;
+  }
+
+  .ap-teaser__words .hm-actions {
+    justify-content: center;
+  }
+}

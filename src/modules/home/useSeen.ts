@@ -7,8 +7,8 @@ import { useEffect, useRef } from 'preact/hooks';
 export function useSeen<T extends HTMLElement>({ share = 0.35, again = false, key }: { share?: number; again?: boolean; key?: unknown } = {}) {
   const ref = useRef<T>(null);
   useEffect(() => {
-    const node = ref.current!;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const node = ref.current;
+    if (!node || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const watch = new IntersectionObserver(
       (entries) => {
         for (const { target, isIntersecting } of entries) {

@@ -23,6 +23,20 @@ export function span(from: string, to: string, usual: number, max: number): stri
   return stay(from, Math.min(count, max));
 }
 
+/** The month of a day as a calendar page, Monday first: blanks, then each date. */
+export function monthCells(day: string): string[] {
+  const first = `${day.slice(0, 7)}-01`;
+  const blanks = (weekday(first) + 6) % 7;
+  return [...Array<string>(blanks).fill(''), ...stay(first, 31).filter((d) => d.startsWith(first.slice(0, 7)))];
+}
+
+/** The first day of the month before or after. */
+export function shiftMonth(day: string, by: number): string {
+  const d = new Date(Date.parse(`${day.slice(0, 7)}-01`));
+  d.setUTCMonth(d.getUTCMonth() + by);
+  return d.toISOString().slice(0, 10);
+}
+
 export const weekday = (day: string): number => new Date(Date.parse(day)).getUTCDay();
 
 export const shut = (stop: Pick<Visit, 'closed'>, day: string): boolean => !!day && stop.closed.includes(weekday(day));

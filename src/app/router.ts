@@ -39,7 +39,10 @@ addEventListener('click', (e) => {
   const url = new URL(a.getAttribute('href')!, location.href);
   if (url.origin !== location.origin || url.pathname.startsWith('/menu') || pathname.value.startsWith('/menu')) return;
   e.preventDefault();
+  const hashed = url.hash !== location.hash;
   if (url.pathname + url.hash !== location.pathname + location.hash) history.pushState(null, '', url.pathname + url.hash);
+  // pushState says nothing: what listens to the #part of the address is told here
+  if (hashed) dispatchEvent(new Event('hashchange'));
   pathname.value = arrive(url.pathname);
   reveal(url.hash);
 });

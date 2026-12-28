@@ -29,7 +29,7 @@ const doors = home.extras.map((id) => ({ id, photo: assets.doors[id], mark: asse
  * Each card is thrown to a side, yes or no; the yes go to the visitor's list, and from there to their days. Who pays
  * gets a card every so many, labelled: the order of the ranking is not sold.
  */
-export function Picks({ dir, stops, onOver, onDays }: { dir: ReturnType<typeof useDirectory>; stops: Item[]; onOver: (over: Over) => void; onDays: () => void }) {
+export function Picks({ dir, stops, onOver, onDays, embedded }: { dir: ReturnType<typeof useDirectory>; stops: Item[]; onOver: (over: Over) => void; onDays: () => void; /** Inside the app: the page already has its own #ahora. */ embedded?: boolean }) {
   const { now, items, open, go, keep } = dir;
   const [wish, setWish] = useState<Wish>(() => ({ ...ANYTHING, shelf: location.hash === '#comer' ? 'eat' : 'see' }));
   const [finding, setFinding] = useState(false);
@@ -98,8 +98,8 @@ export function Picks({ dir, stops, onOver, onDays }: { dir: ReturnType<typeof u
   const search = <Search value={wish.query} onInput={(query) => change({ query })} />;
 
   return (
-    <section class="hm-section hm-section--dark hm-now" id="ahora">
-      <span id="comer" />
+    <section class="hm-section hm-section--dark hm-now" id={embedded ? undefined : 'ahora'}>
+      {!embedded && <span id="comer" />}
       {/* the picture of the card, blurred, lights the whole section */}
       <div class="hm-now__glow" aria-hidden="true">
         {top?.tall && <img key={top.id} src={top.tall} alt="" />}

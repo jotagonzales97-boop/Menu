@@ -1,0 +1,381 @@
+/* The app over the page: a bar on top, the tab in the middle, the three tabs at the thumb. */
+html.ap-open,
+html.ap-open body {
+  overflow: hidden;
+}
+
+.app {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  animation: app-in 0.35s var(--motion-ease);
+}
+
+@keyframes app-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.app-top {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm .app-top button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hm .app-top .app-back {
+  justify-self: start;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.app-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hm .app-top .app-me {
+  overflow: hidden;
+  max-width: 96px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-logo {
+  width: min(150px, 100%);
+  justify-self: center;
+}
+
+.app-view > .hm-section--dark {
+  color: var(--color-brand-white);
+}
+
+.app-view {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* the pile fills its tab */
+.app-view > .hm-now {
+  min-height: 100%;
+}
+
+.app-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-brand-black);
+  color: var(--color-brand-muted-on-dark);
+}
+
+.hm .app-tabs button {
+  display: grid;
+  min-height: 62px;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 0;
+  border-top: 4px solid transparent;
+  background: none;
+  color: inherit;
+  font-family: var(--font-headline);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.hm .app-tabs img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.hm .app-tabs .is-on {
+  border-top-color: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.hm .app-tabs .is-on img {
+  opacity: 1;
+  filter: none;
+}
+
+/* wide screens: the tabs go up, beside the content */
+@media (min-width: 900px) {
+  .app {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .app-top {
+    grid-row: 1;
+  }
+
+  .app-tabs {
+    grid-row: 2;
+    grid-template-columns: repeat(3, 200px);
+    justify-content: center;
+  }
+
+  .hm .app-tabs button {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-top: 0;
+    border-bottom: 4px solid transparent;
+  }
+
+  .hm .app-tabs .is-on {
+    border-bottom-color: var(--color-brand);
+  }
+
+  .app-view > .hm-section--dark {
+  color: var(--color-brand-white);
+}
+
+.app-view {
+    grid-row: 3;
+  }
+}
+
+/* "when are you coming?" */
+.dt {
+  display: grid;
+  width: min(460px, 100%);
+  justify-items: center;
+  gap: 16px;
+  margin-inline: auto;
+  padding: 28px 16px 48px;
+  text-align: center;
+}
+
+.dt-lengths {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hm .dt-lengths button {
+  --scene-notch: 6px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--color-brand-blush);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .dt-lengths .is-on {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.dt-month {
+  --scene-notch: 10px;
+  width: 100%;
+  padding: 14px 12px 18px;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.dt-month header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dt-month strong {
+  font-family: var(--font-headline);
+  font-size: 34px;
+  font-weight: 400;
+}
+
+.hm .dt-month header button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.dt-month button:disabled {
+  opacity: 0.25;
+}
+
+.hm .dt-month p {
+  margin-bottom: 10px;
+  color: var(--color-brand-muted-on-dark);
+  font-size: 13px;
+}
+
+.dt-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 4px;
+}
+
+.dt-grid b {
+  color: var(--color-brand-blush);
+  font-size: 12px;
+}
+
+.hm .dt-grid button {
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-headline);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.hm .dt-grid .is-in {
+  background: var(--color-brand-blush);
+  color: var(--color-brand-deep);
+}
+
+.hm .dt-grid .is-end {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.hm .dt-count {
+  color: var(--color-brand);
+  font-family: var(--font-headline);
+  font-size: 48px;
+  line-height: 1;
+}
+
+.hm .dt-guide {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+/* "did you go?" */
+.wt {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.wt > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pn-stop .wt > div,
+.pn-stop .wt--done {
+  justify-content: inherit;
+}
+
+.hm .wt button {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 2px solid var(--color-brand-text);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .wt--done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+
+/* keeping the trip */
+.sv form {
+  display: grid;
+  justify-items: stretch;
+  gap: 12px;
+  padding: 28px 20px;
+}
+
+.sv label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hm .sv input {
+  min-height: 50px;
+  padding: 0 14px;
+  border: 2px solid var(--color-brand-text);
+  border-radius: 0;
+  font: inherit;
+  font-size: 16px;
+}
+
+.sv-missing {
+  color: var(--color-brand-deep);
+}
+
+.hm .sv-later {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sv small {
+  color: var(--color-brand-muted);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app {
+    animation: none;
+  }
+}

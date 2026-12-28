@@ -1,26 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { services } from '@/app/services';
+import { useRef, useState } from 'preact/hooks';
 import { home } from '@/config/home';
 import { exploreText as T } from '@/config/strings/explore';
 import { weather } from '@/config/weather';
 import { trail } from '@/core/home/trail';
-import { drop, freeSlot, ofDay, put, type Planned } from '@/core/listings/itinerary';
+import { drop, freeSlot, ofDay, put } from '@/core/listings/itinerary';
 import { HOURS } from '@/core/listings/route';
-import { other, suggest, type IdeaSlot } from '@/core/listings/suggest';
-import { cost, shut, weekday } from '@/core/listings/week';
-import { rainy, type DayWeather } from '@/core/weather/forecast';
+import { other, type IdeaSlot } from '@/core/listings/suggest';
+import { cost, shut } from '@/core/listings/week';
 import { Bound } from '@/shared/brand/Bound';
-import { Title } from '@/shared/brand/Chrome';
 import { Portal } from '@/shared/brand/Portal';
-import { Photo } from '@/shared/listings/Card';
+import { Photo, Sheet } from '@/shared/listings/Card';
 import { Icon } from '@/shared/listings/Icon';
 import { routeOf } from '@/shared/listings/maps';
-import { plan as saved, route, setDates, setPlan, stayDays } from '@/shared/listings/route';
-import { everything, rankingOf, type Item } from '@/shared/listings/show';
+import { end, plan as saved, route, setDates, setPlan, start } from '@/shared/listings/route';
+import type { Item } from '@/shared/listings/show';
 import type { useDirectory } from '@/shared/listings/useDirectory';
 import { GoButton } from '@/shared/listings/Way';
 import { useSeen } from '../useSeen';
-import './plan.css';
+import { Dates } from './Dates';
+import { shortDay, Went } from './Went';
+import { useTrip, type Stop } from './useTrip';
+import './trip.css';
 
 const t = T.plan;
 const prints = trail(home.trail);
@@ -28,76 +28,42 @@ const prints = trail(home.trail);
 /** The sky of each part of the day, from the white of the morning to the black of the night. */
 const tones: Record<IdeaSlot, string> = { morning: 'white', trip: 'white', noon: 'blush', dated: 'brand', afternoon: 'brand', night: 'black' };
 
-const short = (day: string) => `${T.week.short[weekday(day)]} ${Number(day.slice(8))}`;
-
-type Stop = Planned & { item: Item };
+const short = shortDay;
 
 /**
- * The visitor's days, between the day they arrive and the day they leave: a walk down each one, from morning to night,
- * that follows the mascot's prints and darkens on the way. It starts as a suggestion (from the ranking, minding hours,
- * closed days, feasts and rain); whatever is moved, added or taken out makes it theirs, and it is kept on the device.
- * What they saved waits above: touched, and then a day, it goes there.
+ * "My trip": first the dates, then each day as a walk from morning to night that follows the mascot's prints and darkens
+ * on the way. What was kept is added with one button, and a day that has come asks how it went.
  */
-export function Plan({ dir }: { dir: ReturnType<typeof useDirectory> }) {
-  const { now, listings, items, open, go } = dir;
-  const [at, setAt] = useState(0);
-  const [holding, setHolding] = useState('');
+export function Trip({ dir, onGuide }: { dir: ReturnType<typeof useDirectory>; onGuide: () => void }) {
+  const { now, open, go } = dir;
+  const trip = useTrip(dir);
+  const { week, pool, things, days, ideas, mine, current, stopsOn, weatherOn } = trip;
+  const [at, setAt] = useState(() => Math.max(0, week.indexOf(now.today)));
+  const [dating, setDating] = useState(() => !saved.value && (!end.value || end.value < now.today));
+  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState('');
-  const [sky, setSky] = useState<readonly DayWeather[]>([]);
   /** What was changed for another: not offered again while there is something else. */
   const turnedDown = useRef(new Set<string>());
-
-  useEffect(() => {
-    let alive = true;
-    void services.weather.forecast().then((f) => alive && setSky(f));
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const week = stayDays(now.today);
-  const arrive = week[0]!;
-  /** Dates are read from the day of arrival on. */
-  const pool = useMemo(() => {
-    const dated = everything(listings, arrive, now.moment).filter((i) => i.day);
-    const trips = everything([], arrive, now.moment).filter((i) => i.trip && !i.day);
-    return [...dated, ...rankingOf('see'), ...rankingOf('eat'), ...trips];
-  }, [listings, arrive]);
-  const things = useMemo(() => new Map([...items, ...pool].map((i) => [i.name, i])), [items, pool]);
-
-  const weatherOn = (day: string) => sky.find((s) => s.day === day);
-  const days = week.map((day) => ({ day, rainy: rainy(weatherOn(day)) }));
-  const ideas = (from: readonly Item[]): Planned[] => suggest<Item>(from, days).flatMap((d) => d.stops.map((s) => ({ name: s.item.name, day: d.day, slot: s.slot })));
-
-  const own = saved.value?.filter((p) => week.includes(p.day) && things.has(p.name)) ?? [];
-  const mine = own.length > 0;
-  const current: Planned[] = mine ? saved.value! : ideas(pool);
 
   const shown = Math.min(at, week.length - 1);
   const day = week[shown]!;
   const forecast = weatherOn(day);
-  const stops: Stop[] = ofDay(current, day).flatMap((p) => {
-    const item = things.get(p.name);
-    return item ? [{ ...p, item }] : [];
-  });
+  const stops = stopsOn(day);
   const planned = new Set(current.filter((p) => week.includes(p.day)).map((p) => p.name));
-  const waiting = (names: readonly string[]) => names.flatMap((n) => (planned.has(n) ? [] : (things.get(n) ?? [])));
-  const kept = waiting(route.value).filter((i) => !i.day || week.includes(i.day));
-  const tray = [
-    [t.mine, kept],
-    [t.ideas, waiting(pool.filter((i) => (i.trip || i.day) && !route.value.includes(i.name)).map((i) => i.name)).filter((i) => !i.day || week.includes(i.day))],
+  const waiting = (list: readonly Item[]) => list.filter((i) => !planned.has(i.name) && (!i.day || i.day === day));
+  const extra = [
+    [t.mine, waiting(route.value.flatMap((n) => things.get(n) ?? []))],
+    [t.ideas, waiting(pool.filter((i) => (i.trip || i.day) && !route.value.includes(i.name)))],
   ] as const;
-  const held = holding ? things.get(holding) : undefined;
 
-  const fits = (item: Item, to: string) => !item.day || item.day === to;
   const place = (name: string, to: string, slot?: IdeaSlot) => {
     const item = things.get(name)!;
-    if (!fits(item, to)) return;
+    if (item.day && item.day !== to) return;
     // on a day that was only suggested, a trip takes it: what was proposed there gives way, dinner stays
     const base = !mine && item.trip ? current.filter((p) => p.day !== to || p.slot === 'night') : current;
     setPlan(put(base, name, to, slot ?? freeSlot(item, ofDay(base, to))));
     setAt(week.indexOf(to));
-    setHolding('');
+    setAdding(false);
     setEditing('');
   };
   const change = (stop: Stop) => {
@@ -118,102 +84,64 @@ export function Plan({ dir }: { dir: ReturnType<typeof useDirectory> }) {
     setPlan([...current, ...ideas(pool.filter((i) => !taken.has(i.name))).filter((p) => p.day === day)]);
   };
 
-  const line = useSeen<HTMLOListElement>({ share: 0.2, key: `${day}${stops.map((s) => s.name).join()}` });
+  const line = useSeen<HTMLOListElement>({ share: 0.2, key: `${dating}${day}${stops.map((s) => s.name).join()}` });
   const map = routeOf(stops.map((s) => s.item));
   const total = cost(stops.map((s) => s.item));
   const price = (item: Item) => (item.from > 0 ? T.deck.from(item.from) : item.free ? T.free : '');
-  const dragged = (e: DragEvent) => e.dataTransfer?.getData('text/plain') ?? '';
-  const drag = (name: string) => (e: DragEvent) => e.dataTransfer?.setData('text/plain', name);
   const last = stops.length ? tones[stops[stops.length - 1]!.slot] : 'white';
 
+  if (dating) {
+    return (
+      <Dates
+        today={now.today}
+        from={start.value}
+        to={end.value}
+        onGuide={onGuide}
+        onDone={(from, to) => {
+          setDates(from, to);
+          setAt(0);
+          setDating(false);
+        }}
+      />
+    );
+  }
+
   return (
-    <section class="pn" id="plan">
+    <div class="pn">
       <div class="pn-head">
         <div class="hm-wrap">
-          <header class="hm-center">
-            <p class="hm-kicker">{t.kicker}</p>
-            <h2 class="hm-title">
-              <Title a={t.title} b={t.accent} />
-            </h2>
-            <p class="hm-text">{t.text}</p>
+          <header class="pn-top">
+            <p>
+              <strong>{t.days(week.length)}</strong>
+              <span>
+                {short(week[0]!)} – {short(week[week.length - 1]!)}
+              </span>
+            </p>
+            <button type="button" onClick={() => setDating(true)}>
+              {t.change_dates}
+            </button>
           </header>
 
-          <div class="pn-dates">
-            <label class="notch">
-              {t.arrive}
-              <input type="date" min={now.today} value={arrive} onChange={(e) => (setDates(e.currentTarget.value > now.today ? e.currentTarget.value : '', week[week.length - 1]! >= e.currentTarget.value ? week[week.length - 1]! : ''), setAt(0))} />
-            </label>
-            <label class="notch">
-              {t.leave}
-              <input type="date" min={arrive} value={week[week.length - 1]} onChange={(e) => setDates(arrive > now.today ? arrive : '', e.currentTarget.value)} />
-            </label>
-            <strong>{t.days(week.length)}</strong>
-          </div>
-
-          {(tray[0][1].length > 0 || tray[1][1].length > 0) && (
-            <div class="pn-tray">
-              <p>{t.tray}</p>
-              <div class="pn-tray__row">
-                {tray.map(
-                  ([label, list]) =>
-                    list.length > 0 && (
-                      <div key={label} class="pn-tray__group" role="group" aria-label={label}>
-                        <span>{label}</span>
-                        {list.map((i) => (
-                          <button key={i.id} type="button" class={holding === i.name ? 'is-on' : ''} aria-pressed={holding === i.name} draggable onDragStart={drag(i.name)} onClick={() => setHolding(holding === i.name ? '' : i.name)}>
-                            <Photo item={i} />
-                            <b>{i.name}</b>
-                          </button>
-                        ))}
-                      </div>
-                    ),
-                )}
-              </div>
-            </div>
-          )}
-
-          <div class="pn-pick">
-            {held && (
-              <p role="status">
-                <strong>{t.holding(held.name)}</strong>
-                <button type="button" onClick={() => setHolding('')}>
-                  {t.cancel}
-                </button>
-              </p>
-            )}
-            <div class="pn-days" role="group" aria-label={t.days(week.length)}>
-              {week.map((d, i) => {
-                const w = weatherOn(d);
-                const can = !held || fits(held, d);
-                return (
-                  <button
-                    key={d}
-                    type="button"
-                    class={`notch${i === shown ? ' is-on' : ''}${held && can ? ' is-open' : ''}`}
-                    aria-pressed={i === shown}
-                    disabled={!can}
-                    onClick={() => (held ? place(held.name, d) : (setAt(i), setEditing('')))}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (things.has(dragged(e))) place(dragged(e), d);
-                    }}
-                  >
-                    <strong>{t.day(i + 1)}</strong>
-                    <small>{short(d)}</small>
-                    {held && can ? (
-                      <em>{t.here}</em>
-                    ) : (
-                      w && (
-                        <span>
-                          <Icon id={w.sky} /> {w.max}°
-                        </span>
-                      )
+          <div class="pn-days" role="group" aria-label={t.days(week.length)}>
+            {week.map((d, i) => {
+              const w = weatherOn(d);
+              const there = stopsOn(d);
+              return (
+                <button key={d} type="button" class={`notch${i === shown ? ' is-on' : ''}`} aria-pressed={i === shown} onClick={() => (setAt(i), setEditing(''))}>
+                  {there[0] && <Photo item={there[0].item} />}
+                  <strong>{t.day(i + 1)}</strong>
+                  <small>{short(d)}</small>
+                  <span>
+                    {w && (
+                      <>
+                        <Icon id={w.sky} /> {w.max}°
+                      </>
                     )}
-                  </button>
-                );
-              })}
-            </div>
+                  </span>
+                  <em>{t.stops(there.length)}</em>
+                </button>
+              );
+            })}
           </div>
 
           <p class="pn-sky" role="status">
@@ -229,10 +157,13 @@ export function Plan({ dir }: { dir: ReturnType<typeof useDirectory> }) {
               t.unknown
             )}
           </p>
+          <button type="button" class="hm-btn hm-btn--ghost" aria-haspopup="dialog" onClick={() => setAdding(true)}>
+            {t.add}
+          </button>
         </div>
       </div>
 
-      <ol class="pn-line" key={day} ref={line} onDragOver={(e) => e.preventDefault()} onDrop={(e) => things.has(dragged(e)) && place(dragged(e), day)}>
+      <ol class="pn-line" key={day} ref={line}>
         {stops.map((s, i) => (
           <li key={s.name} class="pn-stop" data-seen data-tone={tones[s.slot]} data-from={i ? tones[stops[i - 1]!.slot] : 'white'}>
             <button type="button" class="pn-stop__photo" aria-label={s.name} onClick={() => open(s.item)}>
@@ -255,6 +186,7 @@ export function Plan({ dir }: { dir: ReturnType<typeof useDirectory> }) {
                 {price(s.item) && <em>{price(s.item)}</em>}
               </p>
               {shut(s.item, day) && <strong class="pn-stop__shut">{T.week.closed}</strong>}
+              {day <= now.today && <Went stop={s} trip={trip} />}
               <div class="pn-stop__go">
                 {s.item.query && <GoButton place={s.item} onGo={() => go(s.item)} />}
                 {s.item.day && (
@@ -325,6 +257,16 @@ export function Plan({ dir }: { dir: ReturnType<typeof useDirectory> }) {
         )}
       </ol>
 
+      {/* on the last day, what is left is a reason to stay */}
+      {shown === week.length - 1 && day <= now.today && trip.waiting.length > 0 && (
+        <p class="pn-left">
+          {T.went.left(trip.waiting.length)}
+          <a class="hm-btn hm-btn--brand" href="/lodging">
+            {T.went.stay}
+          </a>
+        </p>
+      )}
+
       {/* the day ends in the black the house begins in */}
       <div class="pn-end" data-from={last}>
         <div class="hm-wrap">
@@ -344,6 +286,26 @@ export function Plan({ dir }: { dir: ReturnType<typeof useDirectory> }) {
           </a>
         </div>
       </div>
-    </section>
+      {adding && (
+        <Sheet label={t.add} onClose={() => setAdding(false)} cls="pn-add">
+          <h2>{t.add}</h2>
+          {extra.every(([, list]) => !list.length) && <p>{t.addEmpty}</p>}
+          {extra.map(
+            ([label, list]) =>
+              list.length > 0 && (
+                <section key={label}>
+                  <h3>{label}</h3>
+                  {list.map((i) => (
+                    <button key={i.id} type="button" onClick={() => place(i.name, day)}>
+                      <Photo item={i} />
+                      <b>{i.name}</b>
+                    </button>
+                  ))}
+                </section>
+              ),
+          )}
+        </Sheet>
+      )}
+    </div>
   );
 }

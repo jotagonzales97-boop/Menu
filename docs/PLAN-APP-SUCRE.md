@@ -2,6 +2,12 @@
 
 Fecha: 28 de diciembre de 2026. Sale de recorrer la página a 375 px como lo haría un extranjero.
 
+## Estado (diciembre 2026)
+
+- **Etapa 1, hecha:** app a pantalla completa con Descubrir, Mi viaje y Hoy; "¿Cuándo vienes?" con calendario; días con diseño nuevo; "Fui / No fui"; invitación a guardar el viaje (solo en este aparato); inglés en la página, la app, La Cocina, hospedaje, escuela y café. Falta en inglés: Crónicas, registro y perfil de negocios, panel del equipo.
+- **Etapa 2, pendiente:** necesita un proyecto de Supabase del dueño (inicio de sesión real, "Voy" entre teléfonos, perfiles de negocios).
+- **Etapa 3, pendiente:** guía con inteligencia artificial (clave de API de pago) y avisos.
+
 ## Lo que ve un extranjero hoy
 
 1. **No entiende nada: todo está en español.** Es lo más grave. Nuestro público principal no habla español todavía.

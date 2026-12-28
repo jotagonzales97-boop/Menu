@@ -54,7 +54,26 @@ export function setDates(from: string, to: string): void {
   write(explore.endKey, to);
 }
 
-/** The days the visitor is here: from the day of arrival, or from today. */
+/** What they said they did go to. */
+export const went = signal<string[]>(read(explore.wentKey, parseSaved));
+export function setWent(names: string[]): void {
+  went.value = names;
+  write(explore.wentKey, names);
+}
+
+/** Who keeps a trip: their name, or that they said "not now". In test mode it lives only here. */
+export interface Traveller {
+  name: string;
+  email: string;
+}
+export const traveller = signal<Traveller | null>(read(explore.travellerKey, (raw) => (raw ? (JSON.parse(raw) as Traveller) : null)));
+export function setTraveller(next: Traveller): void {
+  traveller.value = next;
+  write(explore.travellerKey, next);
+}
+
+/** The days of the visit: a stay that has begun keeps its past days until it is over; otherwise from today. */
 export function stayDays(today = cityNow(Date.now(), CITY_UTC_OFFSET).today): string[] {
-  return span(start.value > today ? start.value : today, end.value, explore.stay, explore.maxStay);
+  const begun = start.value > today || (!!start.value && end.value >= today);
+  return span(begun ? start.value : today, end.value, explore.stay, explore.maxStay);
 }

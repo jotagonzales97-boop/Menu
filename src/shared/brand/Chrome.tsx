@@ -7,6 +7,7 @@ import '@fontsource/inter/latin-400-italic.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-700.css';
 import './brand.css';
+import { LangSwitch } from './LangSwitch';
 import { Lettering } from './Lettering';
 
 /** The headline font comes from the asset list, so it is registered here and not with a path in the CSS. */
@@ -57,7 +58,10 @@ export function Header({ current, plain }: { current?: string; /** The logo with
         <a class="hm-nav__logo" href="/">
           {plain ? <Lettering cls="hm-lettering" /> : <Mark src={assets.site.logo} cls="hm-mark--logo" />}
         </a>
-        <div class="hm-nav__side hm-nav__side--right">{links(T.nav.right)}</div>
+        <div class="hm-nav__side hm-nav__side--right">
+          {links(T.nav.right)}
+          <LangSwitch />
+        </div>
       </nav>
     </header>
   );
