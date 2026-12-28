@@ -3,7 +3,7 @@ import type { Stone } from './portals';
 /** Home page: what it shows and where its buttons lead. */
 export const home = {
   /** The parts under the first screen, in order. Take one out to switch it off, or move it: nothing else changes. */
-  sections: ['app', 'inn', 'houses', 'merch', 'partners'] as SectionId[],
+  sections: ['app', 'inn', 'merch', 'partners', 'houses'] as SectionId[],
   /** The pages that open inside the app, beside its groups. The letter waits for the owners: take off the comment to bring it back. */
   extras: ['cocina', 'cronicas' /* , 'carta' */] as readonly ('cocina' | 'cronicas' | 'carta')[],
   /** Addresses still to come from the owners. While one is empty its button leads to the contact part of the page. */
