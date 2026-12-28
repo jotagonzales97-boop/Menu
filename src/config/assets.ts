@@ -70,7 +70,6 @@ import almaSocapampa from '../assets/alma/socapampa.webp';
 import almaMaragua from '../assets/alma/maragua.webp';
 import almaCascadas from '../assets/alma/cascadas.webp';
 import almaRupestres from '../assets/alma/rupestres.webp';
-import almaAbout from '../assets/alma/about.webp';
 import guideWindow from '../assets/guide/window.webp';
 import guideFlags from '../assets/guide/flags.webp';
 import notebookLeaf from '../assets/guide/notebook.webp';
@@ -164,8 +163,6 @@ export const assets = {
   sucre: [sucrePlaza, sucreLibertad, sucreArcos, sucreCatedral, sucreFelipe, sucreGlorieta, sucreHuellas, sucreTorre, sucreMuseo],
   /** The stone portals round the views of the city (config/portals.ts), cut out by tools/brand/cut_portals.py. */
   portals: { barroco: portalBarroco, clasico: portalClasico, libertad: portalLibertad, recoleta: portalRecoleta },
-  /** Home page: the stops of the three days (portrait or wide, they are cut to an arch). */
-  day: { plaza: almaPlaza, libertad: sucreLibertad, recoleta: almaRecoleta, catedral: almaCatedral, orcko: almaOrcko, chorizo: foodChorizo, glorieta: almaGlorieta, eiffel: almaEiffel, cementerio: almaCementerio, neri: almaNeri, chocolate: foodChocolate, ajenjo: foodAjenjo },
   /** Pictures a listing or a place of the guide can name (config/explore.ts, content/listings.json). */
   listings: { cafe: siteCafe, school: guideWindow, room: siteRoom, chorizo: foodChorizo, saltena: foodSaltena, chocolate: foodChocolate, ajenjo: foodAjenjo, libertad: sucreLibertad, glorieta: sucreGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, plaza: almaPlaza, recoleta: almaRecoleta, orcko: sucreHuellas, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres, ...places } as Record<string, string>,
   /** The same ones for the tall cards of "what to do", where another cut looks better; the rest use the ones above. */
@@ -173,7 +170,7 @@ export const assets = {
   /** Cafe page: what stands on its shelf (cut out, transparent). */
   shelf: { latte: photoLatte, matcha: photoStrawberryMatcha, affogato: photoAffogato, moquita: photoMoquita, coldbrew: photoColdBrew, smoothie: photoFrutosRojos },
   /** City guide: its own views of Sucre plus small cuts from the capture of the current site (swap in the originals). */
-  guide: { about: almaAbout, panorama: siteRecoleta, plaza: almaPlaza, libertad: almaLibertad, recoleta: almaRecoleta, maragua: almaMaragua, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, glorieta: almaGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, orcko: almaOrcko, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres },
+  guide: { panorama: siteRecoleta, plaza: almaPlaza, libertad: almaLibertad, recoleta: almaRecoleta, maragua: almaMaragua, window: guideWindow, flags: guideFlags, rooftops: sucreCatedral, park: sucreTorre, museum: sucreMuseo, towers: sucreFelipe, glorieta: almaGlorieta, cretacico: almaCretacico, bolivar: almaBolivar, orcko: almaOrcko, neri: almaNeri, cementerio: almaCementerio, eiffel: almaEiffel, catedral: almaCatedral, socapampa: almaSocapampa, cascadas: almaCascadas, rupestres: almaRupestres },
   /** Home page: the picture at the foot of each door to the guide. */
   doors: { alma: sucreFelipe, cocina: doorCocina, cronicas: doorCronicas, carta: doorCarta },
   /** The woven Jalq'a creature that marks each door. */

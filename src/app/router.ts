@@ -9,8 +9,9 @@ export const pathname = signal(arrive(location.pathname));
 /** An address that moved is rewritten in the bar too, so nobody saves or shares the old one. */
 function arrive(path: string): string {
   const to = appConfig.moved[path.replace(/(.)\/$/, '$1')];
-  if (to) history.replaceState(null, '', to);
-  return to ?? path;
+  if (!to) return path;
+  history.replaceState(null, '', to);
+  return new URL(to, location.href).pathname;
 }
 
 export function navigate(to: string): void {
@@ -24,7 +25,8 @@ function reveal(hash: string, tries = 60): void {
   if (!hash) return scrollTo(0, 0);
   const el = document.getElementById(hash.slice(1));
   if (el) el.scrollIntoView();
-  else if (tries > 0) requestAnimationFrame(() => reveal(hash, tries - 1));
+  // a timer and not a frame: a tab opened behind the others draws no frames
+  else if (tries > 0) setTimeout(reveal, 30, hash, tries - 1);
 }
 
 /**
@@ -47,7 +49,7 @@ const hint = (e: Event): void => {
   const a = (e.target as Element).closest?.('a[href]');
   if (!a || pathname.value.startsWith('/menu')) return;
   const url = new URL(a.getAttribute('href')!, location.href);
-  if (url.origin === location.origin && !url.pathname.startsWith('/menu')) warm(resolveModule(appConfig.moved[url.pathname] ?? url.pathname));
+  if (url.origin === location.origin && !url.pathname.startsWith('/menu')) warm(resolveModule(appConfig.moved[url.pathname] ? '/' : url.pathname));
 };
 addEventListener('pointerover', hint, { passive: true });
 addEventListener('touchstart', hint, { passive: true });
@@ -55,6 +57,9 @@ addEventListener('focusin', hint);
 
 /** Fetches a page without showing it. If it fails nothing happens: it is asked for again when it is opened. */
 export const warm = (mod?: ModuleDef): void => void mod?.load().catch(() => undefined);
+
+// an address that asks for a part of the page: it is shown once it is drawn
+if (location.hash) reveal(location.hash, 600);
 
 addEventListener('popstate', () => {
   pathname.value = arrive(location.pathname);

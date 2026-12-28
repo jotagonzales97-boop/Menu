@@ -5,7 +5,8 @@ import { guideText as T } from '@/config/strings/guide';
 import { calm, fly } from '@/shared/anim/fly';
 import { Icon } from '@/shared/listings/Icon';
 import { route, toggleStop } from '@/shared/listings/route';
-import { eatPlaces, mapUrl } from '@/shared/listings/show';
+import { eatPlaces } from '@/shared/listings/show';
+import { GoButton } from '@/shared/listings/Way';
 
 const s = T.food;
 
@@ -21,12 +22,11 @@ function Where({ dish, photo }: { dish: string; photo: () => Element }) {
           const kept = route.value.includes(p.name);
           return (
             <li key={p.id}>
-              <a href={mapUrl(p.query)} target="_blank" rel="noopener">
+              <span class="gd-where__name">
                 <strong>{p.name}</strong>
-                <small>
-                  <Icon id="pin" /> {p.address || s.map}
-                </small>
-              </a>
+                <small>{p.address}</small>
+              </span>
+              <GoButton place={p} small />
               <button
                 type="button"
                 class={kept ? 'is-on' : ''}

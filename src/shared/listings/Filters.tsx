@@ -3,10 +3,9 @@ import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
 import { HOURS } from '@/core/listings/route';
 import { BUDGETS, type Shelf, type Wish } from '@/core/listings/shelf';
-import { Choice } from '@/shared/listings/Fields';
-import { Icon } from '@/shared/listings/Icon';
-
-export type View = 'cards' | 'list';
+import { Choice } from './Fields';
+import { Icon } from './Icon';
+import './filters.css';
 
 type Group = Shelf | 'all';
 
@@ -23,7 +22,7 @@ const pictures: Record<Group, string> = {
 /** The groups, each with its picture: the first thing to choose. */
 export function Groups({ shelves, value, onPick }: { shelves: readonly Shelf[]; value: Group; onPick: (shelf: Group) => void }) {
   return (
-    <div class="ex-groups" role="group" aria-label={T.filter}>
+    <div class="fl-groups" role="group" aria-label={T.filter}>
       {(['all', ...shelves] as const).map((s) => (
         <button key={s} type="button" class={s === value ? 'is-on' : ''} aria-pressed={s === value} onClick={() => onPick(s)}>
           <span class="notch">
@@ -37,7 +36,7 @@ export function Groups({ shelves, value, onPick }: { shelves: readonly Shelf[]; 
 }
 
 export const Search = ({ value, onInput }: { value: string; onInput: (query: string) => void }) => (
-  <label class="ex-search notch">
+  <label class="fl-search notch">
     <Icon id="search" />
     <input type="search" aria-label={T.search} placeholder={T.search} value={value} onInput={(e) => onInput(e.currentTarget.value)} />
   </label>
@@ -52,7 +51,7 @@ export function Filters({ wish, onWish }: { wish: Wish; onWish: (part: Partial<W
   const food = wish.shelf === 'eat';
   const ways = wish.shelf === 'all' || wish.shelf === 'see' ? (['near', 'free', 'family'] as const) : [];
   return (
-    <div class="ex-filters">
+    <div class="fl-filters">
       {food && (
         <div>
           <h3>{T.taste.label}</h3>

@@ -7,7 +7,8 @@ import { calm, fly } from '@/shared/anim/fly';
 import { cssValue } from '@/shared/anim/zoom';
 import { Badge, Credit, Menu, Stars } from './Card';
 import { Icon, type IconId } from './Icon';
-import { dayName, howLong, mapUrl, type Item } from './show';
+import { dayName, howLong, type Item } from './show';
+import { GoButton } from './Way';
 import './deck.css';
 
 type Side = -1 | 1;
@@ -56,15 +57,18 @@ function Front({ item, today, moment, first }: { item: Item; today: string; mome
         {chips.length > 0 && (
           <ul>
             {chips.map(([icon, text]) => (
-              <li key={icon}>
+              <li key={icon} class={icon === 'coin' ? 'is-price' : ''}>
                 <Icon id={icon} /> {text}
               </li>
             ))}
           </ul>
         )}
-        <span class="dk-tap">
-          <Icon id="turn" /> {d.tap}
-        </span>
+        <div class="dk-foot">
+          <span class="dk-tap">
+            <Icon id="turn" /> {d.tap}
+          </span>
+          {item.query && <GoButton place={item} hidden={!first} />}
+        </div>
       </div>
     </div>
   );
@@ -87,10 +91,11 @@ function Back({ item, today, onOpen, onGo }: { item: Item; today: string; onOpen
       <span class="dk-kind">{item.kind}</span>
       <h3>{item.name}</h3>
       {!item.day && item.closed.length > 0 && <strong class={`dk-open${closed ? ' is-shut' : ''}`}>{closed ? d.shut : d.opens}</strong>}
+      {item.query && <GoButton place={item} cls="dk-way" onGo={onGo} />}
       {rows.length > 0 ? (
         <ul class="dk-facts">
           {rows.map(([icon, text]) => (
-            <li key={icon}>
+            <li key={icon} class={icon === 'coin' ? 'is-price' : ''}>
               <Icon id={icon} /> <span>{text}</span>
             </li>
           ))}
@@ -101,11 +106,6 @@ function Back({ item, today, onOpen, onGo }: { item: Item; today: string; onOpen
       <Menu item={item} />
       {f.tip && <p class="dk-tip">{f.tip}</p>}
       <div class="dk-links">
-        {item.query && (
-          <a href={mapUrl(item.query)} target="_blank" rel="noopener" onClick={onGo}>
-            <Icon id="pin" /> {T.card.map}
-          </a>
-        )}
         <button type="button" onClick={onOpen}>
           {d.all}
         </button>

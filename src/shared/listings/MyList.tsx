@@ -20,7 +20,7 @@ export function stayDays(): string[] {
 export const chatUrl = (stops: readonly Item[]): string => sendUrl({ stops, days: stayDays(), chosen: days.value, hours: hours.value, notes: notes.value });
 
 /** A corner of the page where what is kept piles up, and from where it goes to the planner or to a chat. */
-export function MyList({ stops, saved, onWeek, onOpen }: { stops: Item[]; /** The last one kept: it is said aloud. */ saved?: string; /** The planner is on this page: it opens without going anywhere. */ onWeek?: () => void; onOpen: (item: Item) => void }) {
+export function MyList({ stops, saved, onWeek, onOpen }: { stops: Item[]; /** The last one kept: it is said aloud. */ saved?: string; onWeek: () => void; onOpen: (item: Item) => void }) {
   return (
     <section class="ls-mine" aria-label={t.name}>
       <h2>
@@ -44,17 +44,9 @@ export function MyList({ stops, saved, onWeek, onOpen }: { stops: Item[]; /** Th
       </div>
       <p role="status">{!stops.length ? t.empty : saved ? t.saved(saved) : t.count(stops.length)}</p>
       <div class="ls-mine__go">
-        <a
-          class={`ls-go ls-go--main${stops.length ? '' : ' is-off'}`}
-          href="/explore/week"
-          onClick={(e) => {
-            if (!onWeek) return;
-            e.preventDefault();
-            onWeek();
-          }}
-        >
+        <button type="button" class="ls-go ls-go--main" disabled={!stops.length} onClick={onWeek}>
           <Icon id="week" /> {t.week}
-        </a>
+        </button>
         {stops.length > 0 && (
           <a class="ls-go" href={chatUrl(stops)} target="_blank" rel="noopener">
             <Icon id="send" /> {t.send}

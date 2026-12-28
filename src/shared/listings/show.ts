@@ -42,6 +42,8 @@ export interface Item extends Thing, Visit {
   facts: Facts;
   /** What to look up on the map. */
   query: string;
+  /** Under a roof. */
+  indoor: boolean;
   chat: string;
   site: string;
   /** A listing of the directory: its visits are counted. */
@@ -68,7 +70,7 @@ const shelfOf = (category: Category): Shelf => (category === 'see' || category =
 const known = (all: Facts): Facts => Object.fromEntries(Object.entries(all).filter(([, v]) => v));
 
 /** What most things are not. */
-const plain = { moments: [], free: false, family: false, trip: false, far: false, tastes: [], from: 0, closed: [], meal: false, rank: 0, menu: [], credit: '', reference: false, day: '' } as const;
+const plain = { moments: [], free: false, family: false, trip: false, far: false, tastes: [], from: 0, closed: [], meal: false, rank: 0, menu: [], credit: '', reference: false, day: '', indoor: false } as const;
 
 export function fromListing(l: Listing, today: string): Item {
   const event = l.kind === 'event';
@@ -138,6 +140,7 @@ export const guidePlaces: Item[] = [...alma.places, ...alma.trips].flatMap((p) =
       from: info.from ?? 0,
       closed: info.closed ?? [],
       rank: ranking.indexOf(p.photo) + 1,
+      indoor: !!info.indoor,
       credit: p.photo,
       facts: { ...(tags.includes('free') ? { price: T.free } : tags.includes('paid') ? { price: T.card.paid } : {}), ...facts[p.photo] },
       query: info.query,
@@ -165,6 +168,7 @@ export const eatPlaces: Item[] = eats.map((e, i) => ({
   closed: e.closed ?? [],
   meal: true,
   rank: i + 1,
+  indoor: true,
   menu: e.menu ?? [],
   credit: e.photo,
   reference: !e.real,

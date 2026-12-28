@@ -3,7 +3,18 @@ export const appConfig = {
   /** Module shown at "/". */
   defaultModule: 'home',
   /** Addresses that moved: old links and saved pages open the new one. */
-  moved: { '/guide': '/explore', '/guide/alma': '/explore' } as Record<string, string>,
+  moved: {
+    '/explore': '/#ahora',
+    '/explore/see': '/#ahora',
+    '/explore/eat': '/#comer',
+    '/explore/trip': '/#ahora',
+    '/explore/fest': '/#ahora',
+    '/explore/more': '/#ahora',
+    '/explore/week': '/#plan',
+    '/guide': '/#ahora',
+    '/guide/alma': '/#ahora',
+    '/guide/carta': '/#ahora',
+  } as Record<string, string>,
   /** A page whose files are gone (a new version went up) loads again, once in this time. */
   reload: { key: 'reloaded-at', restMs: 20_000 },
   /** Once a page is up and quiet for this long, the ones a visitor usually opens next are fetched (`ahead` in app/modules.ts). */

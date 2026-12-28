@@ -42,5 +42,5 @@ export function useDirectory(directory: Directory) {
     setShown(item);
   };
   const sheet = shown && <Details item={shown} today={today} onClose={() => setShown(null)} onGo={() => go(shown)} onKeep={() => keep(shown)} />;
-  return { now, items, open, seen, go, keep, sheet };
+  return { now, items, listings, open, seen, go, keep, sheet };
 }

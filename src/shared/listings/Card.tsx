@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
 import { route } from './route';
-import { creditOf, dayName, howLong, mapUrl, type Item } from './show';
+import { creditOf, dayName, howLong, type Item } from './show';
+import { GoButton } from './Way';
 import './listings.css';
 
 export const Photo = ({ item }: { item: Pick<Item, 'photo' | 'tile' | 'focus'> }) =>
@@ -81,14 +82,22 @@ export function Card({ item, onOpen, plain, mine }: { item: Item; onOpen?: () =>
 /** A window over the page: it closes with its button, the Escape key or a touch outside. */
 export function Sheet({ label, onClose, children, cls = '' }: { label: string; onClose: () => void; children: ComponentChildren; cls?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // before the effects of what is inside, which may measure itself
+  useLayoutEffect(() => {
     const el = ref.current!;
     el.showModal();
     document.documentElement.classList.add('ls-still');
-    return () => document.documentElement.classList.remove('ls-still');
+    return () => {
+      // closed by its own page: it goes away without its close event, and must not count itself
+      el.dataset.closing = '';
+      if (!document.querySelector('dialog[open]:not([data-closing])')) document.documentElement.classList.remove('ls-still');
+    };
   }, []);
   return (
-    <dialog ref={ref} class={`ls-sheet ${cls}`} aria-label={label} onClose={onClose} onClick={(e) => e.target === ref.current && ref.current!.close()}>
+    <dialog ref={ref} class={`ls-sheet ${cls}`} aria-label={label} onClose={() => {
+      ref.current!.dataset.closing = '';
+      onClose();
+    }} onClick={(e) => e.target === ref.current && ref.current!.close()}>
       <div class="ls-sheet__in">
         <button type="button" class="ls-close" aria-label={T.card.close} onClick={() => ref.current!.close()}>
           <i />
@@ -149,11 +158,7 @@ export function Story({ item, today, onGo, onKeep }: { item: Item; today: string
       {item.menu.length > 0 && <h3>{c.menu}</h3>}
       <Menu item={item} />
       <div class="hm-actions">
-        {item.query && (
-          <a class={`hm-btn ${onKeep ? 'hm-btn--brand' : 'hm-btn--ghost'}`} href={mapUrl(item.query)} target="_blank" rel="noopener" onClick={onGo}>
-            {c.map}
-          </a>
-        )}
+        {item.query && <GoButton place={item} onGo={onGo} />}
         {onKeep && (
           <button type="button" class="hm-btn hm-btn--ghost" onClick={onKeep}>
             {route.value.includes(item.name) ? c.kept : c.keep}

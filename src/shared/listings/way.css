@@ -1,0 +1,123 @@
+/* "How to get there": the button that cannot be missed, and its map. */
+.hm .wy-go {
+  --scene-notch: 5px;
+  display: inline-flex;
+  min-height: 46px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wy-go .ls-icon {
+  animation: wy-hop 2.4s ease-in-out infinite;
+}
+
+/* the pin hops now and then, so that it is seen */
+@keyframes wy-hop {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: translateY(-6px);
+  }
+  86% {
+    transform: translateY(0) scaleY(0.85);
+  }
+  93% {
+    transform: translateY(-2px);
+  }
+}
+
+.hm .wy-go--small {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.hm .wy-go:focus-visible {
+  outline: 3px solid var(--color-brand-text);
+  outline-offset: -7px;
+}
+
+.hm .wy-go:active {
+  transform: scale(0.95);
+}
+
+.ls-sheet.wy {
+  width: min(720px, 100%);
+}
+
+.wy iframe {
+  display: block;
+  width: 100%;
+  height: min(380px, 46dvh);
+  border: 0;
+  background: var(--color-brand-blush);
+}
+
+.wy .ls-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  margin: 0;
+}
+
+.wy-words {
+  display: grid;
+  gap: 12px;
+  padding: 18px 22px 22px;
+}
+
+.hm .wy-words h2 {
+  font-family: var(--font-headline);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hm .wy-words p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 17px;
+}
+
+.wy-words p button,
+.hm .wy-open {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand-deep);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.wy-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wy-go .ls-icon {
+    animation: none;
+  }
+}

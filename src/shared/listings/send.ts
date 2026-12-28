@@ -34,7 +34,7 @@ function words({ stops, days, chosen, hours, notes }: Week, maps: boolean): stri
     const map = maps && routeOf(dayPlan(here, hours).flatMap((p) => p.stops));
     return ['', `*${day ? longDay(day) : w.loose}*`, ...lines(here), ...said.map((n) => `- ${n.text}`), ...(map ? [`${w.route}: ${map}`] : [])];
   });
-  return [`*${w.message}*`, ...parts, '', `${w.made}: ${location.origin}/explore`].join('\n');
+  return [`*${w.message}*`, ...parts, '', `${w.made}: ${location.origin}/#ahora`].join('\n');
 }
 
 /** Opens the chat with the whole week written; the visitor picks who gets it. A very long one goes without its maps. */

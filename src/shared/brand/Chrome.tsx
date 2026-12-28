@@ -13,7 +13,6 @@ import { Lettering } from './Lettering';
 const headline = new FontFace('MGS Headline', `url(${assets.site.headlineFont})`, { display: 'swap' });
 document.fonts.add(headline);
 void headline.load().catch(() => undefined);
-
 /** The button pictures too are named here, from the asset list; how they are cut is in brand.css. */
 const skins = document.createElement('style');
 skins.textContent = `.hm .hm-btn--brand{border-image-source:url(${assets.buttons.red})}.hm .hm-btn--cafe{border-image-source:url(${assets.buttons.cafe})}.hm .hm-btn--ghost{border-image-source:url(${assets.buttons.white})}.hm .hm-btn--black,.hm .hm-nav__menu{border-image-source:url(${assets.buttons.black})}`;

@@ -3,12 +3,13 @@ import { exploreText as T } from '@/config/strings/explore';
 import { dayPlan, HOURS } from '@/core/listings/route';
 import { autoWeek, cost, dayOf, NOTE_MAX, shut, weekday } from '@/core/listings/week';
 import { Title } from '@/shared/brand/Chrome';
-import { Photo, Sheet } from '@/shared/listings/Card';
-import { Icon } from '@/shared/listings/Icon';
-import { chatUrl, stayDays } from '@/shared/listings/MyList';
-import { days as chosen, hours, notes, setDay, setHour, setNotes, setStart, setWeek } from '@/shared/listings/route';
-import { longDay, routeOf } from '@/shared/listings/send';
-import { mapUrl, type Item } from '@/shared/listings/show';
+import { Photo, Sheet } from './Card';
+import { Icon } from './Icon';
+import { chatUrl, stayDays } from './MyList';
+import { days as chosen, hours, notes, setDay, setHour, setNotes, setStart, setWeek } from './route';
+import { longDay, routeOf } from './send';
+import type { Item } from './show';
+import { GoButton } from './Way';
 import './planner.css';
 
 const w = T.week;
@@ -199,9 +200,7 @@ export function Planner({ stops, today, onRemove, onOpen, onClose }: { stops: It
               </>
             )}
             <div class="pl-move__links">
-              <a href={mapUrl(item.query || item.name)} target="_blank" rel="noopener">
-                {w.there}
-              </a>
+              <GoButton place={{ name: item.name, query: item.query || item.name, address: item.address }} />
               <button type="button" onClick={() => onOpen(item)}>
                 {w.more}
               </button>

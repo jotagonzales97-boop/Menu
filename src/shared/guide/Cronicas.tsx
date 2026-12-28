@@ -5,6 +5,7 @@ import { assets } from '@/config/assets';
 import { chronicles, type Chronicle, type Part } from '@/config/strings/chronicles';
 import { guideText as T } from '@/config/strings/guide';
 import { usePageTitle } from '@/shared/brand/Chrome';
+import './guide.css';
 
 const photos: Record<string, string> = { ...assets.guide, ...assets.food };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -180,7 +181,7 @@ function Book({ leaves, start, engine, onTurn }: { leaves: () => VNode[]; start:
 const memory: { id: string | null; page: number } = { id: null, page: 0 };
 
 /** The chronicles: a cover and an index, and behind each line of it a notebook of its own. */
-export function Cronicas() {
+export function Cronicas({ onExit }: { /** Inside the app: closes the window. */ onExit?: () => void }) {
   usePageTitle(T.titles.cronicas);
   const engine = useRef<PageFlip | null>(null);
   const [open, setOpen] = useState(memory.id);
@@ -212,11 +213,17 @@ export function Cronicas() {
   const here = () => engine.current?.getCurrentPageIndex() ?? at;
 
   return (
-    <main class="hm gd gd-notes" style={{ backgroundImage: `url(${assets.deskTable})` }}>
+    <div class="hm gd gd-notes" style={{ backgroundImage: `url(${assets.deskTable})` }}>
       <header class="gd-notes__top">
-        <a class="hm-btn hm-btn--black" href="/#guia">
-          {T.food.exit}
-        </a>
+        {onExit ? (
+          <button type="button" class="hm-btn hm-btn--black" onClick={onExit}>
+            {T.food.exit}
+          </button>
+        ) : (
+          <a class="hm-btn hm-btn--black" href="/#ahora">
+            {T.food.exit}
+          </a>
+        )}
         <p>
           <strong>{chosen ? chosen.kind : T.blog.kicker}</strong>
           <small>{`${at + 1} / ${total}`}</small>
@@ -239,6 +246,6 @@ export function Cronicas() {
           {'\u2192'}
         </button>
       </div>
-    </main>
+    </div>
   );
 }

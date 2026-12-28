@@ -17,7 +17,8 @@ let played = false;
  * A tap (or a key) skips it, whoever asked their device for less motion never gets it, and any failure to load or draw simply goes to the page.
  */
 export function Intro({ onDone }: { onDone: () => void }) {
-  const [open, setOpen] = useState(() => !played && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // somebody who came for a part of the page goes straight to it
+  const [open, setOpen] = useState(() => !played && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const flash = useRef<HTMLDivElement>(null);

@@ -172,20 +172,37 @@
   font-weight: 700;
 }
 
+/* the price, in the brand's own letters and figures, and big enough to read them */
+.dk-words li.is-price,
+.dk-facts li.is-price {
+  font-family: var(--font-headline);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
 .dk-words .ls-icon {
   width: 18px;
   height: 18px;
+}
+
+.dk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-brand-gloss);
 }
 
 .dk-tap {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-brand-gloss);
   color: var(--color-brand-blush);
   font-size: 13px;
+  line-height: 1.25;
 }
 
 /* ---- the back ---- */

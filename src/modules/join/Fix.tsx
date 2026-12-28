@@ -77,7 +77,7 @@ export function Fix({ id }: { id: string }) {
               </h2>
             )}
             <p>{state === 'done' ? T.done.text : T.missing}</p>
-            <a class="hm-btn hm-btn--brand" href="/explore">
+            <a class="hm-btn hm-btn--brand" href="/#ahora">
               {state === 'done' ? T.done.back : T.missingLink}
             </a>
           </section>

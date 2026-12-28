@@ -1,12 +1,16 @@
 import { appConfig } from '@/config/app';
 import { directory } from '@/config/directory';
+import { CITY_UTC_OFFSET } from '@/config/explore';
+import { weather } from '@/config/weather';
 import { parseEntries } from '@/core/listings/parse';
 import type { Desk, Directory, Entry } from '@/core/listings/types';
 import { parseMenuText, type MenuText } from '@/core/menu/localize';
 import type { MenuSource } from '@/core/menu/source';
+import type { Weather } from '@/core/weather/forecast';
 import { createDeviceDirectory } from '@/data/listings/device';
 import { createServerDirectory } from '@/data/listings/server';
 import { createStaticMenuSource } from '@/data/menu/static-source';
+import { createWeather } from '@/data/weather/met';
 import houses from '@/content/listings.json';
 import bundledMenu from '@/content/menu.json';
 
@@ -25,6 +29,8 @@ export interface Services {
   desk: Desk;
   /** Made-up listings to show the page full. */
   samples(): Promise<Entry[]>;
+  /** The city's forecast. */
+  weather: Weather;
 }
 
 /** Translations of the menu, one lazy file per language (Spanish is the menu file itself). */
@@ -42,6 +48,7 @@ const listings: Directory & Desk =
     : createDeviceDirectory({ storage: localStorage, key: `${appConfig.storagePrefix}directory`, seed: houses });
 
 export const services: Services = {
+  weather: createWeather({ url: weather.url, offset: CITY_UTC_OFFSET, wet: weather.wetMm, ttlMs: weather.ttlMs, storage: localStorage, key: `${appConfig.storagePrefix}weather`, fetch: (...a) => fetch(...a), now: Date.now }),
   directory: listings,
   desk: listings,
   samples: async () => parseEntries((await import('@/content/listing-samples.json')).default),

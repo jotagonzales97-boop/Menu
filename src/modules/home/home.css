@@ -6,6 +6,7 @@
 
 /* ---- the morning: white, so the intro's last flash opens straight onto it ---- */
 .hm-hero {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -14,6 +15,22 @@
   overflow-x: clip;
   background: var(--color-brand-white);
   color: var(--color-brand-text);
+}
+
+/* no line between the morning of the first screen and the app: the ground turns dark under the portals */
+.hm-hero::after {
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  height: clamp(150px, 26svh, 250px);
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--color-brand-black) 10%, transparent) 30%,
+    color-mix(in srgb, var(--color-brand-black) 45%, transparent) 62%,
+    var(--color-brand-black)
+  );
+  content: '';
+  pointer-events: none;
 }
 
 .hm-hero__words {
@@ -49,7 +66,7 @@
   box-sizing: content-box;
   height: var(--scene-arch);
   margin-top: var(--space-md);
-  padding-bottom: calc(var(--scene-arch) * 0.14);
+  padding-bottom: calc(var(--scene-arch) * 0.14 + 70px);
 }
 
 .hm-reel {
@@ -112,358 +129,6 @@
   max-width: 480px;
   margin-bottom: var(--space-lg);
   font-size: 17px;
-}
-
-/* ---- the four doors ---- */
-.hm .hm-doors {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-lg);
-  width: min(1200px, 100% - 40px);
-  margin-inline: auto;
-}
-
-.hm .hm-door {
-  display: block;
-  text-align: center;
-}
-
-.hm-door__frame {
-  /* the four of them stand on the same ground, however tall each one is */
-  display: grid;
-  aspect-ratio: 5 / 7;
-  place-items: end center;
-}
-
-.hm-door .hm-portal__view {
-  perspective: 700px;
-}
-
-.hm .hm-door .hm-portal__view > img {
-  height: 100%;
-  transform: scale(1.12);
-  transition: transform 0.9s var(--motion-ease);
-}
-
-.hm-door__leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  overflow: hidden;
-  background: var(--color-brand-black);
-  transition: transform 0.9s var(--motion-ease);
-}
-
-/* a little ajar, so it is plain that there is something behind */
-.hm-door__leaf--left {
-  left: 0;
-  border-right: 1px solid var(--color-brand);
-  transform: rotateY(24deg);
-  transform-origin: 0 50%;
-}
-
-.hm-door__leaf--right {
-  right: 0;
-  border-left: 1px solid var(--color-brand);
-  transform: rotateY(-24deg);
-  transform-origin: 100% 50%;
-}
-
-/* half of the creature on each leaf */
-.hm .hm-door__leaf img {
-  position: absolute;
-  top: 50%;
-  width: 200%;
-  max-width: none;
-  aspect-ratio: 1;
-  translate: 0 -50%;
-}
-
-.hm .hm-door__leaf--left img {
-  left: 0;
-}
-
-.hm .hm-door__leaf--right img {
-  right: 0;
-}
-
-.hm-door > strong {
-  display: block;
-  margin-top: var(--space-md);
-  font-family: var(--font-headline);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
-.hm-door > span:last-child {
-  display: block;
-  max-width: 240px;
-  margin: var(--space-xs) auto 0;
-  color: var(--color-brand-muted);
-  font-size: 14px;
-}
-
-.hm-door:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 8px;
-}
-
-.hm-door:focus-visible .hm-door__leaf--left {
-  transform: rotateY(102deg);
-}
-
-.hm-door:focus-visible .hm-door__leaf--right {
-  transform: rotateY(-102deg);
-}
-
-.hm .hm-door:focus-visible .hm-portal__view > img {
-  transform: none;
-}
-
-@media (hover: hover) {
-  .hm-door:hover .hm-door__leaf--left {
-    transform: rotateY(102deg);
-  }
-
-  .hm-door:hover .hm-door__leaf--right {
-    transform: rotateY(-102deg);
-  }
-
-  .hm .hm-door:hover .hm-portal__view > img {
-    transform: none;
-  }
-}
-
-@media (hover: none) {
-  .is-seen .hm-door__leaf--left {
-    transform: rotateY(102deg);
-  }
-
-  .is-seen .hm-door__leaf--right {
-    transform: rotateY(-102deg);
-  }
-
-  .hm .is-seen .hm-portal__view > img {
-    transform: none;
-  }
-}
-
-/* ---- a day in the city: the ground goes from the white of the morning to the black of the night ---- */
-.hm-day {
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
-}
-
-.hm .hm-day__head {
-  max-width: 760px;
-  padding-top: 96px;
-  margin-bottom: 0;
-}
-
-.hm-day__pick {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: var(--space-lg);
-  border: 3px solid var(--color-brand-black);
-}
-
-.hm-day__tab {
-  padding: 12px var(--space-sm);
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.hm-day__tab + .hm-day__tab {
-  border-left: 3px solid var(--color-brand-black);
-}
-
-.hm-day__tab strong {
-  display: block;
-  font-family: var(--font-headline);
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
-.hm-day__tab span {
-  font-size: 13px;
-}
-
-.hm-day__tab.is-on {
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-}
-
-.hm-day__tab:focus-visible {
-  outline: 3px solid var(--color-brand);
-  outline-offset: 3px;
-}
-
-/* four equal rows, so each stop falls on its own band of the sky */
-.hm-day__stops {
-  display: grid;
-  grid-auto-rows: 1fr;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  background: linear-gradient(
-    var(--color-brand-white) 18%,
-    var(--color-brand-blush) 28%,
-    var(--color-brand-blush) 49%,
-    var(--color-brand) 57%,
-    var(--color-brand) 71%,
-    var(--color-brand-black) 82%
-  );
-}
-
-.hm-stop {
-  display: grid;
-  grid-template-columns: 1fr 150px 1fr;
-  align-items: center;
-  width: min(1180px, 100% - 40px);
-  margin-inline: auto;
-}
-
-.hm-stop:nth-child(n + 3) {
-  color: var(--color-brand-white);
-}
-
-.hm-stop__photo {
-  display: grid;
-  width: min(500px, 100%);
-  margin-block: 56px;
-  justify-self: end;
-  justify-items: center;
-}
-
-.hm-stop:nth-child(even) .hm-stop__photo {
-  grid-area: 1 / 3;
-  justify-self: start;
-}
-
-.hm-stop:nth-child(even) .hm-stop__trail {
-  grid-area: 1 / 2;
-}
-
-.hm-stop:nth-child(even) .hm-stop__words {
-  grid-area: 1 / 1;
-  justify-self: end;
-  text-align: right;
-}
-
-.hm-stop__words {
-  max-width: 380px;
-}
-
-.hm .hm-stop__words h3 {
-  margin-bottom: var(--space-sm);
-  font-family: var(--font-headline);
-  font-size: clamp(32px, 3.6vw, 46px);
-  font-weight: 400;
-  line-height: 1.1;
-}
-
-.hm .hm-stop__words h3 + p {
-  font-size: 17px;
-}
-
-.hm .hm-stop:nth-child(2) .hm-kicker {
-  color: var(--color-brand-deep);
-}
-
-.hm .hm-stop:nth-child(n + 3) .hm-kicker {
-  color: var(--color-brand-blush);
-}
-
-/* her prints all the way down, one bound after another; one column goes on where the last one ended */
-.hm-stop__trail {
-  --scene-print: 68px;
-  position: relative;
-  align-self: stretch;
-}
-
-.hm-stop__trail i {
-  position: absolute;
-  width: var(--scene-print);
-  /* kept whole inside the column, however far it swings */
-  margin-left: calc(var(--scene-x) * -1 * var(--scene-print));
-  translate: 0 -50%;
-}
-
-.hm-stop__trail svg {
-  display: block;
-  fill: currentColor;
-}
-
-.hm-stop:nth-child(-n + 2) .hm-stop__trail {
-  color: var(--color-brand);
-}
-
-/* each stop comes in as it is reached, and the prints one after the other */
-.is-watching .hm-stop__photo,
-.is-watching .hm-stop__words {
-  opacity: 0;
-  transform: translateY(36px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.9s var(--motion-ease);
-}
-
-.is-watching .hm-stop__words {
-  transition-delay: 0.15s;
-}
-
-.is-watching .is-seen .hm-stop__photo,
-.is-watching .is-seen .hm-stop__words {
-  opacity: 1;
-  transform: none;
-}
-
-/* stamped on the ground, in her rhythm */
-.is-watching .hm-stop__trail svg {
-  opacity: 0;
-  transform: scale(1.5);
-  transition:
-    opacity 0.12s linear,
-    transform 0.28s var(--motion-ease);
-  transition-delay: calc(0.1s + var(--scene-step) * 0.2s);
-}
-
-.is-watching .is-seen .hm-stop__trail svg {
-  opacity: 1;
-  transform: none;
-}
-
-.hm .hm-stop__words a {
-  display: inline-block;
-  margin-top: var(--space-md);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
-.hm-day__more {
-  padding-block: var(--space-xl);
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-}
-
-.hm-day__more .hm-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-md) var(--space-lg);
-}
-
-.hm-day__more p {
-  max-width: 440px;
 }
 
 /* ---- the night: the house, and the mascot asleep in it ---- */
@@ -658,6 +323,7 @@
 /* ---- right now in the city ---- */
 .hm .hm-now {
   position: relative;
+  padding-block: 40px 56px;
   overflow: clip;
   background: var(--color-brand-black);
 }
@@ -666,6 +332,11 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+/* the light of the card comes up from the dark the first screen ends in */
+.hm-now__glow {
+  mask-image: linear-gradient(transparent, currentColor 240px);
 }
 
 .hm .hm-now__glow img {
@@ -687,15 +358,24 @@
 .hm .hm-now__in {
   display: grid;
   grid-template-areas:
-    'head deck list'
+    'head head head'
+    'bar bar bar'
     'rank deck list';
   grid-template-columns: minmax(0, 1fr) minmax(0, 430px) minmax(0, 270px);
-  grid-template-rows: auto 1fr;
   gap: 28px clamp(28px, 4.5vw, 68px);
 }
 
 .hm-now__head {
+  display: flex;
+  flex-wrap: wrap;
   grid-area: head;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+
+.hm .hm-now__head .hm-title {
+  margin-bottom: 0;
 }
 
 .hm .hm-now .hm-kicker {
@@ -707,43 +387,20 @@
 }
 
 .hm .hm-now__clock {
-  margin-top: 10px;
   color: var(--color-brand-muted-on-dark);
   font-size: 15px;
+}
+
+.hm-now__side {
+  display: grid;
+  width: min(100%, 440px);
+  gap: 10px;
 }
 
 .hm-now__clock time {
   color: var(--color-brand-white);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.hm-now__pick {
-  display: flex;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.hm-now__pick button {
-  min-height: 54px;
-  flex: 1;
-  border: 0;
-  background: var(--color-brand-blush);
-  color: var(--color-brand-text);
-  font: inherit;
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.hm-now__pick .is-on {
-  background: var(--color-brand);
-  color: var(--color-brand-white);
-}
-
-.hm-now__pick button:focus-visible {
-  outline: 3px solid var(--color-brand-text);
-  outline-offset: -8px;
 }
 
 .hm-now__rank {
@@ -769,7 +426,7 @@
 
 .hm-now__rank li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 28px;
+  grid-template-columns: 48px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
   padding-block: 7px;
@@ -792,6 +449,27 @@
   }
 }
 
+.hm-now__rank b:empty::before {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin-left: 10px;
+  background: currentColor;
+  content: '';
+  rotate: 45deg;
+}
+
+.hm-now__rank .hm-now__date {
+  display: grid;
+  justify-items: center;
+  font-size: 34px;
+}
+
+.hm-now__date small {
+  font-family: var(--font-text);
+  font-size: 11px;
+}
+
 .hm-now__rank b {
   color: var(--color-brand-muted-on-dark);
   font-family: var(--font-headline);
@@ -809,7 +487,7 @@
   opacity: 0.45;
 }
 
-.hm-now__rank button {
+.hm-now__open {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -823,8 +501,7 @@
   cursor: pointer;
 }
 
-.hm-now__rank button:focus-visible,
-.hm-now__all:focus-visible {
+.hm-now__open:focus-visible {
   outline: 3px solid var(--color-brand-blush);
   outline-offset: 4px;
 }
@@ -856,7 +533,7 @@
 
 .hm-now__deck {
   display: flex;
-  height: clamp(540px, 78svh, 660px);
+  height: clamp(500px, 100svh - 290px, 660px);
   grid-area: deck;
   flex-direction: column;
   align-items: center;
@@ -887,20 +564,11 @@
   align-self: center;
 }
 
-.hm .hm-now__all {
-  display: block;
-  margin-top: 22px;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-}
-
 @media (max-width: 1040px) {
   .hm .hm-now__in {
     grid-template-areas:
-      'head deck'
+      'head head'
+      'bar bar'
       'rank deck'
       'list list';
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
@@ -918,7 +586,7 @@
 /* phones: the ranking becomes three small photos over the card, and all of it fits the screen */
 @media (max-width: 760px) {
   .hm .hm-now__in {
-    grid-template-areas: 'head' 'rank' 'deck' 'list';
+    grid-template-areas: 'head' 'bar' 'rank' 'deck' 'list';
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     gap: 16px;
@@ -940,14 +608,6 @@
     display: none;
   }
 
-  .hm-now__pick {
-    margin-top: 10px;
-  }
-
-  .hm-now__pick button {
-    min-height: 48px;
-  }
-
   .hm-now__rank ol {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
@@ -960,6 +620,10 @@
     padding: 0;
   }
 
+  .hm-now__rank b:empty {
+    display: none;
+  }
+
   .hm-now__rank b {
     position: absolute;
     z-index: 1;
@@ -970,7 +634,7 @@
     text-shadow: 0 2px 8px var(--color-brand-black);
   }
 
-  .hm-now__rank button {
+  .hm-now__open {
     display: block;
     width: 100%;
   }
@@ -999,8 +663,16 @@
     right: 8px;
   }
 
+  .hm-now__rank li .wy-go {
+    display: none;
+  }
+
+  .hm-now__rank .hm-now__date {
+    font-size: 24px;
+  }
+
   .hm-now__deck {
-    height: clamp(420px, 100svh - 262px, 600px);
+    height: clamp(430px, 100svh - 300px, 600px);
     gap: 20px;
   }
 }
@@ -1382,71 +1054,9 @@
     scroll-snap-align: center;
   }
 
-  /* the doors side by side, to slide with the finger: the one in the middle opens */
-  .hm .hm-doors {
-    display: flex;
-    gap: var(--space-md);
-    width: 100%;
-    padding: 0 14vw;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .hm-doors li {
-    flex: 0 0 min(72vw, 300px);
-    scroll-snap-align: center;
-  }
-
-  .hm .hm-day__head {
-    padding-top: 72px;
-  }
-
-  .hm-day__tab {
-    padding-inline: 4px;
-  }
-
-  .hm-day__tab span {
-    display: block;
-    font-size: 12px;
-    line-height: 1.3;
-  }
-
   /* the prints at the left, the stops one under the other */
   .hm-houses__two {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hm-stop__trail {
-    --scene-print: 38px;
-  }
-
-  .hm-stop {
-    grid-template-columns: 44px 1fr;
-    grid-template-rows: auto 1fr;
-    padding-block: 36px;
-    column-gap: var(--space-sm);
-  }
-
-  .hm .hm-stop__photo,
-  .hm .hm-stop:nth-child(even) .hm-stop__photo {
-    grid-area: 1 / 2;
-    justify-self: start;
-    width: min(100%, 420px);
-    margin-block: 0 var(--space-md);
-  }
-
-  .hm .hm-stop .hm-stop__trail {
-    grid-area: 1 / 1 / 3 / 2;
-    margin-block: -36px;
-    margin-left: -16px;
-  }
-
-  .hm .hm-stop .hm-stop__words {
-    grid-area: 2 / 2;
-    align-self: start;
-    justify-self: start;
-    text-align: left;
   }
 
   .hm .hm-inn {
@@ -1461,12 +1071,5 @@
     width: 132vw;
     margin: -20px 0 14px calc(50% - 66vw);
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hm-door__leaf,
-  .hm .hm-door .hm-portal__view > img {
-    transition: none;
   }
 }

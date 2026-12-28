@@ -114,7 +114,7 @@ function Join() {
               <p>{T.done.text}</p>
               {contact.wants !== 'free' && <p>{T.done.paid}</p>}
               <div class="hm-actions">
-                <a class="hm-btn hm-btn--brand" href="/explore">
+                <a class="hm-btn hm-btn--brand" href="/#ahora">
                   {T.done.explore}
                 </a>
                 <button type="button" class="hm-btn hm-btn--ghost" onClick={again}>

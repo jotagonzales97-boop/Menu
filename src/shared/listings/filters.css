@@ -1,0 +1,159 @@
+/* The groups with their pictures, the search and what can be asked for. */
+.fl-groups {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fl-groups button {
+  display: grid;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.fl-groups span {
+  --scene-notch: 4px;
+  display: block;
+  height: 62px;
+  padding: 4px;
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+.hm .fl-groups img {
+  height: 100%;
+  filter: saturate(0.75) brightness(0.8);
+  transition: filter 0.2s ease;
+}
+
+.fl-groups .is-on span {
+  background: var(--color-brand);
+}
+
+.hm .fl-groups .is-on img,
+.hm .fl-groups button:hover img {
+  filter: none;
+}
+
+.fl-groups .is-on {
+  color: var(--color-brand-blush);
+}
+
+.fl-search {
+  --scene-notch: 5px;
+  display: flex;
+  height: 50px;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.fl-search .ls-icon {
+  color: var(--color-brand);
+}
+
+.fl-search:focus-within {
+  background: var(--color-brand-blush);
+}
+
+.fl-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px 0 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+
+.fl-search ::placeholder {
+  color: var(--color-brand-muted);
+}
+
+.fl-filters {
+  display: grid;
+  gap: 18px;
+}
+
+.fl-groups button:focus-visible,
+.fl-search:focus-visible {
+  outline: 3px solid var(--color-brand-blush);
+  outline-offset: 2px;
+}
+
+.hm .fl-filters h3,
+.hm .fl-find h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* the window with all of it, on phones */
+.hm .fl-find .ls-sheet__in {
+  display: grid;
+  gap: 20px;
+  padding: 0 20px 20px;
+}
+
+.hm .fl-find h2 {
+  margin-inline: -20px;
+  padding: 20px;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+  font-family: var(--font-headline);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.fl-find .fl-search {
+  background: var(--color-brand-blush);
+}
+
+.hm .fl-find h3 {
+  margin-bottom: -10px;
+}
+
+.hm .fl-find .fl-filters h3 {
+  margin-bottom: 8px;
+}
+
+.fl-find .ls-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  margin: 0;
+}
+
+.fl-find .hm-btn {
+  position: sticky;
+  bottom: 16px;
+  width: 100%;
+}
+
+
+/* on the white of the window the chosen group is named in red */
+.fl-find .fl-groups .is-on {
+  color: var(--color-brand-deep);
+}
+
+/* on a phone the six do not fit in a row */
+@media (max-width: 760px) {
+  .fl-find .fl-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

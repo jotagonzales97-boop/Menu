@@ -25,7 +25,7 @@ export function Hero({ entered }: { entered: boolean }) {
         </h1>
         <p class="hm-hero__lead">{h.lead}</p>
         <div class="hm-actions">
-          <a class="hm-btn hm-btn--brand" href="#dia">
+          <a class="hm-btn hm-btn--brand" href="#plan">
             {h.primary}
           </a>
           <a class="hm-btn hm-btn--ghost" href="/school">

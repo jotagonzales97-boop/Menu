@@ -516,7 +516,7 @@
   color: var(--color-brand-white);
 }
 
-.ls-go.is-off {
+.ls-go:disabled {
   opacity: 0.45;
   pointer-events: none;
 }

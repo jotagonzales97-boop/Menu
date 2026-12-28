@@ -10,17 +10,17 @@ export type MomentId = 'morning' | 'noon' | 'afternoon' | 'night';
  * The places of the guide (by the key of their photo): category, best moments, and what to look up on the map.
  * `trip`: out of the city, it takes a day of its own. `far`: in the city, but not on foot. `closed`: days of the week it
  * does not open (0 = Sunday). `from`: the lowest entry, in bolivianos (both as seen in December 2026). They stand in the
- * order of the ranking: the team's to change, moving a line.
+ * order of the ranking: the team's to change, moving a line. `indoor`: under a roof, for a day of rain.
  */
-export const places: Record<string, { category: PlaceCategory; moments: MomentId[]; query: string; trip?: true; far?: true; closed?: number[]; from?: number }> = {
-  libertad: { category: 'see', moments: ['morning', 'afternoon'], query: 'Casa de la Libertad, Plaza 25 de Mayo, Sucre, Bolivia', from: 10 },
+export const places: Record<string, { category: PlaceCategory; moments: MomentId[]; query: string; trip?: true; far?: true; closed?: number[]; from?: number; indoor?: true }> = {
+  libertad: { category: 'see', moments: ['morning', 'afternoon'], query: 'Casa de la Libertad, Plaza 25 de Mayo, Sucre, Bolivia', from: 10, indoor: true },
   recoleta: { category: 'see', moments: ['afternoon'], query: 'Mirador de La Recoleta, Sucre, Bolivia' },
   cretacico: { category: 'see', moments: ['morning', 'noon'], query: 'Parque Cretácico, Sucre, Bolivia', far: true, closed: [1], from: 20 },
   glorieta: { category: 'see', moments: ['morning', 'afternoon'], query: 'Castillo de la Glorieta, Sucre, Bolivia', far: true, closed: [1], from: 10 },
   plaza: { category: 'see', moments: ['morning', 'noon', 'afternoon', 'night'], query: 'Plaza 25 de Mayo, Sucre, Bolivia' },
   neri: { category: 'see', moments: ['afternoon'], query: 'Convento San Felipe Neri, Sucre, Bolivia', closed: [0], from: 15 },
   bolivar: { category: 'see', moments: ['morning', 'afternoon'], query: 'Parque Simón Bolívar, Sucre, Bolivia' },
-  santaclara: { category: 'see', moments: ['afternoon'], query: 'Museo del Convento de Santa Clara, Sucre, Bolivia', closed: [0] },
+  santaclara: { category: 'see', moments: ['afternoon'], query: 'Museo del Convento de Santa Clara, Sucre, Bolivia', closed: [0], indoor: true },
   orcko: { category: 'see', moments: ['morning', 'noon'], query: 'Cal Orcko, Sucre, Bolivia', far: true },
   cementerio: { category: 'see', moments: ['morning', 'afternoon'], query: 'Cementerio General, Sucre, Bolivia' },
   eiffel: { category: 'see', moments: ['night'], query: 'Torre Eiffel Parque Bolívar, Sucre, Bolivia' },
@@ -58,8 +58,6 @@ export const explore = {
   soon: 14,
   /** The cards: how far (px) or how fast (px/ms) one is dragged to be decided, how much it leans, and how long it takes to leave. */
   swipe: { threshold: 90, flick: 0.45, tilt: 0.05, outMs: 460, tap: 8 },
-  /** From this width on, filters, card and details stand side by side. */
-  wide: '(min-width: 1080px)',
   /** The route: a map with the places in order, on foot or not, and a chat to send them to. */
   route: 'https://www.google.com/maps/dir/?api=1&travelmode=walking',
   drive: 'https://www.google.com/maps/dir/?api=1&travelmode=driving',

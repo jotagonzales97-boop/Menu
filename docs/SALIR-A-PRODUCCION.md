@@ -27,8 +27,8 @@ Con dos variables de entorno pasa a producción. No hay que tocar el código.
 El esquema y el inicio de sesión están escritos y probados con un servidor simulado, **no con uno real**. En este orden:
 
 - [ ] `/admin` pide cuenta; con una cuenta que no está en `admins` no deja entrar.
-- [ ] Registrar un negocio desde un celular: aparece en el panel desde una computadora, y no en `/explore`.
-- [ ] Publicarlo: se ve en `/explore` desde otro aparato.
+- [ ] Registrar un negocio desde un celular: aparece en el panel desde una computadora, y no en la app de la portada (`/#ahora`).
+- [ ] Publicarlo: se ve en la app de la portada (`/#ahora`) desde otro aparato.
 - [ ] Pedir una corrección desde la ficha: no cambia nada hasta aceptarla en el panel.
 - [ ] Bloquear la ficha: desaparece, y ese celular no puede registrar otra.
 - [ ] Borrarla: también desaparece su foto.

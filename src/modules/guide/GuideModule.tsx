@@ -1,12 +1,19 @@
-import { Cronicas } from './Cronicas';
-import { Carta, Cocina } from './pages';
-import './guide.css';
+import { Cronicas } from '@/shared/guide/Cronicas';
+import { Cocina } from '@/shared/guide/pages';
+import { GoSheet } from '@/shared/listings/Way';
 
-const sections = { cocina: Cocina, cronicas: Cronicas, carta: Carta };
+// The letter waits for the owners: to bring it back, take off both comments (and the one in config/home.ts `extras`).
+// import { Carta } from '@/shared/guide/pages';
+const sections = { cocina: Cocina, cronicas: Cronicas /* , carta: Carta */ };
 
-/** The city guide: pages of their own behind the doors of the home page (the first door is "what to do", in modules/explore). */
+/** The pages of the guide by their own address: the same that open inside the app on the home page. */
 export function GuideModule() {
   const id = location.pathname.split('/')[2] as keyof typeof sections;
   const Section = sections[id] ?? Cocina;
-  return <Section key={id} />;
+  return (
+    <>
+      <Section key={id} />
+      <GoSheet />
+    </>
+  );
 }
