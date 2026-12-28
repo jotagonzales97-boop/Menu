@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CITY_UTC_OFFSET } from '@/config/explore';
 import { cityNow } from '@/core/events/calendar';
-import type { Directory, Listing } from '@/core/listings/types';
+import type { Directory, Listing, Rsvps } from '@/core/listings/types';
 import { Details } from './Card';
 import { route, toggleStop } from './route';
 import { everything, type Item } from './show';
 
 /** What there is to do right now, and the window that opens on one of them (`sheet`). */
-export function useDirectory(directory: Directory) {
+export function useDirectory(directory: Directory & Rsvps) {
   const [now, setNow] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
   const [listings, setListings] = useState<Listing[]>([]);
   const [shown, setShown] = useState<Item | null>(null);
@@ -41,6 +41,6 @@ export function useDirectory(directory: Directory) {
     seen(item);
     setShown(item);
   };
-  const sheet = shown && <Details item={shown} today={today} onClose={() => setShown(null)} onGo={() => go(shown)} onKeep={() => keep(shown)} />;
+  const sheet = shown && <Details item={shown} today={today} rsvps={directory} onClose={() => setShown(null)} onGo={() => go(shown)} onKeep={() => keep(shown)} />;
   return { now, items, listings, open, seen, go, keep, sheet };
 }

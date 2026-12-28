@@ -358,11 +358,12 @@
 .hm .hm-now__in {
   display: grid;
   grid-template-areas:
-    'head head head'
-    'bar bar bar'
-    'rank deck list';
-  grid-template-columns: minmax(0, 1fr) minmax(0, 430px) minmax(0, 270px);
-  gap: 28px clamp(28px, 4.5vw, 68px);
+    'head head'
+    'bar bar'
+    'deck list';
+  grid-template-columns: minmax(0, 440px) minmax(0, 360px);
+  justify-content: center;
+  gap: 28px clamp(28px, 6vw, 88px);
 }
 
 .hm-now__head {
@@ -384,151 +385,6 @@
 
 .hm .hm-now .hm-title {
   font-size: clamp(38px, 4.4vw, 60px);
-}
-
-.hm .hm-now__clock {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 15px;
-}
-
-.hm-now__side {
-  display: grid;
-  width: min(100%, 440px);
-  gap: 10px;
-}
-
-.hm-now__clock time {
-  color: var(--color-brand-white);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.hm-now__rank {
-  grid-area: rank;
-}
-
-.hm .hm-now__rank h3 {
-  font-size: 19px;
-}
-
-.hm .hm-now__rank > p {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 14px;
-}
-
-.hm-now__rank ol {
-  display: grid;
-  gap: 4px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hm-now__rank li {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-  padding-block: 7px;
-  transition: opacity 0.3s ease;
-  animation: hm-rank 0.5s var(--motion-ease) backwards;
-}
-
-.hm-now__rank li:nth-child(2) {
-  animation-delay: 0.08s;
-}
-
-.hm-now__rank li:nth-child(3) {
-  animation-delay: 0.16s;
-}
-
-@keyframes hm-rank {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-}
-
-.hm-now__rank b:empty::before {
-  display: block;
-  width: 12px;
-  height: 12px;
-  margin-left: 10px;
-  background: currentColor;
-  content: '';
-  rotate: 45deg;
-}
-
-.hm-now__rank .hm-now__date {
-  display: grid;
-  justify-items: center;
-  font-size: 34px;
-}
-
-.hm-now__date small {
-  font-family: var(--font-text);
-  font-size: 11px;
-}
-
-.hm-now__rank b {
-  color: var(--color-brand-muted-on-dark);
-  font-family: var(--font-headline);
-  font-size: 40px;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.hm-now__rank .is-now b,
-.hm-now__rank .is-kept b {
-  color: var(--color-brand);
-}
-
-.hm-now__rank .is-passed {
-  opacity: 0.45;
-}
-
-.hm-now__open {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.hm-now__open:focus-visible {
-  outline: 3px solid var(--color-brand-blush);
-  outline-offset: 4px;
-}
-
-.hm .hm-now__rank img {
-  width: 56px;
-  height: 56px;
-  flex: none;
-}
-
-.hm-now__rank span {
-  display: grid;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.hm-now__rank small {
-  color: var(--color-brand-muted-on-dark);
-  font-size: 13px;
-}
-
-.hm-now__rank em .ls-icon {
-  display: block;
-}
-
-.hm-now__rank .is-kept .ls-icon {
-  fill: currentColor;
 }
 
 .hm-now__deck {
@@ -564,31 +420,11 @@
   align-self: center;
 }
 
-@media (max-width: 1040px) {
-  .hm .hm-now__in {
-    grid-template-areas:
-      'head head'
-      'bar bar'
-      'rank deck'
-      'list list';
-    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-  }
-
-  .hm-now__list {
-    align-self: auto;
-  }
-
-  .hm-now .ls-mine__pile {
-    grid-template-columns: repeat(8, 1fr);
-  }
-}
-
-/* phones: the ranking becomes three small photos over the card, and all of it fits the screen */
+/* phones: one under another, the card filling the screen */
 @media (max-width: 760px) {
   .hm .hm-now__in {
-    grid-template-areas: 'head' 'bar' 'rank' 'deck' 'list';
+    grid-template-areas: 'head' 'bar' 'deck' 'list';
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
     gap: 16px;
   }
 
@@ -601,85 +437,14 @@
     font-size: 36px;
   }
 
-  .hm .hm-now__clock,
-  .hm .hm-now__rank h3,
-  .hm .hm-now__rank > p,
-  .hm-now__rank small {
-    display: none;
-  }
-
-  .hm-now__rank ol {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin: 0;
-  }
-
-  .hm-now__rank li {
-    position: relative;
-    display: block;
-    padding: 0;
-  }
-
-  .hm-now__rank b:empty {
-    display: none;
-  }
-
-  .hm-now__rank b {
-    position: absolute;
-    z-index: 1;
-    bottom: 26px;
-    left: 6px;
-    color: var(--color-brand-white);
-    font-size: 34px;
-    text-shadow: 0 2px 8px var(--color-brand-black);
-  }
-
-  .hm-now__open {
-    display: block;
-    width: 100%;
-  }
-
-  .hm .hm-now__rank img {
-    width: 100%;
-    height: 50px;
-  }
-
-  .hm-now__rank strong {
-    display: block;
-    overflow: hidden;
-    margin-top: 5px;
-    font-size: 12px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .hm-now__rank .is-now img {
-    outline: 3px solid var(--color-brand);
-  }
-
-  .hm-now__rank em {
-    position: absolute;
-    top: 20px;
-    right: 8px;
-  }
-
-  .hm-now__rank li .wy-go {
-    display: none;
-  }
-
-  .hm-now__rank .hm-now__date {
-    font-size: 24px;
-  }
-
   .hm-now__deck {
-    height: clamp(430px, 100svh - 300px, 600px);
+    height: clamp(430px, 100svh - 240px, 600px);
     gap: 20px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hm .hm-now__glow img,
-  .hm-now__rank li {
+  .hm .hm-now__glow img {
     animation: none;
   }
 }

@@ -6,16 +6,18 @@ import { useDirectory } from '@/shared/listings/useDirectory';
 import { GoSheet } from '@/shared/listings/Way';
 import { Extra, type ExtraId } from './Extra';
 import { Picks } from './Picks';
-import { Plan } from './Plan';
-import { Week } from './Week';
+import { HelperWindow } from './HelperWindow';
+import { PlanSection } from './PlanSection';
 import './today.css';
 
-/** What a window of the app shows: the visitor's week, or one of the pages that live inside it. */
-export type Over = '' | 'week' | ExtraId;
+/** What a window of the app shows: one of the pages that live inside it, or the guide that asks and recommends. */
+export type Over = '' | 'helper' | ExtraId;
+
+const toDays = () => document.getElementById('plan')?.scrollIntoView();
 
 /**
- * The app of the city, inside the home page: what there is to do, thrown to a side or searched, the plan for the days
- * one stays, the week, the food and the chronicles. Nothing of it asks to go anywhere.
+ * The app of the city, inside the home page: what there is to do, thrown to a side or searched, the days of the stay,
+ * the food and the chronicles. Nothing of it asks to go anywhere.
  */
 export function Today() {
   const dir = useDirectory(services.directory);
@@ -24,10 +26,10 @@ export function Today() {
   const close = () => setOver('');
   return (
     <div class="ap">
-      <Picks dir={dir} stops={stops} onOver={setOver} />
-      <Plan dir={dir} onWeek={() => setOver('week')} />
-      {over === 'week' && <Week stops={stops} today={dir.now.today} onRemove={dir.keep} onOpen={dir.open} onClose={close} />}
-      {(over === 'cocina' || over === 'cronicas' || over === 'carta') && <Extra id={over} onClose={close} onWeek={() => setOver('week')} />}
+      <Picks dir={dir} stops={stops} onOver={setOver} onDays={toDays} />
+      <PlanSection dir={dir} />
+      {over === 'helper' && <HelperWindow dir={dir} onClose={close} onDays={() => (close(), setTimeout(toDays, 50))} />}
+      {over && over !== 'helper' && <Extra id={over} onClose={close} onWeek={() => (close(), setTimeout(toDays, 50))} />}
       {dir.sheet}
       <GoSheet />
     </div>

@@ -90,7 +90,7 @@
   object-fit: contain;
 }
 
-/* its place in the ranking, or its date, hanging from above */
+/* its date, hanging from above */
 .dk-flag {
   position: absolute;
   top: 0;
@@ -111,11 +111,6 @@
   font-family: var(--font-headline);
   font-size: 52px;
   font-weight: 400;
-}
-
-.dk-flag small {
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .dk-words {

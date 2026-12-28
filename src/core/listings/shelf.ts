@@ -95,10 +95,3 @@ export function pile<T extends Thing>(things: readonly T[], w: Wish, today: stri
   const always = fit.filter((t) => !t.day && !t.guest);
   return deal([...dated.filter((t) => t.day === today), ...always.slice(0, 2), ...dated.filter((t) => t.day > today), ...always.slice(2)], fit.filter((t) => t.guest), every);
 }
-
-/** Those of the ranking that are being asked about: three at a time, the ones of the first without an answer. */
-export function round<T extends { name: string }>(ranked: readonly T[], answered: (name: string) => boolean, size: number): { start: number; three: T[] } {
-  const at = ranked.findIndex((t) => !answered(t.name));
-  const start = Math.floor((at < 0 ? Math.max(0, ranked.length - 1) : at) / size) * size;
-  return { start, three: ranked.slice(start, start + size) };
-}

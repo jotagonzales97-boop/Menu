@@ -10,6 +10,8 @@ export const directory = {
   terms: [30, 90, 365],
   /** A photo is shrunk on the device to this side, in pixels, and lowered in quality until it weighs less than this. */
   photo: { side: 960, maxChars: 260_000 },
+  /** The same for the extra pictures, which are seen smaller. */
+  more: { side: 720, maxChars: 100_000 },
   /** The houses of the brand (ids of their listings) and their own pages. */
   own: { 'me-gusta-cafe': '/cafe', 'me-gusta-spanish': '/school', 'me-gusta-sucre-inn': '/lodging' } as Record<string, string>,
   countryCode: '591',

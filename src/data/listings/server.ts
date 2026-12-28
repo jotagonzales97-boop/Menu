@@ -1,5 +1,5 @@
-import { parseEntries, parseListings } from '@/core/listings/parse';
-import { BLOCKED, type Desk, type Directory, type Entry, type Listing, type Tracked } from '@/core/listings/types';
+import { parseEntries, parseGuests, parseListings } from '@/core/listings/parse';
+import { BLOCKED, type Account, type Answer, type Desk, type Directory, type Entry, type Host, type Listing, type Rsvps, type Tracked } from '@/core/listings/types';
 
 interface Options {
   /** Address of the Supabase project and its public (anon) key; what it may do is decided by supabase/schema.sql. */
@@ -12,6 +12,9 @@ interface Options {
   /** Where the team's session lives: gone when the tab closes. */
   session: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
   sessionKey: string;
+  /** The session of whoever publishes, and this visitor's answers; both stay on the device. */
+  accountKey: string;
+  answersKey: string;
   seed: unknown[];
   fetch: typeof fetch;
   now: () => number;
@@ -40,7 +43,7 @@ const toRow = ({ planUntil, createdAt, ...l }: Listing): Row => ({ ...l, day: l.
 const fromRow = (r: Row): Row => ({ ...r, planUntil: r.plan_until, createdAt: r.created_at });
 
 /** The directory on Supabase, spoken to with plain requests (its library weighs more than this whole page). */
-export function createServerDirectory(o: Options): Directory & Desk {
+export function createServerDirectory(o: Options): Directory & Desk & Host & Rsvps {
   const counts: Record<string, Record<Tracked, number>> = {};
 
   const session = (): Session | null => {
@@ -88,16 +91,102 @@ export function createServerDirectory(o: Options): Directory & Desk {
 
   /** A picture sent as data goes to the picture store; what is kept is its address. */
   async function store(listing: Listing, as?: string): Promise<Listing> {
-    if (!listing.photo.startsWith('data:')) return listing;
-    const [head, data] = listing.photo.split(',') as [string, string];
-    const type = head.slice(5, head.indexOf(';'));
-    const path = `${listing.id}-${o.now()}.${type.split('/')[1]}`;
-    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-    await call(`/storage/v1/object/${o.bucket}/${path}`, { method: 'POST', body: bytes, headers: { 'Content-Type': type }, as });
-    return { ...listing, photo: `${o.url}/storage/v1/object/public/${o.bucket}/${path}` };
+    const put = async (picture: string, n: number): Promise<string> => {
+      if (!picture.startsWith('data:')) return picture;
+      const [head, data] = picture.split(',') as [string, string];
+      const type = head.slice(5, head.indexOf(';'));
+      const path = `${listing.id}-${o.now()}${n ? `-${n}` : ''}.${type.split('/')[1]}`;
+      const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      await call(`/storage/v1/object/${o.bucket}/${path}`, { method: 'POST', body: bytes, headers: { 'Content-Type': type }, as });
+      return `${o.url}/storage/v1/object/public/${o.bucket}/${path}`;
+    };
+    const gallery: string[] = [];
+    for (const [i, picture] of listing.gallery.entries()) gallery.push(await put(picture, i + 1));
+    return { ...listing, photo: await put(listing.photo, 0), gallery };
   }
 
+  type Held = Account & Session;
+  const stored = <T,>(key: string): T | null => {
+    try {
+      return JSON.parse(o.storage.getItem(key) ?? 'null') as T | null;
+    } catch {
+      return null;
+    }
+  };
+  const held = () => {
+    const h = stored<Held>(o.accountKey);
+    return h?.token ? h : null;
+  };
+  const hold = (s: Granted, who: Account) => o.storage.setItem(o.accountKey, JSON.stringify({ name: who.name, phone: who.phone, token: s.access_token, refresh: s.refresh_token, until: o.now() + s.expires_in * 1000 }));
+  /** The pass of whoever publishes, renewed like the team's. */
+  async function ownPass(): Promise<string> {
+    const h = held();
+    if (!h) throw new Error('signed out');
+    if (h.until - o.now() > RENEW_MS) return h.token;
+    const g = (await call('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: h.refresh }) })) as Granted;
+    hold(g, h);
+    return g.access_token;
+  }
+  const answers = () => stored<Record<string, Answer>>(o.answersKey) ?? {};
+  /** A number of this device, so that one visitor counts once. Nothing else is known about them. */
+  const voter = () => {
+    const key = `${o.answersKey}-voter`;
+    let id = o.storage.getItem(key);
+    if (!id) o.storage.setItem(key, (id = crypto.randomUUID()));
+    return id;
+  };
+
   return {
+    account: () => {
+      const h = held();
+      return h && { name: h.name, phone: h.phone };
+    },
+    async enter({ name, phone, email, password }) {
+      const body = JSON.stringify({ email, password, data: { name, phone } });
+      type Answered = Granted & { user?: { user_metadata?: Partial<Account> } };
+      try {
+        const s = (await call('/auth/v1/token?grant_type=password', { method: 'POST', body })) as Answered;
+        hold(s, { name: s.user?.user_metadata?.name || name, phone: s.user?.user_metadata?.phone || phone });
+        return true;
+      } catch {
+        // the first time there is no account yet: it is made, and only an existing one with another password fails
+        try {
+          const s = (await call('/auth/v1/signup', { method: 'POST', body })) as Answered;
+          if (!s?.access_token) return false;
+          hold(s, { name, phone });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    },
+    leave: () => o.storage.setItem(o.accountKey, 'null'),
+    async mine() {
+      const rows = (await call('/rest/v1/rpc/my_listings', { method: 'POST', body: '{}', as: await ownPass() })) as Row[];
+      return parseListings(rows.map(fromRow));
+    },
+    async saveDraft(listing) {
+      const as = await ownPass();
+      const l = await store(listing);
+      await call('/rest/v1/rpc/save_draft', { method: 'POST', body: JSON.stringify({ listing: toRow(l) }), as });
+    },
+    removeDraft: async (id) => void (await call('/rest/v1/rpc/remove_draft', { method: 'POST', body: JSON.stringify({ about: id }), as: await ownPass() })),
+    guests: async (subject) => parseGuests(await call('/rest/v1/rpc/guests_of', { method: 'POST', body: JSON.stringify({ about: subject }), as: held() ? await ownPass() : undefined })),
+    answerOf: (subject) => answers()[subject] ?? null,
+    async setAnswer(subject, answer, name) {
+      await call('/rest/v1/rpc/set_rsvp', { method: 'POST', body: JSON.stringify({ about: subject, voter: voter(), name, answer }) });
+      const all = answers();
+      if (answer) all[subject] = answer;
+      else delete all[subject];
+      o.storage.setItem(o.answersKey, JSON.stringify(all));
+    },
+    async going(subject) {
+      try {
+        return Number(await call('/rest/v1/rpc/going_to', { method: 'POST', body: JSON.stringify({ about: subject }) })) || 0;
+      } catch {
+        return 0;
+      }
+    },
     mode: 'server',
     async live() {
       try {
@@ -116,7 +205,8 @@ export function createServerDirectory(o: Options): Directory & Desk {
     },
     async submit(listing, contact) {
       const l = await store(listing);
-      await call('/rest/v1/rpc/submit_listing', { method: 'POST', body: JSON.stringify({ listing: toRow(l), contact }) });
+      // signed in, it stays theirs
+      await call('/rest/v1/rpc/submit_listing', { method: 'POST', body: JSON.stringify({ listing: toRow(l), contact }), as: held() ? await ownPass() : undefined });
     },
     async ask(id, ask) {
       const proposal = ask.proposal && (await store(ask.proposal));
@@ -149,7 +239,7 @@ export function createServerDirectory(o: Options): Directory & Desk {
     },
     signOut: () => o.session.removeItem(o.sessionKey),
     async all() {
-      const rows = (await call('/rest/v1/listings?select=*,listing_private(*),listing_asks(*)&order=created_at.desc', { as: await pass() })) as Row[];
+      const rows = (await call('/rest/v1/listings?status=neq.draft&select=*,listing_private(*),listing_asks(*)&order=created_at.desc', { as: await pass() })) as Row[];
       return parseEntries(
         rows.map((r) => {
           const inner = (Array.isArray(r.listing_private) ? r.listing_private[0] : r.listing_private) as Row | undefined;
@@ -167,11 +257,11 @@ export function createServerDirectory(o: Options): Directory & Desk {
       await call('/rest/v1/listing_private', { method: 'POST', body: JSON.stringify({ listing_id: l.id, ...contact, note }), headers, as });
     },
     dismiss: async (_, askId) => void (await call(`/rest/v1/listing_asks?id=eq.${encodeURIComponent(askId)}`, { method: 'DELETE', as: await pass() })),
-    async remove({ id, photo }) {
+    async remove({ id, photo, gallery }) {
       const as = await pass();
       const ours = `${o.url}/storage/v1/object/public/${o.bucket}/`;
       // first the picture: once the listing is gone nobody would know it is there
-      if (photo.startsWith(ours)) await call(`/storage/v1/object/${o.bucket}/${photo.slice(ours.length)}`, { method: 'DELETE', as });
+      for (const picture of [photo, ...gallery]) if (picture.startsWith(ours)) await call(`/storage/v1/object/${o.bucket}/${picture.slice(ours.length)}`, { method: 'DELETE', as });
       await call(`/rest/v1/listings?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', as });
     },
   };

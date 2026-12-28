@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
+import type { Rsvps } from '@/core/listings/types';
 import { route } from './route';
 import { creditOf, dayName, howLong, type Item } from './show';
 import { GoButton } from './Way';
@@ -144,8 +145,40 @@ function Known({ item, today }: { item: Item; today: string }) {
   );
 }
 
+/** "I am going": for what has a date, so that whoever holds it knows how many to expect. */
+function Going({ id, rsvps }: { id: string; rsvps: Rsvps }) {
+  const [mine, setMine] = useState(() => rsvps.answerOf(id));
+  const [count, setCount] = useState(0);
+  const [name, setName] = useState('');
+  const [failed, setFailed] = useState(false);
+  useEffect(() => void rsvps.going(id).then(setCount), [id, mine]);
+  const say = (answer: 'yes' | 'no') => {
+    const next = mine === answer ? null : answer;
+    setFailed(false);
+    rsvps.setAnswer(id, next, name.trim()).then(
+      () => setMine(next),
+      () => setFailed(true),
+    );
+  };
+  const g = T.going;
+  return (
+    <div class="ls-going">
+      <h3>{g.ask}</h3>
+      <div role="group" aria-label={g.ask}>
+        {(['yes', 'no'] as const).map((a) => (
+          <button key={a} type="button" class={mine === a ? 'is-on' : ''} aria-pressed={mine === a} onClick={() => say(a)}>
+            {g[a]}
+          </button>
+        ))}
+      </div>
+      {!mine && <input type="text" maxLength={40} autocomplete="name" aria-label={g.name} placeholder={g.name} value={name} onInput={(e) => setName(e.currentTarget.value)} />}
+      <p role="status">{failed ? g.failed : count > 0 ? g.count(count) : g.first}</p>
+    </div>
+  );
+}
+
 /** Everything about a place, and the ways to get to it. `onGo`: the visitor went on to the business. */
-export function Story({ item, today, onGo, onKeep }: { item: Item; today: string; onGo: () => void; /** Without it there is no button to keep it. */ onKeep?: () => void }) {
+export function Story({ item, today, onGo, onKeep, rsvps }: { item: Item; today: string; onGo: () => void; /** Without it there is no button to keep it. */ onKeep?: () => void; rsvps?: Rsvps }) {
   const c = T.card;
   const inside = item.site.startsWith('/');
   return (
@@ -154,6 +187,14 @@ export function Story({ item, today, onGo, onKeep }: { item: Item; today: string
       <h2>{item.name}</h2>
       <Stars n={item.stars} />
       <p>{item.story || item.short}</p>
+      {item.day && rsvps && <Going key={item.id} id={item.id} rsvps={rsvps} />}
+      {item.gallery.length > 0 && (
+        <div class="ls-gallery">
+          {item.gallery.map((g, i) => (
+            <img key={i} src={g} alt="" loading="lazy" />
+          ))}
+        </div>
+      )}
       <Known item={item} today={today} />
       {item.menu.length > 0 && <h3>{c.menu}</h3>}
       <Menu item={item} />
@@ -191,7 +232,7 @@ export function Story({ item, today, onGo, onKeep }: { item: Item; today: string
 }
 
 /** The same, in a window with its picture. */
-export function Details({ item, onClose, ...rest }: { item: Item; today: string; onClose: () => void; onGo: () => void; onKeep: () => void }) {
+export function Details({ item, onClose, ...rest }: { item: Item; today: string; rsvps: Rsvps; onClose: () => void; onGo: () => void; onKeep: () => void }) {
   return (
     <Sheet label={item.name} onClose={onClose}>
       <div class="ls-detail__photo">

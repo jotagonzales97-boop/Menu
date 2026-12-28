@@ -1,26 +1,18 @@
-import { CITY_UTC_OFFSET, explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
-import { cityNow } from '@/core/events/calendar';
-import { stay } from '@/core/listings/week';
 import { Photo } from './Card';
 import { Icon } from './Icon';
-import { days, hours, notes, start } from './route';
-import { sendUrl } from './send';
+import { plan, stayDays } from './route';
 import type { Item } from './show';
 
 const t = T.list;
 
-/** The days the visitor is here: from the day picked, or from today. */
-export function stayDays(): string[] {
-  const { today } = cityNow(Date.now(), CITY_UTC_OFFSET);
-  return stay(start.value > today ? start.value : today, explore.stay);
-}
+const groups = ['see', 'eat', 'trip', 'fest', 'more'] as const;
+const groupOf = (i: Item): (typeof groups)[number] => (i.day ? 'fest' : i.trip ? 'trip' : i.meal ? 'eat' : i.shelves.includes('see') ? 'see' : 'more');
 
-/** The whole list on its way to a chat. */
-export const chatUrl = (stops: readonly Item[]): string => sendUrl({ stops, days: stayDays(), chosen: days.value, hours: hours.value, notes: notes.value });
-
-/** A corner of the page where what is kept piles up, and from where it goes to the planner or to a chat. */
-export function MyList({ stops, saved, onWeek, onOpen }: { stops: Item[]; /** The last one kept: it is said aloud. */ saved?: string; onWeek: () => void; onOpen: (item: Item) => void }) {
+/** What was kept, by what it is, each with the day it is on if it has one; from here it goes to the visitor's days. */
+export function MyList({ stops, saved, onDays, onOpen, onRemove }: { stops: Item[]; /** The last one kept: it is said aloud. */ saved?: string; onDays: () => void; onOpen: (item: Item) => void; onRemove: (item: Item) => void }) {
+  const week = stayDays();
+  const dayOf = (name: string) => week.indexOf(plan.value?.find((p) => p.name === name)?.day ?? '');
   return (
     <section class="ls-mine" aria-label={t.name}>
       <h2>
@@ -29,29 +21,41 @@ export function MyList({ stops, saved, onWeek, onOpen }: { stops: Item[]; /** Th
       </h2>
       <div class="ls-mine__pile" data-list>
         {stops.length ? (
-          stops.slice(-8).map((s) => (
-            <button key={s.id} type="button" title={s.name} aria-label={s.name} onClick={() => onOpen(s)}>
-              <Photo item={s} />
-            </button>
-          ))
+          groups.map((g) => {
+            const here = stops.filter((s) => groupOf(s) === g);
+            return (
+              here.length > 0 && (
+                <div key={g}>
+                  <h3>{t.groups[g]}</h3>
+                  <ul>
+                    {here.map((s) => (
+                      <li key={s.id}>
+                        <button type="button" onClick={() => onOpen(s)}>
+                          <Photo item={s} />
+                          <b>
+                            {s.name}
+                            <small>{dayOf(s.name) >= 0 ? t.planned(dayOf(s.name) + 1) : s.kind}</small>
+                          </b>
+                        </button>
+                        <button type="button" aria-label={t.remove(s.name)} onClick={() => onRemove(s)}>
+                          <Icon id="skip" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            );
+          })
         ) : (
-          <>
-            {[0, 1, 2, 3].map((n) => (
-              <i key={n} />
-            ))}
-          </>
+          <i />
         )}
       </div>
       <p role="status">{!stops.length ? t.empty : saved ? t.saved(saved) : t.count(stops.length)}</p>
       <div class="ls-mine__go">
-        <button type="button" class="ls-go ls-go--main" disabled={!stops.length} onClick={onWeek}>
+        <button type="button" class="ls-go ls-go--main" disabled={!stops.length} onClick={onDays}>
           <Icon id="week" /> {t.week}
         </button>
-        {stops.length > 0 && (
-          <a class="ls-go" href={chatUrl(stops)} target="_blank" rel="noopener">
-            <Icon id="send" /> {t.send}
-          </a>
-        )}
       </div>
     </section>
   );

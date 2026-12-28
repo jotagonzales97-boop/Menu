@@ -7,9 +7,11 @@ export type Category = (typeof CATEGORIES)[number];
 export const PLANS = ['free', 'featured', 'cover'] as const;
 export type Plan = (typeof PLANS)[number];
 
-/** `paused`: kept but not shown. `blocked`: not shown, and whoever sent it cannot send anything else. */
-export const STATUSES = ['pending', 'live', 'paused', 'blocked'] as const;
+/** `draft`: its owner has not sent it yet. `paused`: kept but not shown. `blocked`: not shown, and whoever sent it cannot send anything else. */
+export const STATUSES = ['draft', 'pending', 'live', 'paused', 'blocked'] as const;
 export type Status = (typeof STATUSES)[number];
+
+export const MORE_PHOTOS = 3;
 
 /** Highest push the team can give, and highest recommendation. */
 export const TOP = 3;
@@ -37,6 +39,8 @@ export interface Listing {
   day: string;
   /** Key of a picture of the site, an https address or a picture as data; empty = the woven tile of its category. */
   photo: string;
+  /** More pictures, besides the main one: as `photo`, at most MORE_PHOTOS. */
+  gallery: string[];
   status: Status;
   plan: Plan;
   /** Last day of the paid plan, yyyy-mm-dd. */
@@ -119,4 +123,48 @@ export interface Desk {
   dismiss(id: string, askId: string): Promise<void>;
   /** For ever, with its picture. */
   remove(listing: Listing): Promise<void>;
+}
+
+/** Whoever holds a business or an event, once signed in. */
+export interface Account {
+  name: string;
+  phone: string;
+}
+
+/** What it takes to come in. With a server: the e-mail and a password; in test mode: nothing but the phone. */
+export interface SignIn extends Account {
+  email?: string;
+  password?: string;
+}
+
+export const ANSWERS = ['yes', 'no'] as const;
+export type Answer = (typeof ANSWERS)[number];
+
+/** Somebody's answer about an event or a feast. */
+export interface Guest {
+  name: string;
+  answer: Answer;
+}
+
+/** The side of whoever publishes: their own account and what they sent or are preparing. */
+export interface Host {
+  account(): Account | null;
+  /** False when the e-mail and password do not match. */
+  enter(who: SignIn): Promise<boolean>;
+  leave(): void;
+  /** Everything of theirs, newest first: drafts, waiting, published and hidden. */
+  mine(): Promise<Listing[]>;
+  saveDraft(listing: Listing): Promise<void>;
+  removeDraft(id: string): Promise<void>;
+  /** Who answered about one of theirs, or about a feast of the city. */
+  guests(subject: string): Promise<Guest[]>;
+}
+
+/** "I am going" on anything with a date. */
+export interface Rsvps {
+  /** This visitor's own answer. */
+  answerOf(subject: string): Answer | null;
+  setAnswer(subject: string, answer: Answer | null, name: string): Promise<void>;
+  /** How many said they go. */
+  going(subject: string): Promise<number>;
 }

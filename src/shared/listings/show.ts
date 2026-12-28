@@ -32,6 +32,8 @@ export interface Item extends Thing, Visit {
   address: string;
   /** Its place in the ranking of its group; 0 = it is not in one. */
   rank: number;
+  /** More pictures of it. */
+  gallery: readonly string[];
   /** Dishes and what they cost. */
   menu: readonly (readonly [string, string])[];
   /** The key of its picture: it says who took it. */
@@ -70,7 +72,7 @@ const shelfOf = (category: Category): Shelf => (category === 'see' || category =
 const known = (all: Facts): Facts => Object.fromEntries(Object.entries(all).filter(([, v]) => v));
 
 /** What most things are not. */
-const plain = { moments: [], free: false, family: false, trip: false, far: false, tastes: [], from: 0, closed: [], meal: false, rank: 0, menu: [], credit: '', reference: false, day: '', indoor: false } as const;
+const plain = { moments: [], free: false, family: false, trip: false, far: false, tastes: [], from: 0, closed: [], meal: false, rank: 0, gallery: [], menu: [], credit: '', reference: false, day: '', indoor: false } as const;
 
 export function fromListing(l: Listing, today: string): Item {
   const event = l.kind === 'event';
@@ -86,6 +88,7 @@ export function fromListing(l: Listing, today: string): Item {
     short: l.short,
     story: l.story,
     photo,
+    gallery: l.gallery.map(listingPhoto).filter(Boolean),
     tile: tiles[l.category],
     tall: assets.tall[l.photo] ?? photo,
     focus: guide.focus[l.photo],

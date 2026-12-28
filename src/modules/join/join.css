@@ -1,4 +1,4 @@
-/* The form for businesses. Fields and cards are in shared/listings/listings.css. */
+/* Asking for something about a listing that is shown. The plans are those of the new form too. */
 .jn main {
   background: var(--color-brand-white);
   color: var(--color-brand-text);
@@ -40,41 +40,6 @@
 .jn-cols form {
   display: grid;
   gap: var(--space-lg);
-}
-
-.hm .jn-steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-}
-
-.jn-steps li {
-  padding-top: 10px;
-  border-top: 6px solid var(--color-brand-hairline);
-  color: var(--color-brand-muted);
-}
-
-.jn-steps [aria-current],
-.jn-steps .is-past {
-  border-color: var(--color-brand);
-  color: var(--color-brand-text);
-  font-weight: 700;
-}
-
-.jn-steps button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
 }
 
 .jn-plans {

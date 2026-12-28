@@ -21,7 +21,9 @@ export const home = {
     left: { stone: 'libertad', height: 0.82 },
     right: { stone: 'recoleta', height: 0.7 },
   } as Record<'left' | 'middle' | 'right', { stone: Stone; height: number }>,
-  /** The portal of each day of the plan; `width` as a share of its column. */
+  /** Prints of the mascot from one stop of the day to the next: how many bounds, and how far they swing to the sides (0.5 = to the edge of their column). */
+  trail: { bounds: 5, swing: 0.34, slope: 0.1 },
+  /** The portal of each stop of the day, one after another; `width` as a share of its column. */
   day: [
     { stone: 'clasico', width: 0.96 },
     { stone: 'libertad', width: 0.96 },

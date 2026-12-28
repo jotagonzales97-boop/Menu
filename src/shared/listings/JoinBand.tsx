@@ -42,6 +42,9 @@ export function JoinBand() {
               {s.button}
             </a>
             <span>{s.free}</span>
+            <a class="ls-join__mine" href="/business">
+              {s.mine}
+            </a>
           </div>
         </div>
 

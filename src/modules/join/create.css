@@ -1,0 +1,449 @@
+/* The invitation a business makes: on the dark, lit by its own photo. */
+.cr .hm-header {
+  color: var(--color-brand-white);
+}
+
+.hm.cr .hm-nav__side a {
+  color: var(--color-brand-white);
+}
+
+.hm.cr .hm-nav__logo > * {
+  filter: brightness(0) invert(1);
+}
+
+.cr main {
+  position: relative;
+  overflow: clip;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm .cr-glow {
+  position: absolute;
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 900px;
+  object-fit: cover;
+  opacity: 0.4;
+  filter: blur(70px) saturate(1.4);
+  mask-image: linear-gradient(currentColor 50%, transparent);
+  pointer-events: none;
+}
+
+.hm .cr-form {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 64px;
+  align-items: start;
+  padding-top: 116px;
+  padding-bottom: 24px;
+}
+
+.cr-side {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.cr-cover {
+  display: grid;
+  width: min(420px, 100%);
+  justify-items: center;
+}
+
+.cr-cover__pick {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.3s var(--motion-ease);
+}
+
+.cr-cover__pick:hover {
+  transform: scale(1.02);
+}
+
+.cr-cover__pick:focus-within {
+  outline: 3px solid var(--color-brand-blush);
+  outline-offset: 6px;
+}
+
+.cr-cover__words {
+  display: grid;
+  padding: 12px 22px;
+  background: var(--color-brand);
+}
+
+.has-photo > .cr-cover__words {
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.cr-cover__pick strong {
+  font-size: 17px;
+}
+
+.cr-cover__pick small {
+  font-size: 13px;
+}
+
+.hm .cr-cover__mark {
+  object-fit: contain;
+  padding: 18%;
+  background: var(--color-brand);
+}
+
+.hm .cr-cover__drop,
+.cr-mine {
+  border: 0;
+  background: none;
+  color: var(--color-brand-muted-on-dark);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cr-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cr-more button,
+.cr-more label {
+  position: relative;
+  display: grid;
+  width: 86px;
+  height: 86px;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  border: 2px dashed var(--color-brand-muted);
+  background: none;
+  color: var(--color-brand-muted-on-dark);
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.cr-more label b {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.cr-more button {
+  border: 0;
+}
+
+.hm .cr-more img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cr-more .ls-icon {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 3px;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm .cr-card {
+  display: grid;
+  max-width: 420px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cr-card strong {
+  font-family: var(--font-headline);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.cr-card span {
+  color: var(--color-brand-blush);
+}
+
+.cr-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.cr-kind {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  background: var(--color-brand-text);
+}
+
+.hm .cr-kind button {
+  min-height: 48px;
+  border: 0;
+  background: none;
+  color: var(--color-brand-white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .cr-kind .is-on {
+  background: var(--color-brand);
+}
+
+.hm .cr-test {
+  color: var(--color-brand-muted-on-dark);
+  font-size: 13px;
+}
+
+.hm .cr-title input {
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 3px solid var(--color-brand-muted);
+  border-radius: 0;
+  background: none;
+  color: var(--color-brand-white);
+  font-family: var(--font-headline);
+  font-size: clamp(30px, 3.4vw, 44px);
+}
+
+.hm .cr-title input:focus,
+.hm .cr-title.is-wrong input {
+  border-color: var(--color-brand);
+  outline: 0;
+}
+
+/* each thing is a card that lights up while it is being written in */
+.cr-row {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 2px solid transparent;
+  background: var(--color-brand-text);
+  transition: border-color 0.2s ease;
+}
+
+.cr-row:focus-within {
+  border-color: var(--color-brand-blush);
+}
+
+.cr .is-wrong.cr-row {
+  border-color: var(--color-brand);
+}
+
+.cr-row--two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cr-row--two > em {
+  grid-column: 1 / -1;
+}
+
+.cr-row--two label {
+  display: grid;
+  gap: 4px;
+}
+
+.cr-row b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-brand-blush);
+  font-size: 13px;
+}
+
+.hm .cr-row :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-brand-white);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 18px;
+}
+
+.cr-row small,
+.cr-set small {
+  color: var(--color-brand-muted-on-dark);
+  font-size: 12px;
+}
+
+.cr-row em {
+  color: var(--color-brand-blush);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.cr-set {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cr-set legend {
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.cr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hm .cr-chips button {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 2px solid var(--color-brand-muted);
+  border-radius: 99px;
+  background: none;
+  color: var(--color-brand-white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .cr-chips .is-on {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+}
+
+.cr-plans label {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border: 2px solid var(--color-brand-text);
+  cursor: pointer;
+}
+
+.cr-plans label:has(:checked) {
+  border-color: var(--color-brand);
+  background: var(--color-brand-text);
+}
+
+.cr-plans input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-brand);
+}
+
+.cr-plans strong {
+  font-family: var(--font-headline);
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.cr-plans span {
+  grid-column: 2 / -1;
+  color: var(--color-brand-muted-on-dark);
+  font-size: 14px;
+}
+
+/* what is missing and the two ways out, always at hand */
+.cr-bar {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 18px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.hm .cr-bar p {
+  min-width: 200px;
+  flex: 1;
+  font-size: 14px;
+}
+
+.hm .cr-bar button {
+  min-height: 50px;
+  padding: 0 24px;
+  border: 2px solid var(--color-brand-text);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .cr-bar .cr-bar__send {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.cr-done {
+  position: relative;
+  display: grid;
+  min-height: 80vh;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .hm .cr-form {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 92px;
+  }
+
+  .cr-side {
+    position: static;
+  }
+
+  .cr-cover {
+    width: min(320px, 84%);
+  }
+
+  .cr-card {
+    display: none !important;
+  }
+
+  .cr-bar {
+    margin-inline: -20px;
+  }
+
+  .hm .cr-bar p {
+    min-width: 100%;
+  }
+
+  .hm .cr-bar button {
+    flex: 1;
+  }
+}

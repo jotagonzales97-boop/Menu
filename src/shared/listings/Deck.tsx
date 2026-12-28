@@ -30,23 +30,14 @@ function Front({ item, today, moment, first }: { item: Item; today: string; mome
       ['clock', moment && item.moments.includes(moment) ? T.card.now : item.facts.lasts],
     ] as [IconId, string | undefined][]
   ).filter(([, text]) => text);
-  const group = item.meal ? 'eat' : 'see';
   return (
     <div class="dk-front">
       {item.tall ? <img src={item.tall} alt="" decoding="async" fetchpriority={first ? 'high' : 'low'} draggable={false} style={{ objectPosition: item.focus }} /> : <img class="dk-front__tile" src={item.tile} alt="" draggable={false} />}
-      {item.day ? (
+      {item.day && (
         <span class="dk-flag" aria-hidden="true">
           <b>{dayName(item.day).split(' ')[0]}</b>
           {dayName(item.day).split(' ')[1]}
         </span>
-      ) : (
-        item.rank > 0 && (
-          <span class="dk-flag">
-            <small>{d.rank}</small>
-            <b>{item.rank}</b>
-            <small>{d.of[group]}</small>
-          </span>
-        )
       )}
       <Badge item={item} />
       <div class="dk-words">
@@ -107,7 +98,7 @@ function Back({ item, today, onOpen, onGo }: { item: Item; today: string; onOpen
       {f.tip && <p class="dk-tip">{f.tip}</p>}
       <div class="dk-links">
         <button type="button" onClick={onOpen}>
-          {d.all}
+          {item.day ? T.going.ask : d.all}
         </button>
       </div>
       <Credit item={item} />

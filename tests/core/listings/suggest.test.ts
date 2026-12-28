@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { suggest, type Idea } from '@/core/listings/suggest';
+import { other, suggest, type Idea } from '@/core/listings/suggest';
 
 const idea = (name: string, extra: Partial<Idea> = {}): Idea => ({ name, moments: [], day: '', trip: false, closed: [], from: 0, meal: false, indoor: false, tastes: [], ...extra });
 const pool = [
@@ -45,15 +45,6 @@ describe('suggest', () => {
     expect(plan.map((d) => names(d).includes('cráter'))).toEqual([false, false, false, true]);
   });
 
-  it('changes only what the visitor asked to change', () => {
-    const days = dry('2026-12-30', '2026-12-31');
-    const before = suggest(pool, days);
-    const after = suggest(pool, days, ['almuerzo']);
-    expect(names(after[0]!)).not.toContain('almuerzo');
-    expect(names(after[0]!).filter((n) => names(before[0]!).includes(n))).toHaveLength(names(before[0]!).length - 1);
-    expect(names(after[1]!)).toEqual(names(before[1]!));
-  });
-
   it('goes out of town when the city has nothing new left', () => {
     const [, second] = suggest([idea('plaza'), idea('cráter', { trip: true })], dry('2026-12-30', '2026-12-31'));
     expect(names(second!)).toEqual(['cráter']);
@@ -64,5 +55,15 @@ describe('suggest', () => {
     const [first, second] = suggest([market, ...pool], dry('2026-12-30', '2026-12-31'));
     expect(names(second!)).toEqual(['mercado', 'cena'].filter((n) => !names(first!).includes(n)));
     expect(names(suggest([market, ...pool], dry('2026-12-31'))[0]!)).not.toContain('mercado');
+  });
+
+  it('offers another of the same kind, never one already there', () => {
+    const lunch = pool.find((i) => i.name === 'almuerzo')!;
+    const more = [...pool, idea('mercado', { meal: true, moments: ['noon'] })];
+    const day = { day: '2026-12-30', rainy: false };
+    expect(other(more, lunch, 'noon', day, new Set())?.name).toBe('mercado');
+    // nothing left for noon: a meal of another hour rather than a sight
+    expect(other(more, lunch, 'noon', day, new Set(['mercado']))?.name).toBe('salteñas');
+    expect(other(more, lunch, 'noon', day, new Set(['mercado', 'salteñas', 'cena']))).toBeUndefined();
   });
 });

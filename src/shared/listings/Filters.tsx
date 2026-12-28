@@ -20,10 +20,10 @@ const pictures: Record<Group, string> = {
 };
 
 /** The groups, each with its picture: the first thing to choose. */
-export function Groups({ shelves, value, onPick }: { shelves: readonly Shelf[]; value: Group; onPick: (shelf: Group) => void }) {
+export function Groups({ shelves, value, onPick, all = true }: { shelves: readonly Shelf[]; value: Group; onPick: (shelf: Group) => void; /** With the mix of everything first. */ all?: boolean }) {
   return (
     <div class="fl-groups" role="group" aria-label={T.filter}>
-      {(['all', ...shelves] as const).map((s) => (
+      {[...(all ? (['all'] as const) : []), ...shelves].map((s) => (
         <button key={s} type="button" class={s === value ? 'is-on' : ''} aria-pressed={s === value} onClick={() => onPick(s)}>
           <span class="notch">
             <img src={pictures[s]} alt="" />

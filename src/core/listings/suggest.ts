@@ -23,25 +23,21 @@ const DATED = 2;
 
 /**
  * `pool` comes in the order of the ranking and nothing in it is used twice. A trip is never put on a day of rain or on
- * arrival: it waits for the next dry one. `swapped`: what the visitor asked to change, in the order it was asked; each
- * one is replaced where it stood, and the rest of the plan stays as it was.
+ * arrival: it waits for the next dry one.
  */
-export function suggest<T extends Idea>(pool: readonly T[], days: readonly { day: string; rainy: boolean }[], swapped: Iterable<string> = []): PlanDay<T>[] {
+export function suggest<T extends Idea>(pool: readonly T[], days: readonly { day: string; rainy: boolean }[]): PlanDay<T>[] {
   const used = new Set<string>();
-  /** Where each stop came from, to find another of its kind. */
-  const kinds = new Map<string, (t: T) => boolean>();
   const choose = (day: string, rainy: boolean, fits: (t: T) => boolean): T | undefined => {
     const free = pool.filter((t) => !used.has(t.name) && !shut(t, day) && fits(t));
     return (rainy && free.find((t) => t.indoor)) || free[0];
   };
   let owed = 0;
-  const plan = days.map(({ day, rainy }, i): PlanDay<T> => {
+  return days.map(({ day, rainy }, i): PlanDay<T> => {
     const stops: PlanDay<T>['stops'] = [];
     const pick = (slot: IdeaSlot, fits: (t: T) => boolean): boolean => {
       const item = choose(day, rainy, fits);
       if (!item) return false;
       used.add(item.name);
-      kinds.set(item.name, fits);
       stops.push({ item, slot });
       return true;
     };
@@ -69,23 +65,15 @@ export function suggest<T extends Idea>(pool: readonly T[], days: readonly { day
     if (!meal('night')) sight('night');
     return done;
   });
+}
 
-  const no = new Set<string>();
-  for (const name of swapped) {
-    no.add(name);
-    for (const { day, rainy, stops } of plan) {
-      const at = stops.findIndex((s) => s.item.name === name);
-      if (at < 0) continue;
-      const fits = kinds.get(name)!;
-      const gone = stops[at]!.item;
-      // nothing new for that hour: one of the same kind from any other, rather than a hole
-      const next = choose(day, rainy, (t) => !no.has(t.name) && fits(t)) ?? choose(day, rainy, (t) => !no.has(t.name) && !t.day && t.meal === gone.meal && t.trip === gone.trip);
-      if (next) {
-        used.add(next.name);
-        kinds.set(next.name, fits);
-        stops[at] = { item: next, slot: stops[at]!.slot };
-      } else stops.splice(at, 1);
-    }
-  }
-  return plan;
+/**
+ * Something else for the place of `gone`: of its kind and good at that hour if there is any, and never one of `no`
+ * (what is already on the plan, or was turned down).
+ */
+export function other<T extends Idea>(pool: readonly T[], gone: T, slot: IdeaSlot, { day, rainy }: { day: string; rainy: boolean }, no: ReadonlySet<string>): T | undefined {
+  const free = pool.filter((t) => t.name !== gone.name && !no.has(t.name) && !t.day && t.meal === gone.meal && t.trip === gone.trip && !shut(t, day));
+  const then = free.filter((t) => !t.moments.length || slot === 'trip' || slot === 'dated' || t.moments.includes(slot));
+  const list = then.length ? then : free;
+  return (rainy && list.find((t) => t.indoor)) || list[0];
 }

@@ -47,7 +47,19 @@ export const feasts = [
   { id: 'christmas', when: { month: 12, day: 25 } },
 ] as const;
 
+/** Which places answer to each liking, for the guide that asks (food goes by the places to eat, feasts by their date). */
+export const likes = {
+  culture: ['libertad', 'neri', 'santaclara', 'plaza', 'glorieta', 'catedral', 'cementerio', 'rupestres'],
+  food: [],
+  nature: ['cascadas', 'socapampa', 'maragua', 'bolivar', 'cretacico', 'orcko'],
+  views: ['recoleta', 'neri', 'eiffel'],
+  night: ['catedral', 'eiffel', 'plaza'],
+  party: [],
+} as const;
+
 export const explore = {
+  /** How many places the guide recommends at a time. */
+  advice: 6,
   /** The ranking of the home page: how many are asked about at a time. */
   round: 3,
   /** Where the source of a free photo is. */
@@ -61,19 +73,16 @@ export const explore = {
   /** The route: a map with the places in order, on foot or not, and a chat to send them to. */
   route: 'https://www.google.com/maps/dir/?api=1&travelmode=walking',
   drive: 'https://www.google.com/maps/dir/?api=1&travelmode=driving',
-  /** Hours the visitor picked by hand for the stops. */
-  hoursKey: 'megusta.guide.hours',
-  /** And the days, the notes and the first day of the stay. */
-  daysKey: 'megusta.guide.days',
-  notesKey: 'megusta.guide.notes',
+  /** The visitor's plan (what stands on which day) and the dates of the stay. */
+  planKey: 'megusta.guide.plan',
   startKey: 'megusta.guide.start',
-  /** Days the planner shows. */
-  stay: 7,
+  endKey: 'megusta.guide.end',
+  /** Days of a stay when no leaving date is given, and the most that are planned. */
+  stay: 3,
+  maxStay: 14,
   /** What can be asked of the food, in the order of its buttons. */
   tastes: ['saltena', 'chorizo', 'lunch', 'coffee', 'dinner', 'sweet', 'breakfast', 'veggie'],
   chat: 'https://wa.me/',
-  /** Longest message (as it goes in the address) that takes the maps with it. */
-  maxChat: 6000,
   /** The map takes no more stops than this in one link. */
   maxStops: 9,
 };

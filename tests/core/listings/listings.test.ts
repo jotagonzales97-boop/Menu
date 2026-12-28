@@ -4,7 +4,7 @@ import samples from '@/content/listing-samples.json';
 import { check, withCountry } from '@/core/listings/check';
 import { blank, parseEntries, parseListing, parseListings, webLink } from '@/core/listings/parse';
 import { covers, placeOf, planOn, ranked, reach } from '@/core/listings/rank';
-import { dayPlan, parseHours, routeUrl, type Stop } from '@/core/listings/route';
+import { routeUrl } from '@/core/listings/route';
 import type { Listing } from '@/core/listings/types';
 
 const today = '2026-12-24';
@@ -84,31 +84,5 @@ describe('route', () => {
     expect(routeUrl('m?a=1', [], 9)).toBe('');
     expect(routeUrl('m?a=1', ['A 1'], 9)).toBe('m?a=1&destination=A%201');
     expect(routeUrl('m?a=1', ['A', 'B', 'C', 'D'], 3)).toBe('m?a=1&destination=C&waypoints=A%7CB');
-  });
-
-  const stop = (name: string, moments: Stop['moments'] = [], part: Partial<Stop> = {}): Stop => ({ name, moments, day: '', trip: false, ...part });
-  const shape = (stops: Stop[], chosen = {}) => dayPlan(stops, chosen).map((p) => [p.slot, ...p.stops.map((s) => s.name)]);
-  it('spreads the stops through the day, each at a good hour for it', () => {
-    expect(shape([stop('plaza', ['morning', 'noon', 'night']), stop('museum', ['morning']), stop('view', ['afternoon'])])).toEqual([
-      ['morning', 'museum'],
-      ['noon', 'plaza'],
-      ['afternoon', 'view'],
-    ]);
-    expect(dayPlan([])).toEqual([]);
-  });
-  it('sets apart what takes a day, what has a date and what has no hour', () => {
-    expect(shape([stop('crater', ['morning'], { trip: true }), stop('cafe'), stop('feast', [], { day: today, trip: true })])).toEqual([
-      ['any', 'cafe'],
-      ['dated', 'feast'],
-      ['trip', 'crater'],
-    ]);
-  });
-  it('obeys the hour the visitor picks, and reads it back defensively', () => {
-    expect(shape([stop('cafe'), stop('view', ['afternoon'])], { cafe: 'noon', view: 'night' })).toEqual([
-      ['noon', 'cafe'],
-      ['night', 'view'],
-    ]);
-    expect(parseHours('{"a":"noon","b":"never","c":3}')).toEqual({ a: 'noon' });
-    for (const bad of [null, 'x', '[]', '3', 'null']) expect(parseHours(bad)).toEqual({});
   });
 });

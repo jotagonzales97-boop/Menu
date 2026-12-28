@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ANYTHING, asks, deal, fitting, onShelf, pile, round, type Thing } from '@/core/listings/shelf';
+import { ANYTHING, asks, deal, fitting, onShelf, pile, type Thing } from '@/core/listings/shelf';
 
 const thing = (name: string, part: Partial<Thing> = {}): Thing => ({ name, kind: '', short: '', shelves: ['see'], moments: [], free: false, family: false, far: false, tastes: [], from: 0, day: '', guest: false, ...part });
 const names = (list: Thing[]) => list.map((t) => t.name);
@@ -33,20 +33,6 @@ describe('what is asked of the food', () => {
     const w = { ...ANYTHING, shelf: 'eat' as const, taste: 'chorizo', query: 'x' };
     expect(asks(w)).toBe(2);
     expect(onShelf(w, 'see')).toEqual({ ...ANYTHING, shelf: 'see', query: 'x' });
-  });
-});
-
-describe('the ranking, three by three', () => {
-  const list = ['a', 'b', 'c', 'd', 'e'].map((name) => ({ name }));
-  const of = (done: string[]) => round(list, (n) => done.includes(n), 3);
-  it('stays with the same three until all have an answer', () => {
-    expect(of([])).toEqual({ start: 0, three: list.slice(0, 3) });
-    expect(of(['a', 'c']).start).toBe(0);
-    expect(of(['a', 'b', 'c'])).toEqual({ start: 3, three: list.slice(3) });
-  });
-  it('stays on the last ones at the end, and holds nothing if there is nothing', () => {
-    expect(of(['a', 'b', 'c', 'd', 'e']).start).toBe(3);
-    expect(round([], () => false, 3)).toEqual({ start: 0, three: [] });
   });
 });
 

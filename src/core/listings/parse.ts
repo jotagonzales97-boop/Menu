@@ -1,4 +1,4 @@
-import { ASKS, CATEGORIES, PLANS, STATUSES, TOP, type Ask, type Contact, type Entry, type Listing } from './types';
+import { ANSWERS, ASKS, CATEGORIES, MORE_PHOTOS, PLANS, STATUSES, TOP, type Answer, type Ask, type Contact, type Entry, type Guest, type Listing } from './types';
 
 type Raw = Record<string, unknown>;
 
@@ -50,6 +50,7 @@ export function parseListing(raw: unknown): Listing | null {
     lasts: text(r.lasts, LIMITS.lasts),
     day: kind === 'event' ? day(r.day) : '',
     photo: picture(r.photo),
+    gallery: Array.isArray(r.gallery) ? r.gallery.map(picture).filter(Boolean).slice(0, MORE_PHOTOS) : [],
     status: oneOf(STATUSES, r.status, 'pending'),
     plan: oneOf(PLANS, r.plan, 'free'),
     planUntil: day(r.planUntil),
@@ -73,6 +74,12 @@ function parseAsk(raw: unknown): Ask | null {
   const id = text(r.id, 60);
   if (!id) return null;
   return { id, kind: oneOf(ASKS, r.kind, 'report'), person: text(r.person, LIMITS.person), phone: digits(r.phone), note: text(r.note, LIMITS.note), proposal: parseListing(r.proposal), sentAt: day(r.sentAt) };
+}
+
+/** Answers as stored or sent; anything unexpected is left out. */
+export function parseGuests(raw: unknown): Guest[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((g: Raw | null) => (g && ANSWERS.includes(g.answer as Answer) ? [{ name: text(g.name, LIMITS.person), answer: g.answer as Answer }] : []));
 }
 
 /** A listing nobody has asked anything about yet. */

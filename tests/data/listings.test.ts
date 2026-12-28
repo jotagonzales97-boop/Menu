@@ -12,7 +12,8 @@ const contact = { person: 'Ana', phone: '59170000000', wants: 'cover' as const }
 const sent = { ...blank('mi-negocio', '2026-12-24'), name: 'Mi negocio', status: 'live' as const, plan: 'cover' as const, planUntil: '2099-01-01', stars: 3, boost: 3 };
 
 describe('directory on the device', () => {
-  const make = () => createDeviceDirectory({ storage: memory(), key: 'k', seed });
+  const options = { key: 'k', accountKey: 'me', answersKey: 'answers', countryCode: '591', seed };
+  const make = () => createDeviceDirectory({ storage: memory(), ...options });
   it('starts with the houses of the brand', async () => expect(await make().live()).toHaveLength(3));
   it('a business cannot approve or push itself; the team can', async () => {
     const d = make();
@@ -49,13 +50,45 @@ describe('directory on the device', () => {
   it('survives a broken storage', async () => {
     const storage = memory();
     storage.setItem('k', '{broken');
-    expect(await createDeviceDirectory({ storage, key: 'k', seed }).live()).toHaveLength(3);
+    expect(await createDeviceDirectory({ storage, key: 'k', accountKey: 'me', answersKey: 'answers', countryCode: '591', seed }).live()).toHaveLength(3);
   });
 });
 
 /** A server that knows the team. */
 const admin = (url: string): [number, unknown] => (url.includes('/auth/') ? [200, { access_token: 't', refresh_token: 'r', expires_in: 3600 }] : url.includes('is_admin') ? [200, true] : [200, null]);
 const signed = async (d: { signIn(a: string, b: string): Promise<boolean> }) => expect(await d.signIn('a@b.c', 'x')).toBe(true);
+
+describe('a business on this device', () => {
+  const make = () => createDeviceDirectory({ storage: memory(), key: 'k', accountKey: 'me', answersKey: 'answers', countryCode: '591', seed });
+
+  it('sees what carries its phone, drafts included, which the team and the public do not', async () => {
+    const d = make();
+    await expect(d.saveDraft(sent)).rejects.toThrow();
+    await d.enter({ name: 'Ana', phone: '70000000' });
+    expect(await d.mine()).toEqual([]);
+    await d.saveDraft(sent);
+    expect((await d.mine()).map((l) => l.status)).toEqual(['draft']);
+    expect(await d.all()).toHaveLength(3);
+    // sending it does not leave the draft behind
+    await d.submit(sent, contact);
+    expect((await d.mine()).map((l) => l.status)).toEqual(['pending']);
+    d.leave();
+    expect(d.account()).toBeNull();
+    expect(await d.mine()).toEqual([]);
+  });
+
+  it('keeps one answer about each thing, and counts who goes', async () => {
+    const d = make();
+    expect(d.answerOf('fiesta')).toBeNull();
+    await d.setAnswer('fiesta', 'yes', 'Luis');
+    expect(await d.going('fiesta')).toBe(1);
+    await d.setAnswer('fiesta', 'no', 'Luis');
+    expect(await d.going('fiesta')).toBe(0);
+    expect(await d.guests('fiesta')).toEqual([{ name: 'Luis', answer: 'no' }]);
+    await d.setAnswer('fiesta', null, '');
+    expect(await d.guests('fiesta')).toEqual([]);
+  });
+});
 
 describe('directory on the server', () => {
   const make = (answer: (url: string, init: RequestInit) => [number, unknown], now = () => 1000) => {
@@ -67,7 +100,7 @@ describe('directory on the server', () => {
     });
     const storage = memory();
     const session = memory();
-    const d = createServerDirectory({ url: 'https://x.test', key: 'anon', bucket: 'b', storage, cacheKey: 'c', session, sessionKey: 's', seed, fetch: fetch as unknown as typeof globalThis.fetch, now });
+    const d = createServerDirectory({ url: 'https://x.test', key: 'anon', bucket: 'b', storage, cacheKey: 'c', session, sessionKey: 's', accountKey: 'me', answersKey: 'answers', seed, fetch: fetch as unknown as typeof globalThis.fetch, now });
     return { d, calls, session };
   };
   it('reads rows, and without connection the last ones known', async () => {

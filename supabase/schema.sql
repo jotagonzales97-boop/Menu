@@ -1,5 +1,6 @@
 -- Directory of Me Gusta Sucre on Supabase. Run once in the SQL editor of a new project, then:
---   1. Authentication > Users: add the team's accounts (and turn public sign-ups off).
+--   1. Authentication > Users: add the team's accounts. Leave sign-ups on (businesses make their own account on
+--      the site) with e-mail confirmation off, or they will have to confirm before they can come in.
 --   2. insert into admins (user_id) select id from auth.users where email = '<the account>';
 --   3. In Vercel set VITE_DIRECTORY_URL and VITE_DIRECTORY_KEY (the anon key, never the service one) and redeploy.
 
@@ -24,7 +25,10 @@ create table listings (
   lasts text not null default '' check (char_length(lasts) <= 40),
   day date,
   photo text not null default '' check (char_length(photo) <= 400 and photo !~ '^data:'),
-  status text not null default 'pending' check (status in ('pending', 'live', 'paused', 'blocked')),
+  gallery text[] not null default '{}' check (coalesce(array_length(gallery, 1), 0) <= 3 and char_length(gallery::text) <= 1300),
+  -- the account that sent it, when it had one
+  owner uuid references auth.users on delete set null,
+  status text not null default 'pending' check (status in ('draft', 'pending', 'live', 'paused', 'blocked')),
   plan text not null default 'free' check (plan in ('free', 'featured', 'cover')),
   plan_until date,
   boost smallint not null default 0 check (boost between 0 and 3),
@@ -77,8 +81,9 @@ create function submit_listing(listing jsonb, contact jsonb) returns void langua
 begin
   if public.is_blocked(coalesce(contact->>'phone', '')) then raise exception 'blocked'; end if;
   if (select count(*) from public.listings where status = 'pending') >= 300 then raise exception 'too many waiting'; end if;
-  insert into public.listings (id, kind, category, name, short, story, address, whatsapp, link, hours, price, lasts, day, photo)
-  values (listing->>'id', listing->>'kind', listing->>'category', listing->>'name', coalesce(listing->>'short', ''), coalesce(listing->>'story', ''),
+  delete from public.listings where id = listing->>'id' and status = 'draft' and owner = auth.uid();
+  insert into public.listings (owner, gallery, id, kind, category, name, short, story, address, whatsapp, link, hours, price, lasts, day, photo)
+  values (auth.uid(), array(select jsonb_array_elements_text(coalesce(listing->'gallery', '[]'::jsonb))), listing->>'id', listing->>'kind', listing->>'category', listing->>'name', coalesce(listing->>'short', ''), coalesce(listing->>'story', ''),
           coalesce(listing->>'address', ''), coalesce(listing->>'whatsapp', ''), coalesce(listing->>'link', ''), coalesce(listing->>'hours', ''),
           coalesce(listing->>'price', ''), coalesce(listing->>'lasts', ''),
           nullif(listing->>'day', '')::date, coalesce(listing->>'photo', ''));
@@ -104,6 +109,58 @@ create function track_listings(counts jsonb) returns void language sql security 
       saves = p.saves + least(greatest(coalesce((c.value->>'saves')::int, 0), 0), 20)
   from jsonb_each(counts) c where p.listing_id = c.key
 $$;
+
+-- Whoever publishes sees their own, drafts too, and only they can touch a draft.
+create function my_listings() returns setof listings language sql stable security definer set search_path = '' as
+  $$ select * from public.listings where owner = auth.uid() order by created_at desc $$;
+
+create function save_draft(listing jsonb) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'signed out'; end if;
+  delete from public.listings where id = listing->>'id' and status = 'draft' and owner = auth.uid();
+  if (select count(*) from public.listings where owner = auth.uid() and status = 'draft') >= 20 then raise exception 'too many drafts'; end if;
+  insert into public.listings (owner, status, gallery, id, kind, category, name, short, story, address, whatsapp, link, hours, price, lasts, day, photo)
+  values (auth.uid(), 'draft', array(select jsonb_array_elements_text(coalesce(listing->'gallery', '[]'::jsonb))),
+          listing->>'id', listing->>'kind', listing->>'category', listing->>'name', coalesce(listing->>'short', ''), coalesce(listing->>'story', ''),
+          coalesce(listing->>'address', ''), coalesce(listing->>'whatsapp', ''), coalesce(listing->>'link', ''), coalesce(listing->>'hours', ''),
+          coalesce(listing->>'price', ''), coalesce(listing->>'lasts', ''), nullif(listing->>'day', '')::date, coalesce(listing->>'photo', ''));
+end $$;
+
+create function remove_draft(about text) returns void language sql security definer set search_path = '' as
+  $$ delete from public.listings where id = about and status = 'draft' and owner = auth.uid() $$;
+
+-- "I am going": one answer per device and event or feast.
+create table rsvps (
+  subject text not null check (char_length(subject) between 1 and 60),
+  voter text not null check (char_length(voter) between 8 and 60),
+  name text not null default '' check (char_length(name) <= 60),
+  answer text not null check (answer in ('yes', 'no')),
+  sent_at timestamptz not null default now(),
+  primary key (subject, voter)
+);
+alter table rsvps enable row level security;
+
+create function set_rsvp(about text, voter text, name text, answer text) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.rsvps r where r.subject = about and r.voter = set_rsvp.voter;
+  if answer is null then return; end if;
+  if (select count(*) from public.rsvps r where r.subject = about) >= 2000 then raise exception 'full'; end if;
+  insert into public.rsvps (subject, voter, name, answer) values (about, set_rsvp.voter, coalesce(set_rsvp.name, ''), set_rsvp.answer);
+end $$;
+
+create function going_to(about text) returns bigint language sql stable security definer set search_path = '' as
+  $$ select count(*) from public.rsvps where subject = about and answer = 'yes' $$;
+
+-- Names are only for whoever holds the event, and for the team.
+create function guests_of(about text) returns table (name text, answer text) language sql stable security definer set search_path = '' as $$
+  select r.name, r.answer from public.rsvps r
+  where r.subject = about and (public.is_admin() or exists (select 1 from public.listings l where l.id = about and l.owner = auth.uid()))
+  order by r.sent_at
+$$;
+
+revoke execute on function my_listings, save_draft, remove_draft, set_rsvp, going_to, guests_of from public, anon, authenticated;
+grant execute on function set_rsvp, going_to to anon, authenticated;
+grant execute on function my_listings, save_draft, remove_draft, guests_of to authenticated;
 
 revoke execute on function submit_listing, ask_listing, track_listings, is_admin, is_blocked from public, anon, authenticated;
 grant execute on function submit_listing, ask_listing, track_listings to anon, authenticated;

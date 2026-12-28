@@ -20,7 +20,8 @@ const T = listingsText.admin;
 
 /** The states of a listing, and those somebody asked something about. */
 type Tab = Status | 'asks';
-const TABS: readonly Tab[] = ['pending', 'asks', ...STATUSES.slice(1)];
+// a draft is nobody's business but its owner's: it has no tab, and the desk does not bring it
+const TABS: readonly Tab[] = ['pending', 'asks', ...STATUSES.filter((s) => s !== 'draft' && s !== 'pending')];
 const { desk } = services;
 
 /** The team's panel: what businesses sent, what is shown, how much it is pushed and what it brings. */
