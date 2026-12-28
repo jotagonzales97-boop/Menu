@@ -74,49 +74,71 @@
 
 .ap-tools {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
+  gap: 8px;
 }
 
-.hm .ap-find {
+.hm .ap-tools button {
   --scene-notch: 5px;
   display: flex;
-  min-height: 48px;
-  flex: 1;
+  min-height: 46px;
   align-items: center;
-  gap: 10px;
-  padding: 0 18px;
+  justify-content: center;
+  gap: 8px;
   border: 0;
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
-.hm .ap-help {
-  --scene-notch: 5px;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 0;
-  background: var(--color-brand);
-  color: var(--color-brand-white);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
+.hm .ap-tools .ap-find {
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+  padding: 0 14px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.ap-find span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ap-find .ls-icon {
   color: var(--color-brand);
 }
 
-.ap-find b {
+.hm .ap-tools .ap-help {
+  width: 58px;
+  flex: none;
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+  font-size: 20px;
+}
+
+.hm .ap-tools .ap-like {
+  min-width: 58px;
+  flex: none;
+  padding: 0 10px;
+  background: var(--color-brand-blush);
+  color: var(--color-brand-deep);
+}
+
+.ap-like .ls-icon {
+  fill: currentColor;
+}
+
+.ap-find b,
+.ap-like b {
   min-width: 24px;
-  margin-left: auto;
   background: var(--color-brand);
   color: var(--color-brand-white);
   text-align: center;
+}
+
+.ap-find b {
+  margin-left: auto;
 }
 
 .hm .ap-clear {
@@ -131,11 +153,92 @@
   cursor: pointer;
 }
 
-.ap-help:focus-visible,
-.ap-door:focus-visible,
-.ap-find:focus-visible {
+.hm .ap-tools button:focus-visible,
+.ap-door:focus-visible {
   outline: 3px solid var(--color-brand-blush);
   outline-offset: -8px;
+}
+
+/* ---- discover, all in one view: the pile takes what is left ---- */
+.hm .ap-discover {
+  height: 100%;
+  overflow: hidden;
+  padding: 0;
+  scroll-margin: 0;
+}
+
+.ap-discover__in {
+  position: relative;
+  display: flex;
+  width: min(520px, 100%);
+  height: 100%;
+  flex-direction: column;
+  gap: 10px;
+  margin-inline: auto;
+  padding: 10px 14px 12px;
+}
+
+.ap-discover .ap-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.hm .ap-discover .ap-bar .fl-groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ap-discover .ap-bar .fl-groups button {
+  font-size: 12px;
+}
+
+.hm .ap-discover .ap-bar .fl-groups span {
+  height: 36px;
+  padding: 2px;
+}
+
+.hm .ap-discover .ap-door {
+  min-width: 0;
+  min-height: 42px;
+  padding: 4px 10px;
+}
+
+.hm .ap-discover .ap-door__mark {
+  width: 28px;
+  height: 28px;
+}
+
+.ap-discover .ap-door strong {
+  font-size: 20px;
+}
+
+.ap-discover .ap-door small {
+  display: none;
+}
+
+.ap-discover .hm-now__deck {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+  gap: 16px;
+}
+
+/* a short phone: the doors make way for the pile */
+@media (max-height: 640px) {
+  .ap-discover .ap-doors {
+    display: none;
+  }
+}
+
+.ls-sheet.ap-mine {
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm .ap-mine .ls-sheet__in {
+  padding: 56px 20px 24px;
 }
 
 /* a window wide enough to see it all at once */
@@ -176,91 +279,6 @@
 .hm .ap-bar .fl-groups {
   grid-template-columns: repeat(4, minmax(96px, 1fr));
   gap: 14px;
-}
-
-@media (max-width: 1040px) {
-  .ap-bar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* phones: the groups slide sideways, and each stop is a row with its portal at the side */
-@media (max-width: 760px) {
-  .ap-bar {
-    gap: 10px;
-  }
-
-  /* the title and the search share a line, so that the card comes up */
-  .hm .hm-now .hm-now__head .hm-kicker {
-    display: none;
-  }
-
-  .hm .hm-now__head {
-    align-items: center;
-  }
-
-  .hm .ap-help {
-    flex: 1;
-    padding: 0 10px;
-    font-size: 14px;
-  }
-
-  .hm .hm-now .hm-now__head {
-    flex-wrap: wrap;
-  }
-
-  .hm .ap-tools {
-    width: 100%;
-    flex-wrap: nowrap;
-  }
-
-  .hm .ap-find {
-    width: 48px;
-    justify-content: center;
-    padding: 0;
-    font-size: 0;
-  }
-
-  .ap-find b,
-  .ap-clear {
-    display: none;
-  }
-
-  .hm .ap-bar .fl-groups {
-    display: flex;
-    overflow-x: auto;
-    gap: 6px;
-    scrollbar-width: none;
-  }
-
-  .ap-bar .fl-groups button {
-    flex: 1 0 64px;
-    font-size: 12.5px;
-  }
-
-  .hm .ap-bar .fl-groups span {
-    height: 46px;
-    padding: 3px;
-  }
-
-  .hm .ap-door {
-    min-width: 0;
-    gap: 8px;
-    padding: 8px 10px;
-  }
-
-  .ap-door strong {
-    font-size: 21px;
-  }
-
-  .hm .ap-door__mark {
-    width: 30px;
-    height: 30px;
-  }
-
-  .ap-door small {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -304,4 +322,9 @@
   .ap-teaser__words .hm-actions {
     justify-content: center;
   }
+}
+
+.ap-mine h2 {
+  justify-content: flex-start;
+  gap: 10px;
 }

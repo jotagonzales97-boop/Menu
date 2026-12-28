@@ -75,6 +75,8 @@ export const explore = {
   drive: 'https://www.google.com/maps/dir/?api=1&travelmode=driving',
   /** The visitor's plan (what stands on which day) and the dates of the stay. */
   planKey: 'megusta.guide.plan',
+  /** At what time of the first day one arrives, and of the last one leaves. */
+  hoursKey: 'megusta.guide.hours',
   wentKey: 'megusta.guide.went',
   travellerKey: 'megusta.guide.traveller',
   /** After this many things kept, the visitor is invited to keep their trip. */

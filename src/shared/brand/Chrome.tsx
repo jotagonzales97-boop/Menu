@@ -9,6 +9,7 @@ import '@fontsource/inter/latin-700.css';
 import './brand.css';
 import { LangSwitch } from './LangSwitch';
 import { Lettering } from './Lettering';
+import { useBar } from './useBar';
 
 /** The headline font comes from the asset list, so it is registered here and not with a path in the CSS. */
 const headline = new FontFace('MGS Headline', `url(${assets.site.headlineFont})`, { display: 'swap' });
@@ -42,6 +43,7 @@ export function usePageTitle(title: string): void {
 /** On a phone the links wait behind a button, so the first screen is the page and not a list of links. */
 export function Header({ current, plain }: { current?: string; /** The logo without its mascot, who is out on the page. */ plain?: boolean }) {
   const [open, setOpen] = useState(false);
+  useBar();
   const links = (items: readonly { label: string; href: string }[]) =>
     items.map((l) => (
       <a key={l.label} href={l.href} aria-current={l.href === current ? 'page' : undefined}>

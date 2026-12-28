@@ -25,7 +25,7 @@ export function Went({ stop, trip }: { stop: Stop; trip: ReturnType<typeof useTr
   // the next day of the visit with the least on it
   const later = trip.week.filter((d) => d > stop.day);
   const next = later.length ? later.reduce((a, b) => (ofDay(trip.current, b).length < ofDay(trip.current, a).length ? b : a)) : '';
-  const keep = () => !route.value.includes(stop.name) && setRoute([...route.value, stop.name]);
+  const keep = () => !stop.own && !route.value.includes(stop.name) && setRoute([...route.value, stop.name]);
   return (
     <div class="wt">
       <div role="group" aria-label={t.ask}>
@@ -38,12 +38,12 @@ export function Went({ stop, trip }: { stop: Stop; trip: ReturnType<typeof useTr
       </div>
       {missed && (
         <div>
-          {next && !stop.item.day && (
-            <button type="button" onClick={() => (keep(), setPlan(put(trip.current, stop.name, next, freeSlot(stop.item, ofDay(trip.current, next)))))}>
+          {next && !stop.item?.day && (
+            <button type="button" onClick={() => (keep(), setPlan(put(trip.current, stop.name, next, stop.item ? freeSlot(stop.item, ofDay(trip.current, next)) : stop.slot)))}>
               {t.move(shortDay(next))}
             </button>
           )}
-          {!stop.item.day && (
+          {!stop.item?.day && !stop.own && (
             <button type="button" onClick={() => (keep(), setPlan(drop(trip.current, stop.name)))}>
               {t.later}
             </button>

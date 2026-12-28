@@ -24,7 +24,7 @@ export function Merch() {
     const from = at === null ? null : cells.current[at];
     const to = big.current;
     if (!from || !to || calm()) return;
-    to.animate({ transform: [lift(from.getBoundingClientRect(), to), 'none'] }, { duration: 900, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' });
+    to.animate({ transform: [lift(from.getBoundingClientRect(), to), 'none'] }, { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
   }, [at]);
 
   const close = () => {
@@ -37,7 +37,7 @@ export function Merch() {
     };
     if (!from || !to || calm()) return done();
     setLeaving(true);
-    const back = to.animate({ transform: ['none', lift(from.getBoundingClientRect(), to)] }, { duration: 650, easing: 'cubic-bezier(0.7, 0, 0.2, 1)', fill: 'forwards' });
+    const back = to.animate({ transform: ['none', lift(from.getBoundingClientRect(), to)] }, { duration: 420, easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'forwards' });
     back.onfinish = done;
   };
 

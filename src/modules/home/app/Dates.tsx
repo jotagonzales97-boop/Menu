@@ -1,7 +1,10 @@
 import { useState } from 'preact/hooks';
 import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
+import type { Moment } from '@/core/events/calendar';
+import { HOURS } from '@/core/listings/route';
 import { monthCells, shiftMonth, span, stay } from '@/core/listings/week';
+import { hours, setHours } from '@/shared/listings/route';
 import { Title } from '@/shared/brand/Chrome';
 
 const t = T.dates;
@@ -12,6 +15,7 @@ export function Dates({ today, from, to, onDone, onGuide }: { today: string; fro
   /** The next tap on the month is the day of leaving. */
   const [leaving, setLeaving] = useState(false);
   const [month, setMonth] = useState(range.from);
+  const [when, setWhen] = useState(() => hours.value);
   const count = range.to ? span(range.from, range.to, explore.stay, explore.maxStay).length : 1;
 
   const tap = (day: string) => {
@@ -71,8 +75,18 @@ export function Dates({ today, from, to, onDone, onGuide }: { today: string; fro
           )}
         </div>
       </div>
+      {(['arrive', 'leave'] as const).map((part) => (
+        <div key={part} class="dt-when" role="group" aria-label={part === 'arrive' ? t.arrives : t.leaves}>
+          <b>{part === 'arrive' ? t.arrives : t.leaves}</b>
+          {HOURS.map((h: Moment) => (
+            <button key={h} type="button" aria-pressed={when[part] === h} onClick={() => setWhen((w) => ({ ...w, [part]: h }))}>
+              {T.when[h]}
+            </button>
+          ))}
+        </div>
+      ))}
       <p class="dt-count">{T.plan.days(count)}</p>
-      <button type="button" class="hm-btn hm-btn--brand" onClick={() => onDone(range.from, range.to)}>
+      <button type="button" class="hm-btn hm-btn--brand" onClick={() => (setHours(when), onDone(range.from, range.to))}>
         {t.build}
       </button>
       <button type="button" class="dt-guide" onClick={onGuide}>

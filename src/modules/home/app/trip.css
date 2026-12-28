@@ -1,4 +1,4 @@
-/* "My trip": the days as cards, then a walk down one, from the morning to the night. */
+/* "My trip": the days as cards, then the timetable of one, from the morning to the night. */
 
 .pn {
   overflow: clip;
@@ -59,11 +59,11 @@
   --scene-notch: 8px;
   position: relative;
   display: grid;
-  width: 132px;
+  width: 118px;
   flex: none;
   grid-template-columns: 1fr auto;
   align-items: baseline;
-  padding: 0 0 8px;
+  padding: 4px 0 8px;
   border: 0;
   background: var(--color-brand-blush);
   color: var(--color-brand-text);
@@ -71,13 +71,6 @@
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
-}
-
-.hm .pn-days img {
-  width: 100%;
-  height: 78px;
-  grid-column: 1 / -1;
-  object-fit: cover;
 }
 
 .pn-days strong,
@@ -180,101 +173,169 @@
   list-style: none;
 }
 
-.hm .pn-stop {
+.hm .pn-block {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr);
-  align-items: center;
-  padding-inline: max(20px, (100% - 1100px) / 2);
-  background: linear-gradient(var(--scene-from), var(--scene-to) 42%);
+  grid-template-columns: 46px minmax(0, 560px);
+  justify-content: center;
+  column-gap: 12px;
+  padding-inline: 12px 16px;
+  background: linear-gradient(var(--scene-from), var(--scene-to) 90px);
   color: var(--color-brand-text);
 }
 
-.hm .pn-stop[data-tone='brand'],
-.hm .pn-stop[data-tone='black'] {
+.hm .pn-block[data-tone='brand'],
+.hm .pn-block[data-tone='black'] {
   color: var(--color-brand-white);
 }
 
-.hm .pn-stop__photo {
+.pn-block__body {
   display: grid;
-  width: min(400px, 100%);
-  margin-block: 34px;
+  min-width: 0;
+  gap: 12px;
+  padding-block: 22px 26px;
+}
+
+.hm .pn-block h3 {
+  font-family: var(--font-headline);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.pn-card,
+.pn-offer {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  box-shadow: 0 6px 18px var(--color-brand-shade-soft);
+}
+
+.pn-card--own {
+  grid-template-columns: minmax(0, 1fr);
+  border-left: 6px solid var(--color-brand);
+}
+
+.hm .pn-card__photo {
+  display: grid;
   padding: 0;
-  justify-self: end;
-  justify-items: center;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.pn-stop__words {
-  max-width: 380px;
-}
-
-.pn-stop:nth-child(even) .pn-stop__photo {
-  grid-area: 1 / 3;
-  justify-self: start;
-}
-
-.pn-stop:nth-child(even) .pn-stop__trail {
-  grid-area: 1 / 2;
-}
-
-.pn-stop:nth-child(even) .pn-stop__words {
-  grid-area: 1 / 1;
-  justify-self: end;
-  text-align: right;
-}
-
-.hm .pn-stop__slot {
+.pn-card__words p {
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 13px;
 }
 
-.hm .pn-stop h3 {
-  margin-block: 4px 6px;
+.hm .pn-card h4 {
+  margin: 2px 0;
   font-family: var(--font-headline);
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: 26px;
   font-weight: 400;
   line-height: 1.1;
 }
 
-.pn-stop__words em {
+.pn-card__words em {
   display: block;
-  margin-top: 4px;
   font-family: var(--font-headline);
-  font-size: 26px;
+  font-size: 22px;
   font-style: normal;
 }
 
-.pn-stop__shut {
-  display: block;
+.pn-card__go,
+.pn-card > .wt,
+.pn-card > .pn-edit {
+  grid-column: 1 / -1;
 }
 
-.pn-stop__go,
+.pn-card > .wt {
+  margin-top: 0;
+}
+
+.pn-card__go,
 .pn-edit > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px;
 }
 
-.pn-stop__go {
-  margin-top: 12px;
+/* a suggestion is not yet theirs: drawn with a broken line */
+.pn-offer {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 2px dashed var(--color-brand);
+  box-shadow: none;
 }
 
-.pn-stop:nth-child(even) .pn-stop__go {
-  justify-content: flex-end;
+.hm .pn-offer__what {
+  display: flex;
+  min-width: 0;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.hm .pn-stop__move {
+.hm .pn-offer img {
+  width: 76px;
+  height: 64px;
+  flex: none;
+  object-fit: cover;
+}
+
+.pn-offer span {
+  display: grid;
+}
+
+.pn-offer small {
+  font-size: 12px;
+}
+
+.hm .pn-btn {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 2px solid var(--color-brand-text);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .pn-btn--yes {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.hm .pn-btn:disabled {
+  opacity: 0.4;
+}
+
+.hm .pn-add-here {
   display: flex;
   min-height: 44px;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 0 14px;
-  border: 2px solid currentColor;
+  border: 2px dashed currentColor;
   background: none;
   color: inherit;
   font: inherit;
@@ -316,24 +377,12 @@
   color: var(--color-brand-white);
 }
 
-.hm .pn-none {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  padding: 64px 20px;
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
-  text-align: center;
-}
-
-/* her prints down the middle: one column goes on where the last one ended */
-.pn-stop__trail {
-  --scene-print: 64px;
+.pn-block__trail {
+  --scene-print: 34px;
   position: relative;
-  align-self: stretch;
 }
 
-.pn-stop__trail i {
+.pn-block__trail i {
   position: absolute;
   width: var(--scene-print);
   /* kept whole inside the column, however far it swings */
@@ -341,34 +390,19 @@
   translate: 0 -50%;
 }
 
-.hm .pn-stop__trail svg {
+.hm .pn-block__trail svg {
   display: block;
   width: 100%;
   fill: currentColor;
 }
 
-.pn-stop[data-tone='white'] .pn-stop__trail,
-.pn-stop[data-tone='blush'] .pn-stop__trail {
+.pn-block[data-tone='white'] .pn-block__trail,
+.pn-block[data-tone='blush'] .pn-block__trail {
   color: var(--color-brand);
 }
 
-/* each stop comes in as it is reached, and the prints one after the other */
-.is-watching .pn-stop__photo,
-.is-watching .pn-stop__words {
-  opacity: 0;
-  transform: translateY(36px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.8s var(--motion-ease);
-}
-
-.is-watching .is-seen .pn-stop__photo,
-.is-watching .is-seen .pn-stop__words {
-  opacity: 1;
-  transform: none;
-}
-
-.is-watching .pn-stop__trail svg {
+/* the prints come one after the other as each part of the day is reached */
+.is-watching .pn-block__trail svg {
   opacity: 0;
   transform: scale(1.5);
   transition:
@@ -377,7 +411,7 @@
   transition-delay: calc(0.1s + var(--scene-step) * 0.18s);
 }
 
-.is-watching .is-seen .pn-stop__trail svg {
+.is-watching .is-seen .pn-block__trail svg {
   opacity: 1;
   transform: none;
 }
@@ -415,47 +449,6 @@
   text-align: center;
 }
 
-/* phones: the prints go down the left side, photo and words beside them */
-@media (max-width: 760px) {
-  .pn-head {
-    padding-block: 16px 20px;
-  }
-
-  .hm .pn-stop {
-    grid-template-columns: 46px minmax(0, 1fr);
-    column-gap: 10px;
-    padding-inline: 12px 20px;
-  }
-
-  .hm .pn-stop__photo,
-  .hm .pn-stop:nth-child(even) .pn-stop__photo {
-    grid-area: 1 / 2;
-    width: min(300px, 88%);
-    margin-block: 28px 14px;
-    justify-self: center;
-  }
-
-  .pn-stop__trail,
-  .pn-stop:nth-child(even) .pn-stop__trail {
-    --scene-print: 34px;
-    grid-area: 1 / 1 / span 2;
-  }
-
-  .pn-stop__words,
-  .pn-stop:nth-child(even) .pn-stop__words {
-    grid-area: 2 / 2;
-    justify-self: stretch;
-    max-width: none;
-    padding-bottom: 20px;
-    text-align: center;
-  }
-
-  .pn-stop__go,
-  .pn-stop:nth-child(even) .pn-stop__go {
-    justify-content: center;
-  }
-}
-
 .hm .pn-left {
   display: grid;
   justify-items: center;
@@ -468,6 +461,40 @@
 }
 
 /* what can be added to the day */
+.pn-add form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pn-add label {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pn-add label + label {
+  grid-column: 1;
+}
+
+.hm .pn-add input {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--color-brand-text);
+  border-radius: 0;
+  font: inherit;
+  font-size: 16px;
+}
+
+.hm .pn-add form .pn-btn {
+  min-height: 46px;
+  align-self: end;
+}
+
 .hm .pn-add .ls-sheet__in {
   padding: 24px 20px;
 }
@@ -502,4 +529,9 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.pn-days small,
+.pn-days span {
+  grid-column: 1 / -1;
 }

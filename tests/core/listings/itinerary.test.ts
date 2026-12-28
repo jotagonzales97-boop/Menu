@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drop, freeSlot, ofDay, parsePlan, put, type Planned } from '@/core/listings/itinerary';
+import { drop, freeSlot, ofDay, parsePlan, put, slotAt, type Planned } from '@/core/listings/itinerary';
 
 const plan: Planned[] = [
   { name: 'dinner', day: '2026-12-30', slot: 'night' },
@@ -28,5 +28,21 @@ describe('the plan', () => {
   it('reads what was stored, and nothing odd', () => {
     expect(parsePlan(JSON.stringify([...plan, { name: 'x', day: 'soon', slot: 'noon' }, null]))).toEqual(plan);
     for (const bad of [null, 'x', '{}', '3']) expect(parsePlan(bad)).toBeNull();
+  });
+});
+
+describe('things of one\'s own', () => {
+  it('keeps them with their time, in the order of the clock', () => {
+    const mine: Planned[] = [
+      { name: 'Cena con mis tíos', day: '2027-01-02', slot: 'night', own: true, time: '20:30' },
+      { name: 'Visita', day: '2027-01-02', slot: 'night', own: true, time: '19:00' },
+    ];
+    expect(parsePlan(JSON.stringify(mine))).toEqual(mine);
+    expect(ofDay(mine, '2027-01-02').map((p) => p.name)).toEqual(['Visita', 'Cena con mis tíos']);
+    expect(put(mine, 'Visita', '2027-01-03', 'night')[1]).toMatchObject({ own: true, time: '19:00', day: '2027-01-03' });
+  });
+
+  it('knows which part of the day a time is', () => {
+    expect(['09:00', '12:30', '15:00', '21:00'].map(slotAt)).toEqual(['morning', 'noon', 'afternoon', 'night']);
   });
 });

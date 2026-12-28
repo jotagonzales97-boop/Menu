@@ -29,10 +29,11 @@ const doors = home.extras.map((id) => ({ id, photo: assets.doors[id], mark: asse
  * Each card is thrown to a side, yes or no; the yes go to the visitor's list, and from there to their days. Who pays
  * gets a card every so many, labelled: the order of the ranking is not sold.
  */
-export function Picks({ dir, stops, onOver, onDays, embedded }: { dir: ReturnType<typeof useDirectory>; stops: Item[]; onOver: (over: Over) => void; onDays: () => void; /** Inside the app: the page already has its own #ahora. */ embedded?: boolean }) {
+export function Picks({ dir, stops, onOver, onDays }: { dir: ReturnType<typeof useDirectory>; stops: Item[]; onOver: (over: Over) => void; onDays: () => void }) {
   const { now, items, open, go, keep } = dir;
   const [wish, setWish] = useState<Wish>(() => ({ ...ANYTHING, shelf: location.hash === '#comer' ? 'eat' : 'see' }));
   const [finding, setFinding] = useState(false);
+  const [listing, setListing] = useState(false);
   const [steps, setSteps] = useState<readonly { item: Item; kept: boolean }[]>([]);
   const [back, setBack] = useState<-1 | 0 | 1>(0);
   const group = wish.shelf;
@@ -42,9 +43,7 @@ export function Picks({ dir, stops, onOver, onDays, embedded }: { dir: ReturnTyp
   // asked for from a page that is open over this one
   useEffect(() => {
     const on = () => {
-      if (location.hash !== '#comer') return;
-      toGroup('eat');
-      document.getElementById('comer')?.scrollIntoView();
+      if (location.hash === '#comer') toGroup('eat');
     };
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
@@ -98,35 +97,25 @@ export function Picks({ dir, stops, onOver, onDays, embedded }: { dir: ReturnTyp
   const search = <Search value={wish.query} onInput={(query) => change({ query })} />;
 
   return (
-    <section class="hm-section hm-section--dark hm-now" id={embedded ? undefined : 'ahora'}>
-      {!embedded && <span id="comer" />}
+    <section class="hm-section hm-section--dark hm-now ap-discover">
       {/* the picture of the card, blurred, lights the whole section */}
       <div class="hm-now__glow" aria-hidden="true">
         {top?.tall && <img key={top.id} src={top.tall} alt="" />}
       </div>
-      <div class="hm-wrap hm-now__in">
-        <header class="hm-now__head">
-          <div>
-            <p class="hm-kicker">{t.kicker}</p>
-            <h2 class="hm-title">
-              <Title a={t.title} b={t.accent} />
-            </h2>
-          </div>
-          <div class="ap-tools">
-            <button type="button" class="ap-help notch" aria-haspopup="dialog" onClick={() => onOver('helper')}>
-              {T.helper.open}
-            </button>
-            <button type="button" class="ap-find notch" aria-haspopup="dialog" onClick={() => setFinding(true)}>
-              <Icon id="search" /> {t.find}
-              {asked > 0 && <b>{asked}</b>}
-            </button>
-            {asked > 0 && (
-              <button type="button" class="ap-clear" onClick={() => change({ ...ANYTHING, shelf: group })}>
-                {T.clear}
-              </button>
-            )}
-          </div>
-        </header>
+      <div class="ap-discover__in">
+        <div class="ap-tools">
+          <button type="button" class="ap-find notch" aria-haspopup="dialog" onClick={() => setFinding(true)}>
+            <Icon id="search" /> <span>{t.find}</span>
+            {asked > 0 && <b>{asked}</b>}
+          </button>
+          <button type="button" class="ap-help notch" aria-haspopup="dialog" aria-label={T.helper.open} title={T.helper.open} onClick={() => onOver('helper')}>
+            {T.helper.short}
+          </button>
+          <button type="button" class="ap-like notch" data-list aria-haspopup="dialog" aria-label={`${T.list.name}: ${stops.length}`} onClick={() => setListing(true)}>
+            <Icon id="heart" />
+            {stops.length > 0 && <b key={stops.length}>{stops.length}</b>}
+          </button>
+        </div>
 
         <div class="ap-bar">
           <Groups shelves={bar} value={group} onPick={toGroup} all={false} />
@@ -172,10 +161,13 @@ export function Picks({ dir, stops, onOver, onDays, embedded }: { dir: ReturnTyp
           </Deck>
         </div>
 
-        <div class="hm-now__list">
-          <MyList stops={stops} saved={last?.kept ? last.item.name : undefined} onDays={onDays} onOpen={open} onRemove={keep} />
-        </div>
       </div>
+
+      {listing && (
+        <Sheet label={T.list.name} onClose={() => setListing(false)} cls="ap-mine">
+          <MyList stops={stops} saved={last?.kept ? last.item.name : undefined} onDays={onDays} onOpen={open} onRemove={keep} />
+        </Sheet>
+      )}
 
       {finding && (
         <Sheet label={t.find} onClose={() => setFinding(false)} cls="fl-find">

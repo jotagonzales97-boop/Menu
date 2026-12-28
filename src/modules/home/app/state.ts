@@ -6,7 +6,7 @@ export type Tab = (typeof TABS)[number];
 
 const read = (): Tab | null => {
   const at = location.hash.slice(1);
-  return at === 'plan' ? 'viaje' : (TABS.find((t) => t === at) ?? null);
+  return at === 'plan' ? 'viaje' : at === 'comer' ? 'descubrir' : (TABS.find((t) => t === at) ?? null);
 };
 
 export const tab = signal<Tab | null>(read());

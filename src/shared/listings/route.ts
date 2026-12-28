@@ -1,4 +1,6 @@
 /** The visitor's own list (the names kept anywhere on the site) and plan by days, on this device. */
+import type { Moment } from '@/core/events/calendar';
+import { HOURS } from '@/core/listings/route';
 import { signal } from '@preact/signals';
 import { CITY_UTC_OFFSET, explore } from '@/config/explore';
 import { guide } from '@/config/guide';
@@ -52,6 +54,22 @@ export function setDates(from: string, to: string): void {
   end.value = to;
   write(explore.startKey, from);
   write(explore.endKey, to);
+}
+
+/** When they arrive on the first day and leave on the last. */
+export interface Hours {
+  arrive: Moment;
+  leave: Moment;
+}
+export const hours = signal<Hours>(
+  read(explore.hoursKey, (raw) => {
+    const all = JSON.parse(raw ?? 'null') as Hours | null;
+    return { arrive: HOURS.includes(all?.arrive as Moment) ? all!.arrive : 'morning', leave: HOURS.includes(all?.leave as Moment) ? all!.leave : 'night' };
+  }),
+);
+export function setHours(next: Hours): void {
+  hours.value = next;
+  write(explore.hoursKey, next);
 }
 
 /** What they said they did go to. */

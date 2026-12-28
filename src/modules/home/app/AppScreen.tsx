@@ -3,7 +3,8 @@ import { assets } from '@/config/assets';
 import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
 import { LangSwitch } from '@/shared/brand/LangSwitch';
-import { Lettering } from '@/shared/brand/Lettering';
+import { Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Icon } from '@/shared/listings/Icon';
 import { route, traveller } from '@/shared/listings/route';
 import type { Item } from '@/shared/listings/show';
 import type { useDirectory } from '@/shared/listings/useDirectory';
@@ -28,6 +29,7 @@ export function AppScreen({ dir, onOver }: { dir: ReturnType<typeof useDirectory
   const [saving, setSaving] = useState(false);
   const stops = route.value.map((name) => dir.items.find((i) => i.name === name)).filter((i): i is Item => !!i);
   const name = traveller.value?.name;
+  usePageTitle(`${T.home.title} ${T.home.accent}`);
 
   useEffect(() => {
     document.documentElement.classList.add('ap-open');
@@ -45,17 +47,19 @@ export function AppScreen({ dir, onOver }: { dir: ReturnType<typeof useDirectory
         <button type="button" class="app-back" aria-label={T.app.close} onClick={closeApp}>
           ‹
         </button>
-        <Lettering cls="app-logo" />
+        <h1 class="app-title">
+          <Title a={T.home.title} b={T.home.accent} />
+        </h1>
         <span class="app-side">
           <LangSwitch />
-          <button type="button" class="app-me" aria-haspopup="dialog" onClick={() => setSaving(true)}>
-            {name || T.save.account}
+          <button type="button" class="app-me" aria-haspopup="dialog" aria-label={name ? T.save.saved(name) : T.save.account} onClick={() => setSaving(true)}>
+            <Icon id={name ? 'check' : 'user'} />
           </button>
         </span>
       </header>
 
       <div class="app-view" ref={view}>
-        {at === 'descubrir' && <Picks embedded dir={dir} stops={stops} onOver={onOver} onDays={() => showTab('viaje')} />}
+        {at === 'descubrir' && <Picks dir={dir} stops={stops} onOver={onOver} onDays={() => showTab('viaje')} />}
         {at === 'viaje' && <Trip dir={dir} onGuide={() => onOver('helper')} />}
         {at === 'hoy' && <Now dir={dir} onTrip={() => showTab('viaje')} />}
       </div>
