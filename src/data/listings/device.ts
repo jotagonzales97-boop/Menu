@@ -42,7 +42,7 @@ export function createDeviceDirectory({ storage, key, accountKey, answersKey, co
   };
   const account = (): Account | null => {
     const a = stored(accountKey) as Partial<Account> | null;
-    return a && typeof a.name === 'string' && typeof a.phone === 'string' && a.phone ? { name: a.name, phone: a.phone } : null;
+    return a && typeof a.name === 'string' && typeof a.phone === 'string' && a.phone ? { name: a.name, phone: a.phone, ...(typeof a.business === 'string' && a.business ? { business: a.business } : {}) } : null;
   };
   /** A listing is of whoever left their phone with it. */
   const isOf = (e: Entry, a: Account | null) => !!a && e.contact.phone === withCountry(a.phone, countryCode);
@@ -76,8 +76,11 @@ export function createDeviceDirectory({ storage, key, accountKey, answersKey, co
     // whoever is at this browser: there is nobody else to keep out of it
     signIn: async () => true,
     signOut: () => undefined,
-    async enter({ name, phone }) {
-      storage.setItem(accountKey, JSON.stringify({ name, phone }));
+    async enter({ name, phone, business }) {
+      // coming back with the same phone keeps the business it registered
+      const before = stored(accountKey) as Partial<Account> | null;
+      const known = business || (before?.phone === phone ? before.business : '') || '';
+      storage.setItem(accountKey, JSON.stringify({ name, phone, ...(known ? { business: known } : {}) }));
       return true;
     },
     leave: () => storage.setItem(accountKey, 'null'),

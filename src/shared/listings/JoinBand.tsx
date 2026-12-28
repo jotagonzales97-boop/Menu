@@ -1,15 +1,13 @@
+import { useEffect, useState } from 'preact/hooks';
 import { assets } from '@/config/assets';
 import { exploreText as T } from '@/config/strings/explore';
-import { LIMITS } from '@/core/listings/parse';
 import { CATEGORIES, type Category } from '@/core/listings/types';
 import { Title } from '@/shared/brand/Chrome';
-import { draft } from './draft';
-import { Choice } from './Fields';
+import { Icon } from './Icon';
 import './listings.css';
 import './deck.css';
 
 const s = T.join;
-const kinds = CATEGORIES.map((c) => [c, T.categories[c]] as const);
 /** The picture that stands for each kind of business. */
 const pictures: Record<Category, string> = {
   see: assets.listings.neri!,
@@ -19,10 +17,20 @@ const pictures: Record<Category, string> = {
   sleep: assets.site.room,
   learn: assets.listings.school!,
 };
+const icons = ['heart', 'pin', 'week'] as const;
 
-/** The invitation for the businesses of the city: the owner writes a name and sees it at once on a card like the others. */
+/**
+ * The invitation for the businesses of the city, to be looked at: their card as a traveller would see it, one kind after
+ * another, with what the traveller does with it. Registering comes after.
+ */
 export function JoinBand() {
-  const { name, category } = draft.value;
+  const [at, setAt] = useState(0);
+  const category = CATEGORIES[at % CATEGORIES.length]!;
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const turn = setInterval(() => setAt((n) => n + 1), 2600);
+    return () => clearInterval(turn);
+  }, []);
   return (
     <section class="hm-section ls-join" id="negocios">
       <div class="hm-wrap ls-join__in">
@@ -32,24 +40,9 @@ export function JoinBand() {
             <Title a={s.title} b={s.accent} />
           </h2>
           <p class="hm-text">{s.text}</p>
-          <label class="ls-join__name">
-            {s.ask}
-            <input type="text" class="notch" maxLength={LIMITS.name} placeholder={s.placeholder} value={name} onInput={(e) => (draft.value = { ...draft.value, name: e.currentTarget.value })} />
-          </label>
-          <Choice label={s.kinds} options={kinds} value={category} onPick={(c) => (draft.value = { ...draft.value, category: c })} />
-          <div class="ls-join__go">
-            <a class="ls-go ls-go--dark" href="/join">
-              {s.button}
-            </a>
-            <span>{s.free}</span>
-            <a class="ls-join__mine" href="/business">
-              {s.mine}
-            </a>
-          </div>
         </div>
 
-        <figure class="ls-join__demo">
-          <figcaption>{s.demo}</figcaption>
+        <div class="ls-join__show" aria-hidden="true">
           <div class="ls-join__pile">
             <i class="notch" />
             <i class="notch" />
@@ -57,17 +50,17 @@ export function JoinBand() {
               <img key={category} src={pictures[category]} alt="" loading="lazy" />
               <div class="dk-words">
                 <span class="dk-kind">{T.kinds[category]}</span>
-                <h3>{name.trim() || s.sample}</h3>
+                <h3>{s.sample}</h3>
                 <p>{s.line}</p>
-                <ul>
-                  {s.chips.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
               </div>
             </div>
           </div>
-        </figure>
+          {s.bubbles.map((words, i) => (
+            <span key={words} class="ls-join__bubble notch">
+              <Icon id={icons[i]!} /> {words}
+            </span>
+          ))}
+        </div>
 
         <ol class="ls-join__steps">
           {s.steps.map(([title, text], i) => (
@@ -80,6 +73,16 @@ export function JoinBand() {
             </li>
           ))}
         </ol>
+
+        <div class="ls-join__go">
+          <a class="ls-go ls-go--dark" href="/join">
+            {s.button}
+          </a>
+          <span>{s.free}</span>
+          <a class="ls-join__mine" href="/business">
+            {s.mine}
+          </a>
+        </div>
       </div>
     </section>
   );

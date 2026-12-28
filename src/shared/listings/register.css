@@ -1,0 +1,70 @@
+/* A business registers, or comes back. */
+.rg {
+  display: grid;
+  width: min(480px, 100% - 32px);
+  gap: 14px;
+  /* clear of the header, on its own white sheet whatever the page behind */
+  margin-block: 0 40px;
+  padding: 28px 18px 32px;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.hm .rg .hm-title {
+  color: var(--color-brand-text);
+  font-size: clamp(40px, 11vw, 56px);
+}
+
+.rg label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hm .rg input {
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--color-brand-text);
+  border-radius: 0;
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 17px;
+}
+
+.rg-which {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.hm .rg-which button {
+  --scene-notch: 6px;
+  min-height: 46px;
+  border: 0;
+  background: var(--color-brand-blush);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .rg-which [aria-pressed='true'] {
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.rg-wrong {
+  color: var(--color-brand-deep);
+  font-weight: 700;
+}
+
+.rg small {
+  font-size: 13px;
+}
+
+/* the room for the header is the page's: a margin here would push the header down with it */
+.hm main:has(> .rg) {
+  padding-top: 104px;
+}

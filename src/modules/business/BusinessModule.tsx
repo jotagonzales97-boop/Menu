@@ -7,7 +7,8 @@ import type { Account, Guest, Listing } from '@/core/listings/types';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Photo } from '@/shared/listings/Card';
 import { Choice } from '@/shared/listings/Fields';
-import { resume } from '@/shared/listings/draft';
+import { draft, resume } from '@/shared/listings/draft';
+import { Register } from '@/shared/listings/Register';
 import { dayName, everything, fromListing, type Item } from '@/shared/listings/show';
 import './business.css';
 
@@ -28,62 +29,9 @@ export function BusinessModule() {
   return (
     <div class="hm bz">
       <Header current="/business" />
-      <main>{account ? <Mine account={account} onLeave={() => (services.host.leave(), setAccount(null))} /> : <SignIn onIn={() => setAccount(services.host.account())} />}</main>
+      <main>{account ? <Mine account={account} onLeave={() => (services.host.leave(), setAccount(null))} /> : <Register host={services.host} server={services.directory.mode === 'server'} onIn={() => setAccount(services.host.account())} />}</main>
       <Footer />
     </div>
-  );
-}
-
-function SignIn({ onIn }: { onIn: () => void }) {
-  const [who, setWho] = useState({ name: '', phone: '', email: '', password: '' });
-  const [wrong, setWrong] = useState(false);
-  const server = services.directory.mode === 'server';
-  const put = (key: keyof typeof who) => (e: { currentTarget: HTMLInputElement }) => {
-    const value = e.currentTarget.value;
-    setWho((w) => ({ ...w, [key]: value }));
-  };
-  const enter = async (e: Event) => {
-    e.preventDefault();
-    const ok = who.name.trim() && who.phone.replace(/\D/g, '').length >= 8 && (!server || (who.email.includes('@') && who.password.length >= 8));
-    if (ok && (await services.host.enter({ ...who, name: who.name.trim() }))) onIn();
-    else setWrong(true);
-  };
-  return (
-    <form class="bz-sign hm-wrap" noValidate onSubmit={enter}>
-      <h1 class="hm-title">
-        <Title a={T.signTitle} b={T.signAccent} />
-      </h1>
-      <p>{T.signText}</p>
-      <label>
-        {T.name}
-        <input type="text" autocomplete="name" value={who.name} onInput={put('name')} />
-      </label>
-      <label>
-        {T.phone}
-        <input type="tel" autocomplete="tel" value={who.phone} onInput={put('phone')} />
-      </label>
-      {server && (
-        <>
-          <label>
-            {T.email}
-            <input type="email" autocomplete="email" value={who.email} onInput={put('email')} />
-          </label>
-          <label>
-            {T.password}
-            <input type="password" autocomplete="current-password" value={who.password} onInput={put('password')} />
-          </label>
-        </>
-      )}
-      {wrong && (
-        <p class="bz-wrong" role="alert">
-          {T.wrong}
-        </p>
-      )}
-      <button type="submit" class="hm-btn hm-btn--brand">
-        {T.enter}
-      </button>
-      <small>{server ? T.first : T.device}</small>
-    </form>
   );
 }
 
@@ -108,13 +56,14 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
     .sort((a, b) => a.day.localeCompare(b.day));
   const start = (from: Partial<Listing>) => {
     resume.value = from;
+    if (account.business) draft.value = { ...draft.value, name: account.business };
   };
 
   return (
     <div class="hm-wrap bz-in">
       <header class="bz-head">
         <div>
-          <p class="hm-kicker">{T.hello(account.name)}</p>
+          <p class="hm-kicker">{T.hello(account.business || account.name)}</p>
           <h1 class="hm-title">
             <Title a={T.title} b={T.accent} />
           </h1>

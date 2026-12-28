@@ -256,7 +256,7 @@ export function Trip({ dir, onGuide }: { dir: ReturnType<typeof useDirectory>; o
                 <h3>{label(block)}</h3>
                 {inBlock(block).map(card)}
                 {offer && (
-                  <div class="pn-offer">
+                  <div class="pn-offer notch">
                     <button type="button" class="pn-offer__what" onClick={() => open(offer.item)}>
                       <Photo item={offer.item} />
                       <span>
@@ -273,7 +273,7 @@ export function Trip({ dir, onGuide }: { dir: ReturnType<typeof useDirectory>; o
                     </button>
                   </div>
                 )}
-                <button type="button" class="pn-add-here" aria-haspopup="dialog" onClick={() => setAdding(block)}>
+                <button type="button" class="pn-add-here notch" aria-haspopup="dialog" onClick={() => setAdding(block)}>
                   <Icon id="plus" /> {block === 'dated' ? t.add : t.addAt(label(block))}
                 </button>
               </div>

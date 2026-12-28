@@ -36,6 +36,7 @@ export const site = {
     points: ['Terraza con vista', 'Silencio de verdad', 'WiFi en toda la casa'],
     primary: 'Ver habitaciones',
     photo: 'Sala del hostal',
+    hush: 'Shhh… ya se durmió',
     snore: 'z',
     quote: { author: 'Johannes R. Helsper', text: 'La habitación era grande, la cama muy cómoda y el desayuno con fruta fresca delicioso. Sin duda volveremos.' },
   },

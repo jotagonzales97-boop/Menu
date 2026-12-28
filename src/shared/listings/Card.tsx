@@ -100,7 +100,7 @@ export function Sheet({ label, onClose, children, cls = '' }: { label: string; o
       onClose();
     }} onClick={(e) => e.target === ref.current && ref.current!.close()}>
       <div class="ls-sheet__in">
-        <button type="button" class="ls-close" aria-label={T.card.close} onClick={() => ref.current!.close()}>
+        <button type="button" class="ls-close notch" aria-label={T.card.close} onClick={() => ref.current!.close()}>
           <i />
         </button>
         {children}

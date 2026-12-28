@@ -57,6 +57,21 @@ export const likes = {
   party: [],
 } as const;
 
+/** What a person may write to the guide, in either language, by what it is taken to mean. Without accents. */
+export const asked = {
+  culture: ['historia', 'museo', 'iglesia', 'convento', 'cultura', 'history', 'museum', 'church', 'culture'],
+  food: ['comer', 'comida', 'almorzar', 'almuerzo', 'cenar', 'cena', 'desayun', 'saltena', 'restaurante', 'cafe', 'hambre', 'eat', 'food', 'lunch', 'dinner', 'breakfast', 'hungry'],
+  nature: ['naturaleza', 'cascada', 'caminar', 'montana', 'aire libre', 'dinosaurio', 'nature', 'hike', 'waterfall', 'outdoor', 'dinosaur'],
+  views: ['mirador', 'vista', 'atardecer', 'foto', 'view', 'sunset', 'photo'],
+  night: ['noche', 'bar', 'trago', 'night', 'drink'],
+  party: ['fiesta', 'baile', 'musica', 'evento', 'party', 'dance', 'music', 'festival', 'event'],
+  family: ['familia', 'nino', 'hijo', 'papa', 'mama', 'family', 'kid', 'child', 'parents'],
+  free: ['gratis', 'sin pagar', 'free'],
+  cheap: ['barato', 'economico', 'poco dinero', 'cheap', 'budget'],
+  /** What "cheap" comes to, in bolivianos. */
+  cheapUpTo: 25,
+} as const;
+
 export const explore = {
   /** How many places the guide recommends at a time. */
   advice: 6,

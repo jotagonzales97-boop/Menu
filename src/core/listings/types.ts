@@ -129,6 +129,8 @@ export interface Desk {
 export interface Account {
   name: string;
   phone: string;
+  /** The name of their business, for who registered one: that is their role. */
+  business?: string;
 }
 
 /** What it takes to come in. With a server: the e-mail and a password; in test mode: nothing but the phone. */

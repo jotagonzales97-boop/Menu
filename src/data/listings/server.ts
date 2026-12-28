@@ -117,7 +117,7 @@ export function createServerDirectory(o: Options): Directory & Desk & Host & Rsv
     const h = stored<Held>(o.accountKey);
     return h?.token ? h : null;
   };
-  const hold = (s: Granted, who: Account) => o.storage.setItem(o.accountKey, JSON.stringify({ name: who.name, phone: who.phone, token: s.access_token, refresh: s.refresh_token, until: o.now() + s.expires_in * 1000 }));
+  const hold = (s: Granted, who: Account) => o.storage.setItem(o.accountKey, JSON.stringify({ name: who.name, phone: who.phone, business: who.business, token: s.access_token, refresh: s.refresh_token, until: o.now() + s.expires_in * 1000 }));
   /** The pass of whoever publishes, renewed like the team's. */
   async function ownPass(): Promise<string> {
     const h = held();
@@ -139,21 +139,21 @@ export function createServerDirectory(o: Options): Directory & Desk & Host & Rsv
   return {
     account: () => {
       const h = held();
-      return h && { name: h.name, phone: h.phone };
+      return h && { name: h.name, phone: h.phone, ...(h.business ? { business: h.business } : {}) };
     },
-    async enter({ name, phone, email, password }) {
-      const body = JSON.stringify({ email, password, data: { name, phone } });
+    async enter({ name, phone, business, email, password }) {
+      const body = JSON.stringify({ email, password, data: { name, phone, business } });
       type Answered = Granted & { user?: { user_metadata?: Partial<Account> } };
       try {
         const s = (await call('/auth/v1/token?grant_type=password', { method: 'POST', body })) as Answered;
-        hold(s, { name: s.user?.user_metadata?.name || name, phone: s.user?.user_metadata?.phone || phone });
+        hold(s, { name: s.user?.user_metadata?.name || name, phone: s.user?.user_metadata?.phone || phone, business: s.user?.user_metadata?.business || business });
         return true;
       } catch {
         // the first time there is no account yet: it is made, and only an existing one with another password fails
         try {
           const s = (await call('/auth/v1/signup', { method: 'POST', body })) as Answered;
           if (!s?.access_token) return false;
-          hold(s, { name, phone });
+          hold(s, { name, phone, business });
           return true;
         } catch {
           return false;

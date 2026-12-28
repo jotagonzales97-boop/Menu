@@ -62,3 +62,43 @@ export function advise<T extends Advisable>(pool: readonly T[], a: Answers, tagg
   }
   return out;
 }
+
+export type Asked = Record<Like | 'family' | 'free' | 'cheap', readonly string[]> & { cheapUpTo: number };
+
+export interface Understood {
+  answers: Answers;
+  /** Only what costs nothing. */
+  free: boolean;
+  /** The words of the sentence that may be part of a name. */
+  terms: string[];
+}
+
+const plain = (text: string): string =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+/** Reads a sentence by the words it has: what they like, who they come with, what they want to spend. */
+export function understand(text: string, words: Asked): Understood {
+  const said = ` ${plain(text).replace(/[^a-z0-9]+/g, ' ')} `;
+  // the start of a word is enough, unless it is so short that it starts many others
+  const has = (list: readonly string[]) => list.some((w) => said.includes(w.length > 3 ? ` ${w}` : ` ${w} `));
+  const amount = /(?:bs|hasta|menos de|under)\s*(\d+)/.exec(said);
+  const free = has(words.free);
+  const budget = amount ? Number(amount[1]) : has(words.cheap) ? words.cheapUpTo : 0;
+  return {
+    answers: { first: false, budget, likes: LIKES.filter((l) => has(words[l])), family: has(words.family) },
+    free,
+    terms: said.split(' ').filter((w) => w.length > 3),
+  };
+}
+
+/** What answers a sentence: first what is called like that, then what goes with what was said. Empty = not understood. */
+export function reply<T extends Advisable & { name: string }>(pool: readonly T[], u: Understood, tagged: Readonly<Record<Like, readonly string[]>>, count: number): Advice<T>[] {
+  const named = pool.filter((t) => u.terms.some((w) => plain(t.name).split(/[^a-z0-9]+/).includes(w)));
+  const { answers, free } = u;
+  const meant = answers.likes.length > 0 || answers.family || answers.budget > 0 || free;
+  const rest = meant ? advise(free ? pool.filter((t) => !t.from && !t.meal) : pool, answers, tagged, count) : [];
+  return [...named.map((item) => ({ item, reasons: [] as Reason[] })), ...rest.filter((a) => !named.includes(a.item))].slice(0, count);
+}

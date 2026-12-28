@@ -124,3 +124,35 @@
   opacity: 0.75;
   font-size: 13px;
 }
+
+.hp-write {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px max(14px, env(safe-area-inset-bottom));
+  background: var(--color-brand-white);
+  box-shadow: 0 -6px 16px var(--color-brand-shade-soft);
+}
+
+.hm .hp-write input {
+  min-width: 0;
+  min-height: 48px;
+  flex: 1;
+  padding: 0 14px;
+  border: 2px solid var(--color-brand-text);
+  border-radius: 0;
+  font: inherit;
+  font-size: 16px;
+}
+
+.hm .hp-write button {
+  --scene-notch: 5px;
+  padding: 0 18px;
+  border: 0;
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

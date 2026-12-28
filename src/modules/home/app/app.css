@@ -82,7 +82,11 @@ html.ap-open body {
 
 .app-view {
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
+}
+
+.app-view--viaje {
+  background: var(--color-brand-black);
 }
 
 .app-tabs {

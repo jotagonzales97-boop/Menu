@@ -1,9 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { services } from '@/app/services';
-import { explore, likes as tagged } from '@/config/explore';
+import { asked, explore, likes as tagged } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
-import { advise, LIKES, type Answers, type Like } from '@/core/listings/advise';
+import { advise, LIKES, reply, understand, type Advice, type Answers, type Like } from '@/core/listings/advise';
 import { suggest } from '@/core/listings/suggest';
 import { rainy } from '@/core/weather/forecast';
 import { Photo, Sheet } from '@/shared/listings/Card';
@@ -22,15 +22,26 @@ export function Helper({ dir, onClose, onDays }: HelperProps) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({ first: true, budget: 0, likes: [], family: false });
   const [said, setSaid] = useState<string[]>([]);
+  const [asking, setAsking] = useState(false);
+  const [text, setText] = useState('');
+  const [chat, setChat] = useState<readonly { words: string; found: Advice<Item>[]; lost: boolean }[]>([]);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), [step]);
+  useEffect(() => end.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), [step, chat.length, asking]);
 
   const answer = (part: Partial<Answers>, words: string) => {
     setAnswers((a) => ({ ...a, ...part }));
     setSaid((s) => [...s, words]);
     setStep((s) => s + 1);
   };
+  const write = (words: string) => {
+    if (!words.trim()) return;
+    const found = reply(pool(), understand(words, asked), tagged, explore.advice);
+    setChat((c) => [...c, { words: words.trim(), found: found.length ? found : rankingOf('see').slice(0, 3).map((item) => ({ item, reasons: [] })), lost: !found.length }]);
+    setText('');
+  };
   const again = () => {
+    setAsking(false);
+    setChat([]);
     setStep(0);
     setSaid([]);
     setAnswers({ first: true, budget: 0, likes: [], family: false });
@@ -102,12 +113,53 @@ export function Helper({ dir, onClose, onDays }: HelperProps) {
     },
   ];
 
+  const cards = (list: readonly Advice<Item>[]) => (
+    <ul>
+      {list.map(({ item, reasons }) => {
+        const kept = route.value.includes(item.name);
+        return (
+          <li key={item.id}>
+            <button type="button" onClick={() => dir.open(item)}>
+              <Photo item={item} />
+              <span>
+                <strong>{item.name}</strong>
+                <small>{[...reasons.map((r) => t.reasons[r]), item.from > 0 ? T.deck.from(item.from) : ''].filter(Boolean).join(' · ')}</small>
+              </span>
+            </button>
+            <button type="button" class={kept ? 'is-on' : ''} aria-pressed={kept} onClick={() => dir.keep(item)}>
+              {kept ? t.added : t.add}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <Sheet label={t.name} onClose={onClose} cls="hp">
       <h2>{t.name}</h2>
       <div class="hp-talk" aria-live="polite">
         <p class="hp-guide">{t.hello}</p>
-        {questions.slice(0, step + 1).map((q, i) => (
+        {chat.map((c, i) => (
+          <div key={i} class="hp-turn">
+            <p class="hp-me">{c.words}</p>
+            {c.lost && <p class="hp-guide">{t.lost}</p>}
+            {cards(c.found)}
+          </div>
+        ))}
+        {!asking && (
+          <div class="hp-options">
+            {t.tries.map((words) => (
+              <button key={words} type="button" onClick={() => write(words)}>
+                {words}
+              </button>
+            ))}
+            <button type="button" class="hp-done" onClick={() => setAsking(true)}>
+              {t.ask}
+            </button>
+          </div>
+        )}
+        {asking && questions.slice(0, step + 1).map((q, i) => (
           <div key={q.ask} class="hp-turn">
             <p class="hp-guide">{q.ask}</p>
             {i < step ? <p class="hp-me">{said[i]}</p> : <div class="hp-options">{q.options}</div>}
@@ -116,25 +168,7 @@ export function Helper({ dir, onClose, onDays }: HelperProps) {
         {step === 4 && (
           <div class="hp-turn">
             <p class="hp-guide">{advice.length ? t.result : t.none}</p>
-            <ul>
-              {advice.map(({ item, reasons }) => {
-                const kept = route.value.includes(item.name);
-                return (
-                  <li key={item.id}>
-                    <button type="button" onClick={() => dir.open(item)}>
-                      <Photo item={item} />
-                      <span>
-                        <strong>{item.name}</strong>
-                        <small>{[...reasons.map((r) => t.reasons[r]), item.from > 0 ? T.deck.from(item.from) : ''].filter(Boolean).join(' · ')}</small>
-                      </span>
-                    </button>
-                    <button type="button" class={kept ? 'is-on' : ''} aria-pressed={kept} onClick={() => dir.keep(item)}>
-                      {kept ? t.added : t.add}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            {cards(advice)}
             <div class="hm-actions">
               {advice.length > 0 && (
                 <button type="button" class="hm-btn hm-btn--brand" onClick={build}>
@@ -149,6 +183,18 @@ export function Helper({ dir, onClose, onDays }: HelperProps) {
         )}
         <div ref={end} />
       </div>
+      <form
+        class="hp-write"
+        onSubmit={(e) => {
+          e.preventDefault();
+          write(text);
+        }}
+      >
+        <input type="text" enterkeyhint="send" autocomplete="off" aria-label={t.write} placeholder={t.example} value={text} onInput={(e) => setText(e.currentTarget.value)} />
+        <button type="submit" class="notch">
+          {t.send}
+        </button>
+      </form>
     </Sheet>
   );
 }

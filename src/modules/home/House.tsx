@@ -25,6 +25,7 @@ export function Inn() {
           </div>
         </div>
         <div class="hm-house__words">
+          <p class="hm-inn__hush">{s.hush}</p>
           <p class="hm-kicker">{s.kicker}</p>
           <h2 class="hm-title">
             <Title a={s.title} b={s.accent} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advise, type Advisable, type Answers, type Like } from '@/core/listings/advise';
+import { advise, understand, type Advisable, type Answers, type Like } from '@/core/listings/advise';
 
 const thing = (id: string, part: Partial<Advisable> = {}): Advisable => ({ id, rank: 0, from: 0, meal: false, family: false, day: '', ...part });
 const tagged: Record<Like, string[]> = { culture: ['museum'], food: [], nature: ['falls'], views: [], night: [], party: [] };
@@ -26,4 +26,14 @@ describe('advise', () => {
   });
 
   it('lifts what nobody should miss on a first visit', () => expect(ids(answers({ first: true }))[0]).toBe('plaza'));
+});
+
+describe('a sentence written to the guide', () => {
+  const words = { culture: ['museo'], food: ['comer'], nature: [], views: ['mirador'], night: [], party: [], family: ['nino'], free: ['gratis'], cheap: ['barato'], cheapUpTo: 25 };
+
+  it('is read by its words, without caring for accents', () => {
+    const u = understand('Algo BARATO para comer con niños', words);
+    expect(u.answers).toMatchObject({ likes: ['food'], family: true, budget: 25 });
+    expect(understand('un mirador gratis, hasta Bs 40', words)).toMatchObject({ free: true, answers: { likes: ['views'], budget: 40 } });
+  });
 });

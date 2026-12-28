@@ -53,6 +53,28 @@ export function Merch() {
     };
   }, [at, leaving]);
 
+  // as the page goes down, the strip goes by
+  useEffect(() => {
+    if (calm()) return;
+    let frame = 0;
+    const move = () => {
+      frame = 0;
+      const el = strip.current!;
+      const r = el.getBoundingClientRect();
+      const through = (innerHeight - r.top) / (innerHeight + r.height);
+      // from a little after it comes in to a little before it leaves
+      el.scrollLeft = Math.min(1, Math.max(0, (through - 0.3) / 0.45)) * (el.scrollWidth - el.clientWidth);
+    };
+    const on = () => {
+      frame ||= requestAnimationFrame(move);
+    };
+    addEventListener('scroll', on, { passive: true });
+    return () => {
+      removeEventListener('scroll', on);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const slide = (way: number) => strip.current?.scrollBy({ left: way * strip.current.clientWidth * 0.7, behavior: calm() ? 'auto' : 'smooth' });
 
   return (

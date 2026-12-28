@@ -58,7 +58,7 @@ export function AppScreen({ dir, onOver }: { dir: ReturnType<typeof useDirectory
         </span>
       </header>
 
-      <div class="app-view" ref={view}>
+      <div class={`app-view app-view--${at}`} ref={view}>
         {at === 'descubrir' && <Picks dir={dir} stops={stops} onOver={onOver} onDays={() => showTab('viaje')} />}
         {at === 'viaje' && <Trip dir={dir} onGuide={() => onOver('helper')} />}
         {at === 'hoy' && <Now dir={dir} onTrip={() => showTab('viaje')} />}

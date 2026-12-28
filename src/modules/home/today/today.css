@@ -160,7 +160,7 @@
 }
 
 /* ---- discover, all in one view: the pile takes what is left ---- */
-.hm .ap-discover {
+.hm .hm-now.ap-discover {
   height: 100%;
   overflow: hidden;
   padding: 0;
@@ -175,7 +175,7 @@
   flex-direction: column;
   gap: 10px;
   margin-inline: auto;
-  padding: 10px 14px 12px;
+  padding: 6px 14px 8px;
 }
 
 .ap-discover .ap-bar {
@@ -230,15 +230,6 @@
   .ap-discover .ap-doors {
     display: none;
   }
-}
-
-.ls-sheet.ap-mine {
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-}
-
-.hm .ap-mine .ls-sheet__in {
-  padding: 56px 20px 24px;
 }
 
 /* a window wide enough to see it all at once */
@@ -324,7 +315,3 @@
   }
 }
 
-.ap-mine h2 {
-  justify-content: flex-start;
-  gap: 10px;
-}

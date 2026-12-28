@@ -14,6 +14,7 @@ import { formatUsd } from '@/core/lodging/quote';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Portal } from '@/shared/brand/Portal';
 import { draft, resume } from '@/shared/listings/draft';
+import { Register } from '@/shared/listings/Register';
 import { Icon } from '@/shared/listings/Icon';
 import { dayName, listingPhoto } from '@/shared/listings/show';
 import { shrinkPhoto } from '@/shared/photo';
@@ -31,12 +32,27 @@ const price = (plan: (typeof PLANS)[number]): string => {
   return cents ? `${formatUsd(cents, listingsText.currency)} ${listingsText.month}` : listingsText.ask;
 };
 
+/** First the business registers; its card comes after. */
+export function Create() {
+  const [account, setAccount] = useState(() => services.host.account());
+  usePageTitle(T.page);
+  if (account) return <Card />;
+  return (
+    <div class="hm cr">
+      <Header current="/join" />
+      <main>
+        <Register host={services.host} server={services.directory.mode === 'server'} onIn={() => (setAccount(services.host.account()), scrollTo(0, 0))} />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 /**
  * A business, or whoever holds an event, makes its invitation: the photo first and big, seen through a portal of the
  * city, and everything else written onto it as it is typed. It can stay as a draft in their profile, or be sent.
  */
-export function Create() {
-  usePageTitle(T.page);
+function Card() {
   const [{ today }] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
   // coming from the invitation with a business name typed, it is a business; otherwise an event
   const fresh = (): Listing => ({ ...blank(crypto.randomUUID(), today), kind: draft.value.name ? 'business' : 'event', ...draft.value });
@@ -348,7 +364,7 @@ export function Create() {
 
             <div class="cr-bar">
               <p role="status">
-                {note || (state === 'failed' || state === 'blocked' ? J[state] : missing.length ? `${T.missing} ${missing.join(', ')}` : photo ? T.ready : `${T.ready} (${T.noPhoto})`)}
+                {note || (state === 'failed' || state === 'blocked' ? J[state] : missing.length ? (tried ? `${T.missing} ${missing.join(', ')}` : T.start) : photo ? T.ready : `${T.ready} (${T.noPhoto})`)}
               </p>
               <button type="button" class="cr-bar__draft" onClick={keep}>
                 {T.draft}

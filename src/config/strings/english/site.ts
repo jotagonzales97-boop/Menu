@@ -17,6 +17,7 @@ export const siteEn: Words<typeof site> = {
     secondary: 'Learn Spanish',
   },
   inn: {
+    hush: 'Shhh… she is asleep',
     title: 'And then sleep,',
     accent: 'without noise',
     text: 'You are right in the centre, two blocks from the square, and inside you hear nothing. A small house with a terrace, to rest, study or look at the roofs.',

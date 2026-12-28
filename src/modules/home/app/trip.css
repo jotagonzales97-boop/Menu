@@ -1,6 +1,7 @@
 /* "My trip": the days as cards, then the timetable of one, from the morning to the night. */
 
 .pn {
+  min-height: 100%;
   overflow: clip;
   background: var(--color-brand-black);
 }
@@ -266,11 +267,17 @@
   gap: 8px;
 }
 
-/* a suggestion is not yet theirs: drawn with a broken line */
+/* a suggestion is not yet theirs: a quieter card, with its label on top */
 .pn-offer {
+  --scene-notch: 8px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 2px dashed var(--color-brand);
-  box-shadow: none;
+  background: var(--color-brand-blush);
+}
+
+.pn-offer small:first-child {
+  color: var(--color-brand-deep);
+  font-weight: 700;
+  text-transform: uppercase;
 }
 
 .hm .pn-offer__what {
@@ -335,9 +342,10 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 2px dashed currentColor;
-  background: none;
-  color: inherit;
+  --scene-notch: 6px;
+  border: 0;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -534,4 +542,8 @@
 .pn-days small,
 .pn-days span {
   grid-column: 1 / -1;
+}
+
+.hm .pn-block[data-tone='black'] .pn-add-here {
+  background: var(--color-brand);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { services } from '@/app/services';
 import { assets } from '@/config/assets';
 import { exploreText as T } from '@/config/strings/explore';
@@ -11,7 +11,7 @@ import { end, plan, setPlan, start, went } from '@/shared/listings/route';
 import { dayName, everything, howLong, type Item } from '@/shared/listings/show';
 import type { useDirectory } from '@/shared/listings/useDirectory';
 import { GoButton } from '@/shared/listings/Way';
-import { shortDay, Went } from './Went';
+import { shortDay } from './Went';
 import { useTrip, type Stop } from './useTrip';
 import './now.css';
 
@@ -19,31 +19,32 @@ const t = T.now;
 /** The brand's own drawings, one for each thing to know before coming. */
 const marks = [assets.doorMarks.alma, assets.doorMarks.carta, assets.doorMarks.cronicas];
 
-/** Something coming: how long to it, whether one goes, and a place for it in the trip. */
+/** Something coming, in one line: its date, its name and whether one goes. Saying yes puts it in the trip. */
 function Coming({ item, today, trip, onOpen }: { item: Item; today: string; trip: ReturnType<typeof useTrip>; onOpen: () => void }) {
   const [mine, setMine] = useState(() => services.directory.answerOf(item.id));
-  const [count, setCount] = useState(0);
-  useEffect(() => void services.directory.going(item.id).then(setCount), [item.id, mine]);
   const going = mine === 'yes';
-  const inTrip = trip.current.some((p) => p.name === item.name);
+  const [day, month] = dayName(item.day).split(' ');
+  const answer = () => {
+    const next = going ? null : 'yes';
+    if (next && trip.week.includes(item.day) && !trip.current.some((p) => p.name === item.name)) setPlan([...trip.current, { name: item.name, day: item.day, slot: 'dated' }]);
+    void services.directory.setAnswer(item.id, next, '').then(() => setMine(next));
+  };
   return (
-    <article class="nw-event notch">
+    <li class="nw-event">
       <button type="button" class="nw-event__what" onClick={onOpen}>
-        <Photo item={item} />
-        <em>{howLong(item.day, today)}</em>
-        <strong>{dayName(item.day)}</strong>
-        <b>{item.name}</b>
+        <span class="nw-event__day notch">
+          <strong>{day}</strong>
+          {month}
+        </span>
+        <span>
+          <b>{item.name}</b>
+          <small>{howLong(item.day, today)}</small>
+        </span>
       </button>
-      <button type="button" class="nw-event__go" aria-pressed={going} onClick={() => void services.directory.setAnswer(item.id, going ? null : 'yes', '').then(() => setMine(going ? null : 'yes'))}>
+      <button type="button" class="nw-event__go notch" aria-pressed={going} onClick={answer}>
         <Icon id={going ? 'check' : 'heart'} /> {going ? T.going.yes : T.going.ask}
       </button>
-      {count > 0 && <small>{T.going.count(count)}</small>}
-      {trip.week.includes(item.day) && (
-        <button type="button" class="nw-event__add" disabled={inTrip} onClick={() => setPlan([...trip.current, { name: item.name, day: item.day, slot: 'dated' }])}>
-          {inTrip ? t.added : t.addTrip}
-        </button>
-      )}
-    </article>
+    </li>
   );
 }
 
@@ -54,7 +55,6 @@ function Coming({ item, today, trip, onOpen }: { item: Item; today: string; trip
 export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onTrip: () => void }) {
   const { now, listings, open, go } = dir;
   const trip = useTrip(dir);
-  const [range, setRange] = useState(0);
   const sky = trip.weatherOn(now.today);
   const has = !!plan.value || (!!start.value && end.value >= now.today);
   const here = has && trip.week.includes(now.today);
@@ -67,8 +67,10 @@ export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onT
   const all = everything(listings, now.today, now.moment)
     .filter((i) => i.day >= now.today)
     .sort((a, b) => a.day.localeCompare(b.day));
-  const within = (days: number) => (days ? all.filter((i) => i.day <= addDays(now.today, days)) : all);
-  const coming = within(t.ranges[range]![0]).slice(0, 8);
+  const [week, month] = [addDays(now.today, 7), addDays(now.today, 31)];
+  const soon = all.slice(0, 8);
+  const coming = [soon.filter((i) => i.day <= week), soon.filter((i) => i.day > week && i.day <= month), soon.filter((i) => i.day > month)];
+  const then = stops.filter((s) => s !== next);
 
   return (
     <div class="nw hm-wrap">
@@ -120,8 +122,9 @@ export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onT
                 </div>
               </div>
             )}
+            {then.length > 0 && <h4>{t.after}</h4>}
             <ol class="nw-day">
-              {stops.map((s) => (
+              {then.map((s) => (
                 <li key={s.name} class={went.value.includes(s.name) ? 'is-done' : ''}>
                   <button type="button" class="nw-tick" aria-pressed={went.value.includes(s.name)} aria-label={`${T.went.yes}: ${s.name}`} onClick={() => trip.mark(s.name, !went.value.includes(s.name))}>
                     <Icon id="check" />
@@ -130,7 +133,6 @@ export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onT
                     <small>{s.time ?? T.plan.slots[s.slot]}</small>
                     <b>{s.name}</b>
                   </button>
-                  {!went.value.includes(s.name) && <Went stop={s} trip={trip} />}
                 </li>
               ))}
             </ol>
@@ -140,19 +142,20 @@ export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onT
 
       <section>
         <h3>{t.events}</h3>
-        <div class="nw-ranges" role="group" aria-label={t.events}>
-          {t.ranges.map(([days, label], i) => (
-            <button key={days} type="button" aria-pressed={i === range} onClick={() => setRange(i)}>
-              {label} <b>{within(days).length}</b>
-            </button>
-          ))}
-        </div>
-        {coming.length ? (
-          <div class="nw-coming">
-            {coming.map((i) => (
-              <Coming key={i.id} item={i} today={now.today} trip={trip} onOpen={() => open(i)} />
-            ))}
-          </div>
+        {soon.length ? (
+          coming.map(
+            (list, i) =>
+              list.length > 0 && (
+                <div key={t.groups[i]} class="nw-group">
+                  <h4>{t.groups[i]}</h4>
+                  <ul class="nw-coming">
+                    {list.map((x) => (
+                      <Coming key={x.id} item={x} today={now.today} trip={trip} onOpen={() => open(x)} />
+                    ))}
+                  </ul>
+                </div>
+              ),
+          )
         ) : (
           <p>{t.nothing}</p>
         )}

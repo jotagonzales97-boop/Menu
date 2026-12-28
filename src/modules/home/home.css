@@ -563,7 +563,6 @@
   gap: 7vw;
   padding: 56px 10vw 60px;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
 
@@ -851,5 +850,59 @@
     width: 132vw;
     margin: -20px 0 14px calc(50% - 66vw);
     transform: none;
+  }
+}
+
+/* she sleeps: the words are said low, in the middle, under a small moon */
+.hm .hm-inn__hush {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--space-md);
+  color: var(--color-brand-blush);
+  font-family: var(--font-headline);
+  font-size: 30px;
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.hm-inn__hush::before {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset -8px -5px 0 0 var(--color-brand-blush);
+  content: '';
+}
+
+.hm-inn:has(.is-asleep) .hm-inn__hush {
+  opacity: 1;
+}
+
+.hm-night .hm-points li {
+  border: 0;
+  background: var(--color-brand-gloss);
+}
+
+@media (max-width: 860px) {
+  .hm .hm-inn .hm-house__words {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .hm .hm-night .hm-points {
+    justify-content: center;
+  }
+
+  .hm .hm-night .hm-actions {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm .hm-inn__hush {
+    opacity: 1;
+    transition: none;
   }
 }
