@@ -1,0 +1,53 @@
+/**
+ * The icons: solid shapes with the drawing cut into them, like the chinchilla of the logo, on a 32 x 32 grid and with
+ * straight lines only. One small part of each is alive (red) and moves in its own way when it is touched.
+ */
+export interface IconShape {
+  /** Thick threads. */
+  t?: string;
+  /** The solid body. */
+  w?: string;
+  /** What is cut into the body. */
+  k?: string;
+  /** A living thread. */
+  r?: string;
+  /** The living piece. */
+  a?: string;
+  /** How it moves (loom.css). */
+  move: string;
+}
+
+export const icons = {
+  user: { w: 'M8 15H24V21L16 28 8 21ZM4 14H7V24H4ZM25 14H28V24H25ZM3 32L10 26 16 31 22 26 29 32Z', k: 'M12.5 18V20M19.5 18V20M14 23.5H18', a: 'M16 1L27 13H5Z', move: 'hat' },
+  plus: { w: 'M12 1H20V7H25V12H31V20H25V25H20V31H12V25H7V20H1V12H7V7H12Z', k: 'M16 5V11M16 21V27M5 16H11M21 16H27', a: 'M16 12L20 16 16 20 12 16Z', move: 'turn' },
+  home: { w: 'M16 1L3 11V31H29V11ZM11 31V22L16 17.5 21 22V31ZM16 6.5L20 10.5 16 14.5 12 10.5Z', k: 'M3 16H9M23 16H29', a: 'M16 8L18.5 10.5 16 13 13.5 10.5Z', move: 'swing' },
+  box: { w: 'M4 2H25L29 6 25 10H4ZM28 12H8L4 16 8 20H28Z', k: 'M4 6H22M28 16H11', a: 'M4 22H25L29 26 25 30H4Z', move: 'lift' },
+  shop: { t: 'M9 11C9 0 23 0 23 11', w: 'M5 10H27V26L16 29 5 26Z', k: 'M5 14.5H27M5 23H27M8 16.5L10 18.7 8 21M24 16.5L22 18.7 24 21', r: 'M8.5 28.5V31.5M16 30.5V32M23.5 28.5V31.5', a: 'M16 15.7L19 18.7 16 21.7 13 18.7Z', move: 'swing' },
+  stall: { w: 'M5 2H27L31 12 27.2 16 23.5 12.5 19.7 16 16 12.5 12.3 16 8.5 12.5 4.8 16 1 12ZM5 19H27V31H22V23H17V31H5Z', k: 'M11 2L8.5 12M16 2V12M21 2L23.5 12', a: 'M11 21.8L14.2 25 11 28.2 7.8 25Z', move: 'beat' },
+  down: { w: 'M1 3H9V8H13V13H19V8H23V3H31V10H27V15H23V20H9V15H5V10H1Z', a: 'M16 22.5L20.5 27 16 31.5 11.5 27Z', move: 'drop' },
+  share: { t: 'M8 16L25 7M8 16L25 25', w: 'M25 0.5L31.5 7 25 13.5 18.5 7ZM25 18.5L31.5 25 25 31.5 18.5 25Z', k: 'M25 5L27 7 25 9 23 7ZM25 23L27 25 25 27 23 25Z', a: 'M8 8.5L15.5 16 8 23.5 0.5 16Z', move: 'beat' },
+  heart: { w: 'M16 31L1 17V8L8 2 16 9.5 24 2 31 8V17Z', k: 'M16 25.5L6.5 16.5V10.5L8.5 8.5 16 15.5 23.5 8.5 25.5 10.5V16.5L20 21.5', a: 'M16 17L19 20 16 23 13 20Z', move: 'beat' },
+  skip: { w: 'M1 4L4 1 16 12 28 1 31 4 20 16 31 28 28 31 16 20 4 31 1 28 12 16Z', k: 'M16 10.5L21.5 16 16 21.5 10.5 16Z', a: 'M16 12.2L19.8 16 16 19.8 12.2 16Z', move: 'spin' },
+  undo: { w: 'M13 1V8H22L31 16V23L23 31H8V25H20L25 21V18.5L20 14H13V21L1 11Z', k: 'M7 11H21L28 17.5V21.5L22 28H10', a: 'M12 27.9L12.1 28 12 28.1 11.9 28Z', move: 'back' },
+  about: { w: 'M16 0L32 16 16 32 0 16Z', k: 'M13.5 14H16.5V23M13 23.5H20', a: 'M16.3 6.1L18.900000000000002 8.7 16.3 11.299999999999999 13.700000000000001 8.7Z', move: 'beat' },
+  filters: { t: 'M6 1V31M16 1V31M26 1V31', a: 'M6 5L11 10 6 15 1 10ZM16 17L21 22 16 27 11 22ZM26 7L31 12 26 17 21 12Z', move: 'lift' },
+  turn: { w: 'M2 15V11L9 4H19V0L30 8 19 16V11H12L9 15ZM30 17V21L23 28H13V32L2 24 13 16V21H20L23 17Z', a: 'M16 13L19 16 16 19 13 16Z', move: 'turn' },
+  pin: { w: 'M16 32L4 18V8L11 1H21L28 8V18ZM16 5.5L9 12.5 16 19.5 23 12.5Z', a: 'M16 8.2L20.3 12.5 16 16.8 11.7 12.5Z', move: 'drop' },
+  clock: { w: 'M10 1H22L31 10V22L22 31H10L1 22V10ZM12 6L6 12V20L12 26H20L26 20V12L20 6Z', k: 'M16 1V4M16 28V31M1 16H4M28 16H31', r: 'M16 9.5V16L20.5 19', move: 'turn' },
+  coin: { w: 'M1 7H31V26H1ZM16 9.5L9 16.5 16 23.5 23 16.5Z', k: 'M6 7L1 12M26 7L31 12M6 26L1 21M26 26L31 21', a: 'M16 12.2L20.3 16.5 16 20.8 11.7 16.5Z', move: 'spin' },
+  send: { w: 'M1 13L31 1 22 31 14 20Z', k: 'M31 1L14 20L15 27', r: 'M2 21H8M1 27H9', move: 'fly' },
+  week: { w: 'M2 6H30V31H2ZM8 1H12V8H8ZM20 1H24V8H20Z', k: 'M2 12H30M6 17H9M23 17H26M6 26H9M23 26H26M8 1V8M12 1V8M20 1V8M24 1V8', a: 'M16 15.5L22 21.5 16 27.5 10 21.5Z', move: 'spin' },
+  search: { w: 'M13 0L26 13 13 26 0 13ZM13 5.5L5.5 13 13 20.5 20.5 13ZM21 24L24 21 32 29 29 32Z', k: 'M13 12L14 13 13 14 12 13Z', a: 'M13 8L18 13 13 18 8 13Z', move: 'look' },
+  check: { w: 'M1 17L7 11 13 17.5 25 4 31 10 13 29.5Z', r: 'M6.5 16.5L13 23.5 25.5 9.5', move: 'draw' },
+  note: { w: 'M4 1H19L27 9V31H4Z', k: 'M19 1V9H27M9 13H20M9 18.5H16M9 24H13', a: 'M31 13L32 18 22 28 17 29.5 18.5 24.5Z', move: 'write' },
+  sun: { w: 'M16 0L19.5 6.5H12.5ZM32 16L25.5 19.5V12.5ZM16 32L12.5 25.5H19.5ZM0 16L6.5 12.5V19.5ZM27.5 4.5L25.5 11 21 6.5ZM27.5 27.5L21 25.5 25.5 21ZM4.5 27.5L6.5 21 11 25.5ZM4.5 4.5L11 6.5 6.5 11ZM12.5 8H19.5L24 12.5V19.5L19.5 24H12.5L8 19.5V12.5Z', a: 'M16 11L21 16 16 21 11 16Z', move: 'turn' },
+  cloud: { w: 'M8 28L1 23V16L7 13 10 5H20L23 11H27L31 15V23L25 28Z', k: 'M5 22H18L22 18V15L18.5 11H14L11.5 13.5V17H16.5', a: 'M25 18.4L27.6 21 25 23.6 22.4 21Z', move: 'swing' },
+  rain: { w: 'M8 19L1 15V10L7 8 10 2H20L23 7H27L31 11V15L25 19Z', k: 'M6 14.5H18L21 11.5 18 7.5H13.5L11.5 10.5H16', r: 'M9 23L6 30M17 23L14 30M25 23L22 30', move: 'rain' },
+  storm: { w: 'M8 19L1 15V10L7 8 10 2H20L23 7H27L31 11V15L25 19Z', k: 'M6 14.5H18L21 11.5 18 7.5H13.5L11.5 10.5H16', a: 'M18 13L8 24H14L11 32 24 20.5H17.5L21 13Z', move: 'flash' },
+  wifi: { w: 'M1 12L16 2 31 12 28 15.5 16 7.5 4 15.5ZM6.5 18.5L16 11.5 25.5 18.5 22.5 22 16 17 9.5 22Z', a: 'M16 21.5L20.5 26 16 30.5 11.5 26Z', move: 'beat' },
+  water: { w: 'M16 1L27 15V23L20 31H12L5 23V15Z', k: 'M9.5 20L14 26', a: 'M18 13L22 17 18 21 14 17Z', move: 'drop' },
+  pot: { t: 'M3 12H29', w: 'M5 15H27V26L23 30H9L5 26ZM1 17H4V22H1ZM28 17H31V22H28Z', k: 'M10 19L13 22 10 25M22 19L19 22 22 25', a: 'M16 3L20 7 16 11 12 7Z', move: 'lift' },
+  exit: { w: 'M3 31V10L9 3H19L25 10V12H20L17 8H11L8 12V31Z', a: 'M31 21L23 14V18.5H13V23.5H23V28Z', move: 'look' },
+} satisfies Record<string, IconShape>;
+
+export type IconId = keyof typeof icons;

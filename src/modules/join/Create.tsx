@@ -1,4 +1,4 @@
-import type { TargetedEvent } from 'preact';
+import type { ComponentChildren, TargetedEvent } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { services } from '@/app/services';
 import { assets } from '@/config/assets';
@@ -13,6 +13,8 @@ import { BLOCKED, CATEGORIES, MORE_PHOTOS, PLANS, type Contact, type Listing } f
 import { formatUsd } from '@/core/lodging/quote';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Portal } from '@/shared/brand/Portal';
+import { calm } from '@/shared/anim/fly';
+import { Choice } from '@/shared/listings/Fields';
 import { draft, resume } from '@/shared/listings/draft';
 import { Icon } from '@/shared/listings/Icon';
 import { dayName, listingPhoto } from '@/shared/listings/show';
@@ -24,6 +26,20 @@ const J = listingsText.join;
 const F = listingsText.form;
 const extras = ['price', 'lasts', 'whatsapp', 'link', 'story'] as const;
 type Extra = (typeof extras)[number];
+
+/** The questions, one at a time, and what of the listing is answered in each. */
+const STEPS = ['what', 'photo', 'name', 'line', 'when', 'where', 'extras', 'who', 'plan'] as const;
+type Step = (typeof STEPS)[number];
+const answers: Partial<Record<Field, Step>> = { name: 'name', short: 'line', day: 'when', address: 'where', whatsapp: 'extras', link: 'extras', person: 'who', phone: 'who' };
+
+/** An answer in writing: a slack thread under it that tightens, in red, as it is written. */
+const Line = ({ label, hush, value, children }: { label: string; /** The question already says it. */ hush?: boolean; value: string; children: ComponentChildren }) => (
+  <label class="cr-line" style={{ '--scene-part': Math.min(1, value.length / 12) }}>
+    <span class={hush ? 'hm-sr' : ''}>{label}</span>
+    {children}
+    <i aria-hidden="true" />
+  </label>
+);
 
 const price = (plan: (typeof PLANS)[number]): string => {
   if (plan === 'free') return listingsText.plans.free.price;
@@ -46,6 +62,7 @@ export function Create() {
     return { person: me?.name ?? '', phone: me?.phone ?? '', wants: 'free' };
   });
   const [open, setOpen] = useState<readonly Extra[]>(() => extras.filter((k) => listing[k]));
+  const [at, setAt] = useState(0);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
@@ -57,9 +74,19 @@ export function Create() {
     resume.value = null;
   }, []);
 
+  // each question is ready to be answered; not the first one, which would open the keyboard on arriving
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current) document.querySelector<HTMLElement>('.cr-ask .cr-line :is(input, textarea)')?.focus({ preventScroll: true });
+    arrived.current = true;
+  }, [at]);
+
   const event = listing.kind === 'event';
   const problems = check(listing, contact, today);
-  const wrong = (f: Field) => tried && !!problems[f];
+  const step = STEPS[at]!;
+  const ask = (s: Step) => T.ask[s][event ? 1 : 0]!;
+  /** What is wrong in the answers of one question. */
+  const wrongAt = (s: Step) => (Object.keys(problems) as Field[]).find((f) => answers[f] === s);
   const missing = (Object.keys(problems) as Field[]).map((f) => T.fields[f]);
   const change = (part: Partial<Listing>) => {
     setNote('');
@@ -104,17 +131,27 @@ export function Create() {
       setNote(T.draftFailed);
     }
   };
-  const send = async (e: Event) => {
+  /** The button of each question goes on to the next; the last one sends. */
+  const submit = (e: Event) => {
     e.preventDefault();
-    if (Object.keys(problems).length) {
+    setNote('');
+    if (step === 'plan') return void send();
+    const f = wrongAt(step);
+    if (f) return setNote((problems[f] && F.problems[problems[f]]) || T.needs);
+    setAt(at + 1);
+  };
+  const send = async () => {
+    const first = STEPS.findIndex(wrongAt);
+    if (first >= 0) {
       setTried(true);
-      requestAnimationFrame(() => document.querySelector<HTMLElement>('.cr .is-wrong input')?.focus());
-      return;
+      return setAt(first);
     }
     // filled in by a program: it is told all is well and nothing is kept
     if (trap.current!.value || Date.now() - opened.current < cfg.minFillMs) return setState('done');
     setState('sending');
     try {
+      // the card is woven in red while it is sent
+      await new Promise((r) => setTimeout(r, calm() ? 0 : 900));
       await signIn();
       await services.directory.submit(ready(), { ...contact, phone: withCountry(contact.phone, cfg.countryCode) });
       setState('done');
@@ -128,6 +165,7 @@ export function Create() {
     setListing(fresh());
     setOpen([]);
     setTried(false);
+    setAt(0);
     setState('filling');
     opened.current = Date.now();
   };
@@ -157,212 +195,223 @@ export function Create() {
             </div>
           </section>
         ) : (
-          <form class="cr-form hm-wrap" noValidate onSubmit={send}>
+          <form class="cr-form hm-wrap" noValidate onSubmit={submit}>
             <header class="cr-hello">
               <h1 class="hm-title">
                 <Title a={event ? T.helloEvent : T.hello} b={event ? T.helloEventAccent : T.helloAccent} />
               </h1>
               <p>{T.helloText}</p>
             </header>
-            <div class="cr-side">
-              <div class="cr-cover">
-                <label class={`cr-cover__pick${photo ? ' has-photo' : ''}`}>
-                  <Portal stone="clasico" width={1}>
-                    {photo ? <img src={photo} alt="" /> : <img class="cr-cover__mark" src={event ? assets.doorMarks.alma : assets.doorMarks.cocina} alt="" />}
-                  </Portal>
-                  <span class="cr-cover__words">
-                    <strong>{busy ? T.photoBusy : photo ? T.photoChange : event ? T.photoEvent : T.photoBusiness}</strong>
-                    {!photo && <small>{T.photoHint}</small>}
+
+            {/* the card, as it will be seen, making itself as the questions are answered */}
+            <div class={`cr-live notch${state === 'sending' ? ' is-woven' : ''}`}>
+              <Portal stone="recoleta" width={1}>
+                <img class={photo ? '' : 'cr-live__mark'} src={photo || (event ? assets.doorMarks.alma : assets.doorMarks.cocina)} alt="" />
+              </Portal>
+              <div>
+                <small>{exploreText.categories[listing.category]}</small>
+                <strong class={listing.name ? '' : 'is-empty'}>{listing.name || (event ? T.titleEvent : T.titleBusiness)}</strong>
+                {listing.short && <p>{listing.short}</p>}
+                {when && (
+                  <span>
+                    <Icon id={event ? 'week' : 'clock'} /> {when}
                   </span>
-                  <input class="hm-sr" type="file" accept="image/*" multiple onChange={picked(true)} />
-                </label>
-                {photo && (
-                  <button type="button" class="cr-cover__drop" onClick={() => change({ photo: '' })}>
-                    {T.photoRemove}
-                  </button>
+                )}
+                {listing.address && (
+                  <span>
+                    <Icon id="pin" /> {listing.address}
+                  </span>
                 )}
               </div>
-              <div class="cr-more" role="group" aria-label={T.more}>
-                {listing.gallery.map((g, i) => (
-                  <button key={i} type="button" aria-label={T.moreRemove(i + 1)} onClick={() => change({ gallery: listing.gallery.filter((_, n) => n !== i) })}>
-                    <img src={g} alt="" />
-                    <Icon id="skip" />
-                  </button>
-                ))}
-                {listing.gallery.length < MORE_PHOTOS && (
-                  <label>
-                    <b aria-hidden="true">+</b>
-                    {T.moreAdd}
-                    <input class="hm-sr" type="file" accept="image/*" multiple onChange={picked(false)} />
-                  </label>
-                )}
-              </div>
-              <p class="cr-card">
-                <strong>{listing.name || (event ? T.titleEvent : T.titleBusiness)}</strong>
-                {when && <span>{when}</span>}
-                {listing.address && <span>{listing.address}</span>}
-              </p>
             </div>
 
-            <div class="cr-fields">
-              <div class="cr-kind" role="group" aria-label={F.kind}>
-                {(['business', 'event'] as const).map((k) => (
-                  <button key={k} type="button" class={k === listing.kind ? 'is-on' : ''} aria-pressed={k === listing.kind} onClick={() => change({ kind: k, day: k === 'event' ? listing.day : '', hours: '' })}>
-                    {T.kinds[k]}
-                  </button>
-                ))}
-              </div>
-              {services.directory.mode === 'device' && <p class="cr-test">{J.device}</p>}
+            <div class="cr-path" role="group" aria-label={T.step(at + 1, STEPS.length)} style={{ '--scene-part': at / (STEPS.length - 1) }}>
+              {STEPS.map((s, i) => (
+                <button key={s} type="button" class={i <= at ? 'is-done' : ''} aria-current={i === at ? 'step' : undefined} aria-label={ask(s)} title={ask(s)} onClick={() => setAt(i)}>
+                  <i class={tried && wrongAt(s) ? 'is-wrong' : ''} />
+                </button>
+              ))}
+            </div>
 
-              <label class={`cr-title${wrong('name') ? ' is-wrong' : ''}`}>
-                <span class="hm-sr">{event ? T.titleEvent : T.titleBusiness}</span>
-                <input type="text" maxLength={LIMITS.name} value={listing.name} placeholder={event ? T.titleEvent : T.titleBusiness} onInput={put('name')} />
-              </label>
-              <label class={`cr-row${wrong('short') ? ' is-wrong' : ''}`}>
-                <b>{T.line}</b>
-                <input type="text" maxLength={LIMITS.short} value={listing.short} placeholder={F.shortPlaceholder} onInput={put('short')} />
-                {wrong('short') && <em role="alert">{F.problems[problems.short!]}</em>}
-              </label>
-
-              {event ? (
-                <div class={`cr-row cr-row--two${wrong('day') ? ' is-wrong' : ''}`}>
-                  <label>
-                    <b>{T.date}</b>
-                    <input type="date" min={today} value={listing.day} onInput={put('day')} />
-                  </label>
-                  <label>
-                    <b>{T.time}</b>
-                    <input type="time" value={listing.hours} onInput={put('hours')} />
-                  </label>
-                  {wrong('day') && <em role="alert">{F.problems[problems.day!]}</em>}
-                </div>
-              ) : (
-                <label class="cr-row">
-                  <b>{T.hours}</b>
-                  <input type="text" maxLength={LIMITS.hours} value={listing.hours} placeholder={F.hoursPlaceholder} onInput={put('hours')} />
-                </label>
+            <fieldset class="cr-ask" key={step}>
+              <legend>{ask(step)}</legend>
+              {step === 'what' && (
+                <>
+                  <Choice label={ask('what')} options={(['business', 'event'] as const).map((k) => [k, T.kinds[k]] as const)} value={listing.kind} onPick={(k) => change({ kind: k, day: k === 'event' ? listing.day : '', hours: k === listing.kind ? listing.hours : '' })} />
+                  <h2>{T.what}</h2>
+                  <Choice label={T.what} options={CATEGORIES.map((c) => [c, exploreText.categories[c]] as const)} value={listing.category} onPick={(category) => change({ category })} />
+                </>
               )}
 
-              <label class={`cr-row${wrong('address') ? ' is-wrong' : ''}`}>
-                <b>
-                  <Icon id="pin" /> {T.where}
-                </b>
-                <input type="text" autocomplete="street-address" maxLength={LIMITS.address} value={listing.address} placeholder={F.addressPlaceholder} onInput={put('address')} />
-                <small>{T.mapNote}</small>
-              </label>
-
-              <fieldset class="cr-set">
-                <legend>{T.what}</legend>
-                <div class="cr-chips">
-                  {CATEGORIES.map((c) => (
-                    <button key={c} type="button" class={c === listing.category ? 'is-on' : ''} aria-pressed={c === listing.category} onClick={() => change({ category: c })}>
-                      {exploreText.categories[c]}
+              {step === 'photo' && (
+                <div class="cr-shots">
+                  <label class="cr-shot cr-shot--main">
+                    {photo ? <img src={photo} alt="" /> : <Icon id="plus" />}
+                    <span>{busy ? T.photoBusy : photo ? T.photoChange : event ? T.photoEvent : T.photoBusiness}</span>
+                    <input class="hm-sr" type="file" accept="image/*" multiple onChange={picked(true)} />
+                  </label>
+                  {photo &&
+                    listing.gallery.map((g, i) => (
+                      <button key={i} type="button" class="cr-shot" aria-label={T.moreRemove(i + 1)} onClick={() => change({ gallery: listing.gallery.filter((_, n) => n !== i) })}>
+                        <img src={g} alt="" />
+                        <Icon id="skip" />
+                      </button>
+                    ))}
+                  {photo && listing.gallery.length < MORE_PHOTOS && (
+                    <label class="cr-shot">
+                      <Icon id="plus" />
+                      <span>{T.moreAdd}</span>
+                      <input class="hm-sr" type="file" accept="image/*" multiple onChange={picked(false)} />
+                    </label>
+                  )}
+                  {photo && (
+                    <button type="button" class="cr-plain" onClick={() => change({ photo: '' })}>
+                      {T.photoRemove}
                     </button>
-                  ))}
+                  )}
+                  <small>{T.photoHint}</small>
                 </div>
-              </fieldset>
+              )}
 
-              <fieldset class="cr-set">
-                <legend>{T.extras}</legend>
-                <div class="cr-chips">
-                  {extras.map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      class={open.includes(k) ? 'is-on' : ''}
-                      aria-pressed={open.includes(k)}
-                      onClick={() => {
-                        const on = open.includes(k);
-                        setOpen(on ? open.filter((o) => o !== k) : [...open, k]);
-                        if (on) change({ [k]: '' });
-                      }}
-                    >
-                      {open.includes(k) ? <Icon id="check" /> : <b aria-hidden="true">+</b>} {T.add[k]}
-                    </button>
-                  ))}
-                </div>
-                {open.includes('price') && (
-                  <label class="cr-row">
-                    <b>{F.price}</b>
-                    <input type="text" maxLength={LIMITS.price} value={listing.price} placeholder={F.pricePlaceholder} onInput={put('price')} />
-                  </label>
-                )}
-                {open.includes('lasts') && (
-                  <label class="cr-row">
-                    <b>{F.lasts}</b>
-                    <input type="text" maxLength={LIMITS.lasts} value={listing.lasts} placeholder={F.lastsPlaceholder} onInput={put('lasts')} />
-                  </label>
-                )}
-                {open.includes('whatsapp') && (
-                  <label class={`cr-row${wrong('whatsapp') ? ' is-wrong' : ''}`}>
-                    <b>{F.whatsapp}</b>
-                    <input type="tel" inputMode="tel" maxLength={20} value={listing.whatsapp} placeholder={F.whatsappPlaceholder} onInput={put('whatsapp')} />
-                  </label>
-                )}
-                {open.includes('link') && (
-                  <label class={`cr-row${wrong('link') ? ' is-wrong' : ''}`}>
-                    <b>{F.link}</b>
-                    <input type="text" inputMode="url" autocapitalize="off" maxLength={LIMITS.link} value={listing.link} placeholder={F.linkPlaceholder} onInput={put('link')} />
-                  </label>
-                )}
-                {open.includes('story') && (
-                  <label class="cr-row">
-                    <b>{F.story}</b>
-                    <textarea rows={4} maxLength={LIMITS.story} value={listing.story} placeholder={F.storyPlaceholder} onInput={put('story')} />
-                  </label>
-                )}
-              </fieldset>
-
-              <fieldset class="cr-set">
-                <legend>{T.who}</legend>
-                <label class={`cr-row${wrong('person') ? ' is-wrong' : ''}`}>
-                  <b>{J.person}</b>
-                  <input type="text" autocomplete="name" maxLength={LIMITS.person} value={contact.person} onInput={(e) => {
-                    const person = e.currentTarget.value;
-                    setContact((c) => ({ ...c, person }));
-                  }} />
-                </label>
-                <label class={`cr-row${wrong('phone') ? ' is-wrong' : ''}`}>
-                  <b>{J.phone}</b>
-                  <input type="tel" autocomplete="tel" maxLength={20} value={contact.phone} placeholder={F.whatsappPlaceholder} onInput={(e) => {
-                    const phone = e.currentTarget.value;
-                    setContact((c) => ({ ...c, phone }));
-                  }} />
-                </label>
-                <small>{J.private}</small>
-              </fieldset>
-
-              <fieldset class="cr-set cr-plans">
-                <legend>{J.plan}</legend>
-                {PLANS.map((p) => (
-                  <label key={p}>
-                    <input type="radio" name="plan" checked={contact.wants === p} onChange={() => setContact({ ...contact, wants: p })} />
-                    <strong>{listingsText.plans[p].name}</strong>
-                    <b>{price(p)}</b>
-                    <span>{listingsText.plans[p].text}</span>
-                  </label>
+              {step === 'name' && (
+                <Line label={ask('name')} hush value={listing.name}>
+                  <input type="text" maxLength={LIMITS.name} value={listing.name} placeholder={event ? F.eventPlaceholder : F.namePlaceholder} onInput={put('name')} />
+                </Line>
+              )}
+              {step === 'line' && (
+                <Line label={ask('line')} hush value={listing.short}>
+                  <input type="text" maxLength={LIMITS.short} value={listing.short} placeholder={F.shortPlaceholder} onInput={put('short')} />
+                </Line>
+              )}
+              {step === 'when' &&
+                (event ? (
+                  <div class="cr-two">
+                    <Line label={T.date} value={listing.day}>
+                      <input type="date" min={today} value={listing.day} onInput={put('day')} />
+                    </Line>
+                    <Line label={T.time} value={listing.hours}>
+                      <input type="time" value={listing.hours} onInput={put('hours')} />
+                    </Line>
+                  </div>
+                ) : (
+                  <Line label={T.hours} hush value={listing.hours}>
+                    <input type="text" maxLength={LIMITS.hours} value={listing.hours} placeholder={F.hoursPlaceholder} onInput={put('hours')} />
+                  </Line>
                 ))}
-                <small>
-                  {J.planNote} {J.rules}
-                </small>
-              </fieldset>
-              <input ref={trap} class="hm-sr" type="text" name="website2" tabIndex={-1} autocomplete="off" aria-label={J.trap} aria-hidden="true" />
-              <a class="cr-mine" href="/business">
+              {step === 'where' && (
+                <>
+                  <Line label={ask('where')} hush value={listing.address}>
+                    <input type="text" autocomplete="street-address" maxLength={LIMITS.address} value={listing.address} placeholder={F.addressPlaceholder} onInput={put('address')} />
+                  </Line>
+                  <small>{T.mapNote}</small>
+                </>
+              )}
+
+              {step === 'extras' && (
+                <>
+                  <div class="ls-choice">
+                    {extras.map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        class={open.includes(k) ? 'is-on' : ''}
+                        aria-pressed={open.includes(k)}
+                        onClick={() => {
+                          const on = open.includes(k);
+                          setOpen(on ? open.filter((o) => o !== k) : [...open, k]);
+                          if (on) change({ [k]: '' });
+                        }}
+                      >
+                        {T.add[k]}
+                      </button>
+                    ))}
+                  </div>
+                  {open.includes('price') && (
+                    <Line label={F.price} value={listing.price}>
+                      <input type="text" maxLength={LIMITS.price} value={listing.price} placeholder={F.pricePlaceholder} onInput={put('price')} />
+                    </Line>
+                  )}
+                  {open.includes('lasts') && (
+                    <Line label={F.lasts} value={listing.lasts}>
+                      <input type="text" maxLength={LIMITS.lasts} value={listing.lasts} placeholder={F.lastsPlaceholder} onInput={put('lasts')} />
+                    </Line>
+                  )}
+                  {open.includes('whatsapp') && (
+                    <Line label={F.whatsapp} value={listing.whatsapp}>
+                      <input type="tel" inputMode="tel" maxLength={20} value={listing.whatsapp} placeholder={F.whatsappPlaceholder} onInput={put('whatsapp')} />
+                    </Line>
+                  )}
+                  {open.includes('link') && (
+                    <Line label={F.link} value={listing.link}>
+                      <input type="text" inputMode="url" autocapitalize="off" maxLength={LIMITS.link} value={listing.link} placeholder={F.linkPlaceholder} onInput={put('link')} />
+                    </Line>
+                  )}
+                  {open.includes('story') && (
+                    <Line label={F.story} value={listing.story}>
+                      <textarea rows={3} maxLength={LIMITS.story} value={listing.story} placeholder={F.storyPlaceholder} onInput={put('story')} />
+                    </Line>
+                  )}
+                </>
+              )}
+
+              {step === 'who' && (
+                <>
+                  <Line label={J.person} value={contact.person}>
+                    <input type="text" autocomplete="name" maxLength={LIMITS.person} value={contact.person} onInput={(e) => {
+                      const person = e.currentTarget.value;
+                      setNote('');
+                      setContact((c) => ({ ...c, person }));
+                    }} />
+                  </Line>
+                  <Line label={J.phone} value={contact.phone}>
+                    <input type="tel" autocomplete="tel" maxLength={20} value={contact.phone} placeholder={F.whatsappPlaceholder} onInput={(e) => {
+                      const phone = e.currentTarget.value;
+                      setNote('');
+                      setContact((c) => ({ ...c, phone }));
+                    }} />
+                  </Line>
+                  <small>{J.private}</small>
+                </>
+              )}
+
+              {step === 'plan' && (
+                <div class="cr-plans">
+                  {PLANS.map((p) => (
+                    <label key={p}>
+                      <input type="radio" name="plan" checked={contact.wants === p} onChange={() => setContact({ ...contact, wants: p })} />
+                      <strong>{listingsText.plans[p].name}</strong>
+                      <b>{price(p)}</b>
+                      <span>{listingsText.plans[p].text}</span>
+                    </label>
+                  ))}
+                  <small>
+                    {J.planNote} {J.rules}
+                  </small>
+                </div>
+              )}
+            </fieldset>
+            <input ref={trap} class="hm-sr" type="text" name="website2" tabIndex={-1} autocomplete="off" aria-label={J.trap} aria-hidden="true" />
+
+            <p class="cr-note" role="status">
+              {note || (state === 'failed' || state === 'blocked' ? J[state] : tried && missing.length ? `${T.missing} ${missing.join(', ')}` : step === 'plan' && !missing.length ? (photo ? T.ready : `${T.ready} (${T.noPhoto})`) : '')}
+            </p>
+            <div class="cr-turn">
+              <button type="button" class="hm-btn hm-btn--black" disabled={!at} aria-label={T.back} onClick={() => setAt(at - 1)}>
+                <Icon id="undo" />
+              </button>
+              <button type="submit" class="hm-btn hm-btn--brand" disabled={state === 'sending'}>
+                {step === 'plan' ? (state === 'sending' ? J.sending : T.publish) : T.next}
+              </button>
+            </div>
+            <div class="cr-ways">
+              <button type="button" class="cr-plain" onClick={keep}>
+                {T.draft}
+              </button>
+              <a class="cr-plain" href="/business">
                 {T.mine}
               </a>
             </div>
-
-            <div class="cr-bar">
-              <p role="status">
-                {note || (state === 'failed' || state === 'blocked' ? J[state] : missing.length ? (tried ? `${T.missing} ${missing.join(', ')}` : T.start) : photo ? T.ready : `${T.ready} (${T.noPhoto})`)}
-              </p>
-              <button type="button" class="cr-bar__draft" onClick={keep}>
-                {T.draft}
-              </button>
-              <button type="submit" class="cr-bar__send" disabled={state === 'sending'}>
-                {state === 'sending' ? J.sending : T.publish}
-              </button>
-            </div>
+            {services.directory.mode === 'device' && <small>{J.device}</small>}
           </form>
         )}
       </main>

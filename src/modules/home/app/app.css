@@ -192,7 +192,7 @@ html.ap-open body {
   min-height: 46px;
   padding: 0 16px;
   border: 0;
-  background: var(--color-brand-blush);
+  background: var(--scene-blush);
   color: var(--color-brand-text);
   font: inherit;
   font-weight: 700;
@@ -200,7 +200,8 @@ html.ap-open body {
 }
 
 .hm .dt-lengths .is-on {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
@@ -271,8 +272,22 @@ html.ap-open body {
 }
 
 .hm .dt-grid .is-end {
-  background: var(--color-brand);
+  position: relative;
   color: var(--color-brand-white);
+  isolation: isolate;
+}
+
+.dt-grid .is-end::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+  margin: auto;
+  background: var(--color-brand);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
+  animation: lm-beat 0.45s ease both;
 }
 
 .hm .dt-count {
@@ -317,7 +332,7 @@ html.ap-open body {
 }
 
 .hm .dt-when [aria-pressed='true'] {
-  background: var(--color-brand-text);
+  background: var(--scene-dark);
   color: var(--color-brand-white);
 }
 

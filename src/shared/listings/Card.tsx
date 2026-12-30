@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { explore } from '@/config/explore';
 import { exploreText as T } from '@/config/strings/explore';
 import type { Rsvps } from '@/core/listings/types';
+import { calm } from '@/shared/anim/fly';
 import { route } from './route';
 import { creditOf, dayName, howLong, type Item } from './show';
 import { GoButton } from './Way';
@@ -94,13 +95,21 @@ export function Sheet({ label, onClose, children, cls = '' }: { label: string; o
       if (!document.querySelector('dialog[open]:not([data-closing])')) document.documentElement.classList.remove('ls-still');
     };
   }, []);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  /** Its button weaves the window shut first; Escape and a touch outside close it at once. */
+  const leave = () => {
+    if (calm()) return ref.current!.close();
+    ref.current!.classList.add('is-leaving');
+    timer.current = window.setTimeout(() => ref.current?.close(), 320);
+  };
   return (
     <dialog ref={ref} class={`ls-sheet ${cls}`} aria-label={label} onClose={() => {
       ref.current!.dataset.closing = '';
       onClose();
     }} onClick={(e) => e.target === ref.current && ref.current!.close()}>
       <div class="ls-sheet__in">
-        <button type="button" class="ls-close" aria-label={T.card.close} onClick={() => ref.current!.close()}>
+        <button type="button" class="ls-close" aria-label={T.card.close} onClick={leave}>
           <i />
         </button>
         {children}

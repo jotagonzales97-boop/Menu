@@ -344,7 +344,7 @@
 
 .gd .gd-rows li {
   min-height: 0;
-  border-bottom: 1px dotted var(--color-brand-hairline);
+  border-bottom: 1px solid var(--color-brand-hairline);
 }
 
 .gd .gd-rows li:last-child {
@@ -699,7 +699,8 @@
 }
 
 .gd-where .is-on {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 

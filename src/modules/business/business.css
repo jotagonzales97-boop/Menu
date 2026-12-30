@@ -35,7 +35,8 @@
 }
 
 .bz-chip--live {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
@@ -61,28 +62,6 @@
   padding: 18px;
   border-radius: var(--radius-md);
   background: var(--scene-surface);
-}
-
-.bz-bar {
-  display: block;
-  overflow: hidden;
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-hairline);
-}
-
-.bz-bar i {
-  display: block;
-  height: 100%;
-  background: var(--color-brand);
-  transform-origin: left;
-  animation: bz-grow 0.9s var(--motion-ease);
-}
-
-@keyframes bz-grow {
-  from {
-    transform: scaleX(0);
-  }
 }
 
 .hm .bz-test {
@@ -133,6 +112,7 @@
 }
 
 .bz-row__photo b {
+  --scene-living: var(--color-brand-black);
   position: absolute;
   z-index: 1;
   top: 0;
@@ -142,7 +122,7 @@
   justify-items: center;
   padding: 8px 10px 14px;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
-  background: var(--color-brand);
+  background: var(--scene-red);
   font-family: var(--font-headline);
   font-size: 40px;
   font-weight: 400;
@@ -248,7 +228,8 @@
 }
 
 .bz-plan--cover {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red-wide);
   color: var(--color-brand-white);
 }
 
@@ -260,13 +241,6 @@
 }
 
 .hm .bz-plan .pn-btn {
-  background: var(--color-brand-black);
+  background: var(--scene-dark);
 }
 
-/* the business sees its figures in the numbers of the brand */
-.bz-figures strong {
-  font-family: var(--font-headline);
-  font-size: clamp(48px, 13vw, 68px);
-  font-weight: 400;
-  line-height: 1;
-}

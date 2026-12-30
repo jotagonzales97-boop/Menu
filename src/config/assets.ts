@@ -104,10 +104,7 @@ import innWifi from '../assets/inn/wifi.webp';
 import innHistoric from '../assets/inn/historic.webp';
 import innWhatsapp from '../assets/inn/whatsapp.webp';
 import innWeave from '../assets/inn/weave.webp';
-import buttonRed from '../assets/buttons/red.webp';
-import buttonWhite from '../assets/buttons/white.webp';
-import buttonCafe from '../assets/buttons/cafe.webp';
-import buttonBlack from '../assets/buttons/black.webp';
+import loomChinchilla from '../assets/loom/chinchilla.webp';
 import gateTable from '../assets/gate/table.webp';
 import introMascot from '../assets/intro/chinchilla.bin?url';
 import paymentQr from '../assets/payment/qr.webp';
@@ -189,8 +186,8 @@ export const assets = {
   food: { chorizo: foodChorizo, saltena: foodSaltena, mondongo: foodMondongo, picante: foodPicante, chocolate: foodChocolate, ajenjo: foodAjenjo, aji: foodAji },
   /** Home page, lodging: the cut-outs (transparent background) that hide in the four boxes. Swap in the final pictures here. */
   inn: { breakfast: photoCapuchino, wifi: innWifi, historic: innHistoric, whatsapp: innWhatsapp, weave: innWeave },
-  /** Brand pages: the pictures the buttons are made of (ends kept, middle stretched; see shared/brand). */
-  buttons: { red: buttonRed, white: buttonWhite, black: buttonBlack, cafe: buttonCafe },
+  /** The chinchilla in white lines, transparent, frame by frame (12 x 3): gallop; sitting and looking; hop, asleep, waking. */
+  loom: { chinchilla: loomChinchilla },
   /** Lodging page: photos cut from the capture of the current site (small: swap in the originals). */
   lodging: { hero: lodgingHero, sign: lodgingSign, private: lodgingPrivate, sharedbath: lodgingSharedbath, family: lodgingFamily, dorm: lodgingDorm, roof: lodgingRoof, hall: lodgingHall, living: lodgingLiving, terrace: lodgingTerrace, room: siteRoom, cafe: siteCafe, school: siteSchool },
 } as const;

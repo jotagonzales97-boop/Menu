@@ -4,6 +4,7 @@ import { lodgingText } from '@/config/strings/lodging';
 import { clampGuests, formatUsd, nightlyCents, nightsBetween } from '@/core/lodging/quote';
 import { Title } from '@/shared/brand/Chrome';
 import { change, stay } from './state';
+import { Switch } from '@/shared/loom/pieces';
 
 const T = lodgingText.booking;
 const usd = (cents: number) => formatUsd(cents, lodging.currency);
@@ -74,7 +75,7 @@ export function Booking() {
               <input type="text" autocomplete="name" maxLength={60} placeholder={T.namePlaceholder} value={s.name} onInput={(e) => change({ name: value(e) })} />
             </label>
             <label class="lg-check">
-              <input type="checkbox" checked={s.student} onChange={(e) => change({ student: (e.currentTarget as HTMLInputElement).checked })} />
+              <Switch checked={s.student} onChange={(student) => change({ student })} />
               <span>{T.student}</span>
               <em>
                 {lodging.studentDiscountPercent}% {T.studentBadge}

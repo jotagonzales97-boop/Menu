@@ -83,8 +83,8 @@ export const explore = {
   every: 4,
   /** And only the feasts that are this many days away or fewer; the category has them all. */
   soon: 14,
-  /** The cards: how far (px) or how fast (px/ms) one is dragged to be decided, how much it leans, and how long it takes to leave. */
-  swipe: { threshold: 90, flick: 0.45, tilt: 0.05, outMs: 460, tap: 8 },
+  /** The cards: how far (px) or how fast (px/ms) one is dragged to be decided, how much it leans, how long it takes to leave, and before that to be woven in red when it is kept. */
+  swipe: { threshold: 90, flick: 0.45, tilt: 0.05, outMs: 460, weaveMs: 420, tap: 8 },
   /** The route: a map with the places in order, on foot or not, and a chat to send them to. */
   route: 'https://www.google.com/maps/dir/?api=1&travelmode=walking',
   drive: 'https://www.google.com/maps/dir/?api=1&travelmode=driving',

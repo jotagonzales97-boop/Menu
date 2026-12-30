@@ -95,7 +95,7 @@
   flex: 1;
   justify-content: flex-start;
   padding: 0 14px;
-  background: var(--color-brand-white);
+  background: var(--scene-white);
   color: var(--color-brand-text);
 }
 
@@ -106,13 +106,15 @@
 }
 
 .ap-find .ls-icon {
-  color: var(--color-brand);
+  width: 26px;
+  height: 26px;
 }
 
 .hm .ap-tools .ap-help {
+  --scene-living: var(--color-brand-black);
   width: 58px;
   flex: none;
-  background: var(--color-brand);
+  background: var(--scene-red);
   color: var(--color-brand-white);
   font-size: 20px;
 }
@@ -121,12 +123,8 @@
   min-width: 58px;
   flex: none;
   padding: 0 10px;
-  background: var(--color-brand-blush);
+  background: var(--scene-blush);
   color: var(--color-brand-deep);
-}
-
-.ap-like .ls-icon {
-  fill: currentColor;
 }
 
 .ap-find b,
@@ -195,8 +193,9 @@
 }
 
 .hm .ap-discover .ap-bar .fl-groups span {
-  height: 36px;
-  padding: 2px;
+  width: 50px;
+  height: 40px;
+  margin-top: 4px;
 }
 
 .hm .ap-discover .ap-door {
@@ -378,8 +377,9 @@
 }
 
 .hm .sr-chips [aria-pressed='true'] {
+  --scene-living: var(--color-brand-black);
   border-color: var(--color-brand);
-  background: var(--color-brand);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
@@ -458,9 +458,27 @@
   width: 44px;
   height: 44px;
   flex: none;
+  color: var(--color-brand-muted);
+}
+
+.hm .sr-like[aria-pressed='true'] {
+  --scene-living: var(--color-brand-white);
   color: var(--color-brand);
 }
 
-.sr-like[aria-pressed='true'] .ls-icon {
-  fill: currentColor;
+
+/* the groups get out of the way of who is writing */
+.sr-chips {
+  overflow-y: hidden;
+  max-height: 64px;
+  transition:
+    max-height 0.35s var(--motion-ease),
+    opacity 0.2s ease;
+}
+
+.hm .sr-chips.is-away {
+  max-height: 0;
+  padding-block: 0;
+  opacity: 0;
+  visibility: hidden;
 }

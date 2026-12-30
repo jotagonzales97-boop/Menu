@@ -53,7 +53,8 @@ export function Picks({ dir, stops, onOver, onDays }: { dir: ReturnType<typeof u
   const [old] = useState(() => new Set([...route.value, ...passed.value]));
   const found = useMemo(() => {
     const late = (list: readonly Item[]) => [...list].sort((a, b) => Number(old.has(a.name)) - Number(old.has(b.name)));
-    if (!byRank) return late(pile(items, wish, now.today, addDays(now.today, explore.soon), explore.every));
+    // who writes looks among everything: the groups are out of sight meanwhile
+    if (!byRank) return late(pile(items, wish.query ? { ...wish, shelf: 'all' } : wish, now.today, addDays(now.today, explore.soon), explore.every));
     const ranked = rankingOf(group as 'see' | 'eat');
     const also = items.filter((i) => i.plan === 'free' && i.shelves.includes(group as Shelf) && !ranked.some((r) => r.name === i.name));
     return [...late(ranked), ...late(also)];
@@ -173,7 +174,7 @@ export function Picks({ dir, stops, onOver, onDays }: { dir: ReturnType<typeof u
         <Sheet label={t.find} onClose={() => setFinding(false)} cls="fl-find">
           <div class="sr-top">
             {search}
-            <div class="sr-chips" role="group" aria-label={T.filter}>
+            <div class={`sr-chips${wish.query ? ' is-away' : ''}`} role="group" aria-label={T.filter}>
               {(['all', ...shelves] as const).map((s) => (
                 <button key={s} type="button" aria-pressed={s === group} onClick={() => toGroup(s)}>
                   {T.shelves[s]}

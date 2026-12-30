@@ -3,17 +3,6 @@
   overflow: hidden;
 }
 
-.ls-icon {
-  width: 22px;
-  height: 22px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 /* the stepped corner of the Andean weavings: the shape of cards, choices and buttons */
 .notch,
 .dk-front,
@@ -31,6 +20,7 @@
     100% var(--scene-far-2), var(--scene-far) var(--scene-far-2), var(--scene-far) var(--scene-far), var(--scene-far-2) var(--scene-far), var(--scene-far-2) 100%,
     var(--scene-notch-2) 100%, var(--scene-notch-2) var(--scene-far), var(--scene-notch) var(--scene-far), var(--scene-notch) var(--scene-far-2), 0 var(--scene-far-2)
   );
+  background: var(--scene-blush);
 }
 
 /* ---- cards ---- */
@@ -267,20 +257,42 @@
   cursor: pointer;
 }
 
+/* two needles with a rhombus at the end, that pull their thread when they are touched */
 .ls-close i::before,
 .ls-close i::after {
   position: absolute;
-  top: 21px;
-  left: 12px;
-  width: 20px;
-  height: 2px;
+  inset: 0;
+  width: 26px;
+  height: 7px;
+  margin: auto;
   background: currentColor;
+  clip-path: polygon(0 50%, 4px 0, 8px 36%, 100% 36%, 100% 64%, 8px 64%, 4px 100%);
   content: '';
   rotate: 45deg;
+  transition: transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
 .ls-close i::after {
-  rotate: -45deg;
+  rotate: 135deg;
+}
+
+.ls-close:hover i::before,
+.ls-close:active i::before {
+  transform: translateX(-4px);
+}
+
+.ls-close:hover i::after,
+.ls-close:active i::after {
+  transform: translateX(-4px);
+}
+
+.ls-sheet.is-leaving::after {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  background: var(--scene-red-wide);
+  content: '';
+  animation: lm-weave 0.3s steps(12) both;
 }
 
 .ls-close:focus-visible {
@@ -383,7 +395,7 @@
   justify-content: space-between;
   gap: 16px;
   padding-block: 6px;
-  border-bottom: 1px dashed var(--color-brand-muted-on-dark);
+  border-bottom: 1px solid var(--color-brand-muted-on-dark);
 }
 
 .hm .ls-menu dt {
@@ -454,7 +466,7 @@
 
 .ls-mine__pile > i {
   height: 56px;
-  border: 2px dashed var(--color-brand-muted);
+  border: 2px solid var(--color-brand-muted);
 }
 
 .ls-mine__pile h3 {
@@ -548,7 +560,7 @@
   gap: 9px;
   padding: 6px 16px;
   border: 0;
-  background: var(--color-brand-blush);
+  background: var(--scene-blush);
   color: var(--color-brand-text);
   font: inherit;
   font-size: 15px;
@@ -559,7 +571,8 @@
 }
 
 .hm .ls-go--main {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
@@ -610,7 +623,7 @@
 }
 
 .hm .ls-go--dark {
-  background: var(--color-brand-black);
+  background: var(--scene-dark);
   color: var(--color-brand-white);
 }
 
@@ -803,7 +816,8 @@
 }
 
 .ls-choice .is-on {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
@@ -1041,8 +1055,9 @@
 }
 
 .hm .ls-going .is-on {
+  --scene-living: var(--color-brand-black);
   border-color: var(--color-brand);
-  background: var(--color-brand);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
@@ -1068,8 +1083,9 @@
 }
 
 .ls-sheet:not(.ap-page) .ls-close {
+  --scene-living: var(--color-brand-black);
   border-radius: 50%;
-  background: var(--color-brand);
+  background: var(--scene-red-knot);
 }
 
 .ls-sheet:not(.ap-page) h2 {
@@ -1131,7 +1147,8 @@
 }
 
 .ls-more .ls-close {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red-knot);
   border-radius: var(--radius-pill);
 }
 

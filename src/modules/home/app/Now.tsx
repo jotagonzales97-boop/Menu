@@ -13,6 +13,7 @@ import type { useDirectory } from '@/shared/listings/useDirectory';
 import { GoButton } from '@/shared/listings/Way';
 import { shortDay } from './Went';
 import { useTrip, type Stop } from './useTrip';
+import { Woven } from '@/shared/loom/pieces';
 import './now.css';
 
 const t = T.now;
@@ -122,7 +123,7 @@ export function Now({ dir, onTrip }: { dir: ReturnType<typeof useDirectory>; onT
         {stops.length > 0 && (
           <>
             <div class="nw-progress">
-              <progress max={stops.length} value={done} />
+              <Woven value={done} max={stops.length} label={t.progress(done, stops.length)} />
               <span role="status">{done === stops.length ? t.all : t.progress(done, stops.length)}</span>
             </div>
             {next && (

@@ -21,75 +21,138 @@
   background: var(--color-brand-white);
 }
 
-.hm .pn-out {
-  white-space: nowrap;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1.5px solid var(--color-brand-muted-on-dark);
-  border-radius: var(--radius-pill);
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
+/* ---- the sections: a white arcade like the one of the Recoleta ---- */
 .pn-tabs {
   position: fixed;
   z-index: 30;
   inset: auto 0 0;
-  display: flex;
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-brand-hairline);
+  display: grid;
+  width: min(100%, 620px);
+  grid-template-columns: repeat(var(--scene-n), minmax(0, 1fr));
+  padding: 14px 0 env(safe-area-inset-bottom);
+  margin-inline: auto;
   background: var(--color-brand-black);
+}
+
+/* the cornice, with its dentils */
+.pn-tabs::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 15px;
+  background:
+    linear-gradient(var(--color-brand-white) 0 4px, transparent 4px 11px, var(--color-brand-white) 11px),
+    repeating-linear-gradient(90deg, var(--color-brand-white) 0 7px, var(--color-brand-muted) 7px 11px);
+  box-shadow: 0 5px 7px -2px var(--color-brand-shade);
+  content: '';
+}
+
+/* where she sits: over the middle of her bay */
+.pn-tabs__her {
+  position: absolute;
+  z-index: 2;
+  top: -60px;
+  left: 0;
+  display: grid;
+  width: calc(100% / var(--scene-n));
+  justify-items: center;
+  pointer-events: none;
+  transform: translateX(calc(var(--scene-at) * 100%));
+  transition: transform 0.46s ease-in-out;
+}
+
+.is-back .lm-chin {
+  scale: -1 1;
 }
 
 .hm .pn-tabs button {
   position: relative;
-  display: grid;
-  min-width: 0;
-  flex: 1;
-  justify-items: center;
-  gap: 2px;
-  padding: 8px 2px;
+  height: 92px;
+  padding: 26px 0 0;
   border: 0;
-  border-radius: var(--radius-md);
-  background: none;
+  background: var(--color-brand-black);
   color: var(--color-brand-muted-on-dark);
   font: inherit;
-  font-size: 12px;
+  font-size: clamp(11px, 3.1vw, 13px);
   font-weight: 700;
+  isolation: isolate;
   cursor: pointer;
-  transition:
-    background var(--motion-quick),
-    transform var(--motion-quick);
 }
 
-.hm .pn-tabs button:active {
-  transform: scale(0.94);
+/* the red comes up from the floor */
+.hm .pn-tabs button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--scene-red-wide);
+  clip-path: inset(100% 0 0);
+  content: '';
+  transition: clip-path 0.4s steps(12);
 }
 
 .hm .pn-tabs [aria-current] {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
   color: var(--color-brand-white);
 }
 
-.pn .ls-icon {
-  width: 24px;
-  height: 24px;
-  flex: none;
+.hm .pn-tabs [aria-current]::before {
+  clip-path: inset(0);
+}
+
+.pn-tabs button > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  transition: transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.pn-tabs [aria-current] > span {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.pn-tabs button > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pn-tabs .wall {
+  fill: var(--color-brand-white);
+}
+
+.pn-tabs .line {
+  stroke: var(--color-brand-muted-on-dark);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.pn-tabs .line:not(.wall) {
   fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+}
+
+.pn-tabs .key {
+  fill: var(--color-brand-muted-on-dark);
+  transition: fill 0.3s ease;
+}
+
+.pn-tabs [aria-current] .key {
+  fill: var(--color-brand);
+}
+
+.hm .pn-tabs button:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: -4px;
 }
 
 .pn-tabs b {
   position: absolute;
-  top: 2px;
-  left: calc(50% + 6px);
+  z-index: 2;
+  top: 22px;
+  left: calc(50% + 8px);
   min-width: 20px;
   padding: 0 5px;
   border-radius: var(--radius-pill);
@@ -112,29 +175,7 @@
 }
 
 .pn--tabs .pn-main {
-  padding-bottom: 120px;
-}
-
-@media (min-width: 960px) {
-  .pn-tabs {
-    inset: 84px auto 0 0;
-    width: 120px;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 8px;
-    border-top: 0;
-    border-right: 1px solid var(--color-brand-hairline);
-  }
-
-  .hm .pn-tabs button {
-    flex: none;
-  }
-
-  .pn--tabs .pn-main {
-    width: min(1100px, 100% - 180px);
-    margin-left: max(150px, (100% - 1100px) / 2);
-    padding-bottom: 48px;
-  }
+  padding-bottom: 190px;
 }
 
 /* ---- pieces the panels share ---- */
@@ -165,7 +206,8 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 16px 8px 12px;
+  overflow: hidden;
+  padding: 16px 8px 0;
   border: 0;
   border-radius: var(--radius-md);
   background: var(--scene-surface);
@@ -187,17 +229,44 @@
   animation-delay: 180ms;
 }
 
-/* plain and heavy: the team and the counter have to read them at a glance */
+/* four go two by two, not three and one */
+.hm .pn-figures:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(max(140px, 24%), 1fr));
+}
+
+/* large enough to read them at a glance; long ones (money) get smaller, never cut */
+.pn-figures > * {
+  container-type: inline-size;
+}
+
+.pn-figures .lm-figure {
+  font-size: clamp(24px, calc(125cqi / var(--scene-len)), 64px);
+}
+
 .pn-figures strong {
-  font-size: clamp(34px, 9vw, 52px);
-  font-weight: 800;
+  font-weight: 400;
   line-height: 1.1;
 }
 
-.pn-figures span {
+.pn-figures > * > span {
+  padding-bottom: 8px;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
+}
+
+/* each stands on a woven border */
+.hm .pn-figures > *::after {
+  align-self: stretch;
+  height: 27px;
+  flex: none;
+  margin: auto -8px 0;
+  background: var(--scene-border);
+  content: '';
+}
+
+.hm .pn-figures > .is-hot::after {
+  background: var(--scene-white);
 }
 
 .hm .pn-figures > button {
@@ -205,21 +274,40 @@
 }
 
 .hm .pn-figures > .is-hot {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red-wide);
 }
 
-/* rows that open */
+/* rows that open: a folded cloth. Closed, its folds show under it; open, it falls pleat by pleat */
 .pn-fold {
+  position: relative;
+  margin-bottom: 14px;
   border-radius: var(--radius-md);
   background: var(--scene-surface);
 }
 
+.pn-fold::after {
+  position: absolute;
+  inset: 100% 6px auto;
+  height: 13px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: linear-gradient(var(--color-brand) 48%, var(--color-brand-deep) 48%);
+  clip-path: polygon(0 0, 100% 0, 100% 48%, calc(100% - 6px) 48%, calc(100% - 6px) 100%, 6px 100%, 6px 48%, 0 48%);
+  content: '';
+  transform-origin: 50% 0;
+  transition: transform 0.3s ease;
+}
+
+.pn-fold[open]::after {
+  transform: scaleY(0);
+}
+
 .pn-fold > summary {
   display: flex;
+  min-height: 84px;
   align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 10px 14px;
+  gap: 14px;
+  padding: 10px 16px 10px 12px;
   cursor: pointer;
   list-style: none;
 }
@@ -228,7 +316,25 @@
   display: none;
 }
 
-.pn-fold > summary > span {
+/* what it is about, in a niche */
+.hm .pn-fold > summary > img,
+.pn-fold__nook {
+  width: 56px;
+  height: 66px;
+  flex: none;
+  border: 3px solid var(--color-brand-white);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  object-fit: cover;
+}
+
+.pn-fold__nook {
+  display: grid;
+  place-items: center;
+  background: var(--color-brand-black);
+}
+
+.pn-fold > summary > span:not(.pn-fold__nook) {
   display: grid;
   min-width: 0;
   flex: 1;
@@ -236,7 +342,10 @@
 }
 
 .pn-fold > summary strong {
-  font-size: 17px;
+  font-family: var(--font-headline);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.05;
   overflow-wrap: anywhere;
 }
 
@@ -244,19 +353,71 @@
   color: var(--color-brand-muted-on-dark);
 }
 
-.pn-fold > summary > .ls-icon:last-child {
-  transition: transform var(--motion-quick);
+.pn-fold > summary > .ls-icon {
+  transition: transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
-.pn-fold[open] > summary > .ls-icon:last-child {
+.pn-fold[open] > summary > .ls-icon {
   transform: rotate(180deg);
 }
 
 .pn-fold__in {
   display: grid;
-  gap: 10px;
-  padding: 4px 14px 16px;
-  animation: pn-in 0.3s var(--motion-ease);
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--scene-edge);
+  overflow: hidden;
+  perspective: 640px;
+}
+
+.hm.pn .pn-fold__in > * {
+  padding: 14px 16px 14px 36px;
+  background: linear-gradient(90deg, transparent 22px, var(--color-brand-card) 22px);
+  transform-origin: 50% 0;
+}
+
+.hm.pn .pn-fold__in > :nth-child(even) {
+  background: linear-gradient(90deg, transparent 22px, var(--color-brand-text) 22px);
+}
+
+.pn-fold[open] .pn-fold__in > * {
+  animation: pn-pleat 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) backwards;
+}
+
+.pn-fold__in > :nth-child(2) {
+  animation-delay: 70ms !important;
+}
+
+.pn-fold__in > :nth-child(3) {
+  animation-delay: 140ms !important;
+}
+
+.pn-fold__in > :nth-child(n + 4) {
+  animation-delay: 210ms !important;
+}
+
+@keyframes pn-pleat {
+  from {
+    transform: rotateX(-92deg);
+  }
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .pn-fold {
+    interpolate-size: allow-keywords;
+  }
+
+  .pn-fold::details-content {
+    overflow: hidden;
+    height: 0;
+    transition:
+      height 0.42s var(--motion-ease),
+      content-visibility 0.42s allow-discrete;
+  }
+
+  .pn-fold[open]::details-content {
+    height: auto;
+  }
 }
 
 /* buttons: one size for the thumb */
@@ -268,8 +429,8 @@
   min-height: 48px;
   padding: 0 18px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-brand-white) 16%, var(--color-brand-black));
+  border-radius: var(--radius-md);
+  background: var(--scene-dark);
   color: var(--color-brand-white);
   font: inherit;
   font-size: 15px;
@@ -278,11 +439,12 @@
 }
 
 .hm .pn-btn--red {
-  background: var(--color-brand);
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red);
 }
 
 .hm .pn-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
 }
 
 .hm .pn-btn:disabled {
@@ -312,63 +474,68 @@
   cursor: pointer;
 }
 
-.pn-switch input {
-  position: relative;
-  width: 56px;
-  height: 32px;
-  flex: none;
-  appearance: none;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-muted);
-  cursor: pointer;
-  transition: background var(--motion-quick);
-}
-
-.pn-switch input::after {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-white);
-  content: '';
-  transition: transform var(--motion-quick);
-}
-
-.pn-switch input:checked {
-  background: var(--color-brand);
-}
-
-.pn-switch input:checked::after {
-  transform: translateX(24px);
-}
-
-/* one row of choices that slides, the chosen one underlined */
+/* one row of choices that slides: a slack thread, taut and plucked under the chosen one */
 .hm.pn .pn-row .ls-choice {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
-  gap: 22px;
+  gap: 24px;
   scrollbar-width: none;
 }
 
 .hm.pn .pn-row .ls-choice button {
-  min-height: 48px;
+  position: relative;
+  min-height: 52px;
   flex: none;
-  padding: 0;
-  border: 0;
-  border-bottom: 4px solid transparent;
-  border-radius: 0;
+  padding: 0 0 6px;
   background: none;
   clip-path: none;
   color: var(--color-brand-muted-on-dark);
   white-space: nowrap;
 }
 
+.hm.pn .pn-row .ls-choice button::after {
+  position: absolute;
+  right: -24px;
+  bottom: 6px;
+  left: 0;
+  height: 1.5px;
+  background: var(--color-brand-muted);
+  content: '';
+}
+
 .hm.pn .pn-row .ls-choice .is-on {
-  border-color: var(--color-brand);
   color: var(--color-brand-white);
+}
+
+.hm.pn .pn-row .ls-choice .is-on::after {
+  right: 0;
+  bottom: 4px;
+  height: 5px;
+  background: var(--color-brand);
+  animation: pn-pluck 0.7s ease-out;
+}
+
+@keyframes pn-pluck {
+  0% {
+    transform: scaleX(0);
+  }
+
+  25% {
+    transform: translateY(5px);
+  }
+
+  45% {
+    transform: translateY(-4px);
+  }
+
+  65% {
+    transform: translateY(2px);
+  }
+
+  82% {
+    transform: translateY(-1px);
+  }
 }
 
 @keyframes pn-in {
@@ -381,5 +548,19 @@
 @media (prefers-reduced-motion: reduce) {
   .pn * {
     animation: none !important;
+  }
+}
+
+/* a phone has no room for the words of the way out next to the logo: they shrink, the door stays */
+@media (max-width: 520px) {
+  .hm .pn .lm-exit,
+  .hm.pn .lm-exit {
+    overflow: hidden;
+    max-width: 176px;
+    padding-left: 12px;
+    font-size: 13px;
+    line-height: 1.2;
+    text-align: left;
+    white-space: normal;
   }
 }

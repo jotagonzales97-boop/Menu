@@ -6,6 +6,8 @@ export const site = {
   title: 'Me Gusta Sucre',
   brand: 'Me Gusta Sucre',
   intro: { skip: 'Saltar la intro' },
+  /** Shared pieces of the design. */
+  loom: { yes: 'Sí', no: 'No' },
   nav: {
     label: 'Principal',
     menu: 'Menú',

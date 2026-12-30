@@ -92,6 +92,7 @@
 
 /* its date, hanging from above */
 .dk-flag {
+  --scene-living: var(--color-brand-black);
   position: absolute;
   top: 0;
   right: 24px;
@@ -99,7 +100,7 @@
   min-width: 78px;
   justify-items: center;
   padding: 16px 12px 22px;
-  background: var(--color-brand);
+  background: var(--scene-red);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 75% calc(100% - 10px), 75% calc(100% - 5px), 62% calc(100% - 5px), 62% 100%, 38% 100%, 38% calc(100% - 5px), 25% calc(100% - 5px), 25% calc(100% - 10px), 0 calc(100% - 10px));
   font-size: 13px;
   font-weight: 700;
@@ -238,10 +239,6 @@
   line-height: 1.35;
 }
 
-.dk-facts .ls-icon {
-  color: var(--color-brand);
-}
-
 .dk-back .ls-menu {
   width: 100%;
 }
@@ -298,15 +295,39 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: var(--color-brand);
   content: '';
-  opacity: calc(var(--scene-pull, 0) * 0.62);
   pointer-events: none;
 }
 
 .dk-card::before {
   background: var(--color-brand-black);
   opacity: calc(var(--scene-pull, 0) * -0.62);
+}
+
+/* kept: the card is woven in red from its corner, with the condor on it; the further it is pulled, the more cloth */
+.dk-card::after {
+  background: var(--scene-condor);
+  opacity: calc(var(--scene-pull, 0) * 3);
+  clip-path: inset(calc(100% - var(--scene-pull, 0) * 62%) 0 0);
+}
+
+.dk-card.is-kept {
+  transition-delay: 0.42s;
+}
+
+.dk-card.is-kept::after {
+  opacity: 1;
+  animation: dk-woven 0.4s steps(16) both;
+}
+
+.dk-card.is-kept .dk-stamp {
+  display: none;
+}
+
+@keyframes dk-woven {
+  to {
+    clip-path: inset(0);
+  }
 }
 
 .dk-stamp {
@@ -329,7 +350,6 @@
 .dk-stamp .ls-icon {
   width: 84px;
   height: 84px;
-  fill: currentColor;
 }
 
 .dk-stamp--keep {
@@ -389,7 +409,9 @@
   transform: rotate(7deg);
 }
 
+/* in the lesson the cloth shows whole for a moment */
 .dk-card.is-lesson::after {
+  clip-path: none;
   animation: dk-tint 2.9s ease-in-out;
 }
 
@@ -456,7 +478,7 @@
   gap: 8px;
   padding: 0 14px;
   border: 0;
-  background: var(--color-brand-white);
+  background: var(--scene-white);
   color: var(--color-brand-text);
   font: inherit;
   font-size: 16px;
@@ -469,17 +491,14 @@
 .dk-move--small {
   flex: 0 0 52px;
   padding: 0;
-  background: var(--color-brand-blush);
+  background: var(--scene-blush);
 }
 
 .dk-move--keep {
+  --scene-living: var(--color-brand-black);
   flex: 1.35;
-  background: var(--color-brand);
+  background: var(--scene-red);
   color: var(--color-brand-white);
-}
-
-.dk-move--keep .ls-icon {
-  fill: currentColor;
 }
 
 .dk-move:disabled {

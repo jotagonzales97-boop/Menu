@@ -5,6 +5,7 @@ import { shopText } from '@/config/strings/shop';
 import { formatUsd } from '@/core/lodging/quote';
 import { cancel, count, edit, free, sell, type Office, type OfficeState, type Product } from '@/core/office/office';
 import { Icon } from '@/shared/listings/Icon';
+import { Hanging, Step, Switch } from '@/shared/loom/pieces';
 import './counter.css';
 
 const T = listingsText.office;
@@ -39,9 +40,9 @@ export function useCounter(office: Office, today: string, by: string) {
 
 export const Note = ({ counter }: { counter: Counter }) =>
   counter.note ? (
-    <p class="ct-note" role="status" key={counter.note}>
+    <Hanging key={counter.note} bad={counter.note === T.short}>
       {counter.note}
-    </p>
+    </Hanging>
   ) : null;
 
 /** What was put aside, one card per person. */
@@ -125,16 +126,12 @@ export function Inventory({ counter, boss = false }: { counter: Counter; boss?: 
               {p.sizes.map((size) => (
                 <div key={size} class="ct-count">
                   <b>{size || T.one}</b>
-                  <button type="button" class="pn-btn" aria-label={T.less} onClick={() => apply((s) => count(s, p.id, size, (p.stock[size] ?? 0) - 1))}>
-                    {'\u2212'}
-                  </button>
+                  <Step less label={T.less} onClick={() => apply((s) => count(s, p.id, size, (p.stock[size] ?? 0) - 1))} />
                   <input type="number" min="0" inputMode="numeric" aria-label={T.count(nameOf(p.id), size)} value={p.counted ? (p.stock[size] ?? 0) : ''} placeholder="?" onChange={(e) => {
                     const value = Number(e.currentTarget.value) || 0;
                     apply((s) => count(s, p.id, size, value));
                   }} />
-                  <button type="button" class="pn-btn" aria-label={T.more} onClick={() => apply((s) => count(s, p.id, size, (p.stock[size] ?? 0) + 1))}>
-                    +
-                  </button>
+                  <Step label={T.more} onClick={() => apply((s) => count(s, p.id, size, (p.stock[size] ?? 0) + 1))} />
                   <small>{p.counted ? T.free(free(state, p.id, size)!) : ''}</small>
                 </div>
               ))}
@@ -156,10 +153,7 @@ export function Inventory({ counter, boss = false }: { counter: Counter; boss?: 
                   </label>
                   <label class="pn-switch">
                     {T.shown}
-                    <input type="checkbox" checked={p.shown} onChange={(e) => {
-                      const shown = e.currentTarget.checked;
-                      apply((s) => edit(s, p.id, { shown }), T.saved);
-                    }} />
+                    <Switch checked={p.shown} onChange={(shown) => apply((s) => edit(s, p.id, { shown }), T.saved)} />
                   </label>
                 </>
               )}

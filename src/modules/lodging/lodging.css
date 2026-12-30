@@ -451,8 +451,17 @@
 }
 
 .lg-option span,
-.lg-check span {
+.lg-check > span:not(.lm-switch) {
   flex: 1;
+}
+
+/* the words need the width: what it saves goes under them */
+.lg-check {
+  flex-wrap: wrap;
+}
+
+.lg-check > span:not(.lm-switch) {
+  min-width: 150px;
 }
 
 .lg-option strong {

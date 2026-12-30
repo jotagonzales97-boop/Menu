@@ -1,5 +1,6 @@
 /* "How to get there": the button that cannot be missed, and its map. */
 .hm .wy-go {
+  --scene-living: var(--color-brand-black);
   --scene-notch: 5px;
   display: inline-flex;
   min-height: 46px;
@@ -9,7 +10,7 @@
   gap: 8px;
   padding: 0 18px;
   border: 0;
-  background: var(--color-brand);
+  background: var(--scene-red);
   color: var(--color-brand-white);
   font: inherit;
   font-size: 16px;
@@ -17,26 +18,21 @@
   cursor: pointer;
 }
 
-.wy-go .ls-icon {
-  animation: wy-hop 2.4s ease-in-out infinite;
+.wy-go:not(.wy-go--small) {
+  position: relative;
+  overflow: hidden;
+  padding-right: 66px !important;
 }
 
-/* the pin hops now and then, so that it is seen */
-@keyframes wy-hop {
-  0%,
-  70%,
-  100% {
-    transform: none;
-  }
-  78% {
-    transform: translateY(-6px);
-  }
-  86% {
-    transform: translateY(0) scaleY(0.85);
-  }
-  93% {
-    transform: translateY(-2px);
-  }
+.wy-go .lm-chin {
+  position: absolute;
+  right: 8px;
+  bottom: -2px;
+}
+
+.wy-go .is-off {
+  transform: translateX(70px);
+  transition: transform 0.4s ease-in;
 }
 
 .hm .wy-go--small {
@@ -116,8 +112,14 @@
   gap: 10px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wy-go .ls-icon {
-    animation: none;
+/* on the narrowest phones it still fits beside another button */
+@media (max-width: 380px) {
+  .wy-go:not(.wy-go--small) {
+    padding-right: 54px !important;
+    padding-left: 12px !important;
+  }
+
+  .wy-go .lm-chin {
+    right: 2px;
   }
 }

@@ -17,6 +17,7 @@ import { Choice } from '@/shared/listings/Fields';
 import { Icon } from '@/shared/listings/Icon';
 import { Register } from '@/shared/listings/Register';
 import { dayName, everything, fromListing, type Item } from '@/shared/listings/show';
+import { ExitButton, Figure, Woven } from '@/shared/loom/pieces';
 import './business.css';
 
 const T = listingsText.business;
@@ -91,7 +92,7 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
   const [copied, setCopied] = useState(false);
   const tabs: readonly Section<View>[] = [
     { id: 'home', label: T.views.home, icon: 'home' },
-    { id: 'mine', label: T.views.mine, icon: 'shop' },
+    { id: 'mine', label: T.views.mine, icon: 'stall' },
     { id: 'dates', label: T.views.dates, icon: 'week' },
     { id: 'offers', label: T.views.offers, icon: 'heart' },
   ];
@@ -135,9 +136,9 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
       at={view}
       onGo={setView}
       action={
-        <button type="button" class="pn-out" onClick={onLeave}>
+        <ExitButton onOut={onLeave}>
           {T.leave}
-        </button>
+        </ExitButton>
       }
     >
       {lost && <p role="alert">{T.lost}</p>}
@@ -175,7 +176,9 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
           <dl class="pn-figures bz-figures">
             {(['views', 'clicks', 'saves'] as const).map((k) => (
               <div key={k}>
-                <strong>{total(k)}</strong>
+                <strong>
+                  <Figure>{total(k)}</Figure>
+                </strong>
                 <span>{T.numbers[k]}</span>
               </div>
             ))}
@@ -183,18 +186,14 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
           {total('views') > 0 && (
             <div class="bz-card">
               <p>{T.reach(Math.round((total('clicks') / total('views')) * 100))}</p>
-              <i class="bz-bar">
-                <i style={{ transform: `scaleX(${Math.min(1, total('clicks') / total('views'))})` }} />
-              </i>
+              <Woven value={total('clicks')} max={total('views')} label={T.numbers.clicks} />
             </div>
           )}
 
           {face && (
             <div class="bz-card">
               <h2 class="pn-h">{T.complete(done)}</h2>
-              <i class="bz-bar">
-                <i style={{ transform: `scaleX(${done / 100})` }} />
-              </i>
+              <Woven value={done} max={100} label={T.complete(done)} />
               {missing.length ? (
                 <>
                   <p>{T.missingText}</p>
@@ -326,7 +325,9 @@ function Row({ item, state, tone, subject, named, children }: { item: Item; stat
         )}
         {subject && (
           <div class="bz-row__count">
-            <strong>{yes}</strong>
+            <strong>
+              <Figure>{yes}</Figure>
+            </strong>
             <span>
               {T.goingWord}
               {named && all.length > yes && ` · ${T.notGoing(all.length - yes)}`}

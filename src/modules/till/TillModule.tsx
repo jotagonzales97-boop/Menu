@@ -9,6 +9,7 @@ import { AppShell, type Tab } from '@/shared/brand/AppShell';
 import { usePageTitle } from '@/shared/brand/Chrome';
 import { Sheet } from '@/shared/listings/Card';
 import { Held, Inventory, money, nameOf, Note, photoOf, Sales, useCounter, type Counter } from '@/shared/shop/counter';
+import { ExitButton, Figure, Step } from '@/shared/loom/pieces';
 import './till.css';
 
 const T = listingsText.till;
@@ -62,9 +63,9 @@ function Counting({ who, onChange }: { who: string; onChange: () => void }) {
       at={view}
       onGo={setView}
       action={
-        <button type="button" class="pn-out" onClick={onChange}>
+        <ExitButton onOut={onChange}>
           {T.change(who)}
-        </button>
+        </ExitButton>
       }
     >
       <h1 class="pn-title">{T.tabs[view]}</h1>
@@ -72,11 +73,15 @@ function Counting({ who, onChange }: { who: string; onChange: () => void }) {
         <>
           <dl class="pn-figures">
             <div>
-              <strong>{units}</strong>
+              <strong>
+                <Figure>{units}</Figure>
+              </strong>
               <span>{listingsText.office.soldToday}</span>
             </div>
             <div class="is-hot">
-              <strong>{money(counter.sold.reduce((n, s) => n + s.cents, 0))}</strong>
+              <strong>
+                <Figure>{money(counter.sold.reduce((n, s) => n + s.cents, 0))}</Figure>
+              </strong>
               <span>{listingsText.office.cashToday}</span>
             </div>
           </dl>
@@ -133,13 +138,11 @@ function Charge({ id, counter, onClose }: { id: string; counter: Counter; onClos
         )}
         <p>{left === null ? listingsText.office.uncounted : listingsText.office.free(left)}</p>
         <div class="tl-qty">
-          <button type="button" aria-label={listingsText.office.less} onClick={() => setQty(Math.max(1, qty - 1))}>
-            {'\u2212'}
-          </button>
-          <strong>{qty}</strong>
-          <button type="button" aria-label={listingsText.office.more} onClick={() => setQty(qty + 1)}>
-            +
-          </button>
+          <Step less label={listingsText.office.less} disabled={qty < 2} onClick={() => setQty(qty - 1)} />
+          <strong>
+            <Figure>{qty}</Figure>
+          </strong>
+          <Step label={listingsText.office.more} onClick={() => setQty(qty + 1)} />
         </div>
         <button
           type="button"

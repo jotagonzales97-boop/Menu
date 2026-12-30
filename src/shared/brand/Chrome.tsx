@@ -8,6 +8,7 @@ import '@fontsource/inter/latin-400-italic.css';
 import '@fontsource/inter/latin-500.css';
 import '@fontsource/inter/latin-700.css';
 import './brand.css';
+import '@/shared/loom/pieces';
 import { LangSwitch } from './LangSwitch';
 import { Lettering } from './Lettering';
 import { useBar } from './useBar';
@@ -16,10 +17,6 @@ import { useBar } from './useBar';
 const headline = new FontFace('MGS Headline', `url(${assets.site.headlineFont})`, { display: 'swap' });
 document.fonts.add(headline);
 void headline.load().catch(() => undefined);
-/** The button pictures too are named here, from the asset list; how they are cut is in brand.css. */
-const skins = document.createElement('style');
-skins.textContent = `.hm .hm-btn--brand{border-image-source:url(${assets.buttons.red})}.hm .hm-btn--cafe{border-image-source:url(${assets.buttons.cafe})}.hm .hm-btn--ghost{border-image-source:url(${assets.buttons.white})}.hm .hm-btn--black,.hm .hm-nav__menu{border-image-source:url(${assets.buttons.black})}`;
-document.head.append(skins);
 
 /** A logo mark is a transparent picture used as a mask, so each place can paint it with a brand colour. */
 export const Mark = ({ src, cls }: { src: string; cls: string }) => <span class={`hm-mark ${cls}`} style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} role="img" aria-label={T.brand} />;

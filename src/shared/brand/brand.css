@@ -119,6 +119,7 @@
 
 .hm-nav__side {
   display: flex;
+  align-items: center;
   gap: var(--space-lg);
 }
 
@@ -142,91 +143,60 @@
   gap: var(--space-md);
 }
 
-/* the middle of each picture stretches with the words; its two ends keep their shape */
-.hm-btn {
+/* cloth: its creatures walk and its stitches light up when it is touched (shared/loom) */
+.hm .hm-btn {
   position: relative;
   display: inline-flex;
+  min-height: 52px;
   align-items: center;
   justify-content: center;
-  height: 48px;
-  padding: 0 6px;
-  border-style: solid;
-  border-color: transparent;
-  background: none;
-  font-size: 14px;
+  gap: 10px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  /* nothing is painted over the picture: only light and shadow around it say "press me" */
-  box-shadow:
-    0 -2px 10px var(--color-brand-gloss),
-    0 0 8px var(--color-brand-shade-soft),
-    0 8px 16px -2px var(--color-brand-shade-soft);
-  transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
+  box-shadow: 0 10px 20px -10px var(--color-brand-shade);
+  transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
 .hm .hm-btn--brand {
-  border-width: 4px 28px;
-  border-image-slice: 11 87 fill;
+  --scene-living: var(--color-brand-black);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
-/* the cafe's own colours: coffee brown and the green of its menu */
+/* the cafe's own colour */
 .hm .hm-btn--cafe {
-  border-width: 3px 29px;
-  border-image-slice: 9 89 fill;
+  background: var(--scene-cafe);
   color: var(--color-on-cta);
-  text-shadow: 0 1px 2px var(--color-brand-shade);
 }
 
 .hm .hm-btn--ghost {
-  border-width: 8px 37px;
-  border-image-slice: 25 112 fill;
+  background: var(--scene-white);
   color: var(--color-brand-black);
 }
 
 .hm .hm-btn--black {
-  border-width: 12px;
-  border-image-slice: 37 fill;
-  padding-inline: 14px;
+  background: var(--scene-dark);
   color: var(--color-brand-white);
 }
 
-/* under the pointer it comes up: more light above, a longer shadow below */
 .hm .hm-btn:hover {
   transform: translateY(-3px);
-  box-shadow:
-    0 -4px 16px var(--color-brand-gloss),
-    0 0 12px var(--color-brand-shade-soft),
-    0 16px 26px -4px var(--color-brand-shade-soft);
 }
 
-/* pressed: it goes down and the shadow closes in */
 .hm .hm-btn:active {
-  transform: translateY(1px);
-  box-shadow:
-    0 0 4px var(--color-brand-shade-soft),
-    0 2px 5px var(--color-brand-shade-soft);
+  transform: scale(0.95);
+  transition-duration: 0.08s;
 }
 
 .hm-btn:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 6px;
-}
-
-/* on black a shadow is lost: there the light does the work */
-.hm .hm-section--dark .hm-btn {
-  box-shadow:
-    0 0 14px var(--color-brand-gloss),
-    0 10px 20px var(--color-brand-shade);
-}
-
-.hm .hm-section--dark .hm-btn:hover {
-  box-shadow:
-    0 0 24px var(--color-brand-gloss),
-    0 16px 28px var(--color-brand-shade);
 }
 
 /* ---- words in relief: what Relief.tsx reads (font, colour of the letters and of their shadow) ---- */
@@ -433,19 +403,15 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 12px solid transparent;
-    border-image-slice: 37 fill;
-    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--scene-dark-knot);
     color: var(--color-brand-white);
-    box-shadow:
-      0 0 8px var(--color-brand-gloss),
-      0 6px 12px -2px var(--color-brand-shade-soft);
     cursor: pointer;
   }
 
   .hm-nav__menu:active {
-    transform: translateY(1px);
-    box-shadow: 0 1px 4px var(--color-brand-shade-soft);
+    transform: scale(0.92);
   }
 
   .hm-nav__menu i,
@@ -594,8 +560,8 @@ html.is-dark body {
   place-items: center;
   min-height: 48px;
   padding: 0 22px;
-  border: 2px solid var(--color-brand);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
+  background: var(--scene-dark);
   color: var(--color-brand-white);
   font-weight: 700;
 }

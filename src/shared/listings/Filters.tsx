@@ -25,7 +25,7 @@ export function Groups({ shelves, value, onPick, all = true }: { shelves: readon
     <div class="fl-groups" role="group" aria-label={T.filter}>
       {[...(all ? (['all'] as const) : []), ...shelves].map((s) => (
         <button key={s} type="button" class={s === value ? 'is-on' : ''} aria-pressed={s === value} onClick={() => onPick(s)}>
-          <span class="notch">
+          <span>
             <img src={pictures[s]} alt="" />
           </span>
           {T.shelves[s]}
@@ -36,7 +36,7 @@ export function Groups({ shelves, value, onPick, all = true }: { shelves: readon
 }
 
 export const Search = ({ value, onInput }: { value: string; onInput: (query: string) => void }) => (
-  <label class="fl-search notch">
+  <label class="fl-search notch" style={{ '--scene-typed': value.length }}>
     <Icon id="search" />
     <input type="search" aria-label={T.search} placeholder={T.search} value={value} onInput={(e) => onInput(e.currentTarget.value)} />
   </label>

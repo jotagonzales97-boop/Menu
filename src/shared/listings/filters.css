@@ -20,28 +20,63 @@
   cursor: pointer;
 }
 
+/* each group is an arch with its photo behind; from the chosen one hangs a little woven flag */
 .fl-groups span {
-  --scene-notch: 4px;
+  position: relative;
   display: block;
+  overflow: hidden;
+  width: min(100%, 74px);
   height: 62px;
-  padding: 4px;
-  background: transparent;
-  transition: background 0.2s ease;
+  margin-inline: auto;
+  border-radius: 37px 37px 4px 4px;
+  box-shadow:
+    0 0 0 2px var(--color-brand-black),
+    0 0 0 4px var(--color-brand-white);
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.4s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.fl-groups span::after {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 22px;
+  height: 30px;
+  margin-left: -11px;
+  background:
+    var(--scene-sign-star) center 2px no-repeat,
+    var(--color-brand);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  content: '';
+  transform: translateY(-100%);
+  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 
 .hm .fl-groups img {
+  width: 100%;
   height: 100%;
-  filter: saturate(0.75) brightness(0.8);
-  transition: filter 0.2s ease;
+  object-fit: cover;
+  opacity: 0.6;
+  transition:
+    opacity 0.3s ease,
+    transform 0.6s var(--motion-ease);
 }
 
 .fl-groups .is-on span {
-  background: var(--color-brand);
+  box-shadow:
+    0 0 0 2px var(--color-brand-black),
+    0 0 0 5px var(--color-brand);
+}
+
+.fl-groups .is-on span::after {
+  transform: none;
 }
 
 .hm .fl-groups .is-on img,
 .hm .fl-groups button:hover img {
-  filter: none;
+  opacity: 1;
+  transform: scale(1.1);
 }
 
 .fl-groups .is-on {
@@ -50,6 +85,7 @@
 
 .fl-search {
   --scene-notch: 5px;
+  position: relative;
   display: flex;
   height: 50px;
   align-items: center;
@@ -59,8 +95,28 @@
   color: var(--color-brand-text);
 }
 
+/* she looks while one writes: the eye goes with the words */
 .fl-search .ls-icon {
-  color: var(--color-brand);
+  width: 30px;
+  height: 30px;
+}
+
+.fl-search:focus-within .a {
+  translate: min(3px, var(--scene-typed, 0) * 0.3px) 0;
+  transition: translate 0.2s ease;
+}
+
+/* and what is written is sewn below it, a stitch per letter */
+.fl-search::after {
+  position: absolute;
+  bottom: 5px;
+  left: 56px;
+  width: calc(var(--scene-typed, 0) * 10px);
+  max-width: calc(100% - 76px);
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--color-brand) 0 7px, transparent 7px 10px);
+  content: '';
+  transition: width 0.2s steps(3);
 }
 
 .fl-search:focus-within {

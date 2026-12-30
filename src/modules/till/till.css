@@ -24,12 +24,13 @@
 }
 
 .tl-who b {
+  --scene-living: var(--color-brand-black);
   display: grid;
   place-items: center;
   width: 72px;
   height: 72px;
   border-radius: var(--radius-pill);
-  background: var(--color-brand);
+  background: var(--scene-red-knot);
   font-family: var(--font-headline);
   font-size: 40px;
   font-weight: 400;
@@ -112,12 +113,11 @@
   gap: 12px;
 }
 
-.tl-charge .tl-sizes button,
-.tl-charge .tl-qty button {
+.tl-charge .tl-sizes button {
   min-width: 56px;
   height: 56px;
   border: 2px solid var(--color-brand-text);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   background: none;
   color: inherit;
   font: inherit;
@@ -127,24 +127,27 @@
 }
 
 .tl-charge .tl-sizes [aria-pressed='true'] {
+  --scene-living: var(--color-brand-black);
   border-color: var(--color-brand);
-  background: var(--color-brand);
+  background: var(--scene-red);
   color: var(--color-brand-white);
 }
 
 .tl-qty strong {
   min-width: 56px;
-  font-size: 44px;
-  font-weight: 800;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
   text-align: center;
 }
 
 .tl-charge .tl-go {
+  --scene-living: var(--color-brand-black);
   justify-self: stretch;
   min-height: 60px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand);
+  border-radius: var(--radius-md);
+  background: var(--scene-red);
   color: var(--color-brand-white);
   font: inherit;
   font-size: 20px;

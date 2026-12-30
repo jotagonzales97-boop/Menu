@@ -3,6 +3,7 @@ import type { Words } from './words';
 
 export const siteEn: Words<typeof site> = {
   intro: { skip: 'Skip the intro' },
+  loom: { yes: 'Yes', no: 'No' },
   nav: {
     label: 'Main',
     menu: 'Menu',

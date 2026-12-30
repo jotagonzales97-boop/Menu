@@ -2,6 +2,8 @@ import { useState } from 'preact/hooks';
 import { home } from '@/config/home';
 import { exploreText } from '@/config/strings/explore';
 import { Sheet } from './Card';
+import { calm } from '@/shared/anim/fly';
+import { Chin } from '@/shared/loom/pieces';
 import { Icon } from './Icon';
 import { mapUrl } from './show';
 import { going, type Place } from './going';
@@ -11,6 +13,11 @@ const t = exploreText.way;
 
 /** "How to get there": it opens the map without leaving the page. `small`: only the pin. */
 export function GoButton({ place, small, cls = '', onGo, hidden }: { place: Place; small?: boolean; cls?: string; /** The visitor asked for the way. */ onGo?: () => void; hidden?: boolean }) {
+  const [off, setOff] = useState(false);
+  const open = () => {
+    going.value = { name: place.name, query: place.query, address: place.address };
+    setOff(false);
+  };
   return (
     <button
       type="button"
@@ -20,11 +27,18 @@ export function GoButton({ place, small, cls = '', onGo, hidden }: { place: Plac
       onClick={(e) => {
         e.stopPropagation();
         onGo?.();
-        going.value = { name: place.name, query: place.query, address: place.address };
+        if (small || calm()) return open();
+        setOff(true);
+        setTimeout(open, 420);
       }}
     >
       <Icon id="pin" />
-      {!small && t.go}
+      {!small && (
+        <>
+          {t.go}
+          <Chin does={off ? 'run' : 'sit'} size={52} cls={off ? 'is-off' : ''} />
+        </>
+      )}
     </button>
   );
 }

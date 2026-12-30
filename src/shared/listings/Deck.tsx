@@ -199,10 +199,12 @@ export function Deck({ items, today, moment, back, canUndo, onDecide, onUndo, on
     learnt();
     setTurned('');
     const list = keep && [...document.querySelectorAll('[data-list]')].find((el) => el.getBoundingClientRect().width > 0);
-    if (list) fly(item.photo || item.tile, box.current!.getBoundingClientRect(), list);
+    // what is kept is woven first, and then it goes
+    const wait = keep && !calm() ? cfg.weaveMs : 0;
+    if (list) later(wait, () => box.current && fly(item.photo || item.tile, box.current.getBoundingClientRect(), list));
     const same = (g: { item: Item }) => g.item.id === item.id;
     setGone((v) => [...v.filter((g) => !same(g)), { item, side: keep ? 1 : -1 }]);
-    later(cfg.outMs, () => setGone((v) => v.filter((g) => !same(g))));
+    later(cfg.outMs + wait, () => setGone((v) => v.filter((g) => !same(g))));
     onDecide(item, keep);
   };
   const turn = () => {
@@ -289,7 +291,7 @@ export function Deck({ items, today, moment, back, canUndo, onDecide, onUndo, on
             <article
               key={item.id}
               data-id={item.id}
-              class={`dk-card dk-card--${i}${side ? ' is-gone' : ''}${first && lesson === 'sway' ? ' is-lesson' : ''}`}
+              class={`dk-card dk-card--${i}${side ? ' is-gone' : ''}${side > 0 ? ' is-kept' : ''}${first && lesson === 'sway' ? ' is-lesson' : ''}`}
               style={side ? { transform: out(side), '--scene-pull': side } : undefined}
               aria-hidden={!first}
               onPointerDown={first ? down : undefined}

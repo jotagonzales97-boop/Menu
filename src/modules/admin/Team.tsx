@@ -5,6 +5,7 @@ import { shopText } from '@/config/strings/shop';
 import type { Entry } from '@/core/listings/types';
 import type { Office, OfficeState, Offer } from '@/core/office/office';
 import { Icon } from '@/shared/listings/Icon';
+import { Switch } from '@/shared/loom/pieces';
 
 const T = listingsText.team;
 
@@ -23,9 +24,11 @@ export function Team({ office, entries }: { office: Office; entries: Entry[] }) 
     const theirs = entries.filter((e) => e.contact.phone === phone);
     return { phone, person: theirs[0]!.contact.person, theirs };
   });
-  const head = (icon: 'user' | 'coin' | 'shop', title: string, small: string) => (
+  const head = (icon: 'user' | 'coin' | 'stall', title: string, small: string) => (
     <summary>
-      <Icon id={icon} />
+      <span class="pn-fold__nook">
+        <Icon id={icon} />
+      </span>
       <span>
         <strong>{title}</strong>
         <small>{small}</small>
@@ -72,7 +75,7 @@ export function Team({ office, entries }: { office: Office; entries: Entry[] }) 
             <fieldset key={o.plan}>
               <label class="pn-switch">
                 <span class="ad-plan">{listingsText.plans[o.plan].name}</span>
-                <input type="checkbox" aria-label={T.offered} checked={o.on} onChange={(e) => offer(o.plan, { on: e.currentTarget.checked })} />
+                <Switch label={T.offered} checked={o.on} onChange={(on) => offer(o.plan, { on })} />
               </label>
               <label>
                 {T.price(shopText.currency)}
@@ -91,7 +94,7 @@ export function Team({ office, entries }: { office: Office; entries: Entry[] }) 
       {!businesses.length && <p class="ad-empty">{T.noBusinesses}</p>}
       {businesses.map((b) => (
         <details key={b.phone} class="pn-fold">
-          {head('shop', b.theirs[0]!.listing.name, `${b.person} · ${T.listings(b.theirs.length)}`)}
+          {head('stall', b.theirs[0]!.listing.name, `${b.person} · ${T.listings(b.theirs.length)}`)}
           <div class="pn-fold__in">
             <ul class="ad-theirs">
               {b.theirs.map((e) => (

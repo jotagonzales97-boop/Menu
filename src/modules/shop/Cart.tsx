@@ -7,6 +7,7 @@ import { cityNow } from '@/core/events/calendar';
 import { reserveAll, type OfficeState } from '@/core/office/office';
 import { lockPage } from '@/shared/brand/lock';
 import { Sheet } from '@/shared/listings/Card';
+import { Figure, Step } from '@/shared/loom/pieces';
 import { cart, put, setCart } from './basket';
 import { price } from './price';
 
@@ -65,13 +66,11 @@ export function Cart({ state, onState, onClose }: { state: OfficeState; onState:
                     <small>{price(costs[i]!)}</small>
                   </span>
                   <span class="sh-cart__qty">
-                    <button type="button" aria-label={l.qty > 1 ? T.less : T.remove} onClick={() => put(l.product, l.size, -1)}>
-                      {'\u2212'}
-                    </button>
-                    <b>{l.qty}</b>
-                    <button type="button" aria-label={T.plus} onClick={() => put(l.product, l.size)}>
-                      +
-                    </button>
+                    <Step less label={l.qty > 1 ? T.less : T.remove} onClick={() => put(l.product, l.size, -1)} />
+                    <b>
+                      <Figure>{l.qty}</Figure>
+                    </b>
+                    <Step label={T.plus} onClick={() => put(l.product, l.size)} />
                   </span>
                 </li>
               ))}

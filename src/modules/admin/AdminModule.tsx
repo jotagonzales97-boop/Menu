@@ -16,6 +16,7 @@ import { fromListing } from '@/shared/listings/show';
 import { Held, Inventory, money, Note, Sales, useCounter } from '@/shared/shop/counter';
 import { Editor } from './Editor';
 import { Team } from './Team';
+import { ExitButton, Figure } from '@/shared/loom/pieces';
 import './admin.css';
 
 const T = listingsText.admin;
@@ -117,9 +118,9 @@ function Desk({ onLocked, onOut }: { onLocked: () => void; onOut: () => void }) 
 
 
   const out = services.directory.mode === 'server' && (
-    <button type="button" class="pn-out" onClick={onOut}>
+    <ExitButton onOut={onOut}>
       {T.signOut}
-    </button>
+    </ExitButton>
   );
   if (failed || !entries) {
     return (
@@ -185,7 +186,7 @@ function Desk({ onLocked, onOut }: { onLocked: () => void; onOut: () => void }) 
   ] as const;
   const tabs: readonly Section<Part>[] = [
     { id: 'home', label: T.parts.home, icon: 'home', badge: waits.reduce((n, w) => n + w[1], 0) },
-    { id: 'listings', label: T.parts.listings, icon: 'shop' },
+    { id: 'listings', label: T.parts.listings, icon: 'stall' },
     { id: 'shop', label: T.parts.shop, icon: 'box', badge: counter.held.length },
     { id: 'team', label: T.parts.team, icon: 'user' },
   ];
@@ -205,7 +206,9 @@ function Desk({ onLocked, onOut }: { onLocked: () => void; onOut: () => void }) 
           <div class="pn-figures">
             {waits.map(([label, n, go]) => (
               <button key={label} type="button" class={n ? 'is-hot' : ''} onClick={go}>
-                <strong>{n}</strong>
+                <strong>
+                  <Figure>{n}</Figure>
+                </strong>
                 <span>{label}</span>
               </button>
             ))}
@@ -214,7 +217,9 @@ function Desk({ onLocked, onOut }: { onLocked: () => void; onOut: () => void }) 
           <dl class="pn-figures">
             {guide.map(([label, n]) => (
               <div key={label}>
-                <strong>{n}</strong>
+                <strong>
+                  <Figure>{n}</Figure>
+                </strong>
                 <span>{label}</span>
               </div>
             ))}
@@ -222,11 +227,15 @@ function Desk({ onLocked, onOut }: { onLocked: () => void; onOut: () => void }) 
           <h2 class="pn-h">{T.today}</h2>
           <dl class="pn-figures">
             <div>
-              <strong>{counter.sold.reduce((n, x) => n + x.qty, 0)}</strong>
+              <strong>
+                <Figure>{counter.sold.reduce((n, x) => n + x.qty, 0)}</Figure>
+              </strong>
               <span>{listingsText.office.soldToday}</span>
             </div>
             <div>
-              <strong>{money(counter.sold.reduce((n, x) => n + x.cents, 0))}</strong>
+              <strong>
+                <Figure>{money(counter.sold.reduce((n, x) => n + x.cents, 0))}</Figure>
+              </strong>
               <span>{listingsText.office.cashToday}</span>
             </div>
           </dl>
