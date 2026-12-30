@@ -1,12 +1,13 @@
 /* The catalogue: black wall, red for what is chosen, the photos large. */
-.hm.sh {
-  background: var(--color-brand-black);
+.hm.sh .pn-main {
+  width: 100%;
+  padding-bottom: 80px;
 }
 
 .sh-head {
   display: grid;
   gap: 10px;
-  padding-block: 112px 20px;
+  padding-block: 8px 4px;
   text-align: center;
 }
 
@@ -62,7 +63,6 @@
   height: clamp(460px, 80svh, 860px);
   padding-inline: 10px;
   overflow: hidden;
-  margin-bottom: 40px;
   mask-image: linear-gradient(transparent, var(--color-brand-black) 9%, var(--color-brand-black) 91%, transparent);
   animation: sh-in 0.5s var(--motion-ease);
 }

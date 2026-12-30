@@ -95,7 +95,7 @@ export const explore = {
   wentKey: 'megusta.guide.went',
   travellerKey: 'megusta.guide.traveller',
   /** After this many things kept, the visitor is invited to keep their trip. */
-  inviteAfter: 3,
+  inviteAfter: 1,
   startKey: 'megusta.guide.start',
   endKey: 'megusta.guide.end',
   /** Days of a stay when no leaving date is given, and the most that are planned. */

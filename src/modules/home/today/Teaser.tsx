@@ -2,10 +2,10 @@ import { useState } from 'preact/hooks';
 import { exploreText as T } from '@/config/strings/explore';
 import { Title } from '@/shared/brand/Chrome';
 import { Deck } from '@/shared/listings/Deck';
-import { passed, route } from '@/shared/listings/route';
+import { passed, route, traveller } from '@/shared/listings/route';
 import { rankingOf, type Item } from '@/shared/listings/show';
 import type { useDirectory } from '@/shared/listings/useDirectory';
-import { openApp } from '../app/state';
+import { enterApp, openApp } from '../app/state';
 
 /** The home page's taste of the app: the pile of cards, and the two ways in. */
 export function Teaser({ dir }: { dir: ReturnType<typeof useDirectory> }) {
@@ -18,8 +18,11 @@ export function Teaser({ dir }: { dir: ReturnType<typeof useDirectory> }) {
   const decide = (item: Item, kept: boolean) => {
     setBack(0);
     setSteps((v) => [...v, { item, kept }]);
-    if (kept) keep(item);
-    else passed.value = [...passed.value, item.name];
+    if (kept) {
+      keep(item);
+      // once the card has flown to its place, into the app
+      setTimeout(() => enterApp(!!traveller.value?.name), 450);
+    } else passed.value = [...passed.value, item.name];
   };
   const undo = () => {
     if (!last) return;

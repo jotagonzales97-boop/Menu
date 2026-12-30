@@ -7,7 +7,7 @@ import { route, toggleStop } from './route';
 import { everything, type Item } from './show';
 
 /** What there is to do right now, and the window that opens on one of them (`sheet`). */
-export function useDirectory(directory: Directory & Rsvps) {
+export function useDirectory(directory: Directory & Rsvps, /** Something was just kept; true closes the window over it. */ onKept?: () => boolean) {
   const [now, setNow] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
   const [listings, setListings] = useState<Listing[]>([]);
   const [shown, setShown] = useState<Item | null>(null);
@@ -36,6 +36,7 @@ export function useDirectory(directory: Directory & Rsvps) {
   const keep = (item: Item) => {
     if (item.listed && !route.value.includes(item.name)) directory.track(item.id, 'saves');
     toggleStop(item.name);
+    if (route.value.includes(item.name) && onKept?.()) setShown(null);
   };
   const open = (item: Item) => {
     seen(item);

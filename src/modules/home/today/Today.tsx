@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
+import { traveller } from '@/shared/listings/route';
 import { services } from '@/app/services';
 import { exploreText as T } from '@/config/strings/explore';
 import { useDirectory } from '@/shared/listings/useDirectory';
 import { GoSheet } from '@/shared/listings/Way';
-import { showTab, tab } from '../app/state';
+import { showTab, tab, enterApp } from '../app/state';
 import { Extra, type ExtraId } from './Extra';
 import { HelperWindow } from './HelperWindow';
 import { Teaser } from './Teaser';
@@ -19,7 +20,12 @@ type Screen = typeof import('../app/AppScreen').AppScreen;
  * closes back to where one was. Its pages arrive the first time it is opened.
  */
 export function Today() {
-  const dir = useDirectory(services.directory);
+  // from the home page, keeping a place takes into the app; inside it, one stays where one is
+  const dir = useDirectory(services.directory, () => {
+    if (tab.value) return false;
+    enterApp(!!traveller.value?.name);
+    return true;
+  });
   const [over, setOver] = useState<Over>('');
   const [App, setApp] = useState<Screen | null>(null);
   const [lost, setLost] = useState(false);

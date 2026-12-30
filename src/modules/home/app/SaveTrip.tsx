@@ -1,12 +1,14 @@
 import { useState } from 'preact/hooks';
 import { exploreText as T } from '@/config/strings/explore';
-import { Title } from '@/shared/brand/Chrome';
+import { assets } from '@/config/assets';
+import { Mark, Title } from '@/shared/brand/Chrome';
+import { LangSwitch } from '@/shared/brand/LangSwitch';
 import { Sheet } from '@/shared/listings/Card';
 import { setTraveller, traveller } from '@/shared/listings/route';
 
 const t = T.save;
 
-/** Invites the visitor to keep their trip, once there is something to lose. In test mode it stays on the device. */
+/** Signing in, in the app: a name (and e-mail) to keep the trip under, in either language. In test mode it stays on the device. */
 export function SaveTrip({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState(traveller.value?.name ?? '');
   const [email, setEmail] = useState(traveller.value?.email ?? '');
@@ -26,6 +28,8 @@ export function SaveTrip({ onClose }: { onClose: () => void }) {
           onClose();
         }}
       >
+        <LangSwitch />
+        <Mark src={assets.site.logo} cls="hm-mark--logo" />
         <h2 class="hm-title">
           <Title a={t.title} b={t.accent} />
         </h2>
@@ -49,6 +53,11 @@ export function SaveTrip({ onClose }: { onClose: () => void }) {
         <button type="button" class="sv-later" onClick={later}>
           {t.later}
         </button>
+        {traveller.value?.name && (
+          <button type="button" class="sv-later" onClick={() => (setTraveller({ name: '', email: '' }), onClose())}>
+            {t.out}
+          </button>
+        )}
         <small>{t.note}</small>
       </form>
     </Sheet>

@@ -14,6 +14,14 @@ const sync = () => (tab.value = read());
 addEventListener('hashchange', sync);
 addEventListener('popstate', sync);
 
+/** Somebody kept a place from the home page and has not signed in: the app asks as it opens. */
+export const asking = signal(false);
+
+export function enterApp(signedIn: boolean): void {
+  if (!signedIn) asking.value = true;
+  if (!tab.value) openApp('descubrir');
+}
+
 export function openApp(to: Tab): void {
   history.pushState({ app: true }, '', `#${to}`);
   sync();

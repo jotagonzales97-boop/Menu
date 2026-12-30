@@ -314,12 +314,13 @@ export const exploreText = {
   },
   /** Keeping the trip. */
   save: {
-    title: 'Guarda tu',
-    accent: 'viaje',
-    text: 'Para no perder lo que elegiste y tus días.',
+    title: 'Inicia',
+    accent: 'sesión',
+    text: 'Para guardar lo que quieres ver y armar tus días.',
     name: 'Tu nombre',
     email: 'Tu correo (opcional)',
-    save: 'Guardar mi viaje',
+    save: 'Entrar',
+    out: 'Cerrar sesión',
     later: 'Ahora no',
     missing: 'Escribe tu nombre.',
     note: 'Modo de prueba: queda solo en este aparato. Para abrirlo en otro falta conectar el servidor.',

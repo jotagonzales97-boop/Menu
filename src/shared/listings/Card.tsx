@@ -109,6 +109,42 @@ export function Sheet({ label, onClose, children, cls = '' }: { label: string; o
   );
 }
 
+/** Words that wait in grey and turn white one after another: what to read, and in what order. */
+const Lit = ({ text }: { text: string }) => (
+  <>
+    {text.split(' ').map((word, i) => (
+      <span key={i} class="ls-lit" style={{ '--scene-word': i }}>
+        {word}{' '}
+      </span>
+    ))}
+  </>
+);
+
+/** Lights each `data-lit` block as it comes into view, after the ones before it. */
+function useLit() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let free = 0;
+    const view = new IntersectionObserver(
+      (seen) => {
+        for (const e of seen.filter((x) => x.isIntersecting)) {
+          const el = e.target as HTMLElement;
+          view.unobserve(el);
+          const now = performance.now();
+          const wait = Math.max(0, free - now);
+          el.style.setProperty('--scene-wait', `${wait}ms`);
+          el.classList.add('is-lit');
+          free = now + wait + el.querySelectorAll('.ls-lit').length * 70;
+        }
+      },
+      { threshold: 0.6 },
+    );
+    ref.current!.querySelectorAll('[data-lit]').forEach((el) => view.observe(el));
+    return () => view.disconnect();
+  }, []);
+  return ref;
+}
+
 /** What one needs to know to go: only what is known about it. */
 function Known({ item, today }: { item: Item; today: string }) {
   const c = T.card;
@@ -129,16 +165,18 @@ function Known({ item, today }: { item: Item; today: string }) {
       {rows.length > 0 && (
         <dl>
           {rows.map(([k, v]) => (
-            <div key={k} class={v!.length > 24 ? 'is-long' : undefined}>
+            <div key={k} class={v!.length > 24 ? 'is-long' : undefined} data-lit>
               <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dd>
+                <Lit text={v!} />
+              </dd>
             </div>
           ))}
         </dl>
       )}
       {f.tip && (
-        <p class="ls-tip">
-          <strong>{c.tip}</strong> {f.tip}
+        <p class="ls-tip" data-lit>
+          <strong>{c.tip}</strong> <Lit text={f.tip} />
         </p>
       )}
     </>
@@ -181,12 +219,16 @@ function Going({ id, rsvps }: { id: string; rsvps: Rsvps }) {
 export function Story({ item, today, onGo, onKeep, rsvps }: { item: Item; today: string; onGo: () => void; /** Without it there is no button to keep it. */ onKeep?: () => void; rsvps?: Rsvps }) {
   const c = T.card;
   const inside = item.site.startsWith('/');
+  const lit = useLit();
   return (
-    <div class="ls-detail">
+    // a touch lights everything at once, for who does not want to wait
+    <div class="ls-detail" ref={lit} onClick={(e) => e.currentTarget.classList.add('is-all')}>
       <p class="hm-kicker">{item.kind}</p>
       <h2>{item.name}</h2>
       <Stars n={item.stars} />
-      <p>{item.story || item.short}</p>
+      <p class="ls-story" data-lit>
+        <Lit text={item.story || item.short} />
+      </p>
       {item.day && rsvps && <Going key={item.id} id={item.id} rsvps={rsvps} />}
       {item.gallery.length > 0 && (
         <div class="ls-gallery">
@@ -234,7 +276,7 @@ export function Story({ item, today, onGo, onKeep, rsvps }: { item: Item; today:
 /** The same, in a window with its picture. */
 export function Details({ item, onClose, ...rest }: { item: Item; today: string; rsvps: Rsvps; onClose: () => void; onGo: () => void; onKeep: () => void }) {
   return (
-    <Sheet label={item.name} onClose={onClose}>
+    <Sheet label={item.name} onClose={onClose} cls="ls-more">
       <div class="ls-detail__photo">
         <Photo item={item} />
         <Badge item={item} />

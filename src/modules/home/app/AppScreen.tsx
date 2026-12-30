@@ -12,7 +12,7 @@ import { Picks } from '../today/Picks';
 import type { Over } from '../today/Today';
 import { Now } from './Now';
 import { SaveTrip } from './SaveTrip';
-import { closeApp, showTab, tab, TABS, type Tab } from './state';
+import { asking, closeApp, showTab, tab, TABS, type Tab } from './state';
 import { Trip } from './Trip';
 import './app.css';
 
@@ -72,7 +72,7 @@ export function AppScreen({ dir, onOver }: { dir: ReturnType<typeof useDirectory
           </button>
         ))}
       </nav>
-      {saving && <SaveTrip onClose={() => setSaving(false)} />}
+      {(saving || asking.value) && <SaveTrip onClose={() => ((asking.value = false), setSaving(false))} />}
     </div>
   );
 }

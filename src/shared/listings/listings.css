@@ -1107,3 +1107,152 @@
   background: var(--color-brand-black);
   color: var(--color-brand-white);
 }
+
+/* words to be read: grey until their turn */
+.ls-lit {
+  color: var(--color-brand-muted);
+  transition: color 0.35s ease;
+}
+
+.is-lit .ls-lit {
+  color: inherit;
+  transition-delay: calc(var(--scene-wait, 0ms) + var(--scene-word, 0) * 70ms);
+}
+
+.is-all .ls-lit {
+  color: inherit;
+  transition-delay: 0s;
+}
+
+/* "see all": black, the picture large with the name on it, one thing to read at a time */
+.ls-sheet.ls-more {
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.ls-more .ls-close {
+  background: var(--color-brand);
+  border-radius: var(--radius-pill);
+}
+
+.ls-more .ls-detail__photo {
+  aspect-ratio: 4 / 5;
+  max-height: 62dvh;
+  width: 100%;
+}
+
+.ls-more .ls-detail__photo::after {
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, var(--color-brand-black));
+  content: '';
+}
+
+.ls-more .ls-detail__photo img {
+  animation: ls-near 7s ease-out both;
+}
+
+@keyframes ls-near {
+  from {
+    transform: scale(1.14);
+  }
+}
+
+.ls-more .ls-detail {
+  position: relative;
+  margin-top: -88px;
+}
+
+.hm .ls-more .ls-detail h2 {
+  font-family: var(--font-headline);
+  font-size: clamp(40px, 11vw, 60px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.hm .ls-more .ls-story {
+  margin-block: 14px 8px;
+  font-size: clamp(21px, 5.6vw, 26px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.hm .ls-more .ls-detail dl {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 0;
+}
+
+.ls-more .ls-detail dl > div {
+  padding-block: 16px;
+  border: 0;
+  border-top: 1px solid var(--color-brand-hairline);
+}
+
+.ls-more .ls-detail dt {
+  color: var(--color-brand);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ls-more .ls-detail dd {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.hm .ls-more .ls-detail .ls-tip {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+  font-size: 18px;
+}
+
+.ls-more .ls-tip strong {
+  color: var(--color-brand-white);
+}
+
+.ls-more .ls-tip .ls-lit {
+  color: var(--color-brand-ghost);
+}
+
+.ls-more .ls-tip.is-lit .ls-lit,
+.ls-more .is-all .ls-tip .ls-lit {
+  color: var(--color-brand-white);
+}
+
+.ls-more .ls-gallery {
+  overflow-x: auto;
+  display: flex;
+  scroll-snap-type: x mandatory;
+}
+
+.hm .ls-more .ls-gallery img {
+  width: 78%;
+  flex: none;
+  border-radius: var(--radius-md);
+  scroll-snap-align: center;
+}
+
+/* the ways to go stay at the thumb */
+.ls-more .hm-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  justify-content: center;
+  margin-inline: -20px;
+  padding: 14px 20px;
+  background: linear-gradient(transparent, var(--color-brand-black) 30%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-lit {
+    color: inherit;
+  }
+
+  .ls-more .ls-detail__photo img {
+    animation: none;
+  }
+}

@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks';
 import { services } from '@/app/services';
 import { catalogue, GROUPS } from '@/config/shop';
 import { shopText as T } from '@/config/strings/shop';
-import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { AppShell } from '@/shared/brand/AppShell';
+import { Title, usePageTitle } from '@/shared/brand/Chrome';
 import { pieces } from './basket';
 import { Cart } from './Cart';
 import { price } from './price';
@@ -36,9 +37,7 @@ export function ShopModule() {
     .sort((a, b) => a.photo - b.photo);
 
   return (
-    <div class="hm sh">
-      <Header current="/tienda" />
-      <main>
+    <AppShell cls="sh">
         <header class="sh-head hm-wrap">
           <p class="hm-kicker">{T.kicker}</p>
           <h1 class="hm-title">
@@ -77,8 +76,6 @@ export function ShopModule() {
               </div>
             ))}
         </div>
-      </main>
-      <Footer />
       {pieces() > 0 && !open && !basket && (
         <button type="button" class="sh-bag hm-btn hm-btn--brand" onClick={() => setBasket(true)}>
           {T.cart(pieces())}
@@ -96,6 +93,6 @@ export function ShopModule() {
         />
       )}
       {basket && <Cart state={state} onState={setState} onClose={() => setBasket(false)} />}
-    </div>
+    </AppShell>
   );
 }
