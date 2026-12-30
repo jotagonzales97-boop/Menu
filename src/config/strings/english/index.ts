@@ -8,10 +8,12 @@ import { facts } from '../facts';
 import { guideText } from '../guide';
 import { housesText } from '../houses';
 import { lodgingText } from '../lodging';
+import { shopText } from '../shop';
 import { site } from '../site';
 import { eatsEn, factsEn, kitchenEn, placesEn } from './city';
 import { exploreEn } from './explore';
 import { housesEn, lodgingEn } from './houses';
+import { shopEn } from './shop';
 import { siteEn } from './site';
 
 type Node = Record<string, unknown>;
@@ -27,6 +29,7 @@ function over(target: object, words: object): void {
 
 export function apply(): void {
   over(site, siteEn);
+  over(shopText, shopEn);
   over(exploreText, exploreEn);
   over(housesText, housesEn);
   over(lodgingText, lodgingEn);

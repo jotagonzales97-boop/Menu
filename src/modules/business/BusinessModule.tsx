@@ -3,7 +3,10 @@ import { services } from '@/app/services';
 import { CITY_UTC_OFFSET } from '@/config/explore';
 import { listingsText } from '@/config/strings/listings';
 import { cityNow } from '@/core/events/calendar';
-import type { Account, Guest, Listing } from '@/core/listings/types';
+import { planOn } from '@/core/listings/rank';
+import type { Account, Guest, Listing, Numbers } from '@/core/listings/types';
+import { formatUsd } from '@/core/lodging/quote';
+import { shopText } from '@/config/strings/shop';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
 import { Photo } from '@/shared/listings/Card';
 import { Choice } from '@/shared/listings/Fields';
@@ -13,11 +16,11 @@ import { dayName, everything, fromListing, type Item } from '@/shared/listings/s
 import './business.css';
 
 const T = listingsText.business;
-const TABS = ['all', 'confirmed', 'review', 'draft', 'past', 'dates'] as const;
+const TABS = ['all', 'confirmed', 'review', 'draft', 'past', 'dates', 'offers'] as const;
 type Tab = (typeof TABS)[number];
 
 const past = (l: Listing, today: string) => l.kind === 'event' && !!l.day && l.day < today;
-const tabOf = (l: Listing, today: string): Exclude<Tab, 'all' | 'dates'> => (l.status === 'draft' ? 'draft' : past(l, today) ? 'past' : l.status === 'live' ? 'confirmed' : 'review');
+const tabOf = (l: Listing, today: string): Exclude<Tab, 'all' | 'dates' | 'offers'> => (l.status === 'draft' ? 'draft' : past(l, today) ? 'past' : l.status === 'live' ? 'confirmed' : 'review');
 
 /**
  * Whoever publishes: everything of theirs (drafts, waiting, confirmed, past), who answered that they go to each one,
@@ -45,7 +48,11 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
       (l) => (setMine(l), setLost(false)),
       () => setLost(true),
     );
+  const [numbers, setNumbers] = useState<Record<string, Numbers>>({});
+  const [asked, setAsked] = useState<readonly string[]>([]);
   useEffect(() => void load(), []);
+  useEffect(() => void services.host.numbers().then(setNumbers, () => undefined), [mine]);
+  const [offers] = useState(() => services.office.read().offers.filter((o) => o.on));
 
   const list = mine ?? [];
   const of = (t: Tab) => (t === 'all' ? list : list.filter((l) => tabOf(l, today) === t));
@@ -76,10 +83,43 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
         </button>
       </header>
       {services.directory.mode === 'device' && <p class="bz-test">{T.device}</p>}
-      <Choice label={T.title} options={TABS.map((t) => [t, t === 'dates' ? T.tabs[t] : `${T.tabs[t]} ${of(t).length}`] as const)} value={tab} onPick={setTab} />
+      <dl class="bz-totals">
+        {(['views', 'clicks', 'saves'] as const).map((k) => (
+          <div key={k}>
+            <dt>{T.numbers[k]}</dt>
+            <dd>{Object.values(numbers).reduce((n, x) => n + x[k], 0)}</dd>
+          </div>
+        ))}
+      </dl>
+      <Choice label={T.title} options={TABS.map((t) => [t, t === 'dates' || t === 'offers' ? T.tabs[t] : `${T.tabs[t]} ${of(t).length}`] as const)} value={tab} onPick={setTab} />
       {lost && <p role="alert">{T.lost}</p>}
 
-      {tab === 'dates' ? (
+      {tab === 'offers' ? (
+        <div class="bz-offers">
+          <p>{T.offersText}</p>
+          {offers.map((o) => (
+            <article key={o.plan}>
+              <h2>{listingsText.plans[o.plan].name}</h2>
+              <p>{listingsText.plans[o.plan].text}</p>
+              <strong>
+                {o.cents ? formatUsd(o.cents, shopText.currency) : listingsText.ask} · {T.days(o.days)}
+              </strong>
+              {list
+                .filter((l) => l.status === 'live' || l.status === 'pending')
+                .map((l) => {
+                  const on = planOn(l, today) === o.plan;
+                  const sent = asked.includes(`${l.id}:${o.plan}`);
+                  return (
+                    <button key={l.id} type="button" disabled={on || sent} onClick={() => void services.host.wantPlan(l.id, o.plan).then(() => setAsked((a) => [...a, `${l.id}:${o.plan}`]))}>
+                      {on ? T.onPlan(l.name, l.planUntil) : sent ? T.planSent(l.name) : T.wantPlan(l.name)}
+                    </button>
+                  );
+                })}
+              {!list.some((l) => l.status === 'live' || l.status === 'pending') && <small>{T.offersNeed}</small>}
+            </article>
+          ))}
+        </div>
+      ) : tab === 'dates' ? (
         <ul class="bz-list">
           {feasts.map((f) => (
             <Row key={f.id} item={f} state={f.kind} subject={f.id} named={false}>
@@ -116,7 +156,7 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
           })}
         </ul>
       )}
-      {mine && tab !== 'dates' && !shown.length && <p class="bz-empty">{T.empty[tab]}</p>}
+      {mine && tab !== 'dates' && tab !== 'offers' && !shown.length && <p class="bz-empty">{T.empty[tab]}</p>}
     </div>
   );
 }

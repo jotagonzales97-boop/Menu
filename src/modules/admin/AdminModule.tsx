@@ -13,16 +13,21 @@ import { assets } from '@/config/assets';
 import { Photo } from '@/shared/listings/Card';
 import { Choice } from '@/shared/listings/Fields';
 import { fromListing } from '@/shared/listings/show';
+import { Stock } from '@/shared/shop/Stock';
 import { Editor } from './Editor';
+import { Team } from './Team';
 import './admin.css';
 
 const T = listingsText.admin;
 
 /** The states of a listing, and those somebody asked something about. */
-type Tab = Status | 'asks';
+type Tab = Status | 'asks' | 'wants';
 // a draft is nobody's business but its owner's: it has no tab, and the desk does not bring it
-const TABS: readonly Tab[] = ['pending', 'asks', ...STATUSES.filter((s) => s !== 'draft' && s !== 'pending')];
+const TABS: readonly Tab[] = ['pending', 'asks', 'wants', ...STATUSES.filter((s) => s !== 'draft' && s !== 'pending')];
 const { desk } = services;
+/** The parts of the panel: the businesses of the city, the counter of the brand and who comes in. */
+const PARTS = ['listings', 'shop', 'team'] as const;
+type Part = (typeof PARTS)[number];
 
 /** The team's panel: what businesses sent, what is shown, how much it is pushed and what it brings. */
 export function AdminModule() {
@@ -96,6 +101,7 @@ function Desk({ onLocked }: { onLocked: () => void }) {
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>('pending');
   const [query, setQuery] = useState('');
+  const [part, setPart] = useState<Part>('listings');
   /** The listing being edited: one of the list, or a new one. */
   const [chosen, setChosen] = useState<Entry | null>(null);
 
@@ -111,7 +117,7 @@ function Desk({ onLocked }: { onLocked: () => void }) {
   useEffect(() => void load(), []);
   // nothing to review: straight to what is shown
   useEffect(() => {
-    if (entries) setTab(entries.some((e) => e.listing.status === 'pending') ? 'pending' : entries.some((e) => e.asks.length) ? 'asks' : 'live');
+    if (entries) setTab(entries.some((e) => e.listing.status === 'pending') ? 'pending' : entries.some((e) => e.asks.length) ? 'asks' : of('wants').length ? 'wants' : 'live');
   }, [entries === null]);
 
 
@@ -130,10 +136,10 @@ function Desk({ onLocked }: { onLocked: () => void }) {
     );
   }
 
-  const of = (s: Tab) => entries.filter((e) => (s === 'asks' ? e.asks.length > 0 : e.listing.status === s));
+  const of = (s: Tab) => entries.filter((e) => (s === 'asks' ? e.asks.length > 0 : s === 'wants' ? e.listing.status === 'live' && e.contact.wants !== 'free' && planOn(e.listing, today) === 'free' : e.listing.status === s));
   const sum = (key: 'views' | 'clicks' | 'saves') => entries.reduce((n, e) => n + e[key], 0);
   const totals = [
-    [T.totals.pending, of('pending').length + entries.reduce((n, e) => n + e.asks.length, 0)],
+    [T.totals.pending, of('pending').length + of('wants').length + entries.reduce((n, e) => n + e.asks.length, 0)],
     [T.totals.live, of('live').length],
     [T.totals.paid, of('live').filter((e) => planOn(e.listing, today) !== 'free').length],
     [T.totals.views, sum('views')],
@@ -163,8 +169,27 @@ function Desk({ onLocked }: { onLocked: () => void }) {
     await load();
   };
 
+  const parts = (
+    <nav class="ad-parts">
+      {PARTS.map((id) => (
+        <button key={id} type="button" aria-current={id === part ? 'page' : undefined} onClick={() => setPart(id)}>
+          {T.parts[id]}
+        </button>
+      ))}
+    </nav>
+  );
+  if (part !== 'listings')
+    return (
+      <div class="hm-wrap ad-desk">
+        {parts}
+        {services.directory.mode === 'device' && <p class="ls-note">{T.device}</p>}
+        {part === 'shop' ? <Stock office={services.office} today={today} by={T.boss} boss /> : <Team office={services.office} entries={entries} />}
+      </div>
+    );
+
   return (
     <div class={`hm-wrap ad-desk${chosen ? ' is-editing' : ''}`}>
+      {parts}
       {services.directory.mode === 'device' && (
         <div class="ls-note ad-device">
           <p>{T.device}</p>

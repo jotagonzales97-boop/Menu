@@ -49,7 +49,7 @@ export const siteEn: Words<typeof site> = {
   footer: {
     about: 'We are from Sucre and we like to show it: what to see, what to eat, where to sleep and where to learn Spanish.',
     explore: 'Explore',
-    links: [{ label: 'What to do in Sucre' }, { label: 'Plan your trip' }, { label: 'The Kitchen' }, { label: 'Chronicles' }, { label: 'Learn Spanish' }, { label: 'Lodging' }, { label: 'Café' }, { label: 'List your business' }],
+    links: [{ label: 'What to do in Sucre' }, { label: 'Plan your trip' }, { label: 'The Kitchen' }, { label: 'Chronicles' }, { label: 'Learn Spanish' }, { label: 'Lodging' }, { label: 'Café' }, { label: 'Catalogue' }, { label: 'List your business' }],
     team: 'Team panel',
     find: 'Find us',
     rights: '© 2026 Me Gusta Sucre. All rights reserved.',

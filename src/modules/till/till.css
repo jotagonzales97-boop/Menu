@@ -1,0 +1,54 @@
+.hm.tl {
+  min-height: 100svh;
+  background: var(--color-brand-paper);
+  color: var(--color-brand-text);
+}
+
+.tl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.hm .tl-top button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tl main {
+  display: grid;
+  width: min(1100px, 100% - 28px);
+  gap: 14px;
+  margin-inline: auto;
+  padding-block: 20px 64px;
+}
+
+.tl-test {
+  font-size: 13px;
+}
+
+.tl-who {
+  display: grid;
+  max-width: 420px;
+  gap: 10px;
+}
+
+.hm .tl-who button {
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}

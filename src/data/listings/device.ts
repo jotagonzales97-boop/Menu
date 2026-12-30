@@ -96,6 +96,18 @@ export function createDeviceDirectory({ storage, key, accountKey, answersKey, co
       const contact = { person: me.name, phone: withCountry(me.phone, countryCode), wants: 'free' as const };
       write([entryOf({ ...listing, status: 'draft' }, contact), ...read().filter((e) => e.listing.id !== listing.id)]);
     },
+    async numbers() {
+      const me = account();
+      return Object.fromEntries(
+        read()
+          .filter((e) => isOf(e, me))
+          .map((e) => [e.listing.id, { views: e.views, clicks: e.clicks, saves: e.saves }]),
+      );
+    },
+    async wantPlan(id, wants) {
+      const me = account();
+      write(read().map((e) => (e.listing.id === id && isOf(e, me) ? { ...e, contact: { ...e.contact, wants } } : e)));
+    },
     removeDraft: async (id) => write(read().filter((e) => e.listing.id !== id || e.listing.status !== 'draft')),
     guests: async (subject) => guestsOf(subject),
     answerOf: (subject) => guestsOf(subject)[0]?.answer ?? null,

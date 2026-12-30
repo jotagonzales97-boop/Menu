@@ -1,5 +1,8 @@
 import { appConfig } from '@/config/app';
 import { directory } from '@/config/directory';
+import { catalogue, offerSeed } from '@/config/shop';
+import { emptyOffice, type Office } from '@/core/office/office';
+import { createDeviceOffice } from '@/data/office/device';
 import { CITY_UTC_OFFSET } from '@/config/explore';
 import { weather } from '@/config/weather';
 import { parseEntries } from '@/core/listings/parse';
@@ -31,6 +34,8 @@ export interface Services {
   desk: Desk;
   /** Made-up listings to show the page full. */
   samples(): Promise<Entry[]>;
+  /** The counter of the brand: its things, stock, sales, cashiers and offers. */
+  office: Office;
   /** The city's forecast. */
   weather: Weather;
 }
@@ -52,6 +57,7 @@ const listings: Directory & Desk & Host & Rsvps =
 export const services: Services = {
   weather: createWeather({ url: weather.url, offset: CITY_UTC_OFFSET, wet: weather.wetMm, ttlMs: weather.ttlMs, storage: localStorage, key: `${appConfig.storagePrefix}weather`, fetch: (...a) => fetch(...a), now: Date.now }),
   directory: listings,
+  office: createDeviceOffice({ storage: localStorage, key: `${appConfig.storagePrefix}office`, seed: emptyOffice(catalogue, offerSeed) }),
   host: listings,
   desk: listings,
   samples: async () => parseEntries((await import('@/content/listing-samples.json')).default),

@@ -71,6 +71,7 @@ export const site = {
       { label: 'Aprende español', href: '/school' },
       { label: 'Hospedaje', href: '/lodging' },
       { label: 'Café', href: '/cafe' },
+      { label: 'Catálogo', href: '/tienda' },
       { label: 'Registra tu negocio', href: '/join' },
     ],
     team: 'Panel del equipo',

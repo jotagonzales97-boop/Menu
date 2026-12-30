@@ -170,6 +170,14 @@ export function createServerDirectory(o: Options): Directory & Desk & Host & Rsv
       const l = await store(listing);
       await call('/rest/v1/rpc/save_draft', { method: 'POST', body: JSON.stringify({ listing: toRow(l) }), as });
     },
+    // the numbers stay on the team's side until the server has a way to hand each owner theirs
+    numbers: async () => ({}),
+    async wantPlan(id, wants) {
+      const me = held();
+      if (!me) throw new Error('signed out');
+      const ask = { id: crypto.randomUUID(), kind: 'edit', person: me.name, phone: me.phone, note: wants, proposal: null, sentAt: new Date(o.now()).toISOString().slice(0, 10) };
+      await call('/rest/v1/rpc/send_ask', { method: 'POST', body: JSON.stringify({ about: id, ask }), as: await ownPass() });
+    },
     removeDraft: async (id) => void (await call('/rest/v1/rpc/remove_draft', { method: 'POST', body: JSON.stringify({ about: id }), as: await ownPass() })),
     guests: async (subject) => parseGuests(await call('/rest/v1/rpc/guests_of', { method: 'POST', body: JSON.stringify({ about: subject }), as: held() ? await ownPass() : undefined })),
     answerOf: (subject) => answers()[subject] ?? null,

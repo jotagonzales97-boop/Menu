@@ -149,6 +149,9 @@ export interface Guest {
 }
 
 /** The side of whoever publishes: their own account and what they sent or are preparing. */
+/** How a listing is doing. */
+export type Numbers = Pick<Entry, Tracked>;
+
 export interface Host {
   account(): Account | null;
   /** False when the e-mail and password do not match. */
@@ -158,6 +161,10 @@ export interface Host {
   mine(): Promise<Listing[]>;
   saveDraft(listing: Listing): Promise<void>;
   removeDraft(id: string): Promise<void>;
+  /** Visits of each of theirs, by id; empty when they cannot be known. */
+  numbers(): Promise<Record<string, Numbers>>;
+  /** Asks to come out first. Nothing changes until the team sees it paid. */
+  wantPlan(id: string, plan: Plan): Promise<void>;
   /** Who answered about one of theirs, or about a feast of the city. */
   guests(subject: string): Promise<Guest[]>;
 }

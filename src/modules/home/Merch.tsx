@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { assets } from '@/config/assets';
+import { shopText } from '@/config/strings/shop';
 import { site as T } from '@/config/strings/site';
 import { Title } from '@/shared/brand/Chrome';
 
@@ -98,6 +99,9 @@ export function Merch() {
           <Title a={s.title} b={s.accent} />
         </h2>
         <p class="hm-text">{s.text}</p>
+        <a class="hm-btn hm-btn--black hm-merch__all" href="/tienda">
+          {shopText.open}
+        </a>
       </div>
       <ul class="hm-merch__strip" ref={strip}>
         {s.items.map((m, i) => (

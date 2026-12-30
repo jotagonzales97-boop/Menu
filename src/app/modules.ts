@@ -15,4 +15,6 @@ export const modules: ModuleDef[] = [
   { id: 'lodging', path: '/lodging', load: () => import('@/modules/lodging') },
   { id: 'menu', path: '/menu', load: () => import('@/modules/menu') },
   { id: 'school', path: '/school', load: () => import('@/modules/school') },
+  { id: 'shop', path: '/tienda', load: () => import('@/modules/shop') },
+  { id: 'till', path: '/caja', load: () => import('@/modules/till') },
 ];
