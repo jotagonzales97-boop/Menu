@@ -24,10 +24,14 @@ describe('the 3D living room', () => {
   it('leaves the floor under the bed free', () => {
     const { bed, unit } = sleep.room;
     const wide = (sleep.bed.radius + sleep.bed.edge) * unit;
+    // the nearest thing that stands on the floor: one check, not one for each of its thousands of points
+    let nearest = Infinity;
     for (let i = 0; i < room.position.length; i += 3) {
       const [x, y, z] = room.position.subarray(i, i + 3) as unknown as [number, number, number];
-      if (y > 0.01) expect(Math.hypot(x - bed.x, z - bed.z)).toBeGreaterThan(wide);
+      if (y > 0.01) nearest = Math.min(nearest, Math.hypot(x - bed.x, z - bed.z));
     }
+    expect(nearest).toBeGreaterThan(wide);
+    expect(nearest).toBeLessThan(Infinity);
   });
 
   it('gives null for anything else', () => {

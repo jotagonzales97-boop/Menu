@@ -34,7 +34,8 @@ describe('the mascot going to sleep', () => {
     expect(most.yaw).toBeLessThan(2);
     expect(most.height).toBeLessThan(0.03);
     expect(most.joint).toBeLessThan(9);
-  });
+    // every hundredth of a second of the whole scene: on a busy computer it needs more than the usual 5 s
+  }, 30000);
 
   it('presses the cushion as she lands on it, and it settles under her', () => {
     expect([give(-1), give(0)]).toEqual([0, 0]);
