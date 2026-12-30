@@ -1,3 +1,4 @@
+import { directory } from '@/config/directory';
 import { useEffect, useState } from 'preact/hooks';
 import { assets } from '@/config/assets';
 import { home } from '@/config/home';
@@ -98,6 +99,23 @@ export function Footer() {
           ))}
         </div>
       </div>
+      {!directory.url && (
+        <div class="hm-wrap hm-footer__demo">
+          <h4>{f.demo.title}</h4>
+          {(
+            [
+              ['/business#demo', f.demo.business],
+              ['/admin#demo', f.demo.admin],
+              ['/caja#demo', f.demo.till],
+            ] as const
+          ).map(([href, label]) => (
+            // a full load: each panel fills itself on arriving, also from itself
+            <a key={href} href={href} target="_self">
+              {label}
+            </a>
+          ))}
+        </div>
+      )}
       <p class="hm-footer__rights">
         {f.rights} <a href="/admin">{f.team}</a>
       </p>

@@ -38,64 +38,143 @@
   color: var(--color-brand-deep);
 }
 
+/* signed in: the brand's black wall, their picture in a portal, red for what counts */
+.hm.bz--in main {
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+}
+
+.bz--in .hm-header .hm-nav {
+  color: var(--color-brand-white);
+}
+
+.bz--in .hm-header .hm-mark {
+  background: var(--color-brand-white);
+}
+
 .bz-in {
   display: grid;
-  gap: 18px;
-  align-content: start;
-  padding-block: 120px 96px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding-block: 108px 72px;
 }
 
 .bz-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px 24px;
-}
-
-.bz-head > div {
-  flex: 1;
-  min-width: 240px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
 }
 
 .hm .bz-head .hm-title {
-  margin: 0;
+  font-size: clamp(52px, 13vw, 104px);
+  line-height: 0.95;
 }
 
-.hm .bz-link,
-.hm .bz-row__go button,
-.hm .bz-row__go a,
-.hm .bz-row__count button,
-.hm .bz-guests button {
-  padding: 6px 0;
-  border: 0;
+.bz-head .bz-portal {
+  width: min(300px, 78%) !important;
+}
+
+.hm .bz-portal img:not(.hm-portal__stone) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bz-name {
+  font-family: var(--font-headline);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hm .bz-test {
+  color: var(--color-brand-muted-on-dark);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* the numbers, on one red band */
+.hm .bz-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-block: 18px;
+  border-radius: var(--radius-md);
+  background: var(--color-brand);
+  text-align: center;
+}
+
+.hm .bz-totals div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding-inline: 8px;
+}
+
+.bz-totals div + div {
+  border-left: 1px solid var(--color-brand-blush);
+}
+
+.bz-totals dt {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.hm .bz-totals dd {
+  font-size: clamp(34px, 10vw, 56px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+/* one row that slides, the chosen one underlined */
+.bz-tabs {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  background: var(--color-brand-black);
+}
+
+.hm.bz .bz-tabs .ls-choice {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 22px;
+  scrollbar-width: none;
+}
+
+.hm.bz .bz-tabs .ls-choice button {
+  min-height: 52px;
+  padding: 0;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
   background: none;
-  color: inherit;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  cursor: pointer;
+  clip-path: none;
+  color: var(--color-brand-muted-on-dark);
+  white-space: nowrap;
+}
+
+.hm.bz .bz-tabs .ls-choice .is-on {
+  border-color: var(--color-brand);
+  color: var(--color-brand-white);
 }
 
 .hm .bz-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 24px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
 }
 
 .bz-row {
   display: grid;
+  overflow: hidden;
   align-content: start;
-  background: var(--color-brand-blush);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
 }
 
 .bz-row__photo {
   position: relative;
   aspect-ratio: 16 / 10;
+  border-bottom: 6px solid var(--color-brand);
 }
 
 .hm .bz-row__photo img {
@@ -133,16 +212,16 @@
 }
 
 .bz-row__words > small {
-  font-weight: 700;
   color: var(--color-brand-deep);
-  text-transform: uppercase;
   font-size: 12px;
+  font-weight: 700;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .hm .bz-row h2 {
   font-family: var(--font-headline);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 400;
   line-height: 1.1;
 }
@@ -152,28 +231,44 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 18px;
+  gap: 8px 14px;
 }
 
 .bz-row__count strong {
-  font-family: var(--font-headline);
-  font-size: 28px;
-  font-weight: 400;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.hm .bz-row__go button,
+.hm .bz-row__go a,
+.hm .bz-row__count button,
+.hm .bz-guests button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .hm .bz-guests ul {
   display: grid;
   gap: 4px;
   margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
 }
 
 .bz-guests li {
   display: flex;
   justify-content: space-between;
-  padding: 6px 10px;
-  background: var(--color-brand-white);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--color-brand-blush);
   color: var(--color-brand-muted);
 }
 
@@ -184,35 +279,28 @@
 
 .bz-empty {
   padding-block: 32px;
-  color: var(--color-brand-muted);
+  color: var(--color-brand-muted-on-dark);
+  text-align: center;
 }
 
-.hm .bz-totals {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.hm .bz-totals div {
-  padding: 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-}
-
-.bz-totals dt {
-  font-size: 12px;
-}
-
-.hm .bz-totals dd {
-  font-size: 28px;
+.hm .bz-link {
+  justify-self: center;
+  padding: 10px;
+  border: 0;
+  background: none;
+  color: var(--color-brand-muted-on-dark);
+  font: inherit;
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
 }
 
+/* the plans, as two posters */
 .bz-offers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
   align-items: start;
 }
 
@@ -222,18 +310,33 @@
 
 .bz-offers article {
   display: grid;
+  justify-items: start;
   gap: 10px;
-  padding: 18px;
-  border-top: 6px solid var(--color-brand);
+  padding: 24px 20px;
   border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px var(--color-brand-shade-soft);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+}
+
+.bz-offers .bz-plan--cover {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.hm .bz-offers h2 {
+  font-family: var(--font-headline);
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .hm .bz-offers button {
-  min-height: 44px;
+  justify-self: stretch;
+  min-height: 48px;
+  padding: 6px 14px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-brand);
+  background: var(--color-brand-black);
   color: var(--color-brand-white);
   font: inherit;
   font-weight: 700;
@@ -245,7 +348,7 @@
   color: var(--color-brand-deep);
 }
 
-/* in a panel the choices are plain pills, without the woven corners */
+/* in the sign-up the choices are plain pills, without the woven corners */
 .hm.bz .ls-choice button {
   border-radius: var(--radius-pill);
   clip-path: none;

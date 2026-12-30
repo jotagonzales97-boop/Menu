@@ -1,0 +1,4 @@
+[
+  {"listing": {"id": "demo-negocio", "category": "shop", "name": "Negocio de ejemplo", "short": "Así se ve tu ficha en la guía.", "story": "Negocio inventado para mostrar el panel.", "address": "Calle de ejemplo 10, Sucre", "hours": "Todos los días, de 10:00 a 19:00", "photo": "chocolate", "status": "live", "sample": true}, "contact": {"person": "Persona de ejemplo", "phone": "59100000001", "wants": "free"}, "views": 214, "clicks": 63, "saves": 18},
+  {"listing": {"id": "demo-evento", "kind": "event", "category": "do", "name": "Tarde de prueba (ejemplo)", "short": "Un evento inventado para ver quién va.", "story": "Evento inventado para mostrar el panel.", "address": "Calle de ejemplo 10, Sucre", "hours": "Desde las 17:00", "photo": "ajenjo", "status": "live", "sample": true}, "contact": {"person": "Persona de ejemplo", "phone": "59100000001", "wants": "free"}, "views": 87, "clicks": 21, "saves": 9}
+]

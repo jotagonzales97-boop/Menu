@@ -99,7 +99,7 @@ export function Merch() {
           <Title a={s.title} b={s.accent} />
         </h2>
         <p class="hm-text">{s.text}</p>
-        <a class="hm-btn hm-btn--black hm-merch__all" href="/tienda">
+        <a class="hm-btn hm-btn--brand hm-merch__all" href="/tienda">
           {shopText.open}
         </a>
       </div>

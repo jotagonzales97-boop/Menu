@@ -110,3 +110,5 @@ The owner's four stone portals (`shared/brand/Portal.tsx`, numbers in `config/po
 - **Catalogue** (`/tienda`, `modules/shop`): the things in `config/shop.ts`, words in `config/strings/shop.ts` (and English). "Apartar" holds one with name and phone; it is picked up and paid in person, no online payment. A thing nobody priced says "a consultar" and one nobody counted says "por confirmar": never invent either.
 - Rules of the counter in `core/office/office.ts`, kept by `data/office/device.ts` (`services.office`). There is no server version yet: a hold made on one phone does not reach the counter on another.
 
+- The catalogue is a gallery: columns of pictures drifting up and down (still under the finger, static with reduced motion). The business panel is on the black wall, their photo in a portal.
+- **Demo**: in test mode the footer offers "Demo negocio / admin / cajero" (`/business#demo`, `/admin#demo`, `/caja#demo`): `services.demo` fills in made-up things (`content/demo.json`, labelled as examples) and walks in without a form.

@@ -574,3 +574,28 @@ html.is-dark,
 html.is-dark body {
   background: var(--color-brand-black);
 }
+
+.hm-footer__demo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-xl);
+}
+
+.hm-footer__demo h4 {
+  width: 100%;
+  text-align: center;
+}
+
+.hm .hm-footer__demo a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--color-brand);
+  border-radius: var(--radius-pill);
+  color: var(--color-brand-white);
+  font-weight: 700;
+}

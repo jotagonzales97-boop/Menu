@@ -33,6 +33,8 @@ type Part = (typeof PARTS)[number];
 export function AdminModule() {
   usePageTitle(T.page);
   const [inside, setInside] = useState(!desk.locked());
+  const [ready, setReady] = useState(location.hash !== '#demo');
+  useEffect(() => void (ready || services.demo('admin').then(() => setReady(true))), []);
   return (
     <div class="hm ad">
       <header class="ad-top">
@@ -53,7 +55,7 @@ export function AdminModule() {
           )}
         </div>
       </header>
-      <main>{inside ? <Desk onLocked={() => setInside(false)} /> : <SignIn onIn={() => setInside(true)} />}</main>
+      <main>{!ready ? null : inside ? <Desk onLocked={() => setInside(false)} /> : <SignIn onIn={() => setInside(true)} />}</main>
     </div>
   );
 }

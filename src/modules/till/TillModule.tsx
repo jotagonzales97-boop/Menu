@@ -1,7 +1,8 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { services } from '@/app/services';
 import { assets } from '@/config/assets';
 import { CITY_UTC_OFFSET } from '@/config/explore';
+import { DEMO_CASHIER } from '@/config/shop';
 import { listingsText } from '@/config/strings/listings';
 import { cityNow } from '@/core/events/calendar';
 import { Mark, Title, usePageTitle } from '@/shared/brand/Chrome';
@@ -14,8 +15,15 @@ const T = listingsText.till;
 export function TillModule() {
   usePageTitle(T.page);
   const [{ today }] = useState(() => cityNow(Date.now(), CITY_UTC_OFFSET));
-  const [cashiers] = useState(() => services.office.read().cashiers);
+  const [cashiers, setCashiers] = useState(() => services.office.read().cashiers);
   const [who, setWho] = useState('');
+  useEffect(() => {
+    if (location.hash !== '#demo') return;
+    void services.demo('till').then(() => {
+      setCashiers(services.office.read().cashiers);
+      setWho(DEMO_CASHIER);
+    });
+  }, []);
   return (
     <div class="hm tl">
       <header class="tl-top">

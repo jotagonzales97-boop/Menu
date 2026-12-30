@@ -21,13 +21,33 @@ function stockOf(state: OfficeState, p: Product, size: string): string {
   return n === null ? T.unknown : n === 0 ? T.out : n <= 3 ? T.left(n) : T.in;
 }
 
-/** The catalogue: the things with the mark, by kind; one is opened to be seen from all sides and put aside. */
+/** Seconds each column takes to go once round: not the same, so they never move as one. */
+const PACE = [34, 46, 40, 52];
+/** Pictures a column holds at least, so it is taller than the wall. */
+const TALL = 5;
+
+interface Shot {
+  entry: Entry;
+  photo: number;
+}
+
+/** Each column is the same pictures starting somewhere else, repeated until it is tall enough. */
+function column(shots: Shot[], at: number): Shot[] {
+  const from = Math.round((at * shots.length) / PACE.length);
+  return Array.from({ length: Math.max(TALL, shots.length) }, (_, i) => shots[(from + i) % shots.length]!);
+}
+
+/** The catalogue as a gallery: columns of pictures going up and down; the one touched opens to be seen and put aside. */
 export function ShopModule() {
   usePageTitle(T.page);
   const [state, setState] = useState(() => services.office.read());
   const [group, setGroup] = useState<Group>('all');
-  const [open, setOpen] = useState<Entry | null>(null);
-  const shown = catalogue.filter((c) => (group === 'all' || c.group === group) && state.products.find((p) => p.id === c.id)!.shown);
+  const [open, setOpen] = useState<Shot | null>(null);
+  const shots = catalogue
+    .filter((c) => (group === 'all' || c.group === group) && state.products.find((p) => p.id === c.id)!.shown)
+    .flatMap((entry) => entry.photos.map((_, photo) => ({ entry, photo })))
+    // every thing shows once before any shows its second side
+    .sort((a, b) => a.photo - b.photo);
 
   return (
     <div class="hm sh">
@@ -47,35 +67,41 @@ export function ShopModule() {
             </button>
           ))}
         </div>
-        <ul class="sh-grid hm-wrap">
-          {shown.map((c, i) => {
-            const p = state.products.find((x) => x.id === c.id)!;
-            const name = T.products[c.id][0]!;
-            return (
-              <li key={`${group}-${c.id}`} style={{ animationDelay: `${i * 70}ms` }}>
-                <button type="button" class="sh-item" aria-label={T.view(name)} onClick={() => setOpen(c)}>
-                  <span class="sh-item__photo">
-                    <img src={c.photos[0]} alt="" loading="lazy" />
-                    {c.photos[1] && <img src={c.photos[1]} alt="" loading="lazy" />}
-                  </span>
-                  <strong>{name}</strong>
-                  <span>{price(p)}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div class={`sh-wall${open ? ' is-held' : ''}`} key={group}>
+          {shots.length > 0 &&
+            PACE.map((seconds, at) => (
+              <div key={at} class="sh-col" style={{ animationDuration: `${seconds}s` }}>
+                {/* twice over: when the first has gone by, the second is where it began */}
+                {[0, 1].map((turn) =>
+                  column(shots, at).map(({ entry, photo }, i) => {
+                    const p = state.products.find((x) => x.id === entry.id)!;
+                    const name = T.products[entry.id][0]!;
+                    const copy = turn > 0 || i >= shots.length;
+                    return (
+                      <button key={`${turn}-${i}`} type="button" class={`sh-shot${turn ? ' is-copy' : ''}`} aria-hidden={copy || at > 0} tabIndex={copy || at > 0 ? -1 : 0} aria-label={T.view(name)} onClick={() => setOpen({ entry, photo })}>
+                        <img src={entry.photos[photo]} alt="" />
+                        <span>
+                          <strong>{name}</strong>
+                          <small>{price(p)}</small>
+                        </span>
+                      </button>
+                    );
+                  }),
+                )}
+              </div>
+            ))}
+        </div>
       </main>
       <Footer />
-      {open && <Thing entry={open} state={state} onState={setState} onClose={() => setOpen(null)} />}
+      {open && <Thing entry={open.entry} first={open.photo} state={state} onState={setState} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
-function Thing({ entry, state, onState, onClose }: { entry: Entry; state: OfficeState; onState: (s: OfficeState) => void; onClose: () => void }) {
+function Thing({ entry, first, state, onState, onClose }: { entry: Entry; first: number; state: OfficeState; onState: (s: OfficeState) => void; onClose: () => void }) {
   const p = state.products.find((x) => x.id === entry.id)!;
   const [name, line] = T.products[entry.id];
-  const [photo, setPhoto] = useState(0);
+  const [photo, setPhoto] = useState(first);
   const [size, setSize] = useState(p.sizes[0]!);
   const [step, setStep] = useState<'see' | 'form' | 'done'>('see');
   const [who, setWho] = useState({ name: '', phone: '' });

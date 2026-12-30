@@ -74,6 +74,7 @@ export const site = {
       { label: 'Catálogo', href: '/tienda' },
       { label: 'Registra tu negocio', href: '/join' },
     ],
+    demo: { title: 'Probar los paneles (demo)', business: 'Demo negocio', admin: 'Demo admin', till: 'Demo cajero' },
     team: 'Panel del equipo',
     find: 'Encuéntranos',
     places: [

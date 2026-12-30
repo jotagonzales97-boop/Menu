@@ -8,6 +8,8 @@ import type { Account, Guest, Listing, Numbers } from '@/core/listings/types';
 import { formatUsd } from '@/core/lodging/quote';
 import { shopText } from '@/config/strings/shop';
 import { Footer, Header, Title, usePageTitle } from '@/shared/brand/Chrome';
+import { Portal } from '@/shared/brand/Portal';
+import { assets } from '@/config/assets';
 import { Photo } from '@/shared/listings/Card';
 import { Choice } from '@/shared/listings/Fields';
 import { draft, resume } from '@/shared/listings/draft';
@@ -29,10 +31,17 @@ const tabOf = (l: Listing, today: string): Exclude<Tab, 'all' | 'dates' | 'offer
 export function BusinessModule() {
   usePageTitle(T.page);
   const [account, setAccount] = useState<Account | null>(() => services.host.account());
+  useEffect(() => {
+    if (location.hash !== '#demo') return;
+    void services.demo('business').then(() => {
+      setAccount(services.host.account());
+      scrollTo(0, 0);
+    });
+  }, []);
   return (
-    <div class="hm bz">
+    <div class={`hm bz${account ? ' bz--in' : ''}`}>
       <Header current="/business" />
-      <main>{account ? <Mine account={account} onLeave={() => (services.host.leave(), setAccount(null))} /> : <Register host={services.host} server={services.directory.mode === 'server'} onIn={() => setAccount(services.host.account())} />}</main>
+      <main>{account ? <Mine key={account.phone} account={account} onLeave={() => (services.host.leave(), setAccount(null))} /> : <Register host={services.host} server={services.directory.mode === 'server'} onIn={() => setAccount(services.host.account())} />}</main>
       <Footer />
     </div>
   );
@@ -55,6 +64,7 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
   const [offers] = useState(() => services.office.read().offers.filter((o) => o.on));
 
   const list = mine ?? [];
+  const face = list.find((l) => l.status === 'live' && l.kind === 'business') ?? list[0];
   const of = (t: Tab) => (t === 'all' ? list : list.filter((l) => tabOf(l, today) === t));
   // the soonest first; what is over, the latest first
   const shown = [...of(tab)].sort((a, b) => (tab === 'past' ? b.day.localeCompare(a.day) : (a.day || '9999').localeCompare(b.day || '9999')));
@@ -69,18 +79,18 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
   return (
     <div class="hm-wrap bz-in">
       <header class="bz-head">
-        <div>
-          <p class="hm-kicker">{T.hello(account.business || account.name)}</p>
-          <h1 class="hm-title">
-            <Title a={T.title} b={T.accent} />
-          </h1>
-        </div>
+        <p class="hm-kicker">{T.hello(account.business || account.name)}</p>
+        <h1 class="hm-title">
+          <Title a={T.title} b={T.accent} />
+        </h1>
+        {/* what the city sees of them, through one of its portals */}
+        <Portal stone="clasico" class="bz-portal">
+          {face ? <Photo item={fromListing(face, today)} /> : <img src={assets.site.logo} alt="" />}
+        </Portal>
+        {face && <strong class="bz-name">{face.name}</strong>}
         <a class="hm-btn hm-btn--brand" href="/join" onClick={() => start({})}>
           {T.create}
         </a>
-        <button type="button" class="bz-link" onClick={onLeave}>
-          {T.leave}
-        </button>
       </header>
       {services.directory.mode === 'device' && <p class="bz-test">{T.device}</p>}
       <dl class="bz-totals">
@@ -91,14 +101,16 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
           </div>
         ))}
       </dl>
+      <div class="bz-tabs">
       <Choice label={T.title} options={TABS.map((t) => [t, t === 'dates' || t === 'offers' ? T.tabs[t] : `${T.tabs[t]} ${of(t).length}`] as const)} value={tab} onPick={setTab} />
+      </div>
       {lost && <p role="alert">{T.lost}</p>}
 
       {tab === 'offers' ? (
         <div class="bz-offers">
           <p>{T.offersText}</p>
           {offers.map((o) => (
-            <article key={o.plan}>
+            <article key={o.plan} class={`bz-plan--${o.plan}`}>
               <h2>{listingsText.plans[o.plan].name}</h2>
               <p>{listingsText.plans[o.plan].text}</p>
               <strong>
@@ -157,6 +169,9 @@ function Mine({ account, onLeave }: { account: Account; onLeave: () => void }) {
         </ul>
       )}
       {mine && tab !== 'dates' && tab !== 'offers' && !shown.length && <p class="bz-empty">{T.empty[tab]}</p>}
+      <button type="button" class="bz-link" onClick={onLeave}>
+        {T.leave}
+      </button>
     </div>
   );
 }

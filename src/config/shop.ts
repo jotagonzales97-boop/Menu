@@ -18,3 +18,7 @@ export const offerSeed = [
   { plan: 'featured', days: 30, cents: 0, on: true },
   { plan: 'cover', days: 30, cents: 0, on: true },
 ] as const;
+
+/** The demo panels: who stands at the counter, and how far away its made-up event is. */
+export const DEMO_CASHIER = 'Cajero demo';
+export const DEMO_EVENT_IN_MS = 10 * 24 * 60 * 60 * 1000;
