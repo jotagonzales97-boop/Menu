@@ -1,64 +1,4 @@
-/* The profile of whoever publishes. */
-.bz main {
-  min-height: 80vh;
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
-}
-
-.bz-sign {
-  display: grid;
-  max-width: 460px;
-  gap: 14px;
-  padding-block: 140px 96px;
-}
-
-.bz-sign label {
-  display: grid;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.hm .bz-sign input {
-  min-height: 52px;
-  padding: 0 14px;
-  border: 2px solid var(--color-brand-text);
-  border-radius: 0;
-  font: inherit;
-  font-size: 17px;
-}
-
-.bz-sign small,
-.hm .bz-test {
-  color: var(--color-brand-muted);
-  font-size: 13px;
-}
-
-.bz-wrong {
-  color: var(--color-brand-deep);
-}
-
-/* signed in: the brand's black wall, their picture in a portal, red for what counts */
-.hm.bz--in main {
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-}
-
-.bz--in .hm-header .hm-nav {
-  color: var(--color-brand-white);
-}
-
-.bz--in .hm-header .hm-mark {
-  background: var(--color-brand-white);
-}
-
-.bz-in {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
-  padding-block: 108px 72px;
-}
-
+/* The business's app, on the shell of the panels. */
 .bz-head {
   display: grid;
   justify-items: center;
@@ -66,13 +6,8 @@
   text-align: center;
 }
 
-.hm .bz-head .hm-title {
-  font-size: clamp(52px, 13vw, 104px);
-  line-height: 0.95;
-}
-
 .bz-head .bz-portal {
-  width: min(300px, 78%) !important;
+  width: min(280px, 74%) !important;
 }
 
 .hm .bz-portal img:not(.hm-portal__stone) {
@@ -88,72 +23,72 @@
   line-height: 1.1;
 }
 
+.bz-chip {
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bz-chip--live {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.bz-do {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.hm .bz-do a,
+.hm .bz-row__go a {
+  text-decoration: none;
+}
+
+.hm .bz-figures {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.bz-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--scene-surface);
+}
+
+.bz-bar {
+  display: block;
+  overflow: hidden;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-hairline);
+}
+
+.bz-bar i {
+  display: block;
+  height: 100%;
+  background: var(--color-brand);
+  transform-origin: left;
+  animation: bz-grow 0.9s var(--motion-ease);
+}
+
+@keyframes bz-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .hm .bz-test {
   color: var(--color-brand-muted-on-dark);
   font-size: 13px;
   text-align: center;
-}
-
-/* the numbers, on one red band */
-.hm .bz-totals {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding-block: 18px;
-  border-radius: var(--radius-md);
-  background: var(--color-brand);
-  text-align: center;
-}
-
-.hm .bz-totals div {
-  display: flex;
-  flex-direction: column-reverse;
-  padding-inline: 8px;
-}
-
-.bz-totals div + div {
-  border-left: 1px solid var(--color-brand-blush);
-}
-
-.bz-totals dt {
-  font-size: 12px;
-  line-height: 1.3;
-}
-
-.hm .bz-totals dd {
-  font-size: clamp(34px, 10vw, 56px);
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-/* one row that slides, the chosen one underlined */
-.bz-tabs {
-  position: sticky;
-  z-index: 4;
-  top: 0;
-  background: var(--color-brand-black);
-}
-
-.hm.bz .bz-tabs .ls-choice {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 22px;
-  scrollbar-width: none;
-}
-
-.hm.bz .bz-tabs .ls-choice button {
-  min-height: 52px;
-  padding: 0;
-  border-bottom: 4px solid transparent;
-  border-radius: 0;
-  background: none;
-  clip-path: none;
-  color: var(--color-brand-muted-on-dark);
-  white-space: nowrap;
-}
-
-.hm.bz .bz-tabs .ls-choice .is-on {
-  border-color: var(--color-brand);
-  color: var(--color-brand-white);
 }
 
 .hm .bz-list {
@@ -162,19 +97,19 @@
   gap: 20px;
 }
 
+/* a card is its picture: the name on it, what there is to know under it */
 .bz-row {
   display: grid;
   overflow: hidden;
   align-content: start;
-  border-radius: var(--radius-md);
-  background: var(--color-brand-white);
-  color: var(--color-brand-text);
+  border-radius: var(--radius-lg);
+  background: var(--scene-surface);
+  animation: pn-in 0.45s var(--motion-ease) backwards;
 }
 
 .bz-row__photo {
   position: relative;
-  aspect-ratio: 16 / 10;
-  border-bottom: 6px solid var(--color-brand);
+  aspect-ratio: 4 / 3;
 }
 
 .hm .bz-row__photo img {
@@ -183,18 +118,33 @@
   object-fit: cover;
 }
 
+.bz-row__photo::after {
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(transparent, var(--color-brand-black));
+  content: '';
+}
+
+.bz-row__photo .bz-chip {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+}
+
 .bz-row__photo b {
   position: absolute;
+  z-index: 1;
   top: 0;
-  left: 16px;
+  right: 14px;
   display: grid;
   min-width: 68px;
   justify-items: center;
   padding: 8px 10px 14px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
   background: var(--color-brand);
-  color: var(--color-brand-white);
   font-family: var(--font-headline);
-  font-size: 38px;
+  font-size: 40px;
   font-weight: 400;
   line-height: 1;
 }
@@ -204,57 +154,54 @@
   font-size: 12px;
 }
 
-.bz-row__words {
-  display: grid;
-  gap: 6px;
-  padding: 16px;
+.hm .bz-row__photo h2 {
+  position: absolute;
+  z-index: 1;
+  inset: auto 14px 8px;
+  font-family: var(--font-headline);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.05;
   overflow-wrap: anywhere;
 }
 
-.bz-row__words > small {
-  color: var(--color-brand-deep);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.bz-row__words {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 18px;
 }
 
-.hm .bz-row h2 {
-  font-family: var(--font-headline);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
-.bz-row__count,
-.bz-row__go {
+.hm .bz-fact {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-brand-blush);
+  font-size: 15px;
+}
+
+.bz-row__count {
+  display: flex;
   align-items: center;
-  gap: 8px 14px;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-brand-hairline);
 }
 
 .bz-row__count strong {
-  font-size: 22px;
-  font-weight: 800;
+  font-family: var(--font-headline);
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1;
 }
 
-.hm .bz-row__go button,
-.hm .bz-row__go a,
-.hm .bz-row__count button,
-.hm .bz-guests button {
-  display: inline-grid;
-  place-items: center;
-  min-height: 42px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand-black);
-  color: var(--color-brand-white);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
+.bz-row__count span {
+  flex: 1;
+}
+
+.bz-row__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .hm .bz-guests ul {
@@ -266,34 +213,21 @@
 .bz-guests li {
   display: flex;
   justify-content: space-between;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--color-brand-blush);
-  color: var(--color-brand-muted);
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-hairline);
+  color: var(--color-brand-muted-on-dark);
 }
 
 .bz-guests li.is-yes {
-  color: var(--color-brand-text);
+  color: var(--color-brand-white);
   font-weight: 700;
 }
 
-.bz-empty {
+.hm .bz-empty {
   padding-block: 32px;
   color: var(--color-brand-muted-on-dark);
   text-align: center;
-}
-
-.hm .bz-link {
-  justify-self: center;
-  padding: 10px;
-  border: 0;
-  background: none;
-  color: var(--color-brand-muted-on-dark);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  cursor: pointer;
 }
 
 /* the plans, as two posters */
@@ -304,52 +238,35 @@
   align-items: start;
 }
 
-.bz-offers > p {
-  grid-column: 1 / -1;
-}
-
-.bz-offers article {
+.bz-plan {
   display: grid;
-  justify-items: start;
   gap: 10px;
   padding: 24px 20px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-brand-white);
   color: var(--color-brand-text);
 }
 
-.bz-offers .bz-plan--cover {
+.bz-plan--cover {
   background: var(--color-brand);
   color: var(--color-brand-white);
 }
 
-.hm .bz-offers h2 {
+.hm .bz-plan h2 {
   font-family: var(--font-headline);
-  font-size: 52px;
+  font-size: 56px;
   font-weight: 400;
   line-height: 1;
 }
 
-.hm .bz-offers button {
-  justify-self: stretch;
-  min-height: 48px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: var(--radius-pill);
+.hm .bz-plan .pn-btn {
   background: var(--color-brand-black);
-  color: var(--color-brand-white);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
 }
 
-.hm .bz-offers button:disabled {
-  background: var(--color-brand-blush);
-  color: var(--color-brand-deep);
-}
-
-/* in the sign-up the choices are plain pills, without the woven corners */
-.hm.bz .ls-choice button {
-  border-radius: var(--radius-pill);
-  clip-path: none;
+/* the business sees its figures in the numbers of the brand */
+.bz-figures strong {
+  font-family: var(--font-headline);
+  font-size: clamp(48px, 13vw, 68px);
+  font-weight: 400;
+  line-height: 1;
 }

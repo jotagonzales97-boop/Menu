@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cancel, count, free, parseOffice, reserve, sell, type OfficeState, type Reservation } from '@/core/office/office';
+import { addLine, cancel, count, parseCart, reserveAll, free, parseOffice, reserve, sell, type OfficeState, type Reservation } from '@/core/office/office';
 
 const seed: OfficeState = { products: [{ id: 'shirt', price: 5000, sizes: ['M'], stock: {}, counted: false, shown: true }], reservations: [], sales: [], cashiers: [], offers: [{ plan: 'featured', days: 30, cents: 0, on: true }] };
 const one: Reservation = { id: 'r', product: 'shirt', size: 'M', qty: 1, name: 'Ana', phone: '70000000', at: '2027-01-01', status: 'waiting' };
@@ -19,6 +19,18 @@ describe('the counter', () => {
     expect(sold.sales[0]!.cents).toBe(5000);
     expect(sold.reservations[0]!.status).toBe('sold');
     expect(sell(sold, { id: 's2', product: 'shirt', size: 'M', qty: 1, at: '2027-01-01', by: 'Caja' })).toBeNull();
+  });
+
+  it('holds a whole cart or nothing of it', () => {
+    const two = count(seed, 'shirt', 'M', 2);
+    const cart = addLine(addLine([], 'shirt', 'M'), 'shirt', 'M');
+    expect(cart).toEqual([{ product: 'shirt', size: 'M', qty: 2 }]);
+    let n = 0;
+    const who = { name: 'Ana', phone: '70000000', at: '2027-01-01' };
+    expect(reserveAll(two, cart, who, () => `r${n++}`)).toHaveProperty('state');
+    expect(reserveAll(two, addLine(cart, 'shirt', 'M'), who, () => `r${n++}`)).toHaveProperty('short');
+    expect(addLine(cart, 'shirt', 'M', -2)).toEqual([]);
+    expect(parseCart([{ product: 'shirt', size: 'M', qty: -1 }, null])).toEqual([]);
   });
 
   it('reads what was stored over what there is from the start', () => {

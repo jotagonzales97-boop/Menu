@@ -1,0 +1,385 @@
+/* The shell of the panels: black, large targets, what waits marked in red. */
+.hm.pn {
+  --scene-surface: color-mix(in srgb, var(--color-brand-white) 9%, var(--color-brand-black));
+  min-height: 100svh;
+  background: var(--color-brand-black);
+  color: var(--color-brand-white);
+  font-size: 16px;
+}
+
+.pn-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 3px solid var(--color-brand);
+}
+
+.hm .pn-top .hm-mark {
+  width: clamp(130px, 38vw, 170px);
+  background: var(--color-brand-white);
+}
+
+.hm .pn-out {
+  white-space: nowrap;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--color-brand-muted-on-dark);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pn-tabs {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  display: flex;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-brand-hairline);
+  background: var(--color-brand-black);
+}
+
+.hm .pn-tabs button {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-brand-muted-on-dark);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--motion-quick),
+    transform var(--motion-quick);
+}
+
+.hm .pn-tabs button:active {
+  transform: scale(0.94);
+}
+
+.hm .pn-tabs [aria-current] {
+  background: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+.pn .ls-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pn-tabs b {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-white);
+  color: var(--color-brand-deep);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.pn-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  width: min(1100px, 100% - 28px);
+  margin-inline: auto;
+  padding-block: 20px 48px;
+  animation: pn-in 0.35s var(--motion-ease);
+}
+
+.pn--tabs .pn-main {
+  padding-bottom: 120px;
+}
+
+@media (min-width: 960px) {
+  .pn-tabs {
+    inset: 84px auto 0 0;
+    width: 120px;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    border-top: 0;
+    border-right: 1px solid var(--color-brand-hairline);
+  }
+
+  .hm .pn-tabs button {
+    flex: none;
+  }
+
+  .pn--tabs .pn-main {
+    width: min(1100px, 100% - 180px);
+    margin-left: max(150px, (100% - 1100px) / 2);
+    padding-bottom: 48px;
+  }
+}
+
+/* ---- pieces the panels share ---- */
+.hm .pn-title {
+  font-family: var(--font-headline);
+  font-size: clamp(40px, 10vw, 64px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.hm .pn-h {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand-muted-on-dark);
+}
+
+/* figures in the numbers of the brand */
+.hm .pn-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+}
+
+.hm .pn-figures > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 16px 8px 12px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--scene-surface);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  animation: pn-in 0.45s var(--motion-ease) backwards;
+}
+
+.pn-figures > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.pn-figures > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.pn-figures > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+/* plain and heavy: the team and the counter have to read them at a glance */
+.pn-figures strong {
+  font-size: clamp(34px, 9vw, 52px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.pn-figures span {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hm .pn-figures > button {
+  cursor: pointer;
+}
+
+.hm .pn-figures > .is-hot {
+  background: var(--color-brand);
+}
+
+/* rows that open */
+.pn-fold {
+  border-radius: var(--radius-md);
+  background: var(--scene-surface);
+}
+
+.pn-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pn-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pn-fold > summary > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+}
+
+.pn-fold > summary strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.pn-fold > summary small {
+  color: var(--color-brand-muted-on-dark);
+}
+
+.pn-fold > summary > .ls-icon:last-child {
+  transition: transform var(--motion-quick);
+}
+
+.pn-fold[open] > summary > .ls-icon:last-child {
+  transform: rotate(180deg);
+}
+
+.pn-fold__in {
+  display: grid;
+  gap: 10px;
+  padding: 4px 14px 16px;
+  animation: pn-in 0.3s var(--motion-ease);
+}
+
+/* buttons: one size for the thumb */
+.hm .pn-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-brand-white) 16%, var(--color-brand-black));
+  color: var(--color-brand-white);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hm .pn-btn--red {
+  background: var(--color-brand);
+}
+
+.hm .pn-btn:active {
+  transform: scale(0.96);
+}
+
+.hm .pn-btn:disabled {
+  opacity: 0.45;
+}
+
+.pn input:not([type='checkbox']),
+.pn-field {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--color-brand-muted-on-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font: inherit;
+  font-size: 17px;
+}
+
+/* a switch */
+.pn-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pn-switch input {
+  position: relative;
+  width: 56px;
+  height: 32px;
+  flex: none;
+  appearance: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-muted);
+  cursor: pointer;
+  transition: background var(--motion-quick);
+}
+
+.pn-switch input::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-white);
+  content: '';
+  transition: transform var(--motion-quick);
+}
+
+.pn-switch input:checked {
+  background: var(--color-brand);
+}
+
+.pn-switch input:checked::after {
+  transform: translateX(24px);
+}
+
+/* one row of choices that slides, the chosen one underlined */
+.hm.pn .pn-row .ls-choice {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 22px;
+  scrollbar-width: none;
+}
+
+.hm.pn .pn-row .ls-choice button {
+  min-height: 48px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  border-radius: 0;
+  background: none;
+  clip-path: none;
+  color: var(--color-brand-muted-on-dark);
+  white-space: nowrap;
+}
+
+.hm.pn .pn-row .ls-choice .is-on {
+  border-color: var(--color-brand);
+  color: var(--color-brand-white);
+}
+
+@keyframes pn-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn * {
+    animation: none !important;
+  }
+}

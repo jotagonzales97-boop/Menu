@@ -336,7 +336,7 @@
 
 /* the light of the card comes up from the dark the first screen ends in */
 .hm-now__glow {
-  mask-image: linear-gradient(transparent, currentColor 240px);
+  mask-image: linear-gradient(transparent, currentColor 240px, currentColor calc(100% - 280px), transparent calc(100% - 12px));
 }
 
 .hm .hm-now__glow img {

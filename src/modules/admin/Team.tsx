@@ -1,12 +1,14 @@
 import { useState } from 'preact/hooks';
+import { explore } from '@/config/explore';
 import { listingsText } from '@/config/strings/listings';
 import { shopText } from '@/config/strings/shop';
-import type { Office, OfficeState, Offer } from '@/core/office/office';
 import type { Entry } from '@/core/listings/types';
+import type { Office, OfficeState, Offer } from '@/core/office/office';
+import { Icon } from '@/shared/listings/Icon';
 
 const T = listingsText.team;
 
-/** Who comes in (cashiers and businesses) and what is offered to businesses. Only for the administrator. */
+/** Who works at the counter, what is offered to businesses and who they are. Each part opens when asked for. */
 export function Team({ office, entries }: { office: Office; entries: Entry[] }) {
   const [state, setState] = useState<OfficeState>(() => office.read());
   const [name, setName] = useState('');
@@ -16,86 +18,100 @@ export function Team({ office, entries }: { office: Office; entries: Entry[] }) 
     setState(next);
   };
   const offer = (plan: Offer['plan'], part: Partial<Offer>) => apply((s) => ({ ...s, offers: s.offers.map((o) => (o.plan === plan ? { ...o, ...part } : o)) }));
-  /** One line per phone: that is how a business is told apart. */
-  const businesses = [...new Map(entries.filter((e) => e.contact.phone).map((e) => [e.contact.phone, e.contact.person])).entries()].map(([phone, person]) => ({ phone, person, theirs: entries.filter((e) => e.contact.phone === phone) }));
+  /** One per phone: that is how a business is told apart. */
+  const businesses = [...new Set(entries.map((e) => e.contact.phone).filter(Boolean))].map((phone) => {
+    const theirs = entries.filter((e) => e.contact.phone === phone);
+    return { phone, person: theirs[0]!.contact.person, theirs };
+  });
+  const head = (icon: 'user' | 'coin' | 'shop', title: string, small: string) => (
+    <summary>
+      <Icon id={icon} />
+      <span>
+        <strong>{title}</strong>
+        <small>{small}</small>
+      </span>
+      <Icon id="down" />
+    </summary>
+  );
 
   return (
     <div class="ad-team">
-      <section>
-        <h2>{T.roles}</h2>
-        <ul>
-          {T.role.map(([who, what]) => (
-            <li key={who}>
-              <strong>{who}</strong>
-              <span>{what}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <details class="pn-fold" open>
+        {head('user', T.cashiers, T.count(state.cashiers.length))}
+        <div class="pn-fold__in">
+          <ul class="ad-chips">
+            {state.cashiers.map((c) => (
+              <li key={c}>
+                {c}
+                <button type="button" aria-label={T.remove(c)} onClick={() => apply((s) => ({ ...s, cashiers: s.cashiers.filter((x) => x !== c) }))}>
+                  <Icon id="skip" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const who = name.trim();
+              if (who) apply((s) => ({ ...s, cashiers: [...new Set([...s.cashiers, who])] }));
+              setName('');
+            }}
+          >
+            <input type="text" maxLength={40} aria-label={T.cashierName} placeholder={T.cashierName} value={name} onInput={(e) => setName(e.currentTarget.value)} />
+            <button type="submit" class="pn-btn pn-btn--red">
+              {T.add}
+            </button>
+          </form>
+        </div>
+      </details>
 
-      <section>
-        <h2>{T.cashiers}</h2>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const who = name.trim();
-            if (who) apply((s) => ({ ...s, cashiers: [...new Set([...s.cashiers, who])] }));
-            setName('');
-          }}
-        >
-          <input type="text" maxLength={40} aria-label={T.cashierName} placeholder={T.cashierName} value={name} onInput={(e) => setName(e.currentTarget.value)} />
-          <button type="submit">{T.add}</button>
-        </form>
-        <ul>
-          {state.cashiers.map((c) => (
-            <li key={c}>
-              <strong>{c}</strong>
-              <button type="button" onClick={() => apply((s) => ({ ...s, cashiers: s.cashiers.filter((x) => x !== c) }))}>
-                {T.remove}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <a href="/caja">{T.till}</a>
-      </section>
-
-      <section>
-        <h2>{T.offers}</h2>
-        <ul>
+      <details class="pn-fold">
+        {head('coin', T.offers, state.offers.filter((o) => o.on).map((o) => listingsText.plans[o.plan].name).join(' · '))}
+        <div class="pn-fold__in">
           {state.offers.map((o) => (
-            <li key={o.plan}>
-              <strong>{listingsText.plans[o.plan].name}</strong>
-              <label>
-                {T.days}
-                <input type="number" min="1" value={o.days} onChange={(e) => offer(o.plan, { days: Math.max(1, Math.round(Number(e.currentTarget.value)) || o.days) })} />
+            <fieldset key={o.plan}>
+              <label class="pn-switch">
+                <span class="ad-plan">{listingsText.plans[o.plan].name}</span>
+                <input type="checkbox" aria-label={T.offered} checked={o.on} onChange={(e) => offer(o.plan, { on: e.currentTarget.checked })} />
               </label>
               <label>
                 {T.price(shopText.currency)}
                 <input type="number" min="0" value={o.cents ? o.cents / 100 : ''} placeholder={T.ask} onChange={(e) => offer(o.plan, { cents: Math.max(0, Math.round(Number(e.currentTarget.value) * 100) || 0) })} />
               </label>
               <label>
-                <input type="checkbox" checked={o.on} onChange={(e) => offer(o.plan, { on: e.currentTarget.checked })} />
-                {T.offered}
+                {T.days}
+                <input type="number" min="1" value={o.days} onChange={(e) => offer(o.plan, { days: Math.max(1, Math.round(Number(e.currentTarget.value)) || o.days) })} />
               </label>
-            </li>
+            </fieldset>
           ))}
-        </ul>
-      </section>
+        </div>
+      </details>
 
-      <section>
-        <h2>{T.businesses(businesses.length)}</h2>
-        {!businesses.length && <p>{T.noBusinesses}</p>}
-        <ul>
-          {businesses.map((b) => (
-            <li key={b.phone}>
-              <strong>{b.theirs[0]!.listing.name}</strong>
-              <span>
-                {b.person} · <a href={`tel:+${b.phone}`}>{b.phone}</a> · {T.listings(b.theirs.length)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <h2 class="pn-h">{T.businesses}</h2>
+      {!businesses.length && <p class="ad-empty">{T.noBusinesses}</p>}
+      {businesses.map((b) => (
+        <details key={b.phone} class="pn-fold">
+          {head('shop', b.theirs[0]!.listing.name, `${b.person} · ${T.listings(b.theirs.length)}`)}
+          <div class="pn-fold__in">
+            <ul class="ad-theirs">
+              {b.theirs.map((e) => (
+                <li key={e.listing.id}>
+                  <span>{e.listing.name}</span>
+                  <small>{listingsText.admin.status[e.listing.status]}</small>
+                </li>
+              ))}
+            </ul>
+            <div class="ad-short">
+              <a class="pn-btn" href={`tel:+${b.phone}`}>
+                {T.call}
+              </a>
+              <a class="pn-btn pn-btn--red" href={`${explore.chat}${b.phone}`} target="_blank" rel="noopener">
+                {T.write}
+              </a>
+            </div>
+          </div>
+        </details>
+      ))}
     </div>
   );
 }

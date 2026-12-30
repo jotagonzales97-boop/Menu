@@ -107,12 +107,41 @@ export function sell(s: OfficeState, sale: Omit<Sale, 'cents'>, reservation = ''
   };
 }
 
+/** A line of the visitor's cart. */
+export interface Line {
+  product: string;
+  size: string;
+  qty: number;
+}
+
+export function addLine(cart: readonly Line[], product: string, size: string, step = 1): Line[] {
+  const at = cart.findIndex((l) => l.product === product && l.size === size);
+  if (at < 0) return step > 0 ? [...cart, { product, size, qty: step }] : [...cart];
+  return cart.map((l, i) => (i === at ? { ...l, qty: l.qty + step } : l)).filter((l) => l.qty > 0);
+}
+
+/** Puts the whole cart aside, or nothing: `short` is the first line there is not enough of. */
+export function reserveAll(s: OfficeState, cart: readonly Line[], who: Pick<Reservation, 'name' | 'phone' | 'at'>, id: () => string): { state: OfficeState } | { short: Line } {
+  let state = s;
+  for (const line of cart) {
+    const next = reserve(state, { ...line, ...who, id: id(), status: 'waiting' });
+    if (!next) return { short: line };
+    state = next;
+  }
+  return { state };
+}
+
 export const cancel = (s: OfficeState, id: string): OfficeState => ({ ...s, reservations: s.reservations.map((r) => (r.id === id ? { ...r, status: 'cancelled' } : r)) });
 
 type Raw = Record<string, unknown>;
 const list = (v: unknown): Raw[] => (Array.isArray(v) ? v.filter((x): x is Raw => !!x && typeof x === 'object') : []);
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 const whole = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
+
+export const parseCart = (raw: unknown): Line[] =>
+  list(raw)
+    .filter((x) => text(x.product) && whole(x.qty))
+    .map((x) => ({ product: text(x.product), size: text(x.size), qty: whole(x.qty) }));
 
 /** What was stored, over what there is from the start: a new thing appears, a broken record is left out. */
 export function parseOffice(raw: unknown, seed: OfficeState): OfficeState {

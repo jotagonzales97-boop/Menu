@@ -1,0 +1,119 @@
+/* The counter: to be used standing up, with one hand. */
+.hm .ct-list {
+  display: grid;
+  gap: 10px;
+}
+
+.ct-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--scene-surface);
+  animation: pn-in 0.35s var(--motion-ease);
+}
+
+.ct-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.ct-card header span,
+.ct-line span {
+  display: grid;
+  min-width: 0;
+}
+
+.ct-card header strong {
+  font-size: 19px;
+}
+
+.ct-card small {
+  color: var(--color-brand-muted-on-dark);
+}
+
+.ct-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ct-line span {
+  min-width: 150px;
+  flex: 1;
+}
+
+.hm .ct-line img,
+.hm .pn-fold summary img {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.ct-count {
+  display: grid;
+  grid-template-columns: minmax(42px, 1fr) 48px 72px 48px minmax(0, 1.4fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.ct-count b {
+  font-size: 18px;
+}
+
+.hm .ct-count .pn-btn {
+  padding: 0;
+  font-size: 24px;
+}
+
+.pn .ct-count input {
+  width: 100%;
+  text-align: center;
+}
+
+.ct-count small {
+  color: var(--color-brand-muted-on-dark);
+  font-size: 13px;
+}
+
+.ct-field {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hm .ct-empty {
+  padding-block: 28px;
+  color: var(--color-brand-muted-on-dark);
+  text-align: center;
+}
+
+.ct-note {
+  position: fixed;
+  z-index: 40;
+  inset: auto 16px 96px;
+  width: fit-content;
+  margin-inline: auto !important;
+  padding: 12px 20px !important;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-white);
+  color: var(--color-brand-text);
+  font-weight: 700;
+  box-shadow: 0 10px 24px var(--color-brand-shade);
+  animation:
+    pn-in 0.3s var(--motion-ease),
+    ct-out 0.4s ease 2.6s forwards;
+  pointer-events: none;
+}
+
+@keyframes ct-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
